@@ -18,7 +18,7 @@ const output=path.resolve('dist/qa-studio');fs.mkdirSync(output,{recursive:true}
   const initial=await stream.getAttribute('data-index');await stream.press('Enter');await stream.click();assert.equal(await stream.getAttribute('data-index'),initial);
   await stream.hover();await page.mouse.wheel(300,0);
   await page.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.phase)>0);
-  await page.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.phase)===1&&document.querySelector('#catalogo').dataset.motionRunning==='false');
+  await page.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.phase)===1&&Number(document.querySelector('.catalog-stream').dataset.speed)===0);
   assert.equal(await stream.getAttribute('data-speed'),'0.000000');
   const box=await stream.boundingBox();await page.mouse.move(box.x+box.width*.68,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width*.30,box.y+box.height/2,{steps:12});await page.mouse.up();
   await page.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.phase)===2);

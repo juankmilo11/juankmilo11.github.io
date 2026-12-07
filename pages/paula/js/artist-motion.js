@@ -15,9 +15,19 @@
     rotor.append(front,back);const invite=document.createElement('span');invite.className='portrait-invite';invite.append(rotor);coin.append(invite);portrait.prepend(coin);
     let flipped=false;
     function labels(){coin.setAttribute('aria-label',I.t(flipped?'portraitPhoto':'portraitFlip'));avatar.alt=I.t('portraitAvatar');}
-    const autoplay=M.cycle(coin,5000,()=>turn(),signal);
+    let anticipation=null;
+    const cancelHint=()=>{anticipation?.cancel();anticipation=null;};
+    const autoplay=M.cycle(coin,4350,()=>{
+      cancelHint();coin.classList.add('has-turned');
+      anticipation=invite.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(15deg)',offset:.4},{transform:'rotateY(-9deg)',offset:.7},{transform:'rotateY(0deg)'}],{duration:650,easing:'ease-in-out'});
+      const animation=anticipation;animation.finished.then(()=>{if(anticipation===animation&&!signal.aborted){anticipation=null;turn();autoplay.reset();}}).catch(()=>{});
+    },signal);
+    const syncHint=()=>{if(document.hidden||M.paused||M.reduced.matches)cancelHint();};
+    document.addEventListener('visibilitychange',syncHint,{signal});document.addEventListener('paca:motion-preference',syncHint,{signal});M.reduced.addEventListener('change',syncHint,{signal});
+    const hintVisibility=new IntersectionObserver(records=>{if(!records[0].isIntersecting)cancelHint();});hintVisibility.observe(coin);
+    signal.addEventListener('abort',()=>{cancelHint();hintVisibility.disconnect();},{once:true});
     function turn(){flipped=!flipped;coin.classList.toggle('is-flipped',flipped);coin.classList.add('has-turned');coin.setAttribute('aria-pressed',String(flipped));front.setAttribute('aria-hidden',String(flipped));back.setAttribute('aria-hidden',String(!flipped));labels();}
-    coin.addEventListener('click',()=>{turn();autoplay.reset();},{signal});
+    coin.addEventListener('click',()=>{cancelHint();turn();autoplay.reset();},{signal});
     document.addEventListener('paca:language',labels,{signal});labels();
     const light=document.createElement('span');light.className='portrait-light';light.setAttribute('aria-hidden','true');portrait.append(light);
     let elapsed=0,clock,ready=false,portraitVisible=false,reveal=1,phase=0,px=0,py=0,x=0,y=0;
@@ -54,13 +64,13 @@
       light.style.background=`radial-gradient(ellipse at ${50+x*35}% ${45+y*35}%,#fff8,transparent 65%)`;
       light.style.opacity=String(.25+Math.sin(phase*.8)*.13);
       artist.querySelector('.artist-seal').style.rotate=`${12+Math.sin(phase*.8)*12}deg`;
-      elapsed=(elapsed+dt)%5600;
-      const draw=clamp(elapsed/1900),fill=clamp((elapsed-1900)/800),fade=clamp((elapsed-4800)/800);
+      elapsed=(elapsed+dt)%4000;
+      const draw=clamp(elapsed/1300),fill=clamp((elapsed-1300)/600),fade=clamp((elapsed-3500)/500);
       svg.style.setProperty('--name-dash',String(600*(1-draw)));
       svg.style.setProperty('--name-fill',String(fill));
       svg.style.setProperty('--name-stroke',String(1-fill));
       svg.style.opacity=String(1-fade);
-      artist.dataset.namePhase=elapsed<1900?'draw':elapsed<2700?'fill':elapsed<4800?'hold':'fade';
+      artist.dataset.namePhase=elapsed<1300?'draw':elapsed<1900?'fill':elapsed<3500?'hold':'fade';
       return true;
     },signal,.1);
     const portraitObserver=new IntersectionObserver(entries=>{
