@@ -18,11 +18,11 @@
   <link rel="stylesheet" href="css/experience.css?v=2026-11-25-woff2">
   <link rel="stylesheet" href="css/booking-window.css?v=2026-11-17-ranges">
   <link rel="stylesheet" href="css/theme.css?v=2026-11-17-ranges">
-  <link rel="stylesheet" href="css/motion.css?v=2026-11-25-revision">
+  <link rel="stylesheet" href="css/motion.css?v=2026-12-07-navigation">
   <script src="../../shared/api-config.js?v=2026-11-17-ranges" defer></script>
   <script src="../../shared/api.js?v=2026-11-17-final-polish" defer></script>
   <script src="js/icons.js?v=2026-11-17-ranges" defer></script>
-  <script src="js/locales.js?v=2026-11-25-revision" defer></script>
+  <script src="js/locales.js?v=2026-12-07-navigation" defer></script>
   <script src="js/i18n.js?v=2026-11-17-ranges" defer></script>
   <script src="js/theme.js?v=2026-11-17-ranges" defer></script>
   <script src="js/schedule.js?v=2026-11-17-ranges" defer></script>
@@ -31,9 +31,9 @@
   <script src="js/booking-window.js?v=2026-11-17-ranges" defer></script>
   <script src="js/app.js?v=2026-11-25-revision" defer></script>
   <script src="js/motion-runtime.js?v=2026-11-25-studio" defer></script>
-  <script src="js/experience.js?v=2026-11-25-studio" defer></script>
+  <script src="js/experience.js?v=2026-12-07-navigation" defer></script>
   <script src="js/hero-motion.js?v=2026-11-25-revision" defer></script>
-  <script src="js/catalog-motion.js?v=2026-11-25-revision" defer></script>
+  <script src="js/catalog-motion.js?v=2026-12-07-navigation" defer></script>
   <script src="js/services-motion.js?v=2026-11-25-studio" defer></script>
   <script src="js/artist-motion.js?v=2026-11-25-revision" defer></script>
   <script src="js/story-motion.js?v=2026-11-25-studio" defer></script>
@@ -100,7 +100,7 @@
       <div class="catalog-caption"><p id="catalog-status" class="sr-only" role="status" aria-live="polite">Loading the collection…</p></div>
       <div id="catalog-grid" class="catalog-grid"></div>
       <div id="catalog-empty" class="catalog-empty" hidden><span aria-hidden="true"><svg class="paca-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#blossom"></use></svg></span><h3>An idea waiting to be found.</h3><p>No work matches that search. Try another word or explore the full collection.</p><button class="text-button" id="catalog-reset" type="button">Explore the full catalog <svg class="paca-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#arrow-up-right"></use></svg></button></div>
-      <div class="catalog-more"><button class="outline-button" id="catalog-more" type="button" hidden>More inspiration <span aria-hidden="true"><svg class="paca-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#arrow-down"></use></svg></span></button><p>Scroll, drag or use the arrow keys to explore the collection.</p></div>
+      <div class="catalog-more"><button class="outline-button" id="catalog-more" type="button" hidden>More inspiration <span aria-hidden="true"><svg class="paca-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#arrow-down"></use></svg></span></button><p>Swipe sideways or use the left and right arrow keys to explore the collection.</p></div>
       <noscript><div class="noscript-gallery"><img src="assets/hero-nails.webp" alt="Nail art by Paula Daniela" width="1200" height="1600" loading="lazy"><img src="assets/hero-tattoo.webp" alt="Floral tattoo by Paula Daniela" width="720" height="900" loading="lazy"></div><p>Enable JavaScript to explore the filters or <a href="https://www.instagram.com/paulaadaniiela/" target="_blank" rel="noopener noreferrer">explore the work on Instagram <svg class="paca-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#arrow-up-right"></use></svg></a>.</p></noscript>
     </section>
     <section class="services section-pad" id="servicios" aria-labelledby="services-title">
@@ -128,7 +128,7 @@
       <a href="#inicio" class="footer-wordmark" aria-label="PACA, back to home"><span class="services-fan" aria-hidden="true"><svg viewBox="0 0 1000 380" focusable="false"><text x="500" y="320" text-anchor="middle" fill="#f1b4bd">PACA</text></svg><svg viewBox="0 0 1000 380" focusable="false"><text x="500" y="320" text-anchor="middle" fill="#e8a4b2">PACA</text></svg><svg viewBox="0 0 1000 380" focusable="false"><text x="500" y="320" text-anchor="middle" fill="#dc90a3">PACA</text></svg><svg viewBox="0 0 1000 380" focusable="false"><text x="500" y="320" text-anchor="middle" fill="#cd7e96">PACA</text></svg><svg viewBox="0 0 1000 380" focusable="false"><text x="500" y="320" text-anchor="middle" fill="#bc6e88">PACA</text></svg><svg viewBox="0 0 1000 380" focusable="false"><text x="500" y="320" text-anchor="middle" fill="var(--ink)">PACA</text></svg></span></a>
     </section>
     <div class="footer-bottom"><span>PAULA DANIELA</span></div></footer>
-  <a class="floating-book" href="#agendar" data-booking-open>YOUR NEXT LOOK <span aria-hidden="true"><svg class="paca-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#arrow-up-right"></use></svg></span></a>
+  <a class="floating-book is-hidden" tabindex="-1" href="#agendar" data-booking-open>YOUR NEXT LOOK <span aria-hidden="true"><svg class="paca-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#arrow-up-right"></use></svg></span></a>
   <dialog id="booking-dialog" class="booking-dialog" aria-labelledby="booking-window-title">
     <header class="booking-window-bar"><h2 id="booking-window-title">Book an appointment</h2><button id="booking-window-close" type="button" aria-label="Close appointment window">×</button></header>
     <section class="booking section-pad" id="agendar" aria-labelledby="booking-title">

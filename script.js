@@ -270,9 +270,11 @@ function crearVentana(enlace) {
   ventana.setAttribute('aria-label', nombreVentana);
   iframe.title = nombreVentana;
   const abrirPestana = ventana.querySelector('.abrir-pestana');
-  abrirPestana.href = urlVentana.href;
+  const esPaca = ruta === 'pages/paula/index.html';
+  abrirPestana.href = esPaca ? 'https://paca-paula-daniela.pages.dev/' : urlVentana.href;
   abrirPestana.setAttribute('aria-label', `Abrir ${nombreVentana} en una pestaña nueva`);
   abrirPestana.addEventListener('click', () => {
+    if (esPaca) return;
     // Prefer the route currently open in the app; cross-origin frames use their entry URL.
     try { const actual = iframe.contentWindow.location.href; if (/^https?:\/\//.test(actual)) abrirPestana.href = actual; } catch { /* Cross-origin app. */ }
   });

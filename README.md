@@ -140,3 +140,31 @@ y las [instrucciones de ADMIN](pages/admin/README.md).
 Las pruebas completas con navegador están en `scripts/qa-online.mjs`: cliente
 real, Worker, SQLite persistente de prueba y adaptador de R2; no usan datos ni
 credenciales de producción. Requieren Playwright y Edge, como las pruebas PACA.
+
+## Desarrollo desde diferentes dispositivos
+
+El código versionado está en
+<https://github.com/juankmilo11/juankmilo11.github.io>. `juankmilo_1` es el nombre
+local de una copia de ese repositorio. La URL de Cloudflare publica PACA para
+visitarla; no es un editor ni sincroniza archivos sin guardar o sin subir a Git.
+
+En otro equipo, clonar el repositorio y abrir esa carpeta en el editor:
+
+```sh
+git clone https://github.com/juankmilo11/juankmilo11.github.io.git juankmilo_1
+cd juankmilo_1
+npm run dev
+```
+
+En Codex Cloud, seleccionar o clonar el mismo repositorio en el entorno de
+trabajo. Para la vista previa HTTP de Cloud, iniciar con
+`HOST=0.0.0.0 PORT=3000 npm run dev` en el puerto configurado del entorno.
+Antes de cambiar de dispositivo, guardar cambios con commit y push a
+una rama; en el siguiente dispositivo, hacer fetch y abrir esa misma rama.
+Los cambios pendientes de una copia local o de una sesión Cloud no aparecen
+automáticamente en otras copias. Evitar editar la misma rama simultáneamente
+desde dos equipos sin actualizar primero.
+
+La integración de Cloudflare documentada en `docs/paca-hosting.md` publica los
+cambios que lleguen a `main`. Las ramas de trabajo permiten revisar los ajustes
+antes de incorporarlos a esa rama de producción.

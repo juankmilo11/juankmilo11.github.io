@@ -550,9 +550,13 @@ test('all bubbles including FCT open embedded windows with a new-tab action', as
     const frameURL = new URL(win.querySelector('iframe').src);
     assert.equal(frameURL.pathname, new URL(link.getAttribute('href'), 'http://localhost:8000').pathname);
     assert.equal(frameURL.searchParams.get('_bubble'), '5000');
-    assert.equal(win.querySelector('.abrir-pestana').href, frameURL.href);
+    assert.equal(win.querySelector('.abrir-pestana').href, frameURL.pathname === '/pages/paula/index.html' ? 'https://paca-paula-daniela.pages.dev/' : frameURL.href);
   }
   assert.equal(page.windows().length,4);
+  const paca=page.windows()[1];
+  paca.querySelector('iframe').contentWindow.location={href:'http://localhost:8000/pages/paula/index.html#catalogo'};
+  paca.querySelector('.abrir-pestana').dispatch('click');
+  assert.equal(paca.querySelector('.abrir-pestana').href,'https://paca-paula-daniela.pages.dev/');
   const fct=page.windows()[2];assert.ok(fct.classList.contains('ventana-fct'));
   fct.querySelector('iframe').contentWindow.location={href:'https://example.test/FCT/tactics.html'};
   fct.querySelector('.abrir-pestana').dispatch('click');assert.equal(fct.querySelector('.abrir-pestana').href,'https://example.test/FCT/tactics.html');

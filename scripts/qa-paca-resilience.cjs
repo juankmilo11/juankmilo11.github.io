@@ -2,7 +2,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE_PATH||'playwright');
 const assert=require('node:assert/strict');
 const url=process.env.PACA_DEPLOYMENT_URL||'http://127.0.0.1:4250/pages/paula/';
 (async()=>{
- const browser=await chromium.launch({channel:'msedge',headless:true});const errors=[];
+ const browser=await chromium.launch({...(process.env.PACA_BROWSER_EXECUTABLE?{executablePath:process.env.PACA_BROWSER_EXECUTABLE}:{channel:process.env.PACA_BROWSER_CHANNEL||'msedge'}),headless:true});const errors=[];
  const watch=page=>page.on('pageerror',e=>errors.push(e.message));
  try{
   for(const width of [390,768,1440]){
@@ -50,7 +50,11 @@ const url=process.env.PACA_DEPLOYMENT_URL||'http://127.0.0.1:4250/pages/paula/';
    for(let i=1;i<=8;i++)await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:vertical?x:x-i*26,y:vertical?y-i*20:y}]});
    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
-  await swipe('.catalog-stream',true);await touch.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.index)>0);
+  await swipe('.catalog-stream');await touch.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.index)>0);
+  await touch.waitForFunction(()=>document.querySelector('#catalogo').dataset.motionRunning==='false');
+  const index=await touch.locator('.catalog-stream').getAttribute('data-index'),y=await touch.evaluate(()=>scrollY);
+  await swipe('.catalog-stream',true);await touch.waitForFunction(before=>scrollY>before,y);
+  assert.equal(await touch.locator('.catalog-stream').getAttribute('data-index'),index,'Vertical touch scroll belongs to the page');
   await touch.locator('.service.is-active').scrollIntoViewIfNeeded();await swipe('.service-list');
   await touch.waitForFunction(()=>document.querySelector('#servicios').dataset.serviceIndex==='1');
   await touch.waitForFunction(()=>document.querySelector('#servicios').dataset.transitioning==='false');
@@ -59,6 +63,6 @@ const url=process.env.PACA_DEPLOYMENT_URL||'http://127.0.0.1:4250/pages/paula/';
   await touch.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   assert.equal(await touch.locator('.poster-controls').count(),1);assert.equal(await touch.locator('.portrait-light').count(),1);
   await context.close();assert.deepEqual(errors,[]);
-  console.log('OK: loader on reload/deep links/3s/hidden/reduced, no-JS, exact WebGL fallback list, vertical gallery swipe, services swipe and lifecycle cleanup.');
+  console.log('OK: loader on reload/deep links/3s/hidden/reduced, no-JS, exact WebGL fallback list, horizontal gallery swipe, services swipe and lifecycle cleanup.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

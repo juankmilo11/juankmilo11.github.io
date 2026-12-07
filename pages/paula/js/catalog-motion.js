@@ -5,7 +5,7 @@
   M.mount(signal=>{
     const catalog=document.querySelector('#catalogo'),grid=catalog.querySelector('#catalog-grid');
     const stage=document.createElement('div');stage.className='catalog-stream';stage.tabIndex=0;stage.setAttribute('role','region');
-    stage.setAttribute('aria-describedby','catalog-stream-help');stage.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown Home End');
+    stage.setAttribute('aria-describedby','catalog-stream-help');stage.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Home End');
     const help=document.createElement('p');help.id='catalog-stream-help';help.className='sr-only';
     const status=catalog.querySelector('#catalog-status');
     const description=document.createElement('div');description.className='sr-only';description.setAttribute('role','img');
@@ -16,7 +16,7 @@
     let T,renderer,scene,camera,track,geometry,clock,loading=false,failed=false,entries=[],phase=0,target=0,speed=0,previousSpeed=0;
     let width=1,height=1,snapTimer=0,drag=null,revision=0;
     const meshes=new Map(),textures=new Map(),pageWidth=4.492;
-    let pivot,unpivot,rx,ry,rz,base,scale,rotation,placement,corner;
+    let base,scale,rotation,corner;
     const smooth=(lo,hi,x)=>{const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t);};
     const wrap=(value,n)=>((value+n/2)%n+n)%n-n/2;
     const indexOf=value=>entries.length?((Math.round(value)%entries.length)+entries.length)%entries.length:0;
@@ -49,30 +49,28 @@
         renderer=new T.WebGLRenderer({alpha:true,antialias:false,powerPreference:'low-power'});
         renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0x000000,0);
         scene=new T.Scene();camera=new T.OrthographicCamera(-8,8,5.4,-5.4,.1,100);
-        camera.position.set(20,12.1,16.6);camera.lookAt(-7,-2.1,1.3);camera.updateMatrixWorld();
-        track=new T.Group();track.position.set(4.3,2.1,5.1);track.rotation.set(-.0215,2.2884,.2884,'XYZ');scene.add(track);track.updateMatrixWorld();
+        camera.position.set(0,0,20);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+        track=new T.Group();scene.add(track);track.updateMatrixWorld();
         geometry=new T.PlaneGeometry(1,1,12,32);
-        pivot=new T.Matrix4().makeTranslation(pageWidth/2,0,0);unpivot=new T.Matrix4().makeTranslation(-pageWidth/2,0,0);
-        rx=new T.Matrix4();ry=new T.Matrix4();rz=new T.Matrix4();base=new T.Matrix4();scale=new T.Matrix4();rotation=new T.Matrix4();placement=new T.Matrix4();corner=new T.Vector3();
+        base=new T.Matrix4();scale=new T.Matrix4();rotation=new T.Matrix4();corner=new T.Vector3();
         renderer.domElement.setAttribute('aria-hidden','true');stage.append(renderer.domElement);
         renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();if(!signal.aborted)fallback();},{signal});
         catalog.dataset.galleryState='ready';stage.setAttribute('aria-busy','false');stage.hidden=false;size();clock.request();
       }catch(error){console.warn('PACA: accessible catalog fallback.',error);fallback();}
       finally{loading=false;}
     }
-    // Corrections are applied in track space, around the prescribed pivot.
+    // Keep the active photo upright, with neighbouring work along a horizontal ribbon.
     function cardMatrix(relative,aspect,weight){
-      const d=Math.abs(relative),shift=relative+Math.sign(relative)*7*smooth(.1,.9,d);
-      rx.makeRotationX(-.06681*weight);ry.makeRotationY(.36331*weight);rz.makeRotationZ(-.51318*weight);
-      rotation.copy(rz).multiply(ry).multiply(rx);
-      base.makeTranslation(shift,0,-pageWidth/2-1).multiply(placement.makeRotationY(Math.PI/2));
-      scale.makeScale(pageWidth,pageWidth/aspect,1);
-      return pivot.clone().multiply(rotation).multiply(unpivot).multiply(base).multiply(scale);
+      const d=Math.abs(relative),size=.88+.12*weight;
+      rotation.makeRotationZ(Math.max(-.09,Math.min(.09,relative*.06)));
+      base.makeTranslation(-relative*(pageWidth+.6),0,-Math.min(d,3)*.6);
+      scale.makeScale(pageWidth*size,pageWidth/aspect*size,1);
+      return base.clone().multiply(rotation).multiply(scale);
     }
     function fitCamera(){
       if(!renderer)return;
       const aspect=width/height,entry=entries[indexOf(target)];
-      let frustum=width<=768?12.5:10.8;
+      let frustum=7.8;
       if(entry){
         const matrix=track.matrixWorld.clone().multiply(cardMatrix(0,entry.width/entry.height,1));
         for(const x of [-.5,.5])for(const y of [-.5,.5]){
@@ -94,8 +92,8 @@
         if(Math.abs(wrap(phase-index,entries.length))>Math.min(3.2,entries.length/2))return;
         wanted.add(entry.id);if(meshes.has(entry.id))return;
         const material=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:true,uniforms:{photo:{value:null},speed:{value:0}},
-          vertexShader:'varying vec2 vUv;uniform float speed;void main(){vUv=uv;vec3 p=position;p.z+=-sin(uv.y*2.)*.4*clamp(speed*2.,-2.,2.)*2.25;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-          fragmentShader:'varying vec2 vUv;uniform sampler2D photo;void main(){gl_FragColor=texture2D(photo,vec2(1.-vUv.x,vUv.y));\\n#include <colorspace_fragment>\\n}'.replaceAll('\\n','\n')});
+          vertexShader:'varying vec2 vUv;uniform float speed;void main(){vUv=uv;vec3 p=position;p.z+=-sin(uv.x*3.14159)*.4*clamp(speed*2.,-2.,2.)*2.25;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+          fragmentShader:'varying vec2 vUv;uniform sampler2D photo;void main(){gl_FragColor=texture2D(photo,vUv);\\n#include <colorspace_fragment>\\n}'.replaceAll('\\n','\n')});
         const mesh=new T.Mesh(geometry,material);mesh.matrixAutoUpdate=false;mesh.visible=false;mesh.userData.index=index;track.add(mesh);meshes.set(entry.id,mesh);
         const marker=revision,record={texture:null};textures.set(entry.id,record);
         new T.TextureLoader().load(entry.src,texture=>{
@@ -130,23 +128,31 @@
       const again=!reduced&&(phase!==target||Math.abs(previousSpeed)>.00001);previousSpeed=speed;return again;
     },signal);
     stage.addEventListener('wheel',event=>{
-      if(!renderer||event.ctrlKey||entries.length<2||!event.deltaY)return;
-      event.preventDefault();const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?height:1);
+      // A normal vertical wheel gesture always belongs to the page.
+      const horizontal=event.shiftKey?event.deltaY:event.deltaX;
+      if(!renderer||event.ctrlKey||entries.length<2||!horizontal||(!event.shiftKey&&Math.abs(event.deltaY)>=Math.abs(horizontal)))return;
+      event.preventDefault();const delta=horizontal*(event.deltaMode===1?16:event.deltaMode===2?width:1);
       move(target+(M.reduced.matches?Math.sign(delta):Math.max(-.65,Math.min(.65,delta*.0025))),true);
     },{passive:false,signal});
     stage.addEventListener('keydown',event=>{
       if(!renderer||!entries.length)return;
       if(event.key==='Home'||event.key==='End'){event.preventDefault();clearTimeout(snapTimer);phase=target=event.key==='Home'?0:entries.length-1;speed=previousSpeed=0;announce();fitCamera();clock.request();}
-      else if(entries.length>1&&['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();move(Math.round(target)+(event.key==='ArrowDown'?1:-1));}
+      else if(entries.length>1&&['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();move(Math.round(target)+(event.key==='ArrowRight'?1:-1));}
       // Click and Enter deliberately have no gallery action.
     },{signal});
     stage.addEventListener('pointerdown',event=>{
       if(!renderer||event.button!==0||entries.length<2)return;
-      drag={id:event.pointerId,y:event.clientY,target,moved:false};stage.setPointerCapture(event.pointerId);stage.focus({preventScroll:true});
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY,target,moved:false};
     },{signal});
     stage.addEventListener('pointermove',event=>{
-      if(drag?.id!==event.pointerId)return;const dy=drag.y-event.clientY;
-      if(Math.abs(dy)>3)drag.moved=true;if(drag.moved)move(drag.target+dy/Math.max(130,height*.32),true);
+      if(drag?.id!==event.pointerId)return;
+      const dx=drag.x-event.clientX,dy=drag.y-event.clientY;
+      if(!drag.moved){
+        if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+        if(Math.abs(dy)>=Math.abs(dx)){drag=null;return;}
+        drag.moved=true;stage.setPointerCapture(event.pointerId);stage.focus({preventScroll:true});
+      }
+      move(drag.target+dx/Math.max(130,width*.32),true);
     },{signal});
     const release=event=>{
       if(drag?.id!==event.pointerId)return;const moved=drag.moved;drag=null;

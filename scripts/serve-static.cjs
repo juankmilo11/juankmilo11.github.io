@@ -25,4 +25,4 @@ const server = http.createServer((req,res) => {
   }else{res.setHeader('Content-Length',size);if(req.method==='HEAD')res.end();else fs.createReadStream(file).pipe(res);}
 });
 const port=Number(process.env.PORT||4173);
-server.listen(port,'127.0.0.1',()=>console.log(`Local: http://127.0.0.1:${port}/pages/paula/`));
+server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log(`Local: http://127.0.0.1:${port}/pages/paula/`));

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const url=process.env.PACA_DEPLOYMENT_URL||'http://127.0.0.1:4250/pages/paula/';
 const output=path.resolve('dist/qa-studio');fs.mkdirSync(output,{recursive:true});
 (async()=>{
- const browser=await chromium.launch({channel:'msedge',headless:true});const errors=[];
+ const browser=await chromium.launch({...(process.env.PACA_BROWSER_EXECUTABLE?{executablePath:process.env.PACA_BROWSER_EXECUTABLE}:{channel:process.env.PACA_BROWSER_CHANNEL||'msedge'}),headless:true});const errors=[];
  try{
   const intro=await browser.newPage({viewport:{width:390,height:844}});intro.on('pageerror',e=>errors.push(e.message));
   await intro.goto(url,{waitUntil:'domcontentloaded'});
@@ -26,7 +26,7 @@ const output=path.resolve('dist/qa-studio');fs.mkdirSync(output,{recursive:true}
    assert.equal(await page.locator('.footer-wordmark .services-fan svg').count(),6);
    await page.screenshot({path:path.join(output,`hero-${width}.png`)});
    const metrics=await page.locator('#inicio').evaluate(el=>({top:el.getBoundingClientRect().top+scrollY,height:el.offsetHeight,viewport:el.querySelector('.hero-scene').offsetHeight}));
-   assert.ok(Math.abs(metrics.height/metrics.viewport-2.6)<.02);
+   assert.ok(Math.abs(metrics.height/metrics.viewport-1.8)<.02);
    await page.evaluate(({top,height,viewport})=>scrollTo({top:top+height-viewport,behavior:'instant'}),metrics);
    await page.waitForFunction(()=>Number(document.querySelector('#inicio').dataset.progress)>.999);
    await page.evaluate(({top})=>scrollTo({top,behavior:'instant'}),metrics);
@@ -34,13 +34,13 @@ const output=path.resolve('dist/qa-studio');fs.mkdirSync(output,{recursive:true}
    await page.locator('.circle-link').click();
    await page.waitForFunction(()=>document.querySelector('#catalogo').dataset.galleryState==='ready');
    await page.locator('.catalog-stream').scrollIntoViewIfNeeded();
-   const stream=page.locator('.catalog-stream');await stream.focus();await stream.press('ArrowDown');
+   const stream=page.locator('.catalog-stream');await stream.focus();await stream.press('ArrowRight');
    await page.waitForFunction(()=>document.querySelector('.catalog-stream').dataset.index==='1');
    await page.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.phase)===1&&document.querySelector('#catalogo').dataset.motionRunning==='false');
    await page.screenshot({path:path.join(output,`catalog-${width}.png`)});
    assert.equal(await page.locator('.stream-controls').count(),0);
    const before=await stream.getAttribute('data-index');await stream.press('Enter');await stream.click();assert.equal(await stream.getAttribute('data-index'),before);assert.ok(await page.locator('#work-dialog').isHidden());
-   await page.locator('.masthead nav a[href="#servicios"]').click();
+   await page.locator('.masthead nav a[href="#servicios"]').focus();await page.locator('.masthead nav a[href="#servicios"]').click();
    await page.locator('.service.is-active').scrollIntoViewIfNeeded();
    await page.screenshot({path:path.join(output,`service-${width}.png`)});
    await page.locator('.poster-controls>button').last().click();
@@ -60,12 +60,12 @@ const output=path.resolve('dist/qa-studio');fs.mkdirSync(output,{recursive:true}
     assert.equal(await page.locator('#booking-form [name="service"]').inputValue(),['nails','tattoo','pmu','beauty'][index]);
     await page.locator('#booking-window-close').click();await page.locator('#booking-dialog').waitFor({state:'hidden'});
    }
-   await page.locator('[data-language="es"]').click();await page.locator('#theme-toggle').click();
+   await page.locator('[data-language="es"]').focus();await page.locator('[data-language="es"]').click();await page.locator('#theme-toggle').click();
    await page.locator('.service.is-active').scrollIntoViewIfNeeded();
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    await page.screenshot({path:path.join(output,`service-es-night-${width}.png`)});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   await page.locator('[data-language="en"]').click();await page.locator('#theme-toggle').click();await page.emulateMedia({reducedMotion:'no-preference'});
+   await page.locator('[data-language="en"]').focus();await page.locator('[data-language="en"]').click();await page.locator('#theme-toggle').click();await page.emulateMedia({reducedMotion:'no-preference'});
    await page.locator('.artist-portrait').scrollIntoViewIfNeeded();
    assert.ok(await page.locator('#booking-dialog').isHidden());
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.artist-portrait')).clipPath==='none');
@@ -75,7 +75,7 @@ const output=path.resolve('dist/qa-studio');fs.mkdirSync(output,{recursive:true}
    await page.locator('.paca-story').scrollIntoViewIfNeeded();
    await page.screenshot({path:path.join(output,`footer-${width}.png`)});
    await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.artist-portrait').evaluate(el=>getComputedStyle(el).transform),'none');
-   await page.close();console.log('OK '+width+'px: automatic ribbon, title reveal, vertical gallery, posters, booking service, EN/ES, night, visible portrait and footer.');
+   await page.close();console.log('OK '+width+'px: automatic ribbon, title reveal, horizontal gallery, posters, booking service, EN/ES, night, visible portrait and footer.');
   }
   assert.deepEqual(errors,[]);console.log('Screenshots: '+output);
  }finally{await browser.close();}
