@@ -4,7 +4,7 @@ Publicación: <https://paca-paula-daniela.pages.dev/>.
 Administración: <https://paca-paula-daniela.pages.dev/admin/>.
 Proyecto Cloudflare Pages: `paca-paula-daniela` (integración Git conectada).
 
-## Local → GitHub → Cloudflare
+## Codex Cloud → GitHub → Cloudflare
 
 El flujo utiliza la integración Git del proyecto para compilar y subir
 `dist/paca/` al recibir commits en `main`. La portada y FCT siguen en GitHub Pages.

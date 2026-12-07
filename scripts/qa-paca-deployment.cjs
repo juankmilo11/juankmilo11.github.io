@@ -11,7 +11,7 @@ const output = path.join(require('node:os').tmpdir(), 'paca-deployment-qa');
   let browser;
   try {
     fs.mkdirSync(output, { recursive: true });
-    browser = await chromium.launch({ channel: 'msedge', headless: true });
+    browser = await chromium.launch({ ...(process.env.PACA_BROWSER_EXECUTABLE ? { executablePath: process.env.PACA_BROWSER_EXECUTABLE } : { channel: process.env.PACA_BROWSER_CHANNEL || 'msedge' }), headless: true });
     for (const width of [1180, 390, 320]) {
       const page = await browser.newPage({ viewport: { width, height: 844 } });
       const errors = [], failures = [];

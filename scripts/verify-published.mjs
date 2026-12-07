@@ -1,0 +1,53 @@
+// Read-only verification: compare the intended frontend with both public deployments.
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const root = new URL('../', import.meta.url);
+const home = 'https://juankmilo11.github.io/';
+const paca = 'https://paca-paula-daniela.pages.dev/';
+const api = 'https://juankmilo-apps-api.camilo200181.chatgpt.site';
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const files = [
+  ...['index.html', 'script.js', 'styles.css', 'pages/paula/index.html',
+    'pages/paula/css/motion.css', 'FCT/index.html'].map(path => [home, path, path]),
+  ...['index.html', 'css/motion.css', 'js/catalog-motion.js', 'js/experience.js',
+    'js/locales.js', 'assets/catalog.json', 'shared/api.js', 'shared/api-config.js',
+    'admin/index.html', 'admin/admin.js'].map(path => [paca, path, 'dist/paca/' + path])
+];
+async function request(url, headers = {}) {
+  const response = await fetch(url, { headers: { 'Cache-Control': 'no-cache', ...headers }, signal: AbortSignal.timeout(20000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
+  return response;
+}
+// Check local inputs first so a missing build cannot be mistaken for a deployment failure.
+const inputs = await Promise.all(files.map(async ([origin, path, local]) => ({
+  url: new URL(path, origin), local, bytes: await readFile(new URL(local, root))
+})));
+let failures = 0;
+async function check(label, action) {
+  try { await action(); console.log('OK: ' + label); }
+  catch (error) { failures++; console.error('FAIL: ' + label + ': ' + error.message); }
+}
+// Bound concurrency avoids sending a burst of requests to the public apps.
+for (let index = 0; index < inputs.length; index += 4) {
+  await Promise.all(inputs.slice(index, index + 4).map(input => check(input.url.href, async () => {
+    const response = await request(input.url);
+    const actual = Buffer.from(await response.arrayBuffer());
+    if (hash(actual) !== hash(input.bytes)) throw new Error(`Published bytes differ from ${input.local}; deployment is pending or serves another revision`);
+  })));
+}
+await check('API health, public availability and PACA CORS', async () => {
+  const headers = { Origin: new URL(paca).origin };
+  const healthResponse = await request(api + '/health', headers);
+  const health = await healthResponse.json();
+  if (health.ok !== true || health.storage !== 'D1') throw new Error('Persistent API is not healthy');
+  const availabilityResponse = await request(api + '/api/availability', headers);
+  if (availabilityResponse.headers.get('access-control-allow-origin') !== headers.Origin) throw new Error('PACA origin is not allowed');
+  const availability = await availabilityResponse.json();
+  if (availability.timeZone !== 'America/New_York' || !Array.isArray(availability.blocked)) throw new Error('Invalid availability response');
+});
+if (failures) {
+  console.error(`${failures} checks failed. Do not report the intended revision as published.`);
+  process.exitCode = 1;
+} else console.log(`Verified both frontends against ${fileURLToPath(root)} and the existing API. No customer data was changed.`);
