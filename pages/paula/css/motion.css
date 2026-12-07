@@ -222,7 +222,7 @@ main>.section-pad{padding-block:clamp(36px,4.5vw,60px)}
  .services .service-closing{margin-top:8px}
 }
 /* A real two-sided contact coin. The hint never takes a grid column. */
-.artist-portrait{margin-bottom:30px}
+
 .portrait-coin{display:block;position:relative;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;perspective:1000px;cursor:pointer;isolation:isolate}
 .portrait-coin:focus-visible{outline:3px solid var(--accent);outline-offset:7px}
 .portrait-rotor{display:block;position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(0deg);transition:transform .85s cubic-bezier(.2,.75,.2,1)}
@@ -231,7 +231,6 @@ main>.section-pad{padding-block:clamp(36px,4.5vw,60px)}
 .portrait-back{transform:rotateY(180deg)}
 .artist-portrait .portrait-face img{width:100%;height:100%;aspect-ratio:1;object-fit:cover;object-position:center;border-radius:50%;background:var(--paper)}
 .artist-portrait .portrait-front img{object-position:center 30%}.artist-portrait .portrait-back img{object-position:center}
-.portrait-hint{position:absolute;top:calc(100% + 8px);left:0;width:100%;text-align:center;font-size:12px;line-height:1.4;color:var(--muted)}
 .artist-seal,.portrait-light{pointer-events:none}
 @keyframes coin-invite{0%,72%,100%{transform:rotateY(0)}80%{transform:rotateY(16deg)}88%{transform:rotateY(-10deg)}}
 .cursor-blossom{position:fixed;top:0;left:0;width:28px;height:28px;z-index:40;color:var(--accent);pointer-events:none;opacity:0;transition:opacity .25s;will-change:transform;filter:drop-shadow(0 1px 2px var(--paper))}
@@ -245,9 +244,9 @@ main>.section-pad{padding-block:clamp(36px,4.5vw,60px)}
 .paca-story-image{perspective:1000px;overflow:visible;transform-style:preserve-3d}
 .story-picture{display:block;position:relative;width:100%;height:100%;transform-origin:50% 50%;transform-style:preserve-3d;will-change:transform;box-shadow:0 20px 40px #51333f18}
 .story-picture>img{width:100%;height:100%;object-fit:cover}.story-picture>.story-previous{position:absolute;inset:0;pointer-events:none}
-.paca-story-image .paula-signature{position:absolute;z-index:3;left:-22%;top:68%;width:72%;height:auto;max-height:35%;object-fit:contain;rotate:-9deg;pointer-events:none;filter:drop-shadow(0 2px 4px #fbf5eeb3)}
+.paca-story-image .paula-signature{position:absolute;z-index:3;left:-60%;top:68%;width:72%;height:auto;max-height:35%;object-fit:contain;rotate:-9deg;pointer-events:none;filter:drop-shadow(0 2px 4px #fbf5eeb3)}
 .paca-story-copy>.motion-toggle{margin:20px 0 0 12px;vertical-align:middle}
-@media(max-width:600px){.paca-story-image .paula-signature{left:-30%;top:70%;width:98%;max-height:42%}.hero#inicio .hero-tabs{gap:14px}}
+@media(max-width:600px){.paca-story-image .paula-signature{left:-78%;top:70%;width:90%;max-height:42%}.hero#inicio .hero-tabs{gap:14px}}
 html[data-theme=dark] .paula-signature{filter:brightness(1.8) drop-shadow(0 2px 4px #211a22)}
 html.motion-paused .circle-link,html.motion-paused .circle-link::before,html.motion-paused .circle-link::after,html.motion-paused .portrait-invite,html.motion-paused .faq-stars path{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.circle-link,.circle-link::before,.circle-link::after,.portrait-invite,.faq-stars path{animation:none!important}.catalog-atmosphere,.cursor-blossom{transform:none!important}.cursor-blossom{display:none}.catalog-atmosphere img,.portrait-rotor{transition:none}.portrait-coin.is-flipped .portrait-rotor{transform:rotateY(180deg)}.faq-stars{opacity:.2}}
@@ -258,12 +257,18 @@ html.motion-paused .circle-link,html.motion-paused .circle-link::before,html.mot
 
 .hero#inicio .circle-link:hover,.hero#inicio .circle-link:focus-visible,.portrait-coin:hover .portrait-invite,.portrait-coin:focus-visible .portrait-invite{animation-play-state:paused}
 
-/* Text remains readable even if an observer or entrance animation is interrupted. */
-@keyframes reveal{from{opacity:1;transform:translateY(12px)}to{opacity:1;transform:none}}
-.is-name-playing .artist-name-live{opacity:1}.artist-name-drawing{opacity:.25!important}
-.hero h1 .hero-title-live{opacity:1!important;clip-path:none!important}.hero-stipple{opacity:.25}
+/* Distinct entrances retain their final visible frame. Untriggered groups stay readable. */
+@keyframes reveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes heading-wipe{from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-12px)}to{opacity:1;clip-path:inset(0);transform:none}}
+@keyframes heading-soft{from{opacity:0;filter:blur(6px);transform:translateY(12px)}to{opacity:1;filter:blur(0);transform:none}}
+#catalogo .section-heading.is-revealed{animation-name:heading-wipe;animation-duration:.85s}
+.faq>div.is-revealed{animation-name:heading-soft;animation-duration:.8s}
+.artist-copy.is-revealed{animation-duration:.9s}
 /* A slow neon pulse avoids rapid flashes and retains a readable signature. */
 .paca-story-image .paula-signature,html[data-theme=dark] .paca-story-image .paula-signature{filter:brightness(0) invert(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff83ba) drop-shadow(0 0 12px #ec5996);animation:signature-neon 4.8s ease-in-out infinite}
 @keyframes signature-neon{0%,100%{opacity:1}48%,62%{opacity:.45}76%{opacity:.95}}
 html.motion-paused .paula-signature{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.paula-signature{animation:none!important;opacity:1}}
+/* Anchor destinations reserve room inside the new section, never above it. */
+:root{scroll-padding-top:0}
+main>section:target:not(#inicio){padding-top:max(clamp(36px,4.5vw,60px),calc(var(--masthead-height) + 24px))}

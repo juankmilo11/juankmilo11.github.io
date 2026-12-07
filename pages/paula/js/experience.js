@@ -61,6 +61,17 @@ window.PacaMotion.mount(signal => {
   addEventListener('scroll', schedule, { passive: true, signal });
   addEventListener('resize', measure, { signal });
   measure();
+  // Align section starts precisely; the fixed header overlays the target instead of exposing the hero above it.
+  document.querySelectorAll('a[href^="#"]').forEach(link=>{
+    const target=document.getElementById(link.hash.slice(1));
+    if(!target||!target.matches('main>section,#inicio,.paca-story'))return;
+    link.addEventListener('click',event=>{
+      if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+      scrollTo({top:target.getBoundingClientRect().top+scrollY,behavior:window.PacaMotion.reduced.matches?'instant':'smooth'});
+    },{signal});
+  });
 
   const floating=document.querySelector('.floating-book');
   let heroVisible=true,footerVisible=false;

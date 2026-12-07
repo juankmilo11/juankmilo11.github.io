@@ -11,9 +11,9 @@
     M.toggleControl(hero.querySelector('.hero-tabs'),signal);
     M.cycle(scene,3000,()=>{const active=tabs.findIndex(button=>button.getAttribute('aria-pressed')==='true');tabs[(active+1)%tabs.length].click();},signal);
     const simple=matchMedia('(pointer: coarse), (max-width: 768px)');
-    let top=0,range=1,p=0,desired=0,ribbonTime=0,clock,ready=false,entered=false,started=false,done=false,elapsed=0,samples=[];
+    let top=0,range=1,p=0,desired=0,ribbonTime=0,clock,ready=false,entered=false,started=false,done=false,elapsed=0,samples=[],deadline=0;
     function finishTitle(){
-      done=true;title.classList.remove('is-stippling');canvas.hidden=true;live.style.clipPath='';
+      done=true;clearTimeout(deadline);title.classList.remove('is-stippling');canvas.hidden=true;live.style.clipPath='';
     }
     function sample(){
       if(signal.aborted||!ctx||!maskCtx||!dotCtx)return;
@@ -32,7 +32,8 @@
         }
       }
       samples=[];const data=maskCtx.getImageData(0,0,mask.width,mask.height).data;
-      for(let y=1;y<mask.height;y+=4)for(let x=1;x<mask.width;x+=4)if(data[(y*mask.width+x)*4+3]>32)samples.push({x,y,seed:((x*17+y*31)%101)/101});
+      const step=simple.matches?5:4;
+      for(let y=1;y<mask.height;y+=step)for(let x=1;x<mask.width;x+=step)if(data[(y*mask.width+x)*4+3]>32)samples.push({x,y,seed:((x*17+y*31)%101)/101});
       ready=true;clock?.request();
     }
     function reveal(dt,reduced){
@@ -40,8 +41,9 @@
       if(done)return;
       if(!entered||document.documentElement.classList.contains('paca-intro-active'))return;
       if(!ctx||!ready){if(!ctx)finishTitle();return;}
+      if(!started)deadline=setTimeout(finishTitle,2600);
       started=true;elapsed+=dt;
-      if(simple.matches||!samples.length){
+      if(!samples.length){
         canvas.hidden=true;title.classList.remove('is-stippling');
         const a=Math.min(1,elapsed/700);live.style.clipPath=a>=1?'':`polygon(0 0,${a*140}% 0,${a*140-40}% 100%,0 100%)`;
         if(a>=1)finishTitle();return;
@@ -73,6 +75,6 @@
     const theme=new MutationObserver(sample);theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     const resize=new ResizeObserver(measure);resize.observe(scene);resize.observe(title);
     document.fonts.ready.then(()=>{if(!signal.aborted)measure();});canvas.hidden=true;measure();
-    return ()=>{entrance.disconnect();theme.disconnect();resize.disconnect();photo.style.transform='';title.classList.remove('is-stippling');live.style.clipPath='';canvas.remove();live.replaceWith(...live.childNodes);};
+    return ()=>{clearTimeout(deadline);entrance.disconnect();theme.disconnect();resize.disconnect();photo.style.transform='';title.classList.remove('is-stippling');live.style.clipPath='';canvas.remove();live.replaceWith(...live.childNodes);};
   });
 })();

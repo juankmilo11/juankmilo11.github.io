@@ -245,3 +245,13 @@ La firma pulsa lentamente en neón blanco/rosa (sin destellos rápidos), con
 pausa compartida y versión fija para movimiento reducido.
 `qa-paca-visibility.cjs` comprueba estos casos, incluido el primer giro real
 y los textos cuando falta IntersectionObserver.
+
+La preferencia visual posterior restaura las partículas reales del hero en móvil
+y escritorio (muestreo más ligero en touch), el trazado del nombre y entradas
+distintas de barrido, subida y desenfoque. El título dispone de un límite de
+recuperación de 2,6 s si su animación se interrumpe. La moneda alterna sus caras
+cada 5 s mientras es visible, conserva clic/teclado y reinicia el plazo al
+interactuar. Se retiraron las leyendas bajo el retrato. La firma se desplaza
+hacia la izquierda para superponer solo su final. Los enlaces a secciones
+alinean su inicio sin mostrar el hero anterior, reservando espacio para el menú
+dentro de la sección. `qa-paca-expressive.cjs` verifica estos cambios.

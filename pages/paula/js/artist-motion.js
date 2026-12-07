@@ -13,10 +13,11 @@
     const back=document.createElement('span');back.className='portrait-face portrait-back';back.setAttribute('aria-hidden','true');
     const avatar=new Image();avatar.src='assets/avatar-paula.webp';avatar.width=avatar.height=640;avatar.loading='lazy';avatar.decoding='async';back.append(avatar);
     rotor.append(front,back);const invite=document.createElement('span');invite.className='portrait-invite';invite.append(rotor);coin.append(invite);portrait.prepend(coin);
-    const hint=document.createElement('span');hint.className='portrait-hint';portrait.append(hint);
     let flipped=false;
-    function labels(){coin.setAttribute('aria-label',I.t(flipped?'portraitPhoto':'portraitFlip'));avatar.alt=I.t('portraitAvatar');hint.textContent=I.t(flipped?'portraitHintPhoto':'portraitHint');}
-    coin.addEventListener('click',()=>{flipped=!flipped;coin.classList.toggle('is-flipped',flipped);coin.classList.add('has-turned');coin.setAttribute('aria-pressed',String(flipped));front.setAttribute('aria-hidden',String(flipped));back.setAttribute('aria-hidden',String(!flipped));labels();},{signal});
+    function labels(){coin.setAttribute('aria-label',I.t(flipped?'portraitPhoto':'portraitFlip'));avatar.alt=I.t('portraitAvatar');}
+    const autoplay=M.cycle(coin,5000,()=>turn(),signal);
+    function turn(){flipped=!flipped;coin.classList.toggle('is-flipped',flipped);coin.classList.add('has-turned');coin.setAttribute('aria-pressed',String(flipped));front.setAttribute('aria-hidden',String(flipped));back.setAttribute('aria-hidden',String(!flipped));labels();}
+    coin.addEventListener('click',()=>{turn();autoplay.reset();},{signal});
     document.addEventListener('paca:language',labels,{signal});labels();
     const light=document.createElement('span');light.className='portrait-light';light.setAttribute('aria-hidden','true');portrait.append(light);
     let elapsed=0,clock,ready=false,portraitVisible=false,reveal=1,phase=0,px=0,py=0,x=0,y=0;
@@ -72,6 +73,6 @@
     const theme=new MutationObserver(sample);theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     document.fonts.ready.then(()=>{if(!signal.aborted)sample();});
     sample();
-    return ()=>{resize.disconnect();theme.disconnect();title.classList.remove('is-name-playing');svg.remove();light.remove();portrait.prepend(photo);coin.remove();hint.remove();portraitObserver.disconnect();portrait.style.transform='';portrait.style.clipPath='';live.replaceWith(...live.childNodes);delete artist.dataset.namePhase;};
+    return ()=>{resize.disconnect();theme.disconnect();title.classList.remove('is-name-playing');svg.remove();light.remove();portrait.prepend(photo);coin.remove();portraitObserver.disconnect();portrait.style.transform='';portrait.style.clipPath='';live.replaceWith(...live.childNodes);delete artist.dataset.namePhase;};
   });
 })();
