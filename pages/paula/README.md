@@ -106,7 +106,8 @@ solicitar una cita; el formulario no envía datos por GET.
   luz y movimiento suave. La entrada observa el contenedor estable, no el
   retrato recortado, para que no pueda quedar invisible en escritorio.
   Un solo reloj anima nombre y foto. No hay botones
-  de pausa/reproducción; con movimiento reducido la foto y el nombre son fijos.
+  propios de reproducción; usa el control compartido de pausa. Con movimiento
+  reducido la foto y el nombre son fijos.
 - `js/story-motion.js`: cierre PACA con fotografía real, copy existente,
   enlace de Instagram verificado y capas con respuesta suavizada de 200 ms.
   Las seis capas PACA del abanico reemplazan el wordmark minúsculo anterior.
@@ -199,3 +200,39 @@ que se oculta/reaparece por distancia de scroll, el acceso por teclado, la
 transición de la reserva flotante, filtros laterales en escritorio y ausencia
 de desbordamiento en 320/390/768/1440 px. Los scripts de navegación, galería,
 estudio y resiliencia aceptan `PACA_BROWSER_EXECUTABLE` para Chromium en Cloud.
+
+## Interacciones de diciembre de 2026
+
+- Hero: uñas → tinta → PMU cada 3 segundos mientras la escena está visible.
+  La selección manual reinicia el plazo. El enlace al catálogo usa un contorno
+  orgánico, borde punteado, destello y oscilación suaves.
+- Catálogo: avanza cada 4 segundos; deslizar, usar teclado/rueda horizontal o
+  pulsar filtros reinicia el plazo. La rueda y el gesto vertical siguen moviendo
+  la página. El fondo usa dos capas de la foto activa, desenfocadas y con fundido;
+  su zoom/parallax responde al scroll. Los cambios automáticos no generan anuncios
+  continuos de lector de pantalla.
+- Servicios: en móvil, las fotos son miniaturas junto a la descripción y las
+  acciones ocupan una fila completa. Se conserva la composición de escritorio.
+  El alto se vuelve a medir al cambiar tamaño, idioma o estimaciones del servidor.
+- Retrato: botón circular con foto y avatar cartoon 2D en dos caras; clic, toque,
+  Enter o Espacio giran la moneda y la dejan en la cara elegida. Un pequeño amago
+  de giro indica la interacción hasta el primer uso. La ilustración se generó
+  a partir del retrato de Paula, siguiendo la preferencia de estilo cartoon.
+- `js/ambient-motion.js`: fondo de catálogo, seis trazos rosas discretos detrás
+  de las preguntas frecuentes y flor que sigue al puntero con suavizado. La flor
+  conserva el cursor normal, no intercepta clics y se omite en touch/reducido.
+- Cierre: fotos de todos los 35 trabajos en una bolsa aleatoria sin repeticiones
+  consecutivas, cada 3 segundos, con fundido. La foto se inclina respecto a su
+  centro al mover el mouse. La firma decorativa inventada es lettering SVG basado
+  en Allura (licencia OFL en `assets/fonts/Signature-Allura-OFL.txt`), no una firma
+  auténtica de Paula ni un medio de autenticar documentos.
+- `PacaMotion.cycle`: temporizadores sin bucles RAF adicionales; se suspenden
+  fuera de pantalla, con pestaña oculta, movimiento reducido o pausa voluntaria.
+  Los controles de pausa de portada, catálogo y cierre comparten el mismo estado.
+  Al volver, empieza un plazo completo, sin acumular cambios. Los diálogos abiertos
+  suspenden los cambios automáticos. `pagehide` desmonta timers, listeners y capas;
+  `pageshow` restaura una sola instancia.
+
+`qa-paca-playful.cjs` comprueba orden y pausas del hero, autoplay/reinicio de
+catálogo, servicios EN/ES en 320/390/768/1440 px, las dos caras del retrato,
+rotación aleatoria e inclinación del cierre, firma, cursor, FAQ y restauración.

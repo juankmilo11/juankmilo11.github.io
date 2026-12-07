@@ -183,3 +183,77 @@ main>.section-pad{padding-block:clamp(36px,4.5vw,60px)}
 .floating-book{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition:opacity .35s ease,transform .4s cubic-bezier(.2,.7,.3,1),visibility 0s,background .25s,box-shadow .25s,translate .25s}
 .floating-book.is-hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(18px) scale(.98);transition:opacity .3s ease,transform .35s ease,visibility 0s .35s,background .25s,box-shadow .25s,translate .25s}
 @media(prefers-reduced-motion:reduce){.masthead,.floating-book,#catalogo .filter{transition:none!important}.floating-book.is-hidden{transform:none}#catalogo .filter:hover,#catalogo .filter:active{transform:none}}
+
+/* Playful accents share the existing rose palette and motion preference. */
+.motion-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:11px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 78%,transparent);color:var(--ink);flex-shrink:0}
+.motion-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.motion-toggle .play-symbol{display:none}.motion-toggle[aria-pressed=true] .play-symbol{display:block}.motion-toggle[aria-pressed=true] .pause-symbol{display:none}
+.hero-tabs{align-items:center}.hero-tabs .motion-toggle{border:1px solid var(--line);font-size:16px;padding:11px}.hero-tabs .motion-toggle::after{display:none}
+#catalogo .catalog-controls>.motion-toggle{margin:14px auto 0}
+@media(max-width:900px){#catalogo .catalog-controls{align-items:center}#catalogo .catalog-controls>.motion-toggle{margin:0}}
+.hero#inicio .circle-link{background:color-mix(in srgb,var(--paper) 60%,transparent);border:1px solid #a6507370;box-shadow:0 8px 28px #a650731c,inset 0 0 0 6px #fff3;backdrop-filter:blur(8px);border-radius:43% 57% 51% 49% / 48% 44% 56% 52%;animation:catalog-invite 5s ease-in-out infinite;transition:background .3s,box-shadow .3s,scale .3s}
+.hero#inicio .circle-link::before{content:'';position:absolute;inset:-7px;border:1px dashed #a6507350;border-radius:50%;pointer-events:none;animation:turn 35s linear infinite}
+.hero#inicio .circle-link::after{content:'';position:absolute;right:5px;top:0;width:14px;height:14px;background:var(--accent);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:invite-spark 2.8s ease-in-out infinite;pointer-events:none}
+.hero#inicio .circle-link:hover{background:var(--pink);scale:1.06;box-shadow:0 12px 32px #a6507333}.hero#inicio .circle-link:active{scale:.96}
+@keyframes catalog-invite{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -6px;rotate:3deg}}
+@keyframes invite-spark{0%,100%{scale:.7;opacity:.5}50%{scale:1.2;opacity:1;rotate:40deg}}
+#catalogo{position:relative;isolation:isolate;overflow:clip}
+.catalog-atmosphere{position:absolute;inset:-40px;z-index:-2;pointer-events:none;overflow:hidden;filter:blur(28px);opacity:.52;will-change:transform}
+.catalog-atmosphere img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.catalog-atmosphere img.is-current{opacity:1}
+#catalogo::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--paper),color-mix(in srgb,var(--paper) 48%,transparent) 32%,color-mix(in srgb,var(--paper) 58%,transparent) 75%,var(--paper))}
+#catalogo .catalog-stream{border-radius:22px}
+/* Small screens get a compact poster, with every action kept in normal layout. */
+@media(max-width:600px){
+ .services.has-posters .service{padding:20px 18px;border-radius:22px}
+ .services.has-posters .service summary{gap:7px}
+ .services.has-posters .service h3{font-size:36px;line-height:.95}
+ .services.has-posters .service-tag{font-size:10px}
+ .services.has-posters .service-body{grid-template-columns:minmax(0,1fr) 90px;gap:14px 12px;padding-top:16px}
+ .services.has-posters .service-body>div{display:contents}
+ .services.has-posters .service-body>div>p:first-child{grid-column:1;grid-row:1;font-size:14px;line-height:1.5;align-self:center}
+ .services.has-posters .service-body img{grid-column:2;grid-row:1;width:90px;height:120px;border-radius:14px;object-fit:cover}
+ .services.has-posters .service-body ul{grid-column:1/-1;grid-row:2;font-size:14px;line-height:1.5;margin:0;padding-left:18px}
+ .services.has-posters .service-body .service-estimate{grid-column:1/-1;grid-row:3;font-size:13px;line-height:1.5;margin:0}
+ .services.has-posters .service-body .light-button{grid-column:1/-1;grid-row:4;justify-content:space-between;width:100%;min-height:48px;padding:10px 13px;gap:12px;font-size:16px!important}
+ .services.has-posters .poster-controls{margin-top:16px;gap:8px}
+ .poster-dots{order:0;flex-basis:auto;gap:0}.poster-dots button{min-width:30px;width:30px}.poster-dots button::after{left:11px}
+ .poster-controls>button{font-size:14px!important;padding:10px;min-height:44px}
+ .services .service-closing{margin-top:8px}
+}
+/* A real two-sided contact coin. The hint never takes a grid column. */
+.artist-portrait{margin-bottom:30px}
+.portrait-coin{display:block;position:relative;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;perspective:1000px;cursor:pointer;isolation:isolate}
+.portrait-coin:focus-visible{outline:3px solid var(--accent);outline-offset:7px}
+.portrait-rotor{display:block;position:absolute;inset:0;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.75,.2,1);animation:coin-invite 6s ease-in-out infinite}
+.portrait-coin.has-turned .portrait-rotor{animation:none}.portrait-coin.is-flipped .portrait-rotor{transform:rotateY(180deg)}
+.portrait-face{display:block;position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--pink)}
+.portrait-back{transform:rotateY(180deg)}
+.artist-portrait .portrait-face img{width:100%;height:100%;aspect-ratio:1;object-fit:cover;object-position:center;border-radius:50%;background:var(--paper)}
+.artist-portrait .portrait-front img{object-position:center 30%}.artist-portrait .portrait-back img{object-position:center}
+.portrait-hint{position:absolute;top:calc(100% + 8px);left:0;width:100%;text-align:center;font-size:12px;line-height:1.4;color:var(--muted)}
+.artist-seal,.portrait-light{pointer-events:none}
+@keyframes coin-invite{0%,72%,100%{transform:rotateY(0)}80%{transform:rotateY(16deg)}88%{transform:rotateY(-10deg)}}
+.cursor-blossom{position:fixed;top:0;left:0;width:28px;height:28px;z-index:40;color:var(--accent);pointer-events:none;opacity:0;transition:opacity .25s;will-change:transform;filter:drop-shadow(0 1px 2px var(--paper))}
+.cursor-blossom.is-visible{opacity:.7}.cursor-blossom svg{display:block;width:100%;height:100%}
+@media(hover:none),(pointer:coarse){.cursor-blossom{display:none}}
+/* Sparse shooting threads run behind the FAQ, without covering its content. */
+.faq{position:relative;isolation:isolate;overflow:clip}.faq-stars{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.55}
+.faq-stars path{fill:none;stroke:#c87598;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:8 12 45 1500;stroke-dashoffset:1700;animation:rose-comet var(--star-duration) linear infinite;animation-delay:var(--star-delay);animation-play-state:paused}
+.faq.is-stars-visible .faq-stars path{animation-play-state:running}.faq-stars path:nth-child(even){stroke:#e3a9bf;stroke-width:1.4}
+@keyframes rose-comet{to{stroke-dashoffset:-1700}}
+.paca-story-image{perspective:1000px;overflow:visible;transform-style:preserve-3d}
+.story-picture{display:block;position:relative;width:100%;height:100%;transform-origin:50% 50%;transform-style:preserve-3d;will-change:transform;box-shadow:0 20px 40px #51333f18}
+.story-picture>img{width:100%;height:100%;object-fit:cover}.story-picture>.story-previous{position:absolute;inset:0;pointer-events:none}
+.paca-story-image .paula-signature{position:absolute;z-index:3;left:-22%;top:68%;width:72%;height:auto;max-height:35%;object-fit:contain;rotate:-9deg;pointer-events:none;filter:drop-shadow(0 2px 4px #fbf5eeb3)}
+.paca-story-copy>.motion-toggle{margin:20px 0 0 12px;vertical-align:middle}
+@media(max-width:600px){.paca-story-image .paula-signature{left:-30%;top:70%;width:98%;max-height:42%}.hero#inicio .hero-tabs{gap:14px}}
+html[data-theme=dark] .paula-signature{filter:brightness(1.8) drop-shadow(0 2px 4px #211a22)}
+html.motion-paused .circle-link,html.motion-paused .circle-link::before,html.motion-paused .circle-link::after,html.motion-paused .portrait-rotor,html.motion-paused .faq-stars path{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.circle-link,.circle-link::before,.circle-link::after,.portrait-rotor,.faq-stars path{animation:none!important}.catalog-atmosphere,.cursor-blossom{transform:none!important}.cursor-blossom{display:none}.catalog-atmosphere img,.portrait-rotor{transition:none}.portrait-coin.is-flipped .portrait-rotor{transform:rotateY(180deg)}.faq-stars{opacity:.2}}
+
+.faq-stars.is-tab-hidden path{animation-play-state:paused!important}
+
+@media(max-width:900px){#catalogo .catalog-controls{position:relative;padding-right:52px}#catalogo .catalog-controls>.motion-toggle{position:absolute;right:0;top:0}}
+
+.hero#inicio .circle-link:hover,.hero#inicio .circle-link:focus-visible,.portrait-coin:hover .portrait-rotor,.portrait-coin:focus-visible .portrait-rotor{animation-play-state:paused}

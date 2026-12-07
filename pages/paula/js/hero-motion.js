@@ -7,6 +7,9 @@
     const canvas=document.createElement('canvas');canvas.className='hero-stipple';canvas.setAttribute('aria-hidden','true');title.append(canvas);
     const ctx=canvas.getContext('2d'),mask=document.createElement('canvas'),dots=document.createElement('canvas');
     const maskCtx=mask.getContext('2d',{willReadFrequently:true}),dotCtx=dots.getContext('2d');
+    const tabs=[...hero.querySelectorAll('[data-hero]')];
+    M.toggleControl(hero.querySelector('.hero-tabs'),signal);
+    M.cycle(scene,3000,()=>{const active=tabs.findIndex(button=>button.getAttribute('aria-pressed')==='true');tabs[(active+1)%tabs.length].click();},signal);
     const simple=matchMedia('(pointer: coarse), (max-width: 768px)');
     let top=0,range=1,p=0,desired=0,ribbonTime=0,clock,ready=false,entered=false,started=false,done=false,elapsed=0,samples=[];
     function finishTitle(){

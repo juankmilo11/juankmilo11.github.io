@@ -264,6 +264,13 @@
     "Yes! Upload an inspiration design photo with every request, even if you selected a catalog reference. Tell Paula what you love and what you would change.": "¡Sí! Adjunta una foto del diseño de inspiración en cada solicitud, incluso si seleccionaste una referencia del catálogo. Cuéntale a Paula qué te gusta y qué cambiarías."
   },
   "en": {
+    "motionPause": "Pause animations and automatic slideshows",
+    "motionResume": "Resume animations and automatic slideshows",
+    "portraitFlip": "Turn Paula’s portrait over",
+    "portraitHint": "Tap to meet my cartoon self",
+    "portraitHintPhoto": "Tap to return to my photograph",
+    "portraitPhoto": "Show Paula’s photograph",
+    "portraitAvatar": "Cartoon avatar of Paula Daniela",
     "serviceNext": "Next service",
     "servicePrevious": "Previous",
     "serviceChoose": "Choose a service",
@@ -363,6 +370,13 @@
     "slotConflict": "That time is no longer available. Edit your details and choose another date and time."
   },
   "es": {
+    "motionPause": "Pausar animaciones y cambios automáticos",
+    "motionResume": "Reanudar animaciones y cambios automáticos",
+    "portraitFlip": "Girar el retrato de Paula",
+    "portraitHint": "Toca para conocer mi versión cartoon",
+    "portraitHintPhoto": "Toca para volver a mi fotografía",
+    "portraitPhoto": "Mostrar la fotografía de Paula",
+    "portraitAvatar": "Avatar cartoon de Paula Daniela",
     "serviceNext": "Siguiente servicio",
     "servicePrevious": "Anterior",
     "serviceChoose": "Elegir un servicio",

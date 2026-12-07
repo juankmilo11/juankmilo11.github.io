@@ -65,6 +65,7 @@
     stage.addEventListener('pointerup',event=>{if(drag?.id===event.pointerId){const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))go(active+(dx<0?1:-1));drag=null;}},{passive:true,signal});
     stage.addEventListener('pointercancel',()=>{drag=null;},{passive:true,signal});
     document.addEventListener('paca:language',()=>{sync();measure();},{signal});
+    document.addEventListener('paca:availability',measure,{signal});
     const resize=new ResizeObserver(measure);slides.forEach(slide=>resize.observe(slide));
     document.fonts.ready.then(()=>{if(!signal.aborted)measure();});
     sync();settle();measure();

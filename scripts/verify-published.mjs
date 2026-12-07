@@ -12,7 +12,9 @@ const files = [
   ...['index.html', 'script.js', 'styles.css', 'pages/paula/index.html',
     'pages/paula/css/motion.css', 'FCT/index.html'].map(path => [home, path, path]),
   ...['index.html', 'css/motion.css', 'js/catalog-motion.js', 'js/experience.js',
-    'js/locales.js', 'assets/catalog.json', 'shared/api.js', 'shared/api-config.js',
+    'js/locales.js', 'js/app.js', 'js/motion-runtime.js', 'js/hero-motion.js',
+    'js/ambient-motion.js', 'js/services-motion.js', 'js/artist-motion.js', 'js/story-motion.js',
+    'assets/avatar-paula.webp', 'assets/signature-paula.svg', 'assets/catalog.json', 'shared/api.js', 'shared/api-config.js',
     'admin/index.html', 'admin/admin.js'].map(path => [paca, path, 'dist/paca/' + path])
 ];
 async function request(url, headers = {}) {

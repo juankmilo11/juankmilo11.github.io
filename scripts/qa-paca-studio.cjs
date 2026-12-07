@@ -31,15 +31,16 @@ const output=path.resolve('dist/qa-studio');fs.mkdirSync(output,{recursive:true}
    await page.waitForFunction(()=>Number(document.querySelector('#inicio').dataset.progress)>.999);
    await page.evaluate(({top})=>scrollTo({top,behavior:'instant'}),metrics);
    await page.waitForFunction(()=>Number(document.querySelector('#inicio').dataset.progress)<.001);
-   await page.locator('.circle-link').click();
+   await page.locator('.circle-link').focus();await page.locator('.circle-link').press('Enter');
    await page.waitForFunction(()=>document.querySelector('#catalogo').dataset.galleryState==='ready');
    await page.locator('.catalog-stream').scrollIntoViewIfNeeded();
-   const stream=page.locator('.catalog-stream');await stream.focus();await stream.press('ArrowRight');
+   const stream=page.locator('.catalog-stream');await page.locator('.catalog-controls .motion-toggle').click();await stream.focus();await stream.press('Home');await stream.press('ArrowRight');
    await page.waitForFunction(()=>document.querySelector('.catalog-stream').dataset.index==='1');
    await page.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.phase)===1&&document.querySelector('#catalogo').dataset.motionRunning==='false');
    await page.screenshot({path:path.join(output,`catalog-${width}.png`)});
    assert.equal(await page.locator('.stream-controls').count(),0);
    const before=await stream.getAttribute('data-index');await stream.press('Enter');await stream.click();assert.equal(await stream.getAttribute('data-index'),before);assert.ok(await page.locator('#work-dialog').isHidden());
+   await page.locator('.catalog-controls .motion-toggle').click();
    await page.locator('.masthead nav a[href="#servicios"]').focus();await page.locator('.masthead nav a[href="#servicios"]').click();
    await page.locator('.service.is-active').scrollIntoViewIfNeeded();
    await page.screenshot({path:path.join(output,`service-${width}.png`)});
