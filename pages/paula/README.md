@@ -236,3 +236,12 @@ estudio y resiliencia aceptan `PACA_BROWSER_EXECUTABLE` para Chromium en Cloud.
 `qa-paca-playful.cjs` comprueba orden y pausas del hero, autoplay/reinicio de
 catálogo, servicios EN/ES en 320/390/768/1440 px, las dos caras del retrato,
 rotación aleatoria e inclinación del cierre, firma, cursor, FAQ y restauración.
+
+Ajustes de visibilidad: fondo de catálogo con blur de 7 px y mayor presencia de
+la foto; amago y giro de retrato en capas independientes para animar también
+el primer clic; textos siempre legibles aunque se interrumpan los observers,
+con entradas por desplazamiento; flor centrada exactamente en el puntero.
+La firma pulsa lentamente en neón blanco/rosa (sin destellos rápidos), con
+pausa compartida y versión fija para movimiento reducido.
+`qa-paca-visibility.cjs` comprueba estos casos, incluido el primer giro real
+y los textos cuando falta IntersectionObserver.
