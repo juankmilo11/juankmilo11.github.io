@@ -134,7 +134,7 @@ body{font-size:16px}.eyebrow{font-size:12px!important}.section-top>span{font-siz
 @media(prefers-reduced-motion:reduce){.hero-stipple{display:none}.hero .hero-title-live{opacity:1!important;clip-path:none!important}}
 
 /* Delayed entrance groups stay stable at viewport edges and reveal with their copy. */
-.reveal:not(.is-revealed){opacity:0;transform:translateY(18px)}
+.reveal:not(.is-revealed){opacity:1;transform:none}
 .reveal:focus-within{opacity:1!important;transform:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;animation:none!important}}
 
@@ -198,10 +198,10 @@ main>.section-pad{padding-block:clamp(36px,4.5vw,60px)}
 @keyframes catalog-invite{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -6px;rotate:3deg}}
 @keyframes invite-spark{0%,100%{scale:.7;opacity:.5}50%{scale:1.2;opacity:1;rotate:40deg}}
 #catalogo{position:relative;isolation:isolate;overflow:clip}
-.catalog-atmosphere{position:absolute;inset:-40px;z-index:-2;pointer-events:none;overflow:hidden;filter:blur(28px);opacity:.52;will-change:transform}
+.catalog-atmosphere{position:absolute;inset:-40px;z-index:-2;pointer-events:none;overflow:hidden;filter:blur(7px);opacity:.8;will-change:transform}
 .catalog-atmosphere img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
 .catalog-atmosphere img.is-current{opacity:1}
-#catalogo::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--paper),color-mix(in srgb,var(--paper) 48%,transparent) 32%,color-mix(in srgb,var(--paper) 58%,transparent) 75%,var(--paper))}
+#catalogo::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--paper),color-mix(in srgb,var(--paper) 88%,transparent) 30%,color-mix(in srgb,var(--paper) 22%,transparent) 48%,color-mix(in srgb,var(--paper) 30%,transparent) 82%,var(--paper))}
 #catalogo .catalog-stream{border-radius:22px}
 /* Small screens get a compact poster, with every action kept in normal layout. */
 @media(max-width:600px){
@@ -225,8 +225,8 @@ main>.section-pad{padding-block:clamp(36px,4.5vw,60px)}
 .artist-portrait{margin-bottom:30px}
 .portrait-coin{display:block;position:relative;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;perspective:1000px;cursor:pointer;isolation:isolate}
 .portrait-coin:focus-visible{outline:3px solid var(--accent);outline-offset:7px}
-.portrait-rotor{display:block;position:absolute;inset:0;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.75,.2,1);animation:coin-invite 6s ease-in-out infinite}
-.portrait-coin.has-turned .portrait-rotor{animation:none}.portrait-coin.is-flipped .portrait-rotor{transform:rotateY(180deg)}
+.portrait-rotor{display:block;position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(0deg);transition:transform .85s cubic-bezier(.2,.75,.2,1)}
+.portrait-invite{display:block;position:absolute;inset:0;transform-style:preserve-3d;animation:coin-invite 6s ease-in-out infinite}.portrait-coin.has-turned .portrait-invite{animation:none}.portrait-coin.is-flipped .portrait-rotor{transform:rotateY(180deg)}
 .portrait-face{display:block;position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--pink)}
 .portrait-back{transform:rotateY(180deg)}
 .artist-portrait .portrait-face img{width:100%;height:100%;aspect-ratio:1;object-fit:cover;object-position:center;border-radius:50%;background:var(--paper)}
@@ -249,11 +249,21 @@ main>.section-pad{padding-block:clamp(36px,4.5vw,60px)}
 .paca-story-copy>.motion-toggle{margin:20px 0 0 12px;vertical-align:middle}
 @media(max-width:600px){.paca-story-image .paula-signature{left:-30%;top:70%;width:98%;max-height:42%}.hero#inicio .hero-tabs{gap:14px}}
 html[data-theme=dark] .paula-signature{filter:brightness(1.8) drop-shadow(0 2px 4px #211a22)}
-html.motion-paused .circle-link,html.motion-paused .circle-link::before,html.motion-paused .circle-link::after,html.motion-paused .portrait-rotor,html.motion-paused .faq-stars path{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.circle-link,.circle-link::before,.circle-link::after,.portrait-rotor,.faq-stars path{animation:none!important}.catalog-atmosphere,.cursor-blossom{transform:none!important}.cursor-blossom{display:none}.catalog-atmosphere img,.portrait-rotor{transition:none}.portrait-coin.is-flipped .portrait-rotor{transform:rotateY(180deg)}.faq-stars{opacity:.2}}
+html.motion-paused .circle-link,html.motion-paused .circle-link::before,html.motion-paused .circle-link::after,html.motion-paused .portrait-invite,html.motion-paused .faq-stars path{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.circle-link,.circle-link::before,.circle-link::after,.portrait-invite,.faq-stars path{animation:none!important}.catalog-atmosphere,.cursor-blossom{transform:none!important}.cursor-blossom{display:none}.catalog-atmosphere img,.portrait-rotor{transition:none}.portrait-coin.is-flipped .portrait-rotor{transform:rotateY(180deg)}.faq-stars{opacity:.2}}
 
 .faq-stars.is-tab-hidden path{animation-play-state:paused!important}
 
 @media(max-width:900px){#catalogo .catalog-controls{position:relative;padding-right:52px}#catalogo .catalog-controls>.motion-toggle{position:absolute;right:0;top:0}}
 
-.hero#inicio .circle-link:hover,.hero#inicio .circle-link:focus-visible,.portrait-coin:hover .portrait-rotor,.portrait-coin:focus-visible .portrait-rotor{animation-play-state:paused}
+.hero#inicio .circle-link:hover,.hero#inicio .circle-link:focus-visible,.portrait-coin:hover .portrait-invite,.portrait-coin:focus-visible .portrait-invite{animation-play-state:paused}
+
+/* Text remains readable even if an observer or entrance animation is interrupted. */
+@keyframes reveal{from{opacity:1;transform:translateY(12px)}to{opacity:1;transform:none}}
+.is-name-playing .artist-name-live{opacity:1}.artist-name-drawing{opacity:.25!important}
+.hero h1 .hero-title-live{opacity:1!important;clip-path:none!important}.hero-stipple{opacity:.25}
+/* A slow neon pulse avoids rapid flashes and retains a readable signature. */
+.paca-story-image .paula-signature,html[data-theme=dark] .paca-story-image .paula-signature{filter:brightness(0) invert(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff83ba) drop-shadow(0 0 12px #ec5996);animation:signature-neon 4.8s ease-in-out infinite}
+@keyframes signature-neon{0%,100%{opacity:1}48%,62%{opacity:.45}76%{opacity:.95}}
+html.motion-paused .paula-signature{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.paula-signature{animation:none!important;opacity:1}}

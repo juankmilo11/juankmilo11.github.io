@@ -12,7 +12,7 @@
     const front=document.createElement('span');front.className='portrait-face portrait-front';front.append(photo);
     const back=document.createElement('span');back.className='portrait-face portrait-back';back.setAttribute('aria-hidden','true');
     const avatar=new Image();avatar.src='assets/avatar-paula.webp';avatar.width=avatar.height=640;avatar.loading='lazy';avatar.decoding='async';back.append(avatar);
-    rotor.append(front,back);coin.append(rotor);portrait.prepend(coin);
+    rotor.append(front,back);const invite=document.createElement('span');invite.className='portrait-invite';invite.append(rotor);coin.append(invite);portrait.prepend(coin);
     const hint=document.createElement('span');hint.className='portrait-hint';portrait.append(hint);
     let flipped=false;
     function labels(){coin.setAttribute('aria-label',I.t(flipped?'portraitPhoto':'portraitFlip'));avatar.alt=I.t('portraitAvatar');hint.textContent=I.t(flipped?'portraitHintPhoto':'portraitHint');}

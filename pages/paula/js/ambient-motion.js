@@ -37,13 +37,13 @@
     const fine=matchMedia('(hover: hover) and (pointer: fine)');
     const flower=document.createElement('span');flower.className='cursor-blossom';flower.setAttribute('aria-hidden','true');
     flower.innerHTML='<svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.2"><ellipse cx="20" cy="20" rx="7" ry="17"/><ellipse cx="20" cy="20" rx="7" ry="17" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="7" ry="17" transform="rotate(120 20 20)"/><circle cx="20" cy="20" r="3"/></g></svg>';document.body.append(flower);
-    let frame=0,x=0,y=0,tx=0,ty=0,angle=0,seen=false;
+    let frame=0,tx=0,ty=0,angle=0;
     const cancel=()=>{cancelAnimationFrame(frame);frame=0;};
     const allowed=()=>fine.matches&&!M.reduced.matches&&!M.paused&&!document.hidden&&!document.querySelector('dialog[open]');
-    function paint(){frame=0;if(!allowed()){flower.classList.remove('is-visible');return;}x+=(tx-x)*.17;y+=(ty-y)*.17;angle+=.35;flower.style.transform=`translate3d(${x+16}px,${y+16}px,0) rotate(${angle}deg)`;if(Math.abs(tx-x)+Math.abs(ty-y)>.1)frame=requestAnimationFrame(paint);}
+    function paint(){frame=0;if(!allowed()){flower.classList.remove('is-visible');return;}angle+=.35;flower.style.transform=`translate3d(${tx-14}px,${ty-14}px,0) rotate(${angle}deg)`;}
     document.addEventListener('pointermove',event=>{
       if(event.pointerType==='touch'||!allowed())return;
-      tx=event.clientX;ty=event.clientY;if(!seen){x=tx;y=ty;seen=true;}flower.classList.add('is-visible');if(!frame)frame=requestAnimationFrame(paint);
+      tx=event.clientX;ty=event.clientY;flower.classList.add('is-visible');if(!frame)frame=requestAnimationFrame(paint);
     },{passive:true,signal});
     const hide=()=>{flower.classList.remove('is-visible');cancel();};
     document.documentElement.addEventListener('pointerleave',hide,{signal});
