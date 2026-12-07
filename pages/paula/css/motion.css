@@ -272,3 +272,7 @@ html.motion-paused .paula-signature{animation-play-state:paused!important}
 /* Anchor destinations reserve room inside the new section, never above it. */
 :root{scroll-padding-top:0}
 main>section:target:not(#inicio){padding-top:max(clamp(36px,4.5vw,60px),calc(var(--masthead-height) + 24px))}
+
+/* Identical particle rendering for the opening and closing titles. */
+.paca-story h2{position:relative}.paca-story h2.is-stippling .hero-title-live{opacity:0}
+@media(prefers-reduced-motion:reduce){.paca-story .hero-stipple{display:none}.paca-story .hero-title-live{opacity:1!important;clip-path:none!important}}

@@ -36,7 +36,7 @@ const output=path.resolve('dist/qa-studio');fs.mkdirSync(output,{recursive:true}
    await page.locator('.catalog-stream').scrollIntoViewIfNeeded();
    const stream=page.locator('.catalog-stream');await page.locator('.catalog-controls .motion-toggle').click();await stream.focus();await stream.press('Home');await stream.press('ArrowRight');
    await page.waitForFunction(()=>document.querySelector('.catalog-stream').dataset.index==='1');
-   await page.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.phase)===1&&document.querySelector('#catalogo').dataset.motionRunning==='false');
+   await page.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.phase)===1&&Number(document.querySelector('.catalog-stream').dataset.speed)===0);
    await page.screenshot({path:path.join(output,`catalog-${width}.png`)});
    assert.equal(await page.locator('.stream-controls').count(),0);
    const before=await stream.getAttribute('data-index');await stream.press('Enter');await stream.click();assert.equal(await stream.getAttribute('data-index'),before);assert.ok(await page.locator('#work-dialog').isHidden());

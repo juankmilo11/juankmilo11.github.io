@@ -255,3 +255,14 @@ interactuar. Se retiraron las leyendas bajo el retrato. La firma se desplaza
 hacia la izquierda para superponer solo su final. Los enlaces a secciones
 alinean su inicio sin mostrar el hero anterior, reservando espacio para el menú
 dentro de la sección. `qa-paca-expressive.cjs` verifica estos cambios.
+
+`js/text-motion.js` comparte el mismo motor de partículas entre el hero y
+«Art in the details»; ambos repiten cada 4 s mientras están visibles. Las
+entradas de grupos de texto repiten al mismo intervalo, y el nombre trazado
+completa un ciclo de 4 s. Se reutilizan máscaras y puntos calculados al cambiar
+fuentes/tamaño/idioma; los ciclos se pausan fuera de pantalla y por preferencia.
+La moneda realiza un amago de 650 ms antes de completar cada giro automático
+de 5 s, cancelable con interacción, pausa o salida de pantalla. La galería
+flota con amplitudes de pocos píxeles en X/Y y fases diferentes por foto;
+su reloj permanece activo solo mientras es visible y sin pausa/reducido.
+`qa-paca-recurring.cjs` verifica repetición, secuencia, flotación y desmontaje.

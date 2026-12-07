@@ -13,7 +13,7 @@
     stage.append(help,status,description);grid.before(stage,fallbackList);
     const hint=catalog.querySelector('.catalog-more p'),originalHint=hint.textContent;
     catalog.classList.add('is-gallery');grid.setAttribute('aria-hidden','true');
-    let T,renderer,scene,camera,track,geometry,clock,loading=false,failed=false,entries=[],phase=0,target=0,speed=0,previousSpeed=0;
+    let T,renderer,scene,camera,track,geometry,clock,loading=false,failed=false,entries=[],phase=0,target=0,speed=0,previousSpeed=0,drift=0;
     let width=1,height=1,snapTimer=0,drag=null,revision=0;
     const meshes=new Map(),textures=new Map(),pageWidth=4.492;
     let base,scale,rotation,corner,autoplay,automatic=false;
@@ -118,16 +118,21 @@
       if(Math.abs(target-phase)<.0001)phase=target;
       // Actual phase change, normalized to a 60Hz frame, not wheel delta.
       speed=reduced||phase===target?0:(phase-old)/Math.max(.0001,dt*60);
+      if(!reduced)drift+=dt;
       syncMeshes();
       meshes.forEach(mesh=>{
         const index=mesh.userData.index,relative=wrap(phase-index,entries.length),d=Math.abs(relative),entry=entries[index];
         const weight=smooth(0,1,1-smooth(0,.8,d));
-        mesh.matrix.copy(cardMatrix(relative,entry.width/entry.height,weight));mesh.matrixWorldNeedsUpdate=true;
+        mesh.matrix.copy(cardMatrix(relative,entry.width/entry.height,weight));
+        const dx=reduced?0:(Math.sin(drift*.48+index*1.7)+.35*Math.cos(drift*.73+index))*.045;
+        const dy=reduced?0:Math.cos(drift*.57+index*1.3)*.055;
+        mesh.matrix.elements[12]+=dx;mesh.matrix.elements[13]+=dy;mesh.matrixWorldNeedsUpdate=true;
+        if(index===indexOf(target)){stage.dataset.floatX=dx.toFixed(5);stage.dataset.floatY=dy.toFixed(5);}
         mesh.material.uniforms.speed.value=speed;
       });
       renderer.render(scene,camera);
       stage.dataset.phase=phase.toFixed(5);stage.dataset.speed=speed.toFixed(6);
-      const again=!reduced&&(phase!==target||Math.abs(previousSpeed)>.00001);previousSpeed=speed;return again;
+      const again=!reduced;previousSpeed=speed;return again;
     },signal);
     stage.addEventListener('wheel',event=>{
       // A normal vertical wheel gesture always belongs to the page.

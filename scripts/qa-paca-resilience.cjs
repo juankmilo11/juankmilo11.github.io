@@ -51,7 +51,8 @@ const url=process.env.PACA_DEPLOYMENT_URL||'http://127.0.0.1:4250/pages/paula/';
    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
   await swipe('.catalog-stream');await touch.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.index)>0);
-  await touch.waitForFunction(()=>document.querySelector('#catalogo').dataset.motionRunning==='false');
+  await touch.waitForFunction(()=>Number(document.querySelector('.catalog-stream').dataset.speed)===0);
+  await touch.locator('.catalog-controls .motion-toggle').click();await touch.locator('.catalog-stream').scrollIntoViewIfNeeded();
   const index=await touch.locator('.catalog-stream').getAttribute('data-index'),y=await touch.evaluate(()=>scrollY);
   await swipe('.catalog-stream',true);await touch.waitForFunction(before=>scrollY>before,y);
   assert.equal(await touch.locator('.catalog-stream').getAttribute('data-index'),index,'Vertical touch scroll belongs to the page');
