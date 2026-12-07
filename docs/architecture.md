@@ -55,7 +55,7 @@ conecta ambos por HTTPS; `shared/api-config.js` contiene únicamente el origen
 público. Las operaciones públicas no devuelven registros personales ni fotos.
 
 PACA también tiene una publicación independiente en el proyecto Cloudflare
-Pages `paca-paula-daniela`. El flujo es Local → GitHub → Cloudflare
+Pages `paca-paula-daniela`. El flujo es Codex Cloud → GitHub → Cloudflare
 Pages, con `main` conectado en el panel de Cloudflare. GitHub Actions ejecuta
 `npm run validate:paca` para los cambios relevantes y pull requests.
 Cloudflare debe ejecutar el mismo comando antes de publicar exclusivamente

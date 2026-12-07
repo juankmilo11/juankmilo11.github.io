@@ -2,7 +2,7 @@
 
 Portada y aplicaciones en GitHub Pages, con FCT, PACA y un panel JK.
 PACA también se publica de forma independiente en Cloudflare Pages. Su flujo
-es Local → GitHub → Cloudflare Pages. GitHub Actions valida PACA en
+es Codex Cloud → GitHub → Cloudflare Pages. GitHub Actions valida PACA en
 `.github/workflows/paca-cloudflare.yml`; Cloudflare tiene conectada la rama
 `main` según [publicación de PACA](docs/paca-hosting.md). La portada y FCT conservan su
 publicación actual en GitHub Pages.
@@ -140,3 +140,26 @@ y las [instrucciones de ADMIN](pages/admin/README.md).
 Las pruebas completas con navegador están en `scripts/qa-online.mjs`: cliente
 real, Worker, SQLite persistente de prueba y adaptador de R2; no usan datos ni
 credenciales de producción. Requieren Playwright y Edge, como las pruebas PACA.
+
+## Desarrollo desde PC y celular
+
+La fuente versionada está en
+<https://github.com/juankmilo11/juankmilo11.github.io>. El trabajo se realiza en
+Codex Cloud; el PC y el celular permiten continuar el mismo chat con la misma
+cuenta, sin mantener un servidor en el PC. `AGENTS.md` conserva la preferencia
+del propietario de probar, subir e integrar/publicar las implementaciones
+solicitadas. Los cambios pendientes sin push no se sincronizan entre sesiones.
+
+Ver [flujo de trabajo y publicación](docs/cloud-development.md) para conexiones,
+comprobaciones y conservación de los originales locales. Para iniciar una
+vista previa HTTP en un entorno con ese puerto configurado:
+
+```sh
+HOST=0.0.0.0 PORT=3000 npm run dev
+```
+
+Después de integrar un cambio y esperar sus despliegues, `npm run verify:published`
+compara las webs públicas con los archivos de la revisión local y comprueba
+la API existente. Requiere ejecutar antes `npm run validate:paca` para generar
+la salida esperada de PACA. La publicación del servidor en Sites es independiente
+y solo se necesita cuando cambie su código o configuración.

@@ -65,7 +65,7 @@ solicitar una cita; el formulario no envía datos por GET.
   solo se reinician tras salir por completo (margen de 48 px), evitando parpadeo.
   El foco de teclado y el movimiento reducido muestran el contenido directamente. La reserva
   flotante se oculta en el hero y el cierre para evitar duplicar sus llamadas.
-- `css/motion.css`: navbar flotante, capas de PACA y controles de al menos
+- `css/motion.css`: navbar superpuesta con ocultación progresiva al bajar y reaparición al subir, capas de PACA y controles de al menos
   16 px/44 px. Mantiene las fuentes, fotografías y colores existentes.
 - `js/motion-runtime.js`: un reloj por sección, suspendido fuera del viewport
   y con la pestaña oculta. Desmonta listeners/observers/GPU en `pagehide` y
@@ -76,25 +76,24 @@ solicitar una cita; el formulario no envía datos por GET.
   carga/recarga completa, incluso con anclas; no usa sessionStorage para omitirlo.
   Se omite sin JS, con movimiento reducido y al ocultar la pestaña.
   Tab/Escape lo descartan sin atrapar el foco; un cambio de ancla no lo reinicia.
-- `js/hero-motion.js`: escena sticky de 100svh dentro de 260svh, texto SVG
+- `js/hero-motion.js`: escena sticky de 100svh dentro de 180svh, texto SVG
   sobre el sendero especificado: la cinta se mueve automáticamente mientras
   está visible; solo el zoom/parallax de la foto responde al scroll. El H1
   revela sus glifos por puntos fijos que crecen hasta el sólido, una vez al
   entrar al 15% del viewport y después de retirarse el loader. En touch se usa
   recorte diagonal; con movimiento reducido el título aparece completo y la
   cinta queda fija. El texto real sigue siendo seleccionable y accesible.
-- `js/catalog-motion.js`: Three.js local con licencia MIT, cámara ortográfica,
-  flujo vertical y plano 12×32. Conserva N, orden, src y alt del catálogo.
-  Cámara (20,12.1,16.6) hacia (-7,-2.1,1.3), frustum 10.8/12.5 ajustado a las
-  proporciones reales; pista (4.3,2.1,5.1) con Euler XYZ (-.0215,2.2884,.2884).
-  Se usa el pivote y las tres correcciones de rotación solicitadas, U volteada
-  una vez y color sRGB. Cull 3.2, siete texturas como máximo, DPR máximo 1,5.
-  Rueda/drag/touch vertical y flechas arriba/abajo; Home reinicia al primero.
-  Damping .047 normalizado a 60Hz, dt máximo .05 s y snap a los 160 ms.
-  La flexión usa la velocidad real y es exactamente cero en reposo.
-  Sin botones, contadores, títulos visibles ni acciones de clic/Enter.
-  Con movimiento reducido se conserva la navegación explícita instantánea;
-  solo sin WebGL o al perder contexto se muestra la lista completa con sus alt.
+- `js/catalog-motion.js`: Three.js local con licencia MIT y cinta horizontal
+  de fotografías con proporciones originales. Conserva los 35 trabajos, orden,
+  src y alt del catálogo. Swipe/drag horizontal, rueda horizontal o Shift+rueda,
+  flechas izquierda/derecha y Home/End. La rueda y los gestos verticales siguen
+  desplazando la página incluso sobre el catálogo. Los filtros con acabado rosa
+  y respuesta al pulsarlos quedan al lado en PC y arriba en móvil.
+  Cull 3.2, siete texturas como máximo, DPR máximo 1,5. Damping .047 normalizado
+  a 60Hz, dt máximo .05 s y snap a los 160 ms. La flexión usa la velocidad real
+  y es cero en reposo. Clic/Enter no abren el visor ni la reserva.
+  Con movimiento reducido se conserva la navegación instantánea;
+  sin WebGL o al perder contexto se muestra la lista completa con sus alt.
 - `js/services-motion.js`: cuatro pósteres con contenido real y transición
   local de tres fases de 600 ms. Anterior/Siguiente, puntos, teclado y swipe;
   sin autoplay. Un nuevo clic asienta el destino anterior antes de empezar.
@@ -151,12 +150,13 @@ Con el servidor local activo, `node scripts/qa-paca-studio.cjs` (también
 `qa-paca-motion.cjs`) comprueba 390/768/1440 px, extremos del hero, transiciones,
 repetición rápida, reservas por servicio, retrato, EN/ES y tema nocturno.
 `qa-paca-resilience.cjs` prueba recargas normales/con anclas, red lenta y límite
-del loader, pestaña oculta, movimiento reducido, ausencia de JS/WebGL, swipe vertical y
-desmontaje/restauración. Usan Playwright/Edge, aceptan `PLAYWRIGHT_MODULE_PATH`
+del loader, pestaña oculta, movimiento reducido, ausencia de JS/WebGL, swipe
+horizontal, scroll vertical libre sobre el catálogo y desmontaje/restauración. Usan Playwright/Edge, aceptan `PLAYWRIGHT_MODULE_PATH`
 y `PACA_DEPLOYMENT_URL` (por defecto el servidor en puerto 4250); las capturas
 se guardan en `dist/qa-studio`. No envían citas reales.
 `qa-paca-gallery.cjs` comprueba el retrato de PC desde una carga nueva,
-rueda/drag, reposo sin flexión, no acción de clic/Enter, scroll fuera del canvas,
+rueda/drag horizontal, scroll vertical de página, reposo sin flexión,
+no acción de clic/Enter, scroll fuera del canvas,
 los 35 alt en su orden, navegación reducida y pérdida de contexto.
 `qa-paca-headings.cjs` comprueba entrada retrasada, estabilidad en el borde,
 repetición tras salir del viewport y accesibilidad de teclado/movimiento reducido.
@@ -185,11 +185,17 @@ de métricas de campo. Informes locales: `dist/paca-lighthouse-before.json` y
 Artista reduce 371 792 bytes a 133 864 sin cambiar sus glifos. La galería reserva
 su espacio y evita descargar imágenes de respaldo mientras espera al viewport.
 
-Las dos últimas pruebas requieren Playwright y Edge (o `PLAYWRIGHT_MODULE_PATH`
-y `PACA_BROWSER_CHANNEL`). `qa-paca.cjs` usa un servicio simulado explícito para
+Las dos últimas pruebas requieren Playwright y Edge (o `PLAYWRIGHT_MODULE_PATH`,
+`PACA_BROWSER_CHANNEL` o `PACA_BROWSER_EXECUTABLE`). `qa-paca.cjs` usa un servicio simulado explícito para
 comprobar el contrato del navegador sin crear solicitudes reales y guarda
 capturas en la carpeta temporal `paca-qa` (configurable con `PACA_QA_OUTPUT`).
 `qa-online.mjs` conecta el navegador con el Worker real y los adaptadores locales
 de SQLite y R2: comprueba escritura multipart, persistencia tras reabrir la base,
 acceso ADMIN, fotos privadas, edición, conflictos de versión, bloqueo del horario,
 eliminación y cierre de sesión. Usa únicamente datos y contraseñas de prueba.
+
+`qa-paca-navigation.cjs` comprueba la imagen desde el borde superior, el menú
+que se oculta/reaparece por distancia de scroll, el acceso por teclado, la
+transición de la reserva flotante, filtros laterales en escritorio y ausencia
+de desbordamiento en 320/390/768/1440 px. Los scripts de navegación, galería,
+estudio y resiliencia aceptan `PACA_BROWSER_EXECUTABLE` para Chromium en Cloud.
