@@ -31,7 +31,7 @@ const output=path.resolve('dist/qa-studio');fs.mkdirSync(output,{recursive:true}
    await page.waitForFunction(()=>Number(document.querySelector('#inicio').dataset.progress)>.999);
    await page.evaluate(({top})=>scrollTo({top,behavior:'instant'}),metrics);
    await page.waitForFunction(()=>Number(document.querySelector('#inicio').dataset.progress)<.001);
-   await page.locator('.circle-link').click();
+   await page.locator('.circle-link').focus();await page.locator('.circle-link').press('Enter');
    await page.waitForFunction(()=>document.querySelector('#catalogo').dataset.galleryState==='ready');
    await page.locator('.catalog-stream').scrollIntoViewIfNeeded();
    const stream=page.locator('.catalog-stream');await stream.focus();await stream.press('ArrowRight');

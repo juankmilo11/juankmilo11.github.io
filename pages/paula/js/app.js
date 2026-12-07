@@ -185,6 +185,6 @@
     if(entries.length&&!loadFailed)render();
     if(activeId){activeIndex=Math.max(0,filtered.findIndex(item=>item.id===activeId));displayWork();}
   });
-  window.PacaCatalog={get entries(){return filtered;}};
+  window.PacaCatalog={get entries(){return filtered;},get allEntries(){return entries.map(entry=>I.entry(entry));}};
   loadCatalog();
 })();

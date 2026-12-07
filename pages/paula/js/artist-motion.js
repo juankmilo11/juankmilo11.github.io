@@ -6,7 +6,18 @@
     const live=document.createElement('span');live.className='artist-name-live';live.append(...title.childNodes);title.append(live);
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
     svg.classList.add('artist-name-drawing');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');title.append(svg);
-    const portrait=artist.querySelector('.artist-portrait');
+    const portrait=artist.querySelector('.artist-portrait'),photo=portrait.querySelector('img');
+    const coin=document.createElement('button');coin.type='button';coin.className='portrait-coin';coin.setAttribute('aria-pressed','false');
+    const rotor=document.createElement('span');rotor.className='portrait-rotor';
+    const front=document.createElement('span');front.className='portrait-face portrait-front';front.append(photo);
+    const back=document.createElement('span');back.className='portrait-face portrait-back';back.setAttribute('aria-hidden','true');
+    const avatar=new Image();avatar.src='assets/avatar-paula.webp';avatar.width=avatar.height=640;avatar.loading='lazy';avatar.decoding='async';back.append(avatar);
+    rotor.append(front,back);coin.append(rotor);portrait.prepend(coin);
+    const hint=document.createElement('span');hint.className='portrait-hint';portrait.append(hint);
+    let flipped=false;
+    function labels(){coin.setAttribute('aria-label',I.t(flipped?'portraitPhoto':'portraitFlip'));avatar.alt=I.t('portraitAvatar');hint.textContent=I.t(flipped?'portraitHintPhoto':'portraitHint');}
+    coin.addEventListener('click',()=>{flipped=!flipped;coin.classList.toggle('is-flipped',flipped);coin.classList.add('has-turned');coin.setAttribute('aria-pressed',String(flipped));front.setAttribute('aria-hidden',String(flipped));back.setAttribute('aria-hidden',String(!flipped));labels();},{signal});
+    document.addEventListener('paca:language',labels,{signal});labels();
     const light=document.createElement('span');light.className='portrait-light';light.setAttribute('aria-hidden','true');portrait.append(light);
     let elapsed=0,clock,ready=false,portraitVisible=false,reveal=1,phase=0,px=0,py=0,x=0,y=0;
     const metric=document.createElement('canvas').getContext('2d');
@@ -61,6 +72,6 @@
     const theme=new MutationObserver(sample);theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     document.fonts.ready.then(()=>{if(!signal.aborted)sample();});
     sample();
-    return ()=>{resize.disconnect();theme.disconnect();title.classList.remove('is-name-playing');svg.remove();light.remove();portraitObserver.disconnect();portrait.style.transform='';portrait.style.clipPath='';live.replaceWith(...live.childNodes);delete artist.dataset.namePhase;};
+    return ()=>{resize.disconnect();theme.disconnect();title.classList.remove('is-name-playing');svg.remove();light.remove();portrait.prepend(photo);coin.remove();hint.remove();portraitObserver.disconnect();portrait.style.transform='';portrait.style.clipPath='';live.replaceWith(...live.childNodes);delete artist.dataset.namePhase;};
   });
 })();
