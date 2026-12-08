@@ -73,3 +73,38 @@ body.orb-surfaces-ready :is(.enlace, .escenario, .red-instagram, .boton_color)::
   .redes .red-instagram.orb-feedback-pressed, .boton_color.orb-feedback-pressed { scale: 1; }
   .pausa-orbitas { transition: none; }
 }
+
+.titulo { text-shadow:1px 1px #d9f8ff,2px 3px #369db5,3px 5px #17485b,5px 8px #040b1b,8px 13px 13px #000d; }
+.titulo.titulo-glitch { color:var(--glitch-color,#ff45bf); font-family:var(--glitch-font,"JK Marker",cursive); text-shadow:-3px 0 #ff30ab,3px 1px #19efff,2px 4px #4637a0,5px 8px #03091a,8px 13px 14px #000d; }
+.redes .red-instagram { --orb-hue:309; background:radial-gradient(ellipse at 28% 20%,#ffffff85,transparent 45%),linear-gradient(35deg,#ffcd48aa,#fa175ca0 48%,#7038d5a0); }
+.enlace > span { animation:word-neon var(--neon-period,17.4s) ease-in-out infinite; }
+@keyframes word-neon { 0%,100% { text-shadow:0 0 3px #fff,0 0 9px hsl(var(--orb-hue) 100% 65%),0 0 19px hsl(var(--orb-hue) 100% 60%); } 45%,70% { text-shadow:1px 2px 2px #091222; } }
+.reloj { pointer-events:auto; --ship-hue:195; border-color:hsl(var(--ship-hue) 85% 78%); background:linear-gradient(150deg,hsl(var(--ship-hue) 45% 74%),hsl(var(--ship-hue) 48% 24%) 14%,#071125 70%,hsl(var(--ship-hue) 55% 52%)); overflow:visible; }
+.ship-lights { position:absolute; right:6px; top:10px; display:flex; flex-direction:column; gap:3px; z-index:3; }
+.ship-lights i,.intro-traffic i { display:block; width:5px; height:5px; border-radius:50%; background:#243146; box-shadow:inset 0 1px 2px #000b; }
+body[data-launch=red] :is(.ship-lights,.intro-traffic) i:nth-child(1) { background:#ff3050; box-shadow:0 0 8px #ff164f; }
+body[data-launch=amber] :is(.ship-lights,.intro-traffic) i:nth-child(2) { background:#ffce3d; box-shadow:0 0 8px #ffad1a; }
+body[data-launch=green] :is(.ship-lights,.intro-traffic) i:nth-child(3) { background:#63ffa4; box-shadow:0 0 8px #2fff95; }
+.ship-thruster { pointer-events:none; position:absolute; left:-10px; top:34%; width:12px; height:32%; border-radius:70% 10% 10% 70%; background:linear-gradient(90deg,transparent,#48d9ff,#ddfbff); opacity:0; transition:opacity 160ms; }
+.ship-moving .ship-thruster { opacity:.9; animation:ship-flame 180ms ease-in-out infinite alternate; }
+@keyframes ship-flame { to { scale:1.35 .8; } }
+.ship-pad { display:none; position:fixed; z-index:5; bottom:75px; right:12px; grid-template-columns:repeat(3,38px); gap:3px; padding:5px; border-radius:16px; background:#07122488; }
+.ship-pad button { color:#cfeeff; min-height:38px; border:1px solid #a6d9ff66; border-radius:8px; background:#234d6cb3; touch-action:none; }
+.ship-pad button:first-child { grid-column:2; }
+.ship-pad button:nth-child(2) { grid-row:2; grid-column:1; }
+.ship-pad button:nth-child(3) { grid-row:2; grid-column:2; }
+.ship-pad button:nth-child(4) { grid-row:2; grid-column:3; }
+@media (pointer:coarse) { .ship-pad { display:grid; } }
+.jk-intro { position:fixed; z-index:9000; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:22px; background:radial-gradient(ellipse at 50% 45%,#142445,#020612 70%); color:#d9f4ff; opacity:1; transition:opacity 520ms ease,visibility 520ms; }
+.jk-intro[hidden] { display:none; }
+.intro-mark { position:relative; font:400 clamp(6rem,28vw,13rem)/1 "JK Marker",cursive; letter-spacing:-.04em; color:#f0fdff; text-shadow:-4px 0 #ff35c0,4px 2px #28eeff,5px 8px #26436a,10px 20px 25px #000b,0 0 35px #68d6ff75; animation:intro-letters 2.6s ease-in-out both; }
+.intro-orbit { position:absolute; width:min(60vw,420px); aspect-ratio:1; border:1px solid #8be9ff29; border-radius:50%; box-shadow:inset 0 0 50px #3392cb15,0 0 65px #db33ed15; transform:rotateX(60deg) rotate(-20deg); }
+.intro-traffic { display:flex; gap:12px; }
+.intro-traffic i { width:12px; height:12px; }
+.intro-status { margin:0; font-size:.78rem; letter-spacing:.04em; }
+.intro-guide { font-size:.65rem; color:#8daacb; }
+.intro-leaving { opacity:0; visibility:hidden; }
+@keyframes intro-letters { 0% { opacity:0; transform:translateY(25px) scale(.7) rotate(-9deg); filter:blur(12px); } 45% { opacity:1; filter:blur(0); transform:translateY(0) scale(1.06) rotate(2deg); } 100% { opacity:1; transform:scale(1) rotate(-2deg); } }
+.cursor-dot { position:fixed; z-index:10000; top:0; left:0; width:12px; height:12px; border-radius:50%; background:#ff2344; border:1px solid #ffb1b8; box-shadow:0 0 7px #ff1d3fe8,0 0 17px #ff173955; pointer-events:none; }
+.cursor-dot[hidden] { display:none; }
+@media (prefers-reduced-motion:reduce) { .intro-mark,.ship-moving .ship-thruster,.enlace > span { animation:none; } .jk-intro { transition-duration:80ms; } }

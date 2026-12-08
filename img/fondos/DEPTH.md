@@ -1,18 +1,16 @@
 # Fondos JK en profundidad
 
-`shared/depth-wallpaper.js` recrea los cinco GIF originales con geometría WebGL
+`shared/depth-wallpaper.js` recrea los tres GIF activos con geometría WebGL
 procedural, sin descargar imágenes ni modelos. Los GIF se conservan y siguen
 siendo el fondo de reserva si WebGL falla o se pierde el contexto.
 
 | Índice | Original | Escena 3D |
 | --- | --- | --- |
-| 0 | gif3.gif | Bonsái violeta, ramas volumétricas y esporas luminosas |
-| 1 | gif4.gif | Galaxia espiral de cuatro brazos y núcleo luminoso |
-| 2 | gif6.gif | Carretera nocturna, farolas, reflejos y marcas en movimiento |
-| 3 | gif7.gif | Superficie de cromo líquido con luces violetas |
-| 4 | gif9.gif | Cristales facetados azules, magenta y dorados |
+| 0 | gif6.gif | Carretera nocturna, reflejos y perspectiva de avance |
+| 1 | gif4.gif | Galaxia espiral con estrellas en varios planos |
+| 2 | gif7.gif | Cromo líquido morado con relieve y normales analíticas |
 
-La portada envía `jk:wallpaper` con `{index: 0..4}` tras seleccionar un GIF y
+La portada envía `jk:wallpaper` con `{index: 0..2}` tras seleccionar un GIF y
 `jk:wallpaper-color` al seleccionar un color sólido. `jk:app-focus` con
 `{open: true}` pausa el fondo mientras una aplicación está abierta. El módulo
 debe cargarse con `defer` antes de `script.js` para escuchar la primera selección.
@@ -28,8 +26,8 @@ válido; nunca se activa solamente por haber creado el canvas.
 El movimiento del puntero crea ondas de agua que desplazan únicamente la imagen
 del fondo: el título, el reloj, las esferas y los botones conservan su geometría.
 Cuatro fuentes como máximo siguen el cursor con suavizado, se propagan y se
-desvanecen en aproximadamente un segundo; el desplazamiento combinado no supera
-7 píxeles CSS. El color sólido y la preferencia de movimiento reducido no generan
+desvanecen en aproximadamente 1,65 segundos; el desplazamiento combinado no supera
+30 píxeles CSS. El color sólido y la preferencia de movimiento reducido no generan
 ondas. Las aplicaciones abiertas y las pestañas ocultas pausan su actualización.
 
 El efecto comparte el contexto WebGL existente. Cada escena se dibuja en un
@@ -48,3 +46,6 @@ la página se liberan el render target, el pase de agua y los elementos SVG.
 `JKDepthWallpaper.water` ofrece un diagnóstico de solo lectura con `enabled`,
 `backend` (`webgl`, `svg` o `none`), `activeRipples`, `maxSources`, `maxAmplitude`,
 `renderCount`, `targetSize`, `pointer` y una copia de las cuatro `sources`.
+
+La carga dibuja el primer fotograma y espera `jk:launch` para animar. El reloj-nave
+y los controles no atraviesan el pase de agua; la distorsión se limita al fondo.

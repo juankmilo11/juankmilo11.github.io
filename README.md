@@ -91,12 +91,15 @@ los accesos ya no contienen iconos PNG separados. Los controles HTML mantienen
 su nombre accesible, foco y funciones, con un acabado CSS de reserva si WebGL falla.
 El acabado elimina aros rígidos y usa la fuente local Permanent Marker para
 letras sólidas de graffiti; su licencia se conserva en `shared/assets/`.
-La inclinación suave del frontal y los reflejos muestran el volumen de cada esfera.
+La inclinación amplia del frontal y los reflejos muestran el volumen de cada esfera.
+Los colores son intensos y las letras tienen neón sincronizado con el giro del
+Yin Yang. Instagram conserva su degradado de marca incluso al rebotar.
 
-La portada inicia con cinco segundos de glitch en el título y las burbujas
-bloqueadas, incluido el Yin Yang. Después recuperan la interacción con ratón,
-teclado y apertura de FCT en otra pestaña. El plazo comienza al ejecutar el
-script diferido; no depende del evento `load` ni se prolonga si falla un GIF.
+La portada presenta JK sobre un fondo opaco al cargar. El semáforo pasa de
+carga a preparación y salida al estar disponibles los controles y recursos
+o sus reservas. Conserva cinco segundos mínimos de arranque y evita bloquearse
+indefinidamente si falla un recurso. Un punto rojo sigue al ratón con un leve
+retraso, sin interceptar pulsaciones ni aparecer al usar gestos táctiles.
 
 El título es JUANKA y el cristal translúcido cubre toda la pantalla. Las siete
 esferas tienen movimiento sin gravedad, arrastre con ratón/tacto, lanzamiento
@@ -107,10 +110,12 @@ y el botón inferior como obstáculos redondeados. Los pequeños huecos de las
 esquinas siguen siendo transitables; no hay franjas invisibles reservadas.
 El contacto cambia suavemente el color de la letra, reloj o botón y lo devuelve
 a su color normal. Las colisiones se recalculan al cambiar el tamaño.
-El reloj tiene carcasa, lente y dígitos con profundidad; abajo queda solo
+El reloj es una nave con carcasa, lente y dígitos con profundidad; abajo queda solo
 «Organizar burbujas», que inicia el mismo regreso suave a las posiciones originales.
 Un toque conserva la acción original y un arrastre no abre ventanas. Las flechas
-impulsan la esfera enfocada. Los lanzamientos se atenúan y tienen un tope de
+con Shift ajustan la esfera enfocada; flechas o WASD pilotan la nave con inercia,
+colisiones y cambio de color al tocar bordes. En móvil hay un mando táctil.
+Los lanzamientos se atenúan y tienen un tope de
 850 píxeles/s, también al recibir impulsos de otras esferas.
 La preferencia de movimiento reducido inicia la física en pausa.
 El arrastre filtra los primeros cinco píxeles y conserva el punto de contacto,
@@ -127,14 +132,16 @@ cuenta como una sola activación para el cambio de velocidad y el glitch.
 Al pulsar una esfera, una deformación de cristal, destellos y ondas de color
 responden al gesto, sin alterar su posición física ni la apertura de aplicaciones.
 
-Los cinco motivos originales se recrean en escenas WebGL locales: bonsái,
-galaxia, carretera, metal líquido y cristales. Alternan sin repetirse por ciclo,
+Los tres fondos activos son carretera, galaxia y líquido morado, recreados con
+perspectiva, reflejos y relieve WebGL. Alternan sin repetirse por ciclo,
 con un segundo para oscurecer, otro para aclarar y cinco de imagen. Los GIF
 originales sirven de reserva si WebGL no está disponible; no se decodifican
 de nuevo mientras el renderizador 3D esté activo. Ver [fondos 3D](img/fondos/DEPTH.md).
-El movimiento del cursor genera ondas suaves de agua en el fondo, sin deformar
+El movimiento del cursor genera ondas intensas de agua en el fondo, sin deformar
 esferas, textos ni controles. Se reutiliza el contexto WebGL del propio fondo
-y una cantidad fija de ondas; color manual y movimiento reducido las desactivan.
+y cuatro ondas de hasta 30 píxeles; color manual y movimiento reducido las
+desactivan. La carretera permite deriva libre, la galaxia añade atracción orbital
+suave y el líquido flotación oscilante. Frenar u organizar mantiene el reposo.
 El color manual de 光 permanece hasta pulsar el Yin Yang, que también cambia
 su velocidad de giro. El glitch del título dura 2,4 segundos tras cada cambio,
 salvo a velocidad máxima (0,5 s), cuando permanece hasta cambiar de velocidad.
@@ -148,6 +155,8 @@ la comprobación detecta referencias a archivos eliminados o sin registrar.
 
 Comprobaciones de la portada: `node --test scripts/tests/home.test.cjs scripts/tests/orb-physics.test.cjs`
 y `node scripts/qa-home.cjs` con el servidor local en el puerto 3000.
+`node scripts/qa-jk-worlds.cjs` comprueba presentación, nave y controles táctiles;
+`node scripts/qa-jk-worlds.cjs --visual` comprueba escenarios y neón reales.
 
 Subir los commits al `origin` configurado:
 [juankmilo11.github.io](https://github.com/juankmilo11/juankmilo11.github.io).

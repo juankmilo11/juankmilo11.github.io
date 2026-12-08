@@ -75,6 +75,14 @@ test('a fast held sphere cannot propel another beyond the friendly speed cap', (
   near(held.x, 300);
 });
 
+test('a moving clock obstacle transfers its velocity to a resting sphere', () => {
+  const orb = physics.createBody({x:275,y:150,r:30});
+  const clock = {x:300,y:100,width:100,height:100,radius:8,vx:-120,vy:0};
+  physics.step([orb],0,{...bounds,obstacles:[clock]});
+  near(orb.vx,-240);
+  assert.ok(orb.x<=270);
+});
+
 test('resize and malformed values stay finite inside the reserved viewport', () => {
   const orb = physics.createBody({ x: Infinity, y: NaN, r: 30, mass: -2, vx: Infinity, vy: 50000 });
   physics.step([orb], 0.02, { width: 240, height: 200, top: 60, bottom: 180 });

@@ -17,6 +17,7 @@
   let motion = 'free', brakeElapsed = 0, lastCoreTap = -Infinity;
   const BRAKE_SECONDS = 2.1;
   const THROW_GAIN = .62;
+  let world = 'road', fieldTime = 0;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
   function setMotion(next) {
@@ -39,10 +40,11 @@
       next.push({ id: `title-${index}`, x: title.offsetLeft + letter.offsetLeft + 1, y: title.offsetTop + letter.offsetTop + size * .12,
         width: Math.max(1, letter.offsetWidth - 2), height: size * .83, radius: 3, node: letter });
     });
-    for (const [id, selector] of [['clock', '#reloj'], ['pause', '.pausa-orbitas']]) {
+    for (const [id, selector] of [['clock', '#reloj'], ['pause', '.pausa-orbitas'], ['ship-pad', '.ship-pad']]) {
       const node = document.querySelector(selector);
       if (!node) continue;
       const rect = node.getBoundingClientRect();
+      if (!rect.width || !rect.height) continue;
       next.push({ id, x: rect.left, y: rect.top, width: rect.width, height: rect.height, radius: parseFloat(getComputedStyle(node).borderRadius) || 0, node });
     }
     obstacles = next;
@@ -66,6 +68,7 @@
       if (initial) {
         const body = physics.createBody({ id: node.className, x: homeX, y: homeY, r, mass: heavy ? 40 : 1, vx: paused ? 0 : (index % 2 ? 1 : -1) * (heavy ? 4 : 15 + index * 3), vy: paused ? 0 : (index % 3 ? -1 : 1) * (heavy ? 3 : 11 + index * 2) });
         body.homeX = homeX; body.homeY = homeY;
+        body.baseHomeX = homeX; body.baseHomeY = homeY;
         body.node = node; body.hue = hues[index]; body.wallHits = 0; body.obstacleHits = 0;
         bodies.push(body);
         node.style.setProperty('--orb-hue', body.hue);
@@ -78,6 +81,7 @@
         body.y = bounds.top + (body.y - previous.top) * (bounds.bottom - bounds.top) / (previous.bottom - previous.top);
         body.r = r;
         body.homeX = homeX; body.homeY = homeY;
+        body.baseHomeX = homeX; body.baseHomeY = homeY;
       }
     });
     // Resolve tight responsive layouts once, rather than letting a final
@@ -105,7 +109,7 @@
     } }));
   }
   function wall(body) {
-    body.hue = (body.hue + 75 + Math.random() * 100) % 360;
+    if (!body.id.includes('red-instagram')) body.hue = (body.hue + 75 + Math.random() * 100) % 360;
     body.wallHits++;
     body.node.style.setProperty('--orb-hue', body.hue.toFixed(1));
   }
@@ -148,6 +152,10 @@
   }
   function returnHome() {
     cancelGrabs();
+    readObstacles();
+    const slots = bodies.map(body => physics.createBody({x:body.baseHomeX,y:body.baseHomeY,r:body.r,mass:body.mass}));
+    physics.step(slots,1/60,physicalOptions());
+    bodies.forEach((body,index)=>{body.homeX=slots[index].x;body.homeY=slots[index].y;});
     bodies.forEach((body, index) => { body.flight = flightFor(body, index); body.vx = body.vy = 0; });
     setMotion('returning');
     window.dispatchEvent(new CustomEvent('jk:orb-command', { detail: { action: 'home' } }));
@@ -197,6 +205,20 @@
     const elapsed = Math.max(0, (now - (last || now)) / 1000);
     const dt = Math.min(elapsed, .04);
     last = now;
+    fieldTime += dt;
+    if (motion === 'free' && !paused) for (const body of bodies) {
+      if (body.held || body.flight) continue;
+      const weight = 1 / Math.sqrt(body.mass);
+      if (world === 'galaxy') {
+        const dx = bounds.width / 2 - body.x, dy = bounds.height / 2 - body.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        body.vx += ((dx / distance) * 11 - (dy / distance) * 18) * weight * dt;
+        body.vy += ((dy / distance) * 11 + (dx / distance) * 18) * weight * dt;
+      } else if (world === 'liquid') {
+        body.vx += Math.sin(fieldTime * .55 + body.homeY * .01) * 17 * weight * dt;
+        body.vy += Math.cos(fieldTime * .42 + body.homeX * .01) * 22 * weight * dt;
+      }
+    }
     for (const [body, grab] of grabs) moveHeld(body, grab, now);
     // Gesture transitions keep their duration even when rendering loses frames;
     // free-body simulation retains its bounded collision workload.
@@ -322,6 +344,7 @@
       node.classList.remove('orb-pointer');
       const vector = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] }[event.key];
       if (!ready || !vector) return;
+      if (window.JKClockShip?.available && !event.shiftKey) return;
       event.preventDefault();
       lastCoreTap = -Infinity;
       wake(body);
@@ -349,6 +372,16 @@
   window.addEventListener('pageshow', () => { suspended = false; sync(); });
   resize(true); sync();
   window.addEventListener('jk:rotation', paint);
+  window.addEventListener('jk:wallpaper', event => { world = ['road', 'galaxy', 'liquid'][event.detail?.index] || 'road'; });
+  window.addEventListener('jk:wallpaper-color', () => { world = 'road'; });
+  window.addEventListener('jk:ship-move', event => {
+    const clock = obstacles.find(obstacle => obstacle.id === 'clock');
+    if (!clock) return;
+    Object.assign(clock, event.detail);
+    physics.step(bodies, 0, { ...physicalOptions(), onObstacle: obstacleContact });
+    if (!paused && motion === 'resting' && bodies.some(body => Math.hypot(body.vx, body.vy) > .1)) { setMotion('free'); sync(); }
+    paint();
+  });
   if (window.ResizeObserver) {
     let pendingLayout = 0;
     const observer = new ResizeObserver(() => {
@@ -359,5 +392,5 @@
   }
   document.fonts?.ready.then(() => resize());
   // Read-only diagnostics also help validate mobile layouts and elastic motion.
-  window.JKZeroGravity = { snapshot: () => ({ paused, motion, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius}) => ({id,x,y,width,height,radius})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY})) }) };
+  window.JKZeroGravity = { snapshot: () => ({ paused, motion, world, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius}) => ({id,x,y,width,height,radius})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY})) }) };
 }());

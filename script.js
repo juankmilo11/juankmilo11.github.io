@@ -8,11 +8,9 @@ const enlaces = [...document.querySelectorAll(".enlace")];
 const navegacion = document.querySelector(".enlaces");
 
 const fondosGif = [
-  "img/fondos/gif3.gif",
-  "img/fondos/gif4.gif",
   "img/fondos/gif6.gif",
-  "img/fondos/gif7.gif",
-  "img/fondos/gif9.gif"
+  "img/fondos/gif4.gif",
+  "img/fondos/gif7.gif"
 ];
 const velocidades = ["7s", "2s", "0.5s", "30s"];
 let velocidadActual = 0;
@@ -337,6 +335,7 @@ function cambiarVelocidad() {
   const velocidad = velocidades[velocidadActual];
   velocidadMaxima = velocidad === '0.5s';
   document.documentElement.style.setProperty("--rotation-speed", velocidad);
+  document.documentElement.style.setProperty('--neon-period', `${Math.max(.7, parseFloat(velocidad) * .58)}s`);
   window.dispatchEvent(new CustomEvent('jk:rotation', { detail: { seconds: parseFloat(velocidad) } }));
   escenario.title = `Yin Yang · un toque frena, dos reúnen las esferas · ${velocidadMaxima ? 'velocidad máxima' : 'cambiar velocidad'} · arrastra para mover`;
   escenario.setAttribute("aria-label", `Yin Yang · un toque frena, doble toque devuelve las esferas a su lugar${velocidadMaxima ? ' · velocidad máxima' : ''}`);
@@ -346,8 +345,8 @@ function cambiarVelocidad() {
 function animarTitulo(duracion = DURACION_GLITCH) {
   clearInterval(temporizadorGlitch);
   clearTimeout(finGlitch);
-  const fuentes = ['"MS Gothic", monospace', '"Yu Mincho", serif', '"Yu Gothic", sans-serif', 'Meiryo, sans-serif', '"MS Mincho", serif', '"Courier New", monospace'];
-  const colores = ["#ffffff", "#78e8ff", "#ff93ed", "#ffe783", "#b6ffb0", "#c9b5ff"];
+  const fuentes = ['"JK Marker", cursive', '"Cinzel", Georgia, serif', 'Impact, "Arial Black", sans-serif', '"Courier New", monospace', '"Crimson Pro", Georgia, serif', 'Verdana, sans-serif'];
+  const colores = ["#ff3cbf", "#28f4ff", "#ffe245", "#87ff56", "#b48bff", "#ff824d"];
   const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let paso = 0;
   const actualizar = () => {
@@ -375,6 +374,8 @@ function activarYinYang() {
     cambiarFondoGif();
   }
 }
+
+window.addEventListener('jk:launch', () => animarTitulo(velocidadMaxima ? Infinity : DURACION_GLITCH));
 
 
 document.addEventListener("keydown", (evento) => {
