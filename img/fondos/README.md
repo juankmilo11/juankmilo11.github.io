@@ -1,18 +1,15 @@
 # Fondos de la portada
 
-Los cinco GIF vigentes se conservan en esta carpeta con sus nombres originales:
+Tres GIF activos, recreados como escenarios WebGL:
 
-- `gif3.gif`
-- `gif4.gif`
-- `gif6.gif`
-- `gif7.gif`
-- `gif9.gif`
+- `gif6.gif`: carretera nocturna y deriva libre.
+- `gif4.gif`: galaxia espiral y atracción orbital suave.
+- `gif7.gif`: líquido morado y flotación oscilante.
 
-`gif1.gif`, `gif2.gif`, `gif5.gif` y `gif8.gif` fueron retirados. La lista de reproducción
-es `fondosGif` en `script.js`; al añadir o quitar un fondo, actualizar esa lista
-y este inventario. Ejecutar `node scripts/check-site.mjs` y
-`node --test scripts/tests/home.test.cjs` desde la raíz para detectar diferencias.
+Cada ciclo visita los tres sin repeticiones adyacentes. Los originales sirven
+como reserva sin WebGL; solo se prepara el siguiente archivo. Bonsái (`gif3.gif`)
+y cristales (`gif9.gif`) se conservan en `archive/` y ya no se cargan.
 
-Cada ciclo muestra los cinco archivos una vez en orden aleatorio, sin repetir
-el último al comenzar el siguiente ciclo. Solo se prepara el próximo archivo;
-no se descargan todos los GIF al iniciar. La rotación se pausa en segundo plano.
+El inventario vive en `fondosGif` de `script.js`. Ejecutar
+`node scripts/check-site.mjs` y `node --test scripts/tests/home.test.cjs` para
+comprobar rutas y rotación. Ver [escenas y ondas](DEPTH.md).

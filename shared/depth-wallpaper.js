@@ -1,20 +1,21 @@
-/* Procedural, local-only counterparts of the five original JK GIF wallpapers. */
+/* Procedural, local-only counterparts of the three selected JK GIF wallpapers. */
 (() => {
   "use strict";
 
   const scriptUrl = document.currentScript?.src || new URL("shared/depth-wallpaper.js", document.baseURI).href;
   const threeUrl = new URL("../pages/paula/js/vendor/three.module.js", scriptUrl).href;
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const sceneNames = ["violet-bonsai", "spiral-galaxy", "night-drive", "liquid-chrome", "neon-crystals"];
+  const sceneNames = ["night-drive", "spiral-galaxy", "liquid-chrome"];
   let THREE, renderer, canvas, scene, camera, animateScene;
   let sceneIndex = null, requestedIndex = null, colorMode = true;
   let frame = 0, previousTime = 0, elapsed = 0, lastRendered = 0;
   let appOpen = false, pageSuspended = false, failed = false, loading = null;
+  let introOpen = Boolean(document.querySelector('.jk-intro'));
   let resourceTextures = [];
   let renderTarget, waterScene, waterCamera, waterMaterial, waterGeometry;
   let fallbackLayer, fallbackSvg, fallbackImage, fallbackDisplacement;
   let sceneDrawCalls = 0, scenePointCount = 0, waterRenderCount = 0;
-  const WATER_SOURCES = 4, WATER_LIFE = 1.05, WATER_PIXELS = 7;
+  const WATER_SOURCES = 4, WATER_LIFE = 1.65, WATER_PIXELS = 30;
   const viewport = { width: Math.max(1, innerWidth), height: Math.max(1, innerHeight) };
   const latestPointer = { x: .5, y: .5, active: false, sequence: 0 };
   const waterPointer = { x: .5, y: .5, tracking: false, sequence: 0 };
@@ -27,7 +28,7 @@
   window.addEventListener('pointermove', event => {
     latestPointer.x = Math.max(0, Math.min(1, event.clientX / viewport.width));
     latestPointer.y = Math.max(0, Math.min(1, event.clientY / viewport.height));
-    latestPointer.active = !colorMode && !appOpen && !document.hidden && !pageSuspended && !motionPreference.matches;
+    latestPointer.active = !introOpen && !colorMode && !appOpen && !document.hidden && !pageSuspended && !motionPreference.matches;
     latestPointer.sequence++;
     if (latestPointer.active && !renderer && fallbackLayer && !frame) frame = requestAnimationFrame(tick);
   }, { passive: true });
@@ -36,12 +37,13 @@
   }, { passive: true });
   window.addEventListener('pointercancel', () => { latestPointer.active = false; latestPointer.sequence++; }, { passive: true });
 
-  function resetWater() {
+  function resetWater(preservePointer = false) {
     for (const ripple of ripples) { ripple.age = WATER_LIFE + 1; ripple.strength = 0; }
     waterPreviousTime = 0;
+    lastRippleTime = -1;
     waterPointer.tracking = false;
     waterPointer.sequence = latestPointer.sequence;
-    latestPointer.active = false;
+    if (!preservePointer) latestPointer.active = false;
     if (fallbackLayer) fallbackLayer.style.filter = 'none';
   }
 
@@ -99,19 +101,22 @@
         void main() {
           vec2 pixel = screenUv * resolution;
           vec2 offset = vec2(0.0);
+          float shimmer = 0.0;
           for (int i = 0; i < ${WATER_SOURCES}; i++) {
             vec4 source = sources[i];
             float life = clamp(1.0 - source.z / ${WATER_LIFE.toFixed(2)}, 0.0, 1.0);
             vec2 delta = pixel - vec2(source.x, 1.0 - source.y) * resolution;
             float distance = length(delta);
             float band = distance - (18.0 + source.z * 155.0);
-            float envelope = exp(-band * band / 440.0) * life * life * source.w;
-            float wave = sin(band * 0.16) * envelope;
-            offset += delta / max(distance, 1.0) * wave * 6.0;
+            float envelope = exp(-band * band / 1250.0) * life * life * source.w;
+            float wave = sin(band * 0.12) * envelope;
+            shimmer += abs(wave) * .16;
+            offset += delta / max(distance, 1.0) * wave * 24.0;
           }
           offset *= min(1.0, ${WATER_PIXELS.toFixed(1)} / max(length(offset), 0.001));
           vec2 sampleUv = clamp(screenUv + offset / resolution, vec2(0.001), vec2(0.999));
-          gl_FragColor = vec4(texture2D(sceneTexture, sampleUv).rgb, 1.0);
+          vec3 refracted = texture2D(sceneTexture, sampleUv).rgb;
+          gl_FragColor = vec4(refracted + vec3(.32,.65,.95) * min(shimmer,.24), 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -306,86 +311,6 @@
     return {scene: nextScene, camera: nextCamera};
   }
 
-  function makeBonsai() {
-    const result = baseScene("#060626", 44);
-    const {scene: world, camera: view} = result;
-    world.fog = new THREE.FogExp2("#08042b", 0.038);
-    world.add(new THREE.AmbientLight("#7b38f0", 2.1));
-    const key = new THREE.DirectionalLight("#91a2ff", 4);
-    key.position.set(-5, 9, 5);
-    world.add(key);
-    const rim = new THREE.PointLight("#e336ff", 95, 24, 2);
-    rim.position.set(3, 4, -3);
-    world.add(rim);
-    const tree = new THREE.Group();
-    const bark = standard("#35205f", {metalness: 0.58, roughness: 0.42});
-    const leafMaterials = ["#5938c7", "#9345ec", "#b05af9", "#7564ef"].map(color =>
-      standard(color, {emissive: color, emissiveIntensity: 0.38, metalness: 0.16, roughness: 0.8}));
-    const leaves = new THREE.IcosahedronGeometry(1, 1);
-    const random = randomGenerator(305);
-    const tips = [];
-    function branch(start, direction, length, radius, depth) {
-      const end = start.clone().add(direction.clone().multiplyScalar(length));
-      const piece = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.55, radius, length, 7), bark);
-      piece.position.copy(start).add(end).multiplyScalar(0.5);
-      piece.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
-      tree.add(piece);
-      if (depth === 0) { tips.push(end); return; }
-      const branches = depth === 3 ? 3 : 2;
-      for (let i = 0; i < branches; i++) {
-        const angle = i / branches * Math.PI * 2 + random() * 1.1;
-        const nextDirection = new THREE.Vector3(
-          direction.x * 0.25 + Math.cos(angle) * 0.8,
-          0.25 + random() * 0.5,
-          direction.z * 0.25 + Math.sin(angle) * 0.8,
-        ).normalize();
-        branch(end, nextDirection, length * (0.62 + random() * 0.15), radius * 0.55, depth - 1);
-      }
-    }
-    branch(new THREE.Vector3(0, -3.5, 0), new THREE.Vector3(-0.18, 1, 0.08).normalize(), 3.5, 0.38, 3);
-    const needles = [];
-    tips.forEach((tip, index) => {
-      for (let j = 0; j < 3; j++) {
-        const foliage = new THREE.Mesh(leaves, leafMaterials[(index + j) % leafMaterials.length]);
-        foliage.position.copy(tip).add(new THREE.Vector3((random() - 0.5) * 1.1, random() * 0.4, (random() - 0.5) * 1.1));
-        foliage.scale.set(0.65 + random() * 0.55, 0.22 + random() * 0.15, 0.55 + random() * 0.55);
-        foliage.rotation.set(random(), random() * Math.PI, random() * 0.3);
-        tree.add(foliage);
-        for (let needle = 0; needle < 24; needle++) {
-          const angle = random() * Math.PI * 2;
-          const radius = random() * 0.65;
-          const x = foliage.position.x + Math.cos(angle) * radius;
-          const z = foliage.position.z + Math.sin(angle) * radius;
-          const y = foliage.position.y + 0.08;
-          needles.push(x, y, z, x + Math.cos(angle) * 0.25, y + 0.22 + random() * 0.25, z + Math.sin(angle) * 0.25);
-        }
-      }
-    });
-    const needleGeometry = new THREE.BufferGeometry();
-    needleGeometry.setAttribute("position", new THREE.Float32BufferAttribute(needles, 3));
-    tree.add(new THREE.LineSegments(needleGeometry, new THREE.LineBasicMaterial({color: "#bd7bff", transparent: true, opacity: 0.53})));
-    world.add(tree);
-    const positions = [], colors = [];
-    for (let i = 0; i < 160; i++) {
-      positions.push((random() - 0.5) * 20, (random() - 0.5) * 13, (random() - 0.5) * 15);
-      colors.push(0.4 + random() * 0.4, 0.12 + random() * 0.3, 1);
-    }
-    const spores = pointCloud(positions, colors, 0.11, 0.65);
-    world.add(spores);
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(25, 32), standard("#080923", {metalness: 0.85, roughness: 0.2}));
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -3.55;
-    world.add(ground);
-    result.animate = time => {
-      view.position.set(Math.sin(time * 0.075) * 3.2, 1.4 + Math.sin(time * 0.11) * 0.35, 15.3);
-      view.lookAt(0, 0.5, 0);
-      tree.rotation.y = Math.sin(time * 0.09) * 0.11;
-      spores.rotation.y = time * 0.018;
-      spores.position.y = Math.sin(time * 0.3) * 0.22;
-    };
-    return result;
-  }
-
   function makeGalaxy() {
     const result = baseScene("#01030c", 49);
     const {scene: world, camera: view} = result;
@@ -433,11 +358,11 @@
     }
     world.add(rings);
     const stars = [], starColors = [];
-    for (let i = 0; i < 35; i++) {
+    for (let i = 0; i < 75; i++) {
       stars.push((random() - 0.5) * 45, (random() - 0.5) * 24, (random() - 0.5) * 35);
       starColors.push(0.2, 0.45, 0.8);
     }
-    world.add(pointCloud(stars, starColors, 0.1, 0.7));
+    world.add(pointCloud(stars, starColors, 0.18, 0.8));
     result.animate = time => {
       galaxy.rotation.y = time * 0.045;
       rings.rotation.y = time * 0.025;
@@ -451,6 +376,7 @@
   function makeRoad() {
     const result = baseScene("#03050b", 60);
     const {scene: world, camera: view} = result;
+    world.environment = studioEnvironment();
     world.fog = new THREE.FogExp2("#05060d", 0.033);
     world.add(new THREE.AmbientLight("#65718a", 0.8));
     const moon = new THREE.DirectionalLight("#8fa7ca", 0.5);
@@ -511,7 +437,7 @@
     result.animate = time => {
       lanes.position.z = (time * 7) % 7;
       posts.position.z = (time * 7) % 18;
-      view.position.set(Math.sin(time * 0.18) * 0.14, 1.75 + Math.sin(time * 1.3) * 0.02, 8);
+      view.position.set(Math.sin(time * 0.18) * 0.42, 1.45 + Math.sin(time * 1.3) * 0.02, 8);
       view.lookAt(Math.sin(time * 0.1) * 0.5, 2.0, -45);
     };
     return result;
@@ -541,9 +467,9 @@
         const x = seedPositions[i * 3], z = seedPositions[i * 3 + 2];
         const a = x * 1.15 + time * .32, b = z * .83 - time * .23, c = x * .46 + z * .7 + time * .18;
         const sinA = Math.sin(a), cosA = Math.cos(a), sinB = Math.sin(b), cosB = Math.cos(b), cosC = Math.cos(c);
-        positions.setY(i, sinA * cosB * .64 + Math.sin(c) * .75);
-        const dx = cosA * 1.15 * cosB * .64 + cosC * .46 * .75;
-        const dz = -sinA * sinB * .83 * .64 + cosC * .7 * .75;
+        positions.setY(i, sinA * cosB * .9 + Math.sin(c) * .85);
+        const dx = cosA * 1.15 * cosB * .9 + cosC * .46 * .85;
+        const dz = -sinA * sinB * .83 * .9 + cosC * .7 * .85;
         const inverse = 1 / Math.hypot(dx, 1, dz);
         normals.setXYZ(i, -dx * inverse, inverse, -dz * inverse);
       }
@@ -555,49 +481,7 @@
     return result;
   }
 
-  function makeCrystals() {
-    const result = baseScene("#030527", 48);
-    const {scene: world, camera: view} = result;
-    world.environment = studioEnvironment();
-    world.fog = new THREE.FogExp2("#07072d", 0.025);
-    world.add(new THREE.AmbientLight("#41469b", 2));
-    [["#0bfff5", -7, 5, 6], ["#ff27ee", 7, 3, -1], ["#ffda4b", 0, -4, 6]].forEach(([color, x, y, z]) => {
-      const light = new THREE.PointLight(color, 180, 40, 2);
-      light.position.set(x, y, z);
-      world.add(light);
-    });
-    const field = new THREE.Group();
-    const random = randomGenerator(909);
-    const geometry = new THREE.OctahedronGeometry(1, 0);
-    const edgeGeometry = new THREE.EdgesGeometry(geometry);
-    const palette = ["#1584af", "#393bce", "#9f229f", "#b8a649", "#21647c"];
-    const materials = palette.map(color => standard(color, {metalness: 0.87, roughness: 0.16, emissive: color, emissiveIntensity: 0.12, envMapIntensity: 1.2}));
-    const edges = palette.map(color => new THREE.LineBasicMaterial({color, transparent: true, opacity: 0.62}));
-    for (let i = 0; i < 35; i++) {
-      const shard = new THREE.Mesh(geometry, materials[i % materials.length]);
-      shard.position.set((random() - 0.5) * 24, (random() - 0.5) * 13, (random() - 0.5) * 18);
-      shard.scale.set(0.35 + random() * 0.9, 1.8 + random() * 3.5, 0.3 + random() * 0.65);
-      shard.rotation.set(random() * 1.3, random() * Math.PI, (random() - 0.5) * 2);
-      shard.add(new THREE.LineSegments(edgeGeometry, edges[i % edges.length]));
-      field.add(shard);
-    }
-    world.add(field);
-    const positions = [], colors = [];
-    for (let i = 0; i < 90; i++) {
-      positions.push((random() - 0.5) * 35, (random() - 0.5) * 25, (random() - 0.5) * 35);
-      colors.push(0.15, 0.25 + random() * 0.3, 1);
-    }
-    world.add(pointCloud(positions, colors, 0.08, 0.7));
-    result.animate = time => {
-      field.rotation.y = Math.sin(time * 0.08) * 0.22;
-      field.rotation.z = Math.sin(time * 0.07) * 0.05;
-      view.position.set(Math.sin(time * 0.065) * 2.5, Math.cos(time * 0.09) * 0.65, 19);
-      view.lookAt(0, 0, 0);
-    };
-    return result;
-  }
-
-  const constructors = [makeBonsai, makeGalaxy, makeRoad, makeLiquid, makeCrystals];
+  const constructors = [makeRoad, makeGalaxy, makeLiquid];
 
   function render(time = performance.now()) {
     if (colorMode || pageSuspended || document.hidden || appOpen) return;
@@ -625,7 +509,7 @@
 
   function tick(time) {
     frame = 0;
-    if ((!renderer && !fallbackLayer) || colorMode || document.hidden || appOpen || pageSuspended || motionPreference.matches) return;
+    if ((!renderer && !fallbackLayer) || introOpen || colorMode || document.hidden || appOpen || pageSuspended || motionPreference.matches) return;
     if (!previousTime) previousTime = time;
     if (time - lastRendered >= 1000 / 30) {
       elapsed += Math.min((time - previousTime) / 1000, 0.1);
@@ -676,7 +560,7 @@
     if (!renderer || index === sceneIndex) { resume(); return; }
     stop();
     releaseScene();
-    resetWater();
+    resetWater(true);
     elapsed = 0;
     lastRendered = 0;
     const next = constructors[index]();
@@ -747,6 +631,7 @@
     else resume();
   });
   document.addEventListener("visibilitychange", () => document.hidden ? stop() : resume());
+  window.addEventListener('jk:launch',()=>{introOpen=false;resume();});
   window.addEventListener("resize", resize, {passive: true});
   motionPreference.addEventListener("change", resume);
   window.addEventListener("pagehide", () => {

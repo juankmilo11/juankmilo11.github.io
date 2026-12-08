@@ -20,7 +20,7 @@ function assertFrozenBodies(actual, expected, message) {
     }
   });
 }
-const blockRenderers = context => context.route(/\/shared\/(?:depth-wallpaper|orb-surfaces)\.js(?:\?|$)/, route => route.abort());
+const blockRenderers = async context => { await context.route(/\/shared\/(?:depth-wallpaper|orb-surfaces)\.js(?:\?|$)/, route => route.abort()); await context.route(/\/img\/fondos\/gif\d+\.gif/, route => route.abort()); };
 
 // Signed distance to the obstacle's rounded rectangle. This checks the actual
 // circular contact surface, including corners, rather than an enclosing box.
@@ -91,7 +91,7 @@ async function assertBounds(page) {
 }
 
 async function ready(page) {
-  await page.waitForFunction(() => window.JKZeroGravity?.snapshot().bodies.length === 7 && !document.querySelector('.escenario').disabled, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.JKZeroGravity?.snapshot().bodies.length === 7 && !document.querySelector('.escenario').disabled && (!window.JKExperience || window.JKExperience.snapshot().entered), null, { timeout: 15000 });
 }
 
 async function clickCore(page) {
@@ -156,8 +156,8 @@ async function obstacleBounceAndFlash(page, obstacle, direction) {
     window.addEventListener('jk:orb-impact', window.__qaImpactListener);
   });
   await page.locator('.boton_color').focus();
-  await page.keyboard.press(below ? 'ArrowUp' : 'ArrowDown');
-  await page.keyboard.press(below ? 'ArrowUp' : 'ArrowDown');
+  await page.keyboard.press(below ? 'Shift+ArrowUp' : 'Shift+ArrowDown');
+  await page.keyboard.press(below ? 'Shift+ArrowUp' : 'Shift+ArrowDown');
   const before = byClass(await snapshot(page), 'boton_color');
   assert.ok(below ? before.vy < -50 : before.vy > 50, 'native impulses should launch the sphere toward the obstacle');
   await page.waitForFunction(id => window.__qaImpacts.some(impact => impact.obstacleId === id && impact.id === 'boton_color'), obstacle.id, { timeout: 4000 });
@@ -182,7 +182,7 @@ async function motionChecks(page) {
   await ready(page);
   assert.equal((await snapshot(page)).motion, 'free');
   await page.locator('.escenario').focus();
-  for (let index = 0; index < 5; index++) await page.keyboard.press('ArrowRight');
+  for (let index = 0; index < 5; index++) await page.keyboard.press('Shift+ArrowRight');
   await drag(page, '.enlace-paca', -200, -25);
   const beforeBrake = await snapshot(page);
   const initialEnergy = energy(beforeBrake);
@@ -234,7 +234,7 @@ async function motionChecks(page) {
   console.log('PASS one organizer action and repeated keyboard activation return all spheres without toggling modes');
 
   await page.locator('.enlace-paca').focus();
-  for (let index = 0; index < 4; index++) await page.keyboard.press('ArrowLeft');
+  for (let index = 0; index < 4; index++) await page.keyboard.press('Shift+ArrowLeft');
   await doubleCore(page);
   await page.waitForTimeout(100);
   assert.equal((await snapshot(page)).motion, 'returning');
@@ -255,7 +255,7 @@ async function motionChecks(page) {
   console.log('PASS visibility lifecycle freezes and resumes the return animation');
 
   await page.locator('.enlace-paca').focus();
-  for (let index = 0; index < 4; index++) await page.keyboard.press('ArrowLeft');
+  for (let index = 0; index < 4; index++) await page.keyboard.press('Shift+ArrowLeft');
   await doubleCore(page);
   await page.waitForTimeout(100);
   await page.locator('.enlace-paca').focus();
@@ -270,7 +270,7 @@ async function motionChecks(page) {
 
   for (const selector of ['.enlace-paca', '.boton_color']) {
     await page.locator(selector).focus();
-    for (let index = 0; index < 4; index++) await page.keyboard.press('ArrowLeft');
+    for (let index = 0; index < 4; index++) await page.keyboard.press('Shift+ArrowLeft');
   }
   await doubleCore(page);
   await page.waitForTimeout(100);
@@ -389,7 +389,7 @@ async function surfaceChecks(browser) {
   const surface = await page.evaluate(() => window.JKOrbSurfaces.snapshot());
   assert.equal(surface.models, 7);
   assert.equal(surface.surfaceStyle, 'soft-glass');
-  assert.equal(surface.lettering, 'Permanent Marker extruded');
+  assert.equal(surface.lettering, 'Permanent Marker extruded neon');
   assert.equal(surface.rims, 0, 'glass spheres should not retain the old torus cages');
   assert.ok(surface.drawCalls > 0 && surface.triangles > 0, 'the integrated surfaces should render real geometry');
   assert.ok(surface.pixelRatio <= 1.25, 'mobile surface rendering should cap pixel density');
@@ -410,7 +410,7 @@ async function surfaceChecks(browser) {
   await page.mouse.move(point.x + 14, point.y + 2);
   await page.mouse.up();
   await page.locator('.enlace-paca').focus();
-  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Shift+ArrowLeft');
   assert.equal(await page.locator('.enlace-paca').evaluate(node => node.matches(':focus-visible')), true, 'keyboard focus must remain discoverable');
   console.log('PASS one glass WebGL surface renders graffiti controls without cages or pointer outlines');
 
@@ -429,7 +429,7 @@ async function surfaceChecks(browser) {
   const water = await page.evaluate(() => window.JKDepthWallpaper.water);
   assert.equal(water.backend, 'webgl');
   assert.ok(water.activeRipples <= water.maxSources && water.maxSources <= 4);
-  assert.ok(water.maxAmplitude <= 7);
+  assert.ok(water.maxAmplitude >= 25 && water.maxAmplitude <= 32);
   assert.ok(water.targetSize.width * water.targetSize.height <= 640000, 'water should keep its render target bounded');
   for (const selector of ['.pagina', '.titulo', '#reloj', '.footer']) assert.equal(await page.locator(selector).evaluate(node => getComputedStyle(node).filter), 'none', 'water distortion must stay behind the UI');
   await page.mouse.move(320, 38);
@@ -532,7 +532,7 @@ async function surfaceChecks(browser) {
     assert.equal((await snapshot(page)).paused, false);
     assertHome(await waitRest(page));
     await page.locator('.boton_color').focus();
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Shift+ArrowLeft');
     await page.waitForTimeout(80);
     const keyed = byClass(await snapshot(page), 'boton_color');
     assert.ok(keyed.vx < 0, 'keyboard arrows should wake motion after organizing');
@@ -619,13 +619,13 @@ async function surfaceChecks(browser) {
     await ready(reduced);
     assert.equal((await snapshot(reduced)).paused, true);
     await reduced.locator('.enlace-paca').focus();
-    for (let index = 0; index < 4; index++) await reduced.keyboard.press('ArrowLeft');
+    for (let index = 0; index < 4; index++) await reduced.keyboard.press('Shift+ArrowLeft');
     await reduced.getByRole('button', { name: /^Organizar burbujas/ }).click();
     const organizedReduced = await waitRest(reduced);
     assert.equal(organizedReduced.paused, true, 'organization should honor the reduced-motion preference');
     assertHome(organizedReduced);
     await reduced.locator('.enlace-paca').focus();
-    await reduced.keyboard.press('ArrowLeft');
+    await reduced.keyboard.press('Shift+ArrowLeft');
     await doubleCore(reduced, true);
     const reducedStart = Date.now();
     const reducedRest = await waitRest(reduced);

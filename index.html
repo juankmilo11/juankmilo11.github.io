@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#38404b">
-  <title>JUANKA · JK</title><link rel="icon" type="image/png" href="img/yin_yang_complete.png"><link rel="stylesheet" href="styles.css?v=2026-12-08-liquid"><link rel="stylesheet" href="shared/zero-gravity.css?v=2026-12-08-liquid"><link rel="stylesheet" href="shared/orb-surfaces.css?v=2026-12-08-liquid"><link rel="stylesheet" href="shared/desktop-depth.css?v=2026-12-08-liquid">
-  <script src="shared/orb-physics.js?v=2026-12-08-liquid" defer></script><script src="shared/depth-wallpaper.js?v=2026-12-08-liquid" defer></script><script src="shared/zero-gravity.js?v=2026-12-08-liquid" defer></script><script src="shared/orb-surfaces.js?v=2026-12-08-liquid" defer></script><script src="shared/orb-feedback.js?v=2026-12-08-liquid" defer></script><script src="script.js?v=2026-12-08-liquid" defer></script>
+  <title>JUANKA · JK</title><link rel="icon" type="image/png" href="img/yin_yang_complete.png"><link rel="stylesheet" href="styles.css?v=2026-12-08-neon"><link rel="stylesheet" href="shared/zero-gravity.css?v=2026-12-08-neon"><link rel="stylesheet" href="shared/orb-surfaces.css?v=2026-12-08-neon"><link rel="stylesheet" href="shared/desktop-depth.css?v=2026-12-08-neon">
+  <script src="shared/orb-physics.js?v=2026-12-08-neon" defer></script><script src="shared/depth-wallpaper.js?v=2026-12-08-neon" defer></script><script src="shared/zero-gravity.js?v=2026-12-08-neon" defer></script><script src="shared/clock-ship.js?v=2026-12-08-neon" defer></script><script src="shared/orb-surfaces.js?v=2026-12-08-neon" defer></script><script src="shared/orb-feedback.js?v=2026-12-08-neon" defer></script><script src="shared/jk-experience.js?v=2026-12-08-neon" defer></script><script src="script.js?v=2026-12-08-neon" defer></script>
 </head>
 <body class="fondo-oscurecido">
   <div class="fondo-pantalla" aria-hidden="true"></div>
   <header class="menu_superior" aria-label="Barra de herramientas">
-    <div id="reloj" class="reloj" role="timer" aria-label="Hora local"><span class="clock-digits">00:00</span></div>
+    <div id="reloj" class="reloj" role="timer" tabindex="0" aria-label="Reloj nave · flechas o WASD" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight W A S D"><span class="clock-digits">00:00</span><span class="ship-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="ship-thruster" aria-hidden="true"></span></div>
   </header>
   <main class="pagina">
     <h1 class="titulo titulo-glitch" aria-label="JUANKA"><span class="title-letter">J</span><span class="title-letter">U</span><span class="title-letter">A</span><span class="title-letter">N</span><span class="title-letter">K</span><span class="title-letter">A</span></h1>
@@ -25,6 +25,9 @@
     <a class="red-instagram" href="https://www.instagram.com/motleyxz/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.7" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
     </nav>
   <footer class="footer"><button class="pausa-orbitas" type="button" aria-label="Organizar burbujas en su posición original" disabled>Organizar burbujas</button></footer>
+  <nav class="ship-pad" aria-label="Pilotar reloj nave"><button data-ship-key="ArrowUp" aria-label="Nave arriba">↑</button><button data-ship-key="ArrowLeft" aria-label="Nave izquierda">←</button><button data-ship-key="ArrowDown" aria-label="Nave abajo">↓</button><button data-ship-key="ArrowRight" aria-label="Nave derecha">→</button></nav>
+  <div class="jk-intro" role="status" aria-live="polite"><div class="intro-orbit" aria-hidden="true"></div><div class="intro-mark">JK</div><div class="intro-traffic" aria-hidden="true"><i></i><i></i><i></i></div><p class="intro-status">Cargando el universo JK…</p><span class="intro-guide">Flechas o WASD · pilota el reloj</span></div>
+  <span class="cursor-dot" hidden aria-hidden="true"></span>
   <template id="plantilla-ventana"><section class="ventana" role="dialog" aria-modal="false"><header class="barra-ventana"><h2>Sección</h2><div class="controles-ventana"><a class="abrir-pestana" target="_blank" rel="noopener noreferrer" aria-label="Abrir en una pestaña nueva" title="Abrir en una pestaña nueva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3h7v7M21 3l-11 11M10 5H4v15h15v-6"/></svg></a><button class="cerrar-ventana" type="button" aria-label="Cerrar ventana">×</button></div></header><iframe title="Contenido de la sección" src="about:blank"></iframe></section></template>
 </body>
 </html>

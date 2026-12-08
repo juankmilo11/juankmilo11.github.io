@@ -110,7 +110,7 @@
       if (!width || !height) return;
       var radius = Math.min(width / 2, height / 2, Math.max(0, finite(source.radius, 0)));
       var x = finite(source.x, 0), y = finite(source.y, 0);
-      obstacles.push({ source: source, x: x, y: y, width: width, height: height, radius: radius,
+      obstacles.push({ source: source, x: x, y: y, width: width, height: height, radius: radius, vx: finite(source.vx, 0), vy: finite(source.vy, 0),
         left: x + radius, right: x + width - radius, top: y + radius, bottom: y + height - radius });
     });
     return { bounds: bounds, obstacles: obstacles,
@@ -228,10 +228,11 @@
       var distance = Math.hypot(dx, dy);
       var normal = distance > EPSILON ? { x: dx / distance, y: dy / distance } : { x: contact.x, y: contact.y };
       body.x = next.x; body.y = next.y;
-      var approach = body.vx * normal.x + body.vy * normal.y;
+      var approach = (body.vx - obstacle.vx) * normal.x + (body.vy - obstacle.vy) * normal.y;
       if (reflect && !body.held && approach < -EPSILON) {
         body.vx -= 2 * approach * normal.x;
         body.vy -= 2 * approach * normal.y;
+        limitSpeed(body);
         if (config.onObstacle) config.onObstacle(body, obstacle.source, normal);
       }
     }
