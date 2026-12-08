@@ -32,6 +32,7 @@ let temporizadorFondo;
 let versionFondo = 0;
 let temporizadorGlitch;
 let finGlitch;
+let velocidadMaxima = false;
 let temporizadorReloj;
 const formatoHora = new Intl.DateTimeFormat("es-CO", {
   hour: "2-digit",
@@ -66,7 +67,7 @@ function cambiarColorFondo() {
   } while (color === ultimoColorFondo);
   ultimoColorFondo = color;
   document.documentElement.style.setProperty("--page-bg", color);
-
+  window.dispatchEvent(new CustomEvent('jk:wallpaper-color'));
 }
 
 function luminanciaColor(hex) {
@@ -118,6 +119,9 @@ function elegirSiguienteGif() {
 
 function prepararSiguienteGif() {
   const indice = elegirSiguienteGif();
+  // Once the procedural renderer is live, avoid decoding GIFs behind its canvas.
+  // Their URLs remain available to CSS immediately if WebGL falls back.
+  if (window.JKDepthWallpaper?.status === 'ready') return Promise.resolve({ indice });
   return new Promise((resolve) => {
     const imagen = new Image();
     let terminado = false;
@@ -164,6 +168,7 @@ async function cambiarFondoGif() {
     indiceGif = siguiente.indice;
     document.body.style.setProperty("--gif-fondo", `url("${fondosGif[indiceGif]}")`);
     document.body.classList.add("fondo-gif");
+    window.dispatchEvent(new CustomEvent('jk:wallpaper', { detail: { index: indiceGif } }));
   }
   // On failure, keep the current background and try the next file next cycle.
   document.body.classList.remove("fondo-oscurecido");
@@ -175,7 +180,11 @@ function enfocarVentana(ventana) {
   ventana.style.zIndex = String(++zIndexVentana);
   actualizarActividadFct();
 }
-function actualizarActividadFct(){const superior=[...ventanasAbiertas].sort((a,b)=>Number(b.style.zIndex)-Number(a.style.zIndex))[0];for(const ventana of ventanasAbiertas)if(ventana.classList.contains('ventana-fct'))ventana.querySelector('iframe').contentWindow?.postMessage?.({type:'fct:visibility',active:ventana===superior&&!document.hidden},location.origin);}
+function actualizarActividadFct(){
+  const superior=[...ventanasAbiertas].sort((a,b)=>Number(b.style.zIndex)-Number(a.style.zIndex))[0];
+  for(const ventana of ventanasAbiertas) if(ventana.classList.contains('ventana-fct')) ventana.querySelector('iframe').contentWindow?.postMessage?.({type:'fct:visibility',active:ventana===superior&&!document.hidden},location.origin);
+  window.dispatchEvent(new CustomEvent('jk:app-focus', { detail: { open: ventanasAbiertas.size > 0 } }));
+}
 document.addEventListener('visibilitychange',actualizarActividadFct);
 
 function cerrarVentana(ventana) {
@@ -326,9 +335,10 @@ enlaces.forEach((enlace) => {
 
 function cambiarVelocidad() {
   const velocidad = velocidades[velocidadActual];
+  velocidadMaxima = velocidad === '0.5s';
   document.documentElement.style.setProperty("--rotation-speed", velocidad);
-  escenario.title = "btn_2";
-  escenario.setAttribute("aria-label", "btn_2");
+  escenario.title = `Yin Yang · ${velocidadMaxima ? 'velocidad máxima' : 'cambiar velocidad'} · arrastra para mover`;
+  escenario.setAttribute("aria-label", `Yin Yang · cambiar velocidad${velocidadMaxima ? ' · velocidad máxima' : ''}`);
   velocidadActual = (velocidadActual + 1) % velocidades.length;
 }
 
@@ -347,7 +357,7 @@ function animarTitulo(duracion = DURACION_GLITCH) {
   titulo.classList.add("titulo-glitch");
   actualizar();
   temporizadorGlitch = setInterval(actualizar, movimientoReducido ? 600 : 180);
-  finGlitch = setTimeout(() => {
+  if (Number.isFinite(duracion)) finGlitch = setTimeout(() => {
     clearInterval(temporizadorGlitch);
     titulo.classList.remove("titulo-glitch");
     titulo.style.removeProperty("--glitch-font");
@@ -358,7 +368,7 @@ function animarTitulo(duracion = DURACION_GLITCH) {
 function activarYinYang() {
   if (inicioEnCurso) return;
   cambiarVelocidad();
-  animarTitulo();
+  animarTitulo(velocidadMaxima ? Infinity : DURACION_GLITCH);
   if (botonColor.getAttribute('aria-pressed') === 'true') {
     botonColor.setAttribute('aria-pressed', 'false');
     cambiarFondoGif();
@@ -401,11 +411,13 @@ setTimeout(() => {
     enlace.removeAttribute("aria-disabled");
     enlace.removeAttribute("tabindex");
   });
+  window.dispatchEvent(new CustomEvent('jk:ready'));
 }, DURACION_INICIO);
 
 document.addEventListener("visibilitychange", () => {
   actualizarHora();
   if (document.hidden) {
+    clearInterval(temporizadorGlitch);
     // Invalidate any fade in progress, retaining the single prepared image.
     versionFondo++;
     clearTimeout(temporizadorFondo);
@@ -414,6 +426,7 @@ document.addEventListener("visibilitychange", () => {
     if (indiceGif < 0) cambiarFondoGif();
     else programarFondo(TIEMPOS_FONDO.mostrar);
   }
+  if (!document.hidden && velocidadMaxima) animarTitulo(Infinity);
 });
 
 cambiarFondoGif();

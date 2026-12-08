@@ -86,24 +86,40 @@ La compilación reemplaza `FCT/`; incluir su salida junto con los cambios de
 fuentes en el commit. Los recursos repetidos entre `projects/FCT/` y `FCT/`
 son fuente y salida de publicación y se conservan para servir el juego.
 La portada usa cuatro variantes transparentes del mismo símbolo circular en
-`img/bubble-*.png`: azul claro, rosa, verde y naranja; JK continúa la fila.
+`img/bubble-*.png`: azul claro, rosa, verde y naranja. Ahora están dentro de
+esferas con iluminación y reflejos, junto a Instagram y el control de luz 光.
 
 La portada inicia con cinco segundos de glitch en el título y las burbujas
 bloqueadas, incluido el Yin Yang. Después recuperan la interacción con ratón,
 teclado y apertura de FCT en otra pestaña. El plazo comienza al ejecutar el
 script diferido; no depende del evento `load` ni se prolonga si falla un GIF.
 
-La portada inicia sin ventanas y alterna los cinco GIF en orden aleatorio sin
-repeticiones por ciclo: un segundo de oscurecimiento (o hasta terminar la carga),
-un segundo para aclarar y cinco segundos de imagen. El control btn_1 combina la bandera de Colombia y el símbolo de luz; el color
-manual permanece activo hasta pulsar el Yin Yang. Este retoma los GIF, cambia
-la velocidad y activa el glitch durante 2,4 segundos. Solo las burbujas abren
-ventanas, que conservan su tamaño original adaptable a la pantalla.
-Los fondos se preparan de uno en uno; la rotación se pausa al ocultar la pestaña.
+El título es JUANKA y el cristal translúcido cubre toda la pantalla. Las siete
+esferas tienen movimiento sin gravedad, arrastre con ratón/tacto, lanzamiento
+y colisiones elásticas sin pérdida gradual de velocidad. Cada rebote en el borde
+cambia su color; el Yin Yang tiene 40 veces más masa y responde con resistencia.
+Un toque conserva la acción original y un arrastre no abre ventanas. Las flechas
+impulsan la esfera enfocada; el control inferior permite pausar el movimiento.
+La preferencia de movimiento reducido inicia la física en pausa.
+
+Los cinco motivos originales se recrean en escenas WebGL locales: bonsái,
+galaxia, carretera, metal líquido y cristales. Alternan sin repetirse por ciclo,
+con un segundo para oscurecer, otro para aclarar y cinco de imagen. Los GIF
+originales sirven de reserva si WebGL no está disponible; no se decodifican
+de nuevo mientras el renderizador 3D esté activo. Ver [fondos 3D](img/fondos/DEPTH.md).
+El color manual de 光 permanece hasta pulsar el Yin Yang, que también cambia
+su velocidad de giro. El glitch del título dura 2,4 segundos tras cada cambio,
+salvo a velocidad máxima (0,5 s), cuando permanece hasta cambiar de velocidad.
+Las esferas no tienen glitch. Las ventanas conservan su tamaño adaptable.
+Las animaciones se pausan al ocultar la pestaña; física y fondos 3D también
+se pausan mientras hay una aplicación abierta, conservando su estado.
 El reloj reutiliza su formateador y solo se actualiza al cambiar de minuto,
 con una actualización inmediata al volver a la pestaña.
 El inventario de fondos vive en [img/fondos](img/fondos/README.md);
 la comprobación detecta referencias a archivos eliminados o sin registrar.
+
+Comprobaciones de la portada: `node --test scripts/tests/home.test.cjs scripts/tests/orb-physics.test.cjs`
+y `node scripts/qa-home.cjs` con el servidor local en el puerto 3000.
 
 Subir los commits al `origin` configurado:
 [juankmilo11.github.io](https://github.com/juankmilo11/juankmilo11.github.io).

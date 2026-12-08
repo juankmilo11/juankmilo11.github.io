@@ -47,6 +47,7 @@ function browser({ imageDelay = 0, imageFailure = false, reducedMotion = false }
     removeEventListener(type, handler) {
       this.listeners.set(type, (this.listeners.get(type) || []).filter(item => item !== handler));
     }
+    dispatchEvent(event) { this.dispatch(event.type, event); return true; }
     dispatch(type, fields = {}) {
       const event = { type, target: this, preventDefault() { this.defaultPrevented = true; }, ...fields };
       for (const handler of this.listeners.get(type) || []) handler(event);
@@ -179,6 +180,7 @@ function browser({ imageDelay = 0, imageFailure = false, reducedMotion = false }
   }
   const context = vm.createContext({
     document, window, location, Image, console, Intl, URL,
+    CustomEvent: class { constructor(type, options = {}) { this.type = type; this.detail = options.detail; } },
     Date: class extends Date { static now() { return now; } },
     performance: { now: () => now },
     setTimeout: (fn, delay) => schedule(fn, delay),
@@ -428,6 +430,25 @@ test('the title glitch ends after a few seconds and can restart on another Yin Y
   assert.equal(title.classList.contains('titulo-glitch'), true, 'The earlier click must not stop a restarted glitch');
   await page.advance(1500);
   assert.equal(title.classList.contains('titulo-glitch'), false);
+});
+
+test('maximum Yin Yang speed keeps only the title glitch running until the next speed', async () => {
+  const page = browser();
+  await page.advance(5000);
+  for (let i = 0; i < 3; i++) page.click('.escenario');
+  assert.equal(page.document.documentElement.style.getPropertyValue('--rotation-speed'), '0.5s');
+  await page.advance(30000);
+  assert.equal(page.controls['.titulo'].classList.contains('titulo-glitch'), true);
+  for (const link of page.links) assert.equal(link.classList.contains('titulo-glitch'), false);
+  page.document.hidden = true; page.document.dispatch('visibilitychange');
+  await page.advance(30000);
+  page.document.hidden = false; page.document.dispatch('visibilitychange');
+  await page.advance(3000);
+  assert.equal(page.controls['.titulo'].classList.contains('titulo-glitch'), true);
+  page.click('.escenario');
+  assert.equal(page.document.documentElement.style.getPropertyValue('--rotation-speed'), '30s');
+  await page.advance(2500);
+  assert.equal(page.controls['.titulo'].classList.contains('titulo-glitch'), false);
 });
 
 test('closing the top window with Escape preserves other windows and allows reopening', async () => {

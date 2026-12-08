@@ -1,0 +1,170 @@
+(function () {
+  'use strict';
+  const physics = window.JKOrbPhysics;
+  if (!physics) return;
+  const nodes = [document.querySelector('.boton_color'), ...document.querySelectorAll('.enlace'), document.querySelector('.red-instagram'), document.querySelector('.escenario')].filter(Boolean);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const pauseButton = document.querySelector('.pausa-orbitas');
+  const bodies = [];
+  const grabs = new Map();
+  const blockedClicks = new WeakMap();
+  const hues = [49, 215, 332, 145, 30, 309, 200];
+  let bounds, frame = 0, last = 0, ready = false, appOpen = false, suspended = false;
+  let paused = reduced.matches;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  function measure() {
+    const width = document.documentElement.clientWidth;
+    const height = window.innerHeight;
+    return { width, height, top: height < 480 ? 70 : 132, bottom: height - (width < 600 ? 76 : 54) };
+  }
+  function resize(initial = false) {
+    const previous = bounds;
+    bounds = measure();
+    // Separate initial positions make all seven controls visible, including phones.
+    const seeds = [[.74, .88], [.18, .2], [.82, .2], [.2, .66], [.8, .66], [.26, .88], [.5, .42]];
+    nodes.forEach((node, index) => {
+      const heavy = node.classList.contains('escenario');
+      const small = node.matches('.boton_color, .red-instagram');
+      let r = heavy ? clamp(bounds.width * .09, 66, 108) : small ? clamp(bounds.width * .035, 29, 43) : clamp(bounds.width * .045, 37, 64);
+      r = Math.min(r, (bounds.bottom - bounds.top) * (heavy ? .25 : .16));
+      node.style.setProperty('--orb-size', `${r * 2}px`);
+      if (initial) {
+        const seed = seeds[index];
+        const body = physics.createBody({ id: node.className, x: r + seed[0] * (bounds.width - 2 * r), y: bounds.top + r + seed[1] * (bounds.bottom - bounds.top - 2 * r), r, mass: heavy ? 40 : 1, vx: paused ? 0 : (index % 2 ? 1 : -1) * (heavy ? 4 : 15 + index * 3), vy: paused ? 0 : (index % 3 ? -1 : 1) * (heavy ? 3 : 11 + index * 2) });
+        body.node = node; body.hue = hues[index]; body.wallHits = 0;
+        bodies.push(body);
+        node.style.setProperty('--orb-hue', body.hue);
+        installInput(body);
+      } else {
+        const body = bodies[index];
+        body.x *= bounds.width / previous.width;
+        body.y = bounds.top + (body.y - previous.top) * (bounds.bottom - bounds.top) / (previous.bottom - previous.top);
+        body.r = r;
+      }
+    });
+    physics.step(bodies, 0, bounds);
+    paint();
+  }
+
+  function paint() {
+    for (const body of bodies) {
+      body.node.style.setProperty('--orb-x', `${(body.x - body.r).toFixed(2)}px`);
+      body.node.style.setProperty('--orb-y', `${(body.y - body.r).toFixed(2)}px`);
+    }
+  }
+  function wall(body) {
+    body.hue = (body.hue + 75 + Math.random() * 100) % 360;
+    body.wallHits++;
+    body.node.style.setProperty('--orb-hue', body.hue.toFixed(1));
+  }
+  function active() { return ready && !paused && !document.hidden && !appOpen && !suspended; }
+  function tick(now) {
+    frame = 0;
+    if (!active()) return;
+    const dt = Math.min((now - (last || now)) / 1000, .04);
+    last = now;
+    for (const [body, grab] of grabs) moveHeld(body, grab, now);
+    physics.step(bodies, dt, { ...bounds, onWall: wall });
+    paint();
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame); frame = 0; last = 0;
+    if (active()) frame = requestAnimationFrame(tick);
+    pauseButton?.setAttribute('aria-pressed', String(paused));
+    if (pauseButton) pauseButton.textContent = paused ? 'Activar movimiento' : 'Pausar movimiento';
+  }
+  function moveHeld(body, grab, now) {
+    const previousX = body.x, previousY = body.y;
+    const dt = Math.max(.008, Math.min(.05, (now - grab.lastFrame) / 1000));
+    // The 40× mass core follows with deliberate resistance, rather than snapping.
+    const follow = body.mass > 1 ? 1 - Math.exp(-dt * 8) : 1;
+    body.x = clamp(body.x + (grab.x - body.x) * follow, body.r, bounds.width - body.r);
+    body.y = clamp(body.y + (grab.y - body.y) * follow, bounds.top + body.r, bounds.bottom - body.r);
+    body.vx = (body.x - previousX) / dt;
+    body.vy = (body.y - previousY) / dt;
+    grab.lastFrame = now;
+  }
+  function release(body, event, cancel = false) {
+    const grab = grabs.get(body);
+    if (!grab || (event && event.pointerId !== grab.pointerId)) return;
+    grabs.delete(body);
+    body.held = false;
+    body.node.classList.remove('orb-held');
+    if (cancel || !grab.moved || paused) body.vx = body.vy = 0;
+    else if (body.mass > 1) {
+      body.vx *= .22; body.vy *= .22;
+    } else {
+      // Average the last 100 ms of pointer samples: fast throws stay fast and a
+      // short hold before release catches/stops the sphere without stale impulse.
+      const samples = grab.samples;
+      const tail = samples[samples.length - 1];
+      const head = samples.find(sample => tail.t - sample.t <= 100 && sample !== tail) || samples[samples.length - 2] || tail;
+      const duration = (tail.t - head.t) / 1000;
+      const fresh = (event?.timeStamp ?? performance.now()) - tail.t < 160;
+      body.vx = duration > .004 && fresh ? (tail.x - head.x) / duration : 0;
+      body.vy = duration > .004 && fresh ? (tail.y - head.y) / duration : 0;
+    }
+    if (grab.moved) blockedClicks.set(body.node, performance.now() + 400);
+    if (body.node.hasPointerCapture(grab.pointerId)) body.node.releasePointerCapture(grab.pointerId);
+    physics.step(bodies, 0, bounds);
+    paint();
+  }
+  function installInput(body) {
+    const node = body.node;
+    node.addEventListener('dragstart', event => event.preventDefault());
+    node.addEventListener('pointerdown', event => {
+      if (!ready || event.button !== 0 || node.disabled || grabs.has(body)) return;
+      // Keep native focus/click behavior for taps and keyboard activation.
+      node.focus({ preventScroll: true });
+      blockedClicks.delete(node);
+      const now = performance.now();
+      grabs.set(body, { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, offsetX: body.x - event.clientX, offsetY: body.y - event.clientY, x: body.x, y: body.y, lastFrame: now, moved: false, samples: [{x: event.clientX, y: event.clientY, t: event.timeStamp}] });
+      body.held = true; body.vx = body.vy = 0;
+      node.classList.add('orb-held');
+      node.setPointerCapture(event.pointerId);
+    });
+    node.addEventListener('pointermove', event => {
+      const grab = grabs.get(body);
+      if (!grab || grab.pointerId !== event.pointerId) return;
+      grab.moved ||= Math.hypot(event.clientX - grab.startX, event.clientY - grab.startY) > 7;
+      grab.x = event.clientX + grab.offsetX; grab.y = event.clientY + grab.offsetY;
+      const now = performance.now();
+      // Native timestamps and coalesced samples retain the user's actual gesture
+      // timing even if a slow frame delayed delivery to the main thread.
+      const samples = event.getCoalescedEvents?.() || [];
+      for (const sample of samples.length ? samples : [event]) grab.samples.push({ x: sample.clientX, y: sample.clientY, t: sample.timeStamp });
+      grab.samples = grab.samples.slice(-32);
+      if (paused) { moveHeld(body, grab, now); paint(); }
+    });
+    node.addEventListener('pointerup', event => release(body, event));
+    node.addEventListener('pointercancel', event => release(body, event, true));
+    node.addEventListener('lostpointercapture', event => release(body, event, true));
+    node.addEventListener('click', event => {
+      if (event.detail !== 0 && performance.now() < (blockedClicks.get(node) || 0)) {
+        event.preventDefault(); event.stopImmediatePropagation(); blockedClicks.delete(node);
+      }
+    }, true);
+    node.addEventListener('keydown', event => {
+      const vector = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] }[event.key];
+      if (!ready || !vector) return;
+      event.preventDefault();
+      if (paused) { body.x += vector[0] * 12; body.y += vector[1] * 12; physics.step(bodies, 0, bounds); paint(); }
+      else { body.vx += vector[0] * 100 / Math.sqrt(body.mass); body.vy += vector[1] * 100 / Math.sqrt(body.mass); }
+    });
+  }
+  function cancelGrabs() { for (const body of [...grabs.keys()]) release(body, null, true); }
+  pauseButton?.addEventListener('click', () => { paused = !paused; cancelGrabs(); sync(); });
+  reduced.addEventListener('change', () => { paused = reduced.matches; cancelGrabs(); sync(); });
+  window.addEventListener('jk:ready', () => { ready = true; sync(); });
+  window.addEventListener('jk:app-focus', event => { appOpen = event.detail.open; if (appOpen) cancelGrabs(); sync(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelGrabs(); sync(); });
+  window.addEventListener('blur', cancelGrabs);
+  window.addEventListener('resize', () => { cancelGrabs(); resize(); });
+  window.addEventListener('pagehide', () => { suspended = true; cancelGrabs(); sync(); });
+  window.addEventListener('pageshow', () => { suspended = false; sync(); });
+  resize(true); sync();
+  // Read-only diagnostics also help validate mobile layouts and elastic motion.
+  window.JKZeroGravity = { snapshot: () => ({ paused, active: active(), bounds: { ...bounds }, bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,held}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,held})) }) };
+}());
