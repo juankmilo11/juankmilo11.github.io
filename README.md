@@ -85,9 +85,10 @@ incluyendo móvil.
 La compilación reemplaza `FCT/`; incluir su salida junto con los cambios de
 fuentes en el commit. Los recursos repetidos entre `projects/FCT/` y `FCT/`
 son fuente y salida de publicación y se conservan para servir el juego.
-La portada usa cuatro variantes transparentes del mismo símbolo circular en
-`img/bubble-*.png`: azul claro, rosa, verde y naranja. Ahora están dentro de
-esferas con iluminación y reflejos, junto a Instagram y el control de luz 光.
+Las siete esferas comparten un único renderizador WebGL local. Los nombres,
+cintas, Instagram y 光 son geometría en relieve sobre superficies esféricas;
+los accesos ya no contienen iconos PNG separados. Los controles HTML mantienen
+su nombre accesible, foco y funciones, con un acabado CSS de reserva si WebGL falla.
 
 La portada inicia con cinco segundos de glitch en el título y las burbujas
 bloqueadas, incluido el Yin Yang. Después recuperan la interacción con ratón,
@@ -98,9 +99,16 @@ El título es JUANKA y el cristal translúcido cubre toda la pantalla. Las siete
 esferas tienen movimiento sin gravedad, arrastre con ratón/tacto, lanzamiento
 y colisiones elásticas sin pérdida gradual de velocidad. Cada rebote en el borde
 cambia su color; el Yin Yang tiene 40 veces más masa y responde con resistencia.
+La física ocupa todo el viewport y reconoce las letras del título, el reloj
+y el botón inferior como obstáculos redondeados. Los pequeños huecos de las
+esquinas siguen siendo transitables; no hay franjas invisibles reservadas.
+El contacto ilumina brevemente el objeto y se recalcula al cambiar el tamaño.
+El reloj tiene carcasa, lente y dígitos con profundidad; abajo queda solo pausa.
 Un toque conserva la acción original y un arrastre no abre ventanas. Las flechas
 impulsan la esfera enfocada; el control inferior permite pausar el movimiento.
 La preferencia de movimiento reducido inicia la física en pausa.
+El arrastre filtra los primeros cinco píxeles y conserva el punto de contacto,
+con una presión visual más discreta para reducir el salto al seleccionar.
 
 Un toque en el Yin Yang frena todas las esferas progresivamente durante unos
 dos segundos. Un segundo toque en 360 ms las reúne con trayectorias curvas y
