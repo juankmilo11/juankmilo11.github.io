@@ -3,10 +3,11 @@
 .orb-surfaces-canvas[hidden] { display: none; }
 body.orb-surfaces-ready :is(.escenario, .enlace, .redes .red-instagram, .boton_color) {
   background: transparent !important; border-color: transparent !important; box-shadow: none !important;
+  outline: none;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 body.orb-surfaces-ready .enlace > :is(img, span),
 body.orb-surfaces-ready .escenario > svg,
 body.orb-surfaces-ready .red-instagram > svg,
 body.orb-surfaces-ready .boton_color > span { opacity: 0 !important; }
-body.orb-surfaces-ready :is(.escenario, .enlace, .red-instagram, .boton_color):focus-visible { outline: 2px solid #e1f4ff; outline-offset: 4px; }
+body.orb-surfaces-ready :is(.escenario, .enlace, .red-instagram, .boton_color):focus-visible:not(.orb-pointer) { outline: 2px solid #e1f4ff; outline-offset: 4px; }

@@ -24,3 +24,27 @@ reducido y libera los recursos al abandonar la página. `window.JKDepthWallpaper
 expone el índice, el nombre, el estado y el número de puntos/llamadas de dibujo
 para diagnóstico. La clase `body.depth-ready` indica que existe un fotograma 3D
 válido; nunca se activa solamente por haber creado el canvas.
+
+El movimiento del puntero crea ondas de agua que desplazan únicamente la imagen
+del fondo: el título, el reloj, las esferas y los botones conservan su geometría.
+Cuatro fuentes como máximo siguen el cursor con suavizado, se propagan y se
+desvanecen en aproximadamente un segundo; el desplazamiento combinado no supera
+7 píxeles CSS. El color sólido y la preferencia de movimiento reducido no generan
+ondas. Las aplicaciones abiertas y las pestañas ocultas pausan su actualización.
+
+El efecto comparte el contexto WebGL existente. Cada escena se dibuja en un
+único render target de hasta 640.000 píxeles y pasa por un triángulo de pantalla
+completa; la salida se limita a 1.200.000 píxeles y DPR 1,25. No hay un segundo
+contexto, copia de píxeles en CPU ni historial de texturas. El cromo líquido usa
+normales analíticas de su superficie en lugar de reconstruirlas por triángulos.
+
+Si WebGL falla, un hijo `.depth-gif-water` muestra el GIF original. Un filtro SVG
+localizado produce una versión ligera de las ondas sobre ese hijo, sin filtrar
+el contenedor ni su pseudo-elemento de oscurecimiento. El filtro y su bucle JS se
+desactivan cuando termina la última onda. El hijo no tiene imagen ni se muestra
+mientras funciona el fondo 3D o está seleccionado un color sólido. Al abandonar
+la página se liberan el render target, el pase de agua y los elementos SVG.
+
+`JKDepthWallpaper.water` ofrece un diagnóstico de solo lectura con `enabled`,
+`backend` (`webgl`, `svg` o `none`), `activeRipples`, `maxSources`, `maxAmplitude`,
+`renderCount`, `targetSize`, `pointer` y una copia de las cuatro `sources`.

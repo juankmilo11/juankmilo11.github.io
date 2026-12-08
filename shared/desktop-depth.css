@@ -1,4 +1,5 @@
 /* Stable solid controls above a full-screen optical glass desktop. */
+@font-face { font-family: "JK Marker"; src: url("assets/PermanentMarker-Regular.woff2") format("woff2"); font-display: swap; font-weight: 400; }
 .menu_superior {
   background: radial-gradient(ellipse at 16% 0%, #cde5ff23, transparent 48%), linear-gradient(155deg, #568dc72b, #11264b26 52%, #020a1d22);
   box-shadow: inset 0 1px #ecf6ff66, inset 0 0 95px #01071666;
@@ -9,9 +10,13 @@
   width: auto; min-height: 0; font-size: clamp(2.1rem, 5vw, 4.1rem); letter-spacing: 0;
   line-height: 1.05; white-space: nowrap; text-align: left;
   text-shadow: 0 1px #eef8ff, 1px 2px #9dbada, 2px 3px #52769e, 3px 4px #19334f, 4px 6px #071329, 7px 10px 14px #0009;
+  font-family: "JK Marker", "Cinzel", sans-serif; font-weight: 400; font-synthesis: none;
+  color: #e4f6ff; -webkit-text-stroke: .45px #101f3b;
 }
 .title-letter { display: inline-block; width: .72em; height: 1.05em; vertical-align: top; line-height: 1.05; }
-.titulo-glitch { text-shadow: -2px 0 #ff73cc, 2px 1px #70f2ff, 2px 3px #315781, 4px 6px #071329, 7px 10px 14px #0009; }
+.titulo-glitch { font-family: "JK Marker", "Cinzel", sans-serif; text-shadow: -2px 0 #ff73cc, 2px 1px #70f2ff, 2px 3px #315781, 4px 6px #071329, 7px 10px 14px #0009; }
+.title-letter:nth-child(2n) { transform: rotate(-3deg); }
+.title-letter:nth-child(3n) { transform: rotate(3deg); }
 .reloj {
   position: fixed; z-index: 4; top: max(23px, env(safe-area-inset-top)); right: max(26px, env(safe-area-inset-right));
   width: 112px; min-width: 0; height: 52px; padding: 9px 13px; border-radius: 15px;
@@ -33,19 +38,30 @@
 }
 .pausa-orbitas:hover { background: linear-gradient(165deg, #91b1d0d9, #284d73ed 30%, #102e4eed); box-shadow: inset 0 1px #fff, inset 0 -2px 3px #020c20b3, 0 3px #051020, 0 8px 19px #0007, 0 0 16px #9cd9ff24; }
 .pausa-orbitas:active { box-shadow: inset 0 2px 5px #0009, 0 2px #051020, 0 4px 9px #0007; }
+.pausa-orbitas:disabled { opacity: .55; cursor: wait; }
 .enlace span, .enlace:hover span, .enlace:focus-visible span {
   display: block; width: 88%; white-space: normal; overflow-wrap: anywhere;
   font-size: clamp(10px, 1.3vw, 19px); line-height: 1.05; font-weight: 800;
   text-shadow: 0 1px #e8f7ff8c, 1px 2px #355676, 2px 3px #10213c, 3px 5px 4px #000a;
+  font-family: "JK Marker", sans-serif; font-weight: 400;
 }
 .enlace:first-child span { font-size: clamp(7px, .9vw, 13px); }
-.enlace::before { content: ""; position: absolute; inset: 8%; border: 3px solid #e7f4ff30; border-left-color: #c7eaff9c; border-right-color: #28507899; border-radius: 43% 57% 47% 53%; transform: rotate(-28deg); box-shadow: inset 1px 1px 3px #fff5, 1px 2px 2px #0005; pointer-events: none; }
+.enlace::before { display: none; }
+.enlace, .escenario, .redes .red-instagram, .boton_color {
+  border: 0;
+  box-shadow: inset 4px 6px 15px #ffffff45, inset -7px -10px 19px #030b254a, 5px 9px 18px #0004;
+  background: radial-gradient(ellipse at 28% 20%, #ffffff85, #ffffff1a 18%, transparent 44%), radial-gradient(circle at 38% 31%, hsl(var(--orb-hue) 65% 78% / .28), hsl(var(--orb-hue) 65% 35% / .13) 61%, #0b173f66);
+}
+.orb-pointer:focus, .orb-pointer:focus-visible, .orb-held { outline: none !important; }
+.boton_color[aria-pressed=true] { outline: none; }
+.boton_color:focus-visible:not(.orb-pointer) { outline: 2px solid #e1f4ff; outline-offset: 4px; }
+.yin-yang-outline { stroke: transparent; }
 .enlace.orb-feedback-pressed, .escenario.orb-feedback-pressed:enabled,
 .redes .red-instagram.orb-feedback-pressed, .boton_color.orb-feedback-pressed { scale: .985 .99; }
 body.orb-surfaces-ready .enlace::before,
 body.orb-surfaces-ready :is(.enlace, .escenario, .red-instagram, .boton_color)::after { opacity: 0; }
 @media (max-width: 600px) {
-  .titulo { top: max(24px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); font-size: clamp(1.55rem, 7vw, 2rem); }
+  .titulo { top: max(22px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); font-size: clamp(1.65rem, 8vw, 2.2rem); }
   .reloj { top: max(18px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: 82px; height: 44px; padding: 6px 8px; border-radius: 13px; font-size: .9rem; letter-spacing: 1px; }
   .clock-digits { line-height: 30px; }
   .footer { bottom: max(15px, env(safe-area-inset-bottom)); }

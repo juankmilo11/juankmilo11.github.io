@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 const base = process.argv.slice(2).find(argument => /^https?:\/\//.test(argument)) || 'http://127.0.0.1:3000';
-const mode = process.argv.find(argument => ['--viewport', '--surfaces', '--motion'].includes(argument));
+const mode = process.argv.find(argument => ['--viewport', '--surfaces', '--motion', '--native'].includes(argument));
 const snapshot = page => page.evaluate(() => window.JKZeroGravity.snapshot());
 const byClass = (state, name) => state.bodies.find(body => body.id.split(' ').includes(name));
 const energy = state => state.bodies.reduce((sum, body) => sum + .5 * body.mass * (body.vx ** 2 + body.vy ** 2), 0);
@@ -32,7 +32,7 @@ function obstacleDistance(body, obstacle) {
 }
 
 function assertObstaclesClear(state, selectedBody) {
-  assert.ok(Array.isArray(state.obstacles) && state.obstacles.length >= 3, 'title, clock and pause button should be physical obstacles');
+  assert.ok(Array.isArray(state.obstacles) && state.obstacles.length >= 3, 'title, clock and organizer should be physical obstacles');
   for (const body of selectedBody ? [selectedBody] : state.bodies) {
     for (const obstacle of state.obstacles) {
       assert.ok(obstacleDistance(body, obstacle) >= body.r - .6, `${body.id} should not penetrate ${obstacle.id}`);
@@ -40,13 +40,9 @@ function assertObstaclesClear(state, selectedBody) {
   }
 }
 
-async function setPaused(page, paused) {
-  if ((await snapshot(page)).paused !== paused) {
-    await page.locator('.pausa-orbitas').click();
-    // The button changes its own label and collision geometry. Let the layout
-    // observer settle before delivering a synthetic mouse jump across the page.
-    await page.waitForTimeout(80);
-  }
+async function setMotionPreference(page, paused) {
+  await page.emulateMedia({ reducedMotion: paused ? 'reduce' : 'no-preference' });
+  await page.waitForFunction(expected => window.JKZeroGravity.snapshot().paused === expected, paused);
 }
 
 async function dragTo(page, selector, x, y) {
@@ -144,6 +140,42 @@ async function waitRest(page) {
   return snapshot(page);
 }
 
+async function obstacleBounceAndFlash(page, obstacle, direction) {
+  await setMotionPreference(page, true);
+  const body = byClass(await snapshot(page), 'boton_color');
+  const below = direction === 'up';
+  await dragTo(page, '.boton_color', obstacle.x + obstacle.width / 2,
+    below ? obstacle.y + obstacle.height + body.r + 130 : obstacle.y - body.r - 130);
+  await setMotionPreference(page, false);
+  const selector = /clock|reloj/.test(obstacle.id) ? '#reloj' : /title|titulo/.test(obstacle.id)
+    ? `.title-letter:nth-child(${Number(obstacle.id.match(/\d+$/)[0]) + 1})` : '.pausa-orbitas';
+  const baseline = await page.locator(selector).evaluate(node => ({ color: getComputedStyle(node).color, border: getComputedStyle(node).borderColor }));
+  await page.evaluate(() => {
+    window.__qaImpacts = [];
+    window.__qaImpactListener = event => window.__qaImpacts.push(event.detail);
+    window.addEventListener('jk:orb-impact', window.__qaImpactListener);
+  });
+  await page.locator('.boton_color').focus();
+  await page.keyboard.press(below ? 'ArrowUp' : 'ArrowDown');
+  await page.keyboard.press(below ? 'ArrowUp' : 'ArrowDown');
+  const before = byClass(await snapshot(page), 'boton_color');
+  assert.ok(below ? before.vy < -50 : before.vy > 50, 'native impulses should launch the sphere toward the obstacle');
+  await page.waitForFunction(id => window.__qaImpacts.some(impact => impact.obstacleId === id && impact.id === 'boton_color'), obstacle.id, { timeout: 4000 });
+  const bounced = await snapshot(page);
+  const after = byClass(bounced, 'boton_color');
+  assertObstaclesClear(bounced, after);
+  near(Math.hypot(after.vx, after.vy), Math.hypot(before.vx, before.vy), .05);
+  assert.ok(below ? after.vy > 40 : after.vy < -40, 'contact should reflect the actual travel direction');
+  await page.waitForTimeout(90);
+  const flash = await page.locator(selector).evaluate(node => ({ color: getComputedStyle(node).color, border: getComputedStyle(node).borderColor }));
+  assert.notEqual(flash.color, baseline.color, `${obstacle.id} should take the sphere's color on impact`);
+  await page.waitForFunction(({selector, baseline}) => {
+    const style = getComputedStyle(document.querySelector(selector));
+    return style.color === baseline.color && style.borderColor === baseline.border;
+  }, { selector, baseline }, { timeout: 2200 });
+  await page.evaluate(() => window.removeEventListener('jk:orb-impact', window.__qaImpactListener));
+}
+
 async function motionChecks(page) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.reload();
@@ -190,13 +222,16 @@ async function motionChecks(page) {
   near(energy(await snapshot(page)) / freeEnergy, 1, 1e-5);
   console.log('PASS throwing after brake/return wakes friction-free physics');
 
-  await page.locator('.pausa-orbitas').click();
-  assert.equal((await snapshot(page)).paused, true);
-  await doubleCore(page);
-  const pausedReturn = await waitRest(page);
-  assert.equal(pausedReturn.paused, true, 'return should preserve the movement-pause preference');
-  assertHome(pausedReturn);
-  console.log('PASS explicit return completes while ordinary motion is paused');
+  const organize = page.getByRole('button', { name: /^Organizar burbujas/ });
+  assert.equal(await organize.getAttribute('aria-pressed'), null, 'organize should be an action, not a second toggle mode');
+  await organize.click();
+  assert.equal((await snapshot(page)).motion, 'returning');
+  assert.equal((await snapshot(page)).paused, false);
+  await page.waitForTimeout(100);
+  await organize.press('Enter');
+  assertHome(await waitRest(page));
+  assert.equal((await snapshot(page)).paused, false, 'repeated organization must preserve the single ordinary motion mode');
+  console.log('PASS one organizer action and repeated keyboard activation return all spheres without toggling modes');
 
   await page.locator('.enlace-paca').focus();
   for (let index = 0; index < 4; index++) await page.keyboard.press('ArrowLeft');
@@ -272,7 +307,17 @@ async function viewportChecks(browser) {
   for (const name of ['PACA', 'FCT', 'JK', 'LBDSEGUROS']) assert.equal(await page.getByRole('link', { name: new RegExp(name) }).count(), 1, `${name} should retain an accessible button label`);
   console.log('PASS full-viewport physical bounds, integrated labels and clean footer');
 
-  await setPaused(page, true);
+  await drag(page, '.enlace-paca', -300, -20, 3);
+  const fastThrow = await snapshot(page);
+  const maximum = await page.evaluate(() => window.JKOrbPhysics.MAX_SPEED);
+  assert.ok(maximum <= 850, 'the faster old throw limit should be reduced');
+  assert.ok(Math.hypot(byClass(fastThrow, 'enlace-paca').vx, byClass(fastThrow, 'enlace-paca').vy) > 60, 'a moderated throw should still retain useful momentum');
+  for (const body of fastThrow.bodies) assert.ok(Math.hypot(body.vx, body.vy) <= maximum + .01, 'even a fast native release must obey the calmer speed cap');
+  await page.getByRole('button', { name: /^Organizar burbujas/ }).click();
+  assertHome(await waitRest(page));
+  console.log('PASS fast native throws retain momentum while respecting the lower speed cap');
+
+  await setMotionPreference(page, true);
   let body = byClass(await snapshot(page), 'boton_color');
   // The title now occupies the top-left corner. Aim at the open middle of
   // the top edge, rather than asking the sphere to pass through that text.
@@ -301,40 +346,22 @@ async function viewportChecks(browser) {
 
   state = await snapshot(page);
   const clock = state.obstacles.find(obstacle => /clock|reloj/.test(obstacle.id));
-  const pause = state.obstacles.find(obstacle => /pause|pausa/.test(obstacle.id));
+  const pause = state.obstacles.find(obstacle => /pause|pausa|organiz/.test(obstacle.id));
   const title = state.obstacles.find(obstacle => /title|titulo/.test(obstacle.id));
-  assert.ok(clock && pause && title, 'clock, pause and title colliders should have stable diagnostic identities');
+  assert.ok(clock && pause && title, 'clock, organizer and title colliders should have stable diagnostic identities');
   for (const obstacle of [clock, pause, title]) {
     await dragTo(page, '.boton_color', obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2);
     const afterProjection = await snapshot(page);
     assertObstaclesClear(afterProjection, byClass(afterProjection, 'boton_color'));
-    assert.equal(afterProjection.paused, true, 'dragging into the pause control must not click it');
+    assert.equal(afterProjection.paused, true, 'dragging into a control must preserve the motion preference');
+    assert.notEqual(afterProjection.motion, 'returning', 'a held drag into the organizer must not activate organization');
   }
-  console.log('PASS held spheres project outside the title, clock and pause button');
+  console.log('PASS held spheres project outside the title, clock and organizer');
 
-  body = byClass(await snapshot(page), 'boton_color');
-  const clockX = clock.x + clock.width / 2;
-  const startY = clock.y + clock.height + body.r + 150;
-  await dragTo(page, '.boton_color', clockX, startY);
-  await setPaused(page, false);
-  await page.locator('.boton_color').focus();
-  await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('ArrowUp');
-  const beforeBounce = byClass(await snapshot(page), 'boton_color');
-  assert.ok(beforeBounce.vy < -50, 'native key impulses should launch a sphere toward the clock');
-  await page.waitForFunction(() => {
-    const state = window.JKZeroGravity.snapshot();
-    const body = state.bodies.find(body => body.id === 'boton_color');
-    return body.vy > 40;
-  }, null, { timeout: 3500 });
-  const bounced = await snapshot(page);
-  const bouncedBody = byClass(bounced, 'boton_color');
-  assertObstaclesClear(bounced, bouncedBody);
-  near(Math.hypot(bouncedBody.vx, bouncedBody.vy), Math.hypot(beforeBounce.vx, beforeBounce.vy), .05);
-  if (typeof beforeBounce.obstacleHits === 'number') assert.ok(bouncedBody.obstacleHits > beforeBounce.obstacleHits, 'the changed direction should be a static-obstacle impact');
-  console.log('PASS a native launch rebounds elastically from the clock');
+  for (const [obstacle, direction] of [[clock, 'up'], [title, 'up'], [pause, 'down']]) await obstacleBounceAndFlash(page, obstacle, direction);
+  console.log('PASS native obstacle impacts reflect elastically, flash their color and restore the clock/title/organizer');
 
-  await setPaused(page, true);
+  await setMotionPreference(page, true);
   const oldClockX = clock.x;
   await page.setViewportSize({ width: 375, height: 667 });
   await page.waitForTimeout(80);
@@ -353,7 +380,6 @@ async function surfaceChecks(browser) {
   // A separate reduced-motion page renders real WebGL once, without making
   // software-rendering latency part of native throw/double-tap assertions.
   const context = await browser.newContext({ viewport: { width: 375, height: 667 }, reducedMotion: 'reduce' });
-  await context.route('**/shared/depth-wallpaper.js*', route => route.abort());
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -362,6 +388,9 @@ async function surfaceChecks(browser) {
   await page.waitForFunction(() => document.body.classList.contains('orb-surfaces-ready') && window.JKOrbSurfaces?.snapshot().framesRendered > 0, null, { timeout: 30000 });
   const surface = await page.evaluate(() => window.JKOrbSurfaces.snapshot());
   assert.equal(surface.models, 7);
+  assert.equal(surface.surfaceStyle, 'soft-glass');
+  assert.equal(surface.lettering, 'Permanent Marker extruded');
+  assert.equal(surface.rims, 0, 'glass spheres should not retain the old torus cages');
   assert.ok(surface.drawCalls > 0 && surface.triangles > 0, 'the integrated surfaces should render real geometry');
   assert.ok(surface.pixelRatio <= 1.25, 'mobile surface rendering should cap pixel density');
   assert.equal(await page.locator('.orb-surfaces-canvas').count(), 1, 'all seven spheres should share one WebGL canvas');
@@ -369,7 +398,50 @@ async function surfaceChecks(browser) {
   near(canvas.x, 0); near(canvas.y, 0); near(canvas.width, 375); near(canvas.height, 667);
   for (const name of ['PACA', 'FCT', 'JK', 'LBDSEGUROS']) assert.equal(await page.getByRole('link', { name: new RegExp(name) }).count(), 1, '3D visuals must preserve native accessible link names');
   assert.equal(await page.locator('.enlace img').count(), 0);
-  console.log('PASS one real WebGL surface renders seven integrated controls with native names');
+  const point = await center(page, '.enlace-paca');
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  const pointerStyle = await page.locator('.enlace-paca').evaluate(node => {
+    const style = getComputedStyle(node);
+    return { outline: style.outlineStyle, width: parseFloat(style.outlineWidth), border: style.borderColor };
+  });
+  assert.ok(pointerStyle.outline === 'none' || pointerStyle.width === 0, 'pointer holds should not draw a focus outline');
+  assert.ok(/rgba\([^)]*,\s*0\)|transparent/.test(pointerStyle.border), 'the native hit surface should not add a border to the glass mesh');
+  await page.mouse.move(point.x + 14, point.y + 2);
+  await page.mouse.up();
+  await page.locator('.enlace-paca').focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.locator('.enlace-paca').evaluate(node => node.matches(':focus-visible')), true, 'keyboard focus must remain discoverable');
+  console.log('PASS one glass WebGL surface renders graffiti controls without cages or pointer outlines');
+
+  await page.waitForFunction(() => window.JKDepthWallpaper?.status === 'ready', null, { timeout: 30000 });
+  assert.equal(await page.locator('.depth-wallpaper').count(), 1);
+  assert.equal(await page.locator('.depth-wallpaper, .orb-surfaces-canvas').count(), 2, 'background water must share its scene context rather than adding a third canvas');
+  assert.equal(await page.evaluate(() => window.JKDepthWallpaper.water.enabled), false, 'reduced motion should suppress water distortion');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const fixedUi = await page.locator('.titulo, #reloj, .footer').evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  }));
+  await page.mouse.move(187, 90);
+  await page.mouse.move(205, 96);
+  await page.waitForFunction(() => window.JKDepthWallpaper.water.enabled && window.JKDepthWallpaper.water.activeRipples > 0, null, { timeout: 4000 });
+  const water = await page.evaluate(() => window.JKDepthWallpaper.water);
+  assert.equal(water.backend, 'webgl');
+  assert.ok(water.activeRipples <= water.maxSources && water.maxSources <= 4);
+  assert.ok(water.maxAmplitude <= 7);
+  assert.ok(water.targetSize.width * water.targetSize.height <= 640000, 'water should keep its render target bounded');
+  for (const selector of ['.pagina', '.titulo', '#reloj', '.footer']) assert.equal(await page.locator(selector).evaluate(node => getComputedStyle(node).filter), 'none', 'water distortion must stay behind the UI');
+  await page.mouse.move(320, 38);
+  const unchangedUi = await page.locator('.titulo, #reloj, .footer').evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  }));
+  unchangedUi.forEach((rect, index) => Object.keys(rect).forEach(key => near(rect[key], fixedUi[index][key], .01)));
+  await page.locator('.boton_color').press('Enter');
+  await page.waitForFunction(() => !window.JKDepthWallpaper.water.enabled && window.JKDepthWallpaper.water.activeRipples === 0);
+  assert.equal(await page.locator('.boton_color').getAttribute('aria-pressed'), 'true');
+  console.log('PASS bounded background-only water follows the mouse and turns off in color/reduced modes');
 
   await page.evaluate(() => {
     const canvas = document.querySelector('.orb-surfaces-canvas');
@@ -454,19 +526,21 @@ async function surfaceChecks(browser) {
     await page.mouse.up();
     console.log('PASS heavy core resistance and release');
 
-    await page.locator('.pausa-orbitas').click();
-    const paused = await snapshot(page);
-    assert.equal(paused.paused, true);
-    await page.waitForTimeout(150);
-    assertFrozenBodies((await snapshot(page)).bodies, paused.bodies, 'pause must stop simulation frames');
-    const kanjiX = byClass(paused, 'boton_color').x;
+    const organize = page.getByRole('button', { name: /^Organizar burbujas/ });
+    assert.equal(await organize.getAttribute('aria-pressed'), null);
+    await organize.click();
+    assert.equal((await snapshot(page)).paused, false);
+    assertHome(await waitRest(page));
     await page.locator('.boton_color').focus();
     await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(80);
     const keyed = byClass(await snapshot(page), 'boton_color');
-    near(keyed.x, Math.max(keyed.r, kanjiX - 12));
-    await page.locator('.pausa-orbitas').click();
-    assert.equal((await snapshot(page)).active, true);
-    console.log('PASS pause/resume and keyboard positioning');
+    assert.ok(keyed.vx < 0, 'keyboard arrows should wake motion after organizing');
+    await organize.press('Space');
+    assertHome(await waitRest(page));
+    assert.equal((await snapshot(page)).paused, false);
+    assert.equal(await page.getByRole('button', { name: /Pausar movimiento|Activar movimiento/ }).count(), 0);
+    console.log('PASS organizer click/keyboard actions preserve one mode and allow keyboard impulses');
 
     await page.locator('.escenario').focus();
     for (let index = 0; index < 3; index++) {
@@ -546,6 +620,12 @@ async function surfaceChecks(browser) {
     assert.equal((await snapshot(reduced)).paused, true);
     await reduced.locator('.enlace-paca').focus();
     for (let index = 0; index < 4; index++) await reduced.keyboard.press('ArrowLeft');
+    await reduced.getByRole('button', { name: /^Organizar burbujas/ }).click();
+    const organizedReduced = await waitRest(reduced);
+    assert.equal(organizedReduced.paused, true, 'organization should honor the reduced-motion preference');
+    assertHome(organizedReduced);
+    await reduced.locator('.enlace-paca').focus();
+    await reduced.keyboard.press('ArrowLeft');
     await doubleCore(reduced, true);
     const reducedStart = Date.now();
     const reducedRest = await waitRest(reduced);
@@ -553,10 +633,10 @@ async function surfaceChecks(browser) {
     assert.equal(reducedRest.paused, true);
     assertHome(reducedRest);
     assert.deepEqual(errors, []);
-    console.log('PASS reduced-motion double-tap uses a short return and preserves pause');
+    console.log('PASS reduced-motion organization and double-tap use short returns without another UI mode');
     await reducedContext.close();
     await viewportChecks(browser);
-    await surfaceChecks(browser);
+    if (mode !== '--native') await surfaceChecks(browser);
   } finally {
     await browser.close();
   }

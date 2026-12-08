@@ -3,11 +3,12 @@
   'use strict';
   const scriptUrl = document.currentScript?.src || new URL('shared/orb-surfaces.js', document.baseURI).href;
   const moduleUrl = new URL('../pages/paula/js/vendor/three.module.js', scriptUrl).href;
+  const outlinesUrl = new URL('assets/permanent-marker-outlines.json', scriptUrl).href;
   const nodes = [document.querySelector('.boton_color'), ...document.querySelectorAll('.enlace'), document.querySelector('.red-instagram'), document.querySelector('.escenario')].filter(Boolean);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const resources = {geometries: new Set(), materials: new Set(), textures: new Set()};
   const pressed = new Set();
-  let THREE, renderer, scene, camera, canvas, models = [];
+  let THREE, fontGlyphs, renderer, scene, camera, canvas, models = [];
   let latest = window.JKZeroGravity?.snapshot().bodies || [];
   let loading = null, failed = false, suspended = false, appOpen = false;
   let frame = 0, lastFrame = 0, lastPaint = -Infinity, elapsed = 0, angle = 0, dirty = true;
@@ -19,43 +20,36 @@
   const texture = item => (resources.textures.add(item), item);
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
-  // Vector strokes become solid, bevelled metal tubes lying on the sphere.
-  // They remain geometry at every size; no flat text planes or icon PNGs.
-  const glyphs = {
-    A: [[[0,0],[.5,1],[1,0]],[[.22,.42],[.78,.42]]],
-    B: [[[0,0],[0,1],[.62,1],[.93,.85],[.93,.65],[.62,.51],[0,.51]],[[.62,.51],[1,.35],[1,.16],[.65,0],[0,0]]],
-    C: [[[1,.84],[.76,1],[.24,1],[0,.77],[0,.22],[.24,0],[.76,0],[1,.17]]],
-    D: [[[0,0],[0,1],[.56,1],[1,.73],[1,.27],[.56,0],[0,0]]],
-    E: [[[1,1],[0,1],[0,0],[1,0]],[[0,.51],[.8,.51]]],
-    F: [[[0,0],[0,1],[1,1]],[[0,.53],[.82,.53]]],
-    G: [[[1,.83],[.77,1],[.23,1],[0,.76],[0,.24],[.23,0],[.8,0],[1,.2],[1,.49],[.58,.49]]],
-    J: [[[0,1],[1,1],[1,.23],[.77,0],[.23,0],[0,.23],[0,.36]]],
-    K: [[[0,0],[0,1]],[[1,1],[0,.44],[1,0]]],
-    L: [[[0,1],[0,0],[1,0]]],
-    O: [[[.23,0],[0,.23],[0,.77],[.23,1],[.77,1],[1,.77],[1,.23],[.77,0],[.23,0]]],
-    P: [[[0,0],[0,1],[.7,1],[1,.8],[1,.61],[.7,.43],[0,.43]]],
-    R: [[[0,0],[0,1],[.7,1],[1,.8],[1,.64],[.7,.47],[0,.47]],[[.55,.47],[1,0]]],
-    S: [[[1,.83],[.77,1],[.23,1],[0,.79],[.07,.59],[.88,.4],[1,.2],[.77,0],[.23,0],[0,.17]]],
-    T: [[[0,1],[1,1]],[[.5,1],[.5,0]]],
-    U: [[[0,1],[0,.24],[.24,0],[.76,0],[1,.24],[1,1]]],
-  };
-
   function onSphere(x, y, lift = 0) {
     // Cap decorations before the silhouette so letters never face away.
     const z = Math.sqrt(Math.max(0.05, 1 - x * x - y * y));
     return new THREE.Vector3(x, y, z).multiplyScalar(1 + lift);
   }
 
-  function mergeParts(parts) {
-    const positions = [], normals = [];
+  function mergeParts(parts, preserveGroups = false) {
+    const positions = [], normals = [], buckets = [[],[]], normalBuckets = [[],[]];
     for (const original of parts) {
       const part = original.index ? original.toNonIndexed() : original;
-      positions.push(...part.attributes.position.array);
-      normals.push(...part.attributes.normal.array);
+      if(preserveGroups){
+        for(const group of part.groups)for(let index=group.start*3;index<(group.start+group.count)*3;index++){
+          buckets[group.materialIndex].push(part.attributes.position.array[index]);
+          normalBuckets[group.materialIndex].push(part.attributes.normal.array[index]);
+        }
+      }else{
+        for(const value of part.attributes.position.array)positions.push(value);
+        for(const value of part.attributes.normal.array)normals.push(value);
+      }
       if (part !== original) part.dispose();
       original.dispose();
     }
     const result = new THREE.BufferGeometry();
+    if(preserveGroups){
+      for(let index=0;index<2;index++){
+        result.addGroup(positions.length/3,buckets[index].length/3,index);
+        for(const value of buckets[index])positions.push(value);
+        for(const value of normalBuckets[index])normals.push(value);
+      }
+    }
     result.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     result.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     return geometry(result);
@@ -66,53 +60,37 @@
       const points = path.map(([x,y]) => onSphere(x, y, lift));
       const curve = smooth ? new THREE.CatmullRomCurve3(points) : new THREE.CurvePath();
       if (!smooth) for (let index = 1; index < points.length; index++) curve.add(new THREE.LineCurve3(points[index-1], points[index]));
-      return new THREE.TubeGeometry(curve, Math.max(12, path.length * 5), thickness, 6, false);
+      return new THREE.TubeGeometry(curve, Math.max(8, path.length * 2), thickness, 5, false);
     });
     return mergeParts(parts);
   }
 
-  function textPaths(text, width, height, centerY) {
-    const characterWidth = width / (text.length * 1.28 - 0.28);
-    const paths = [];
-    [...text].forEach((letter, index) => {
-      for (const path of glyphs[letter] || []) paths.push(path.map(([x,y]) => [
-        -width / 2 + characterWidth * (index * 1.28 + x), centerY + (y - 0.5) * height,
-      ]));
-    });
-    return paths;
-  }
-
-  function raisedPaths(group, paths, thickness, top, shadow, smooth = false) {
-    const inset = new THREE.Mesh(pathsGeometry(paths, thickness * 1.5, 0.018, smooth), shadow);
-    const lettering = new THREE.Mesh(pathsGeometry(paths, thickness, 0.05, smooth), top);
-    group.add(inset, lettering);
-  }
-
-  function swirlRibbon(rotation) {
-    const positions = [], indices = [], samples = 54, sides = 8;
-    for (let index = 0; index <= samples; index++) {
-      const t = index / samples;
-      const phi = rotation + t * Math.PI * 1.35;
-      const radius = 0.9 - Math.sin(t * Math.PI) * 0.23;
-      const center = onSphere(Math.cos(phi) * radius, Math.sin(phi) * radius, 0.016);
-      const radial = center.clone().normalize();
-      const tangent = new THREE.Vector3(-Math.sin(phi), Math.cos(phi), 0).normalize();
-      const lateral = new THREE.Vector3().crossVectors(tangent, radial).normalize();
-      const width = 0.005 + Math.sin(t * Math.PI) ** 0.85 * 0.102;
-      for (let side = 0; side < sides; side++) {
-        const theta = side / sides * Math.PI * 2;
-        const vertex = center.clone().addScaledVector(lateral, Math.cos(theta) * width).addScaledVector(radial, Math.sin(theta) * 0.025);
-        positions.push(vertex.x, vertex.y, vertex.z);
+  function graffitiGeometry(text,width,height,centerY) {
+    const shapes=[];
+    let cursor=0;
+    for(const letter of text){
+      const glyph=fontGlyphs[letter];if(!glyph)continue;
+      const path=new THREE.ShapePath();
+      for(const [op,...p] of glyph.ops){
+        if(op==='M')path.moveTo(cursor+p[0],p[1]);
+        else if(op==='L')path.lineTo(cursor+p[0],p[1]);
+        else if(op==='Q')path.quadraticCurveTo(cursor+p[0],p[1],cursor+p[2],p[3]);
+        else if(op==='C')path.bezierCurveTo(cursor+p[0],p[1],cursor+p[2],p[3],cursor+p[4],p[5]);
+        else if(op==='Z')path.currentPath.closePath();
       }
-      if (index < samples) for (let side = 0; side < sides; side++) {
-        const a = index * sides + side, b = index * sides + (side + 1) % sides;
-        const c = a + sides, d = b + sides;
-        indices.push(a,b,c,b,d,c);
-      }
+      shapes.push(...path.toShapes());cursor+=glyph.advance+.015;
     }
-    const result = new THREE.BufferGeometry();
-    result.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    result.setIndex(indices);
+    const result=new THREE.ExtrudeGeometry(shapes,{depth:.055,bevelEnabled:false,steps:1,curveSegments:3});
+    result.computeBoundingBox();
+    const bounds=result.boundingBox, size=bounds.getSize(new THREE.Vector3());
+    const scale=Math.min(width/size.x,height/size.y), centerX=(bounds.min.x+bounds.max.x)/2, center=(bounds.min.y+bounds.max.y)/2;
+    const positions=result.attributes.position;
+    for(let index=0;index<positions.count;index++){
+      const x=(positions.getX(index)-centerX)*scale;
+      const y=(positions.getY(index)-center)*scale+centerY;
+      const point=onSphere(x,y,.012+positions.getZ(index));
+      positions.setXYZ(index,point.x,point.y,point.z);
+    }
     result.computeVertexNormals();
     return result;
   }
@@ -139,18 +117,21 @@
     return result;
   }
 
-  function shadowTexture() {
-    const image = document.createElement('canvas'); image.width = image.height = 64;
-    const context = image.getContext('2d');
-    const gradient = context.createRadialGradient(32,32,5,32,32,32);
-    gradient.addColorStop(0,'rgba(0,5,18,.75)'); gradient.addColorStop(.6,'rgba(0,5,18,.24)'); gradient.addColorStop(1,'rgba(0,5,18,0)');
-    context.fillStyle = gradient; context.fillRect(0,0,64,64);
-    return texture(new THREE.CanvasTexture(image));
+  function softEdge(shader) {
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\ndiffuseColor.a *= smoothstep(0.0,.16,abs(normal.z));');
+  }
+
+  function glassMaterial(){
+    const result=material(new THREE.MeshStandardMaterial({color:'#bdd7f4',metalness:.55,roughness:.19,envMapIntensity:.95,transparent:true,opacity:.76,depthWrite:false}));
+    result.onBeforeCompile=softEdge;
+    result.customProgramCacheKey=()=> 'jk-soft-glass-v1';
+    return result;
   }
 
   function yinMaterial() {
-    const result = material(new THREE.MeshPhysicalMaterial({color: '#d9eaff', metalness: 0.65, roughness: 0.21, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.8}));
+    const result = material(new THREE.MeshStandardMaterial({color: '#d9eaff', metalness: 0.5, roughness: 0.21, envMapIntensity: 0.8,transparent:true,opacity:.92,depthWrite:false}));
     result.onBeforeCompile = shader => {
+      softEdge(shader);
       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOrbPosition;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOrbPosition = position;');
       shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOrbPosition;');
       shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
@@ -167,37 +148,24 @@
         diffuseColor.rgb *= mix(vec3(.91,.95,1.),vec3(.008,.017,.035),dark);
       `);
     };
-    result.customProgramCacheKey = () => 'jk-spherical-yin-v1';
+    result.customProgramCacheKey = () => 'jk-spherical-yin-soft-v2';
     return result;
   }
 
   function buildModels() {
-    const sphere = geometry(new THREE.SphereGeometry(1,48,32));
-    const rim = geometry(new THREE.TorusGeometry(0.995,0.012,6,96));
-    const ribbons = mergeParts([0,Math.PI*2/3,Math.PI*4/3].map(swirlRibbon));
-    const platinum = material(new THREE.MeshPhysicalMaterial({color: '#e7f0ff', metalness: 0.72, roughness: 0.24, clearcoat: 1, envMapIntensity: .72}));
-    const ink = material(new THREE.MeshStandardMaterial({color: '#081428', metalness: .5, roughness: .4, envMapIntensity: .26}));
-    const rimMaterial = material(new THREE.MeshStandardMaterial({color: '#afc5e8', metalness: 1, roughness: .12}));
-    const shadowMaterial = material(new THREE.MeshBasicMaterial({map: shadowTexture(), transparent: true, opacity: .55, depthWrite: false}));
-    const shadowGeometry = geometry(new THREE.PlaneGeometry(2.7,2.7));
+    const sphere = geometry(new THREE.SphereGeometry(1,32,24));
+    const platinum = material(new THREE.MeshStandardMaterial({color: '#f1f7ff', metalness: .28, roughness: .36,envMapIntensity:.28}));
+    const ink = material(new THREE.MeshStandardMaterial({color: '#102037', metalness: .45, roughness: .38, envMapIntensity: .35}));
     models = nodes.map((node,index) => {
       const root = new THREE.Group(), sculpture = new THREE.Group();
-      const coreMaterial = index === nodes.length - 1 ? yinMaterial() : material(new THREE.MeshPhysicalMaterial({
-        color: '#87a9df', metalness: .82, roughness: .2, clearcoat: 1, clearcoatRoughness: .13, envMapIntensity: 1.05,
-      }));
+      const coreMaterial = index === nodes.length - 1 ? yinMaterial() : glassMaterial();
       const core = new THREE.Mesh(sphere,coreMaterial);
       sculpture.add(core);
-      const bevel = new THREE.Mesh(rim,rimMaterial); bevel.position.z = 0.09; sculpture.add(bevel);
       if (index >= 1 && index <= 4) {
-        const flowing = new THREE.Mesh(ribbons,platinum);
-        sculpture.add(flowing);
-        if (index === 1) {
-          raisedPaths(sculpture,textPaths('LBD',.92,.39,.2),.025,platinum,ink);
-          raisedPaths(sculpture,textPaths('SEGUROS',1.43,.28,-.28),.016,platinum,ink);
-        } else {
-          const word = ['', '', 'PACA','FCT','JK'][index];
-          raisedPaths(sculpture,textPaths(word,1.3,index === 4 ? .65 : .46,0),.032,platinum,ink);
-        }
+        const label=index===1
+          ? mergeParts([graffitiGeometry('LBD',1.02,.45,.22),graffitiGeometry('SEGUROS',1.51,.32,-.27)],true)
+          : mergeParts([graffitiGeometry(['','','PACA','FCT','JK'][index],1.48,index===4?.83:.62,0)],true);
+        sculpture.add(new THREE.Mesh(label,[platinum,ink]));
       } else if (index === 0) {
         // 光: six solid calligraphic strokes, following the curved shell.
         const kanji = [
@@ -205,7 +173,7 @@
           [[-.6,.08],[.6,.08]], [[-.2,.05],[-.27,-.28],[-.53,-.58]],
           [[.2,.05],[.2,-.45],[.3,-.56],[.57,-.56],[.63,-.33]],
         ];
-        raisedPaths(sculpture,kanji,.046,platinum,ink);
+        sculpture.add(new THREE.Mesh(pathsGeometry(kanji,.057,.035),platinum));
       } else if (index === 5) {
         const cameraOutline = [];
         for (let corner = 0; corner < 4; corner++) {
@@ -219,18 +187,9 @@
         cameraOutline.push(cameraOutline[0]);
         const lens = Array.from({length:33},(_,point)=>[Math.cos(point/32*Math.PI*2)*.235,Math.sin(point/32*Math.PI*2)*.235]);
         const dot = Array.from({length:17},(_,point)=>[.29+Math.cos(point/16*Math.PI*2)*.035,.29+Math.sin(point/16*Math.PI*2)*.035]);
-        raisedPaths(sculpture,[cameraOutline,lens,dot],.042,platinum,ink,true);
-      } else {
-        const seam = [];
-        for (let point=0;point<=80;point++) {
-          const y = -0.99+point/80*1.98;
-          seam.push([(y>=0?1:-1)*Math.sqrt(Math.max(0,.25-(Math.abs(y)-.5)**2)),y]);
-        }
-        sculpture.add(new THREE.Mesh(pathsGeometry([seam],.008,.006),rimMaterial));
+        sculpture.add(new THREE.Mesh(pathsGeometry([cameraOutline,lens,dot],.048,.035,true),platinum));
       }
-      const shadow = new THREE.Mesh(shadowGeometry,shadowMaterial);
-      shadow.position.set(.13,-.17,-1.15);
-      root.add(shadow,sculpture);
+      root.add(sculpture);
       scene.add(root);
       return {root,sculpture,coreMaterial,node,hue: null,flash:0,impact:0,impactX:0,impactY:0};
     });
@@ -245,11 +204,11 @@
       model.root.position.set(body.x-width/2,height/2-body.y,index*.02);
       model.root.scale.setScalar(body.r);
       model.sculpture.scale.set((held?1.012:1)-Math.abs(model.impactX)*model.impact*.018,(held?.976:1)-Math.abs(model.impactY)*model.impact*.018,held?1.018:1);
-      model.sculpture.rotation.y = index === nodes.length-1 ? 0 : Math.sin(elapsed*.22+index)*.055+pointerX*.045;
-      model.sculpture.rotation.x = index === nodes.length-1 ? 0 : Math.cos(elapsed*.18+index)*.035-pointerY*.035;
-      if (index === nodes.length-1) model.sculpture.rotation.z = angle;
+      model.sculpture.rotation.y = Math.sin(elapsed*.22+index)*.055+pointerX*.045;
+      model.sculpture.rotation.x = Math.cos(elapsed*.18+index)*.035-pointerY*.035;
+      model.sculpture.rotation.z = index===nodes.length-1?angle:Math.sin(elapsed*.17+index)*.045;
       if (model.hue !== body.hue && index !== nodes.length-1) {
-        model.coreMaterial.color.setHSL((body.hue??200)/360,.39,.46);
+        model.coreMaterial.color.setHSL((body.hue??200)/360,.25,.52);
         model.hue = body.hue;
       }
       model.flash = Math.max(0,model.flash-dt*2);
@@ -314,7 +273,11 @@
     if(renderer||loading||failed||!available())return loading;
     loading=(async()=>{
       try{
-        THREE ||= await import(moduleUrl);
+        const [engine,font]=await Promise.all([
+          THREE?Promise.resolve(THREE):import(moduleUrl),
+          fontGlyphs?Promise.resolve(null):fetch(outlinesUrl).then(response=>{if(!response.ok)throw new Error('Contornos de tipografía no disponibles');return response.json();}),
+        ]);
+        THREE=engine;if(font)fontGlyphs=font.glyphs;
         if(failed||!available())return;
         renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
         renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -377,6 +340,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded',rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{failed=true;dispose();}});
   void initialize();
 })();
