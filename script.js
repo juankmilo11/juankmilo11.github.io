@@ -337,8 +337,8 @@ function cambiarVelocidad() {
   const velocidad = velocidades[velocidadActual];
   velocidadMaxima = velocidad === '0.5s';
   document.documentElement.style.setProperty("--rotation-speed", velocidad);
-  escenario.title = `Yin Yang · ${velocidadMaxima ? 'velocidad máxima' : 'cambiar velocidad'} · arrastra para mover`;
-  escenario.setAttribute("aria-label", `Yin Yang · cambiar velocidad${velocidadMaxima ? ' · velocidad máxima' : ''}`);
+  escenario.title = `Yin Yang · un toque frena, dos reúnen las esferas · ${velocidadMaxima ? 'velocidad máxima' : 'cambiar velocidad'} · arrastra para mover`;
+  escenario.setAttribute("aria-label", `Yin Yang · un toque frena, doble toque devuelve las esferas a su lugar${velocidadMaxima ? ' · velocidad máxima' : ''}`);
   velocidadActual = (velocidadActual + 1) % velocidades.length;
 }
 

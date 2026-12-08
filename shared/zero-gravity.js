@@ -11,7 +11,14 @@
   const hues = [49, 215, 332, 145, 30, 309, 200];
   let bounds, frame = 0, last = 0, ready = false, appOpen = false, suspended = false;
   let paused = reduced.matches;
+  let motion = 'free', brakeElapsed = 0, lastCoreTap = -Infinity;
+  const BRAKE_SECONDS = 2.1;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  function setMotion(next) {
+    motion = next;
+    for (const state of ['braking', 'returning', 'resting']) document.body.classList.toggle(`orbits-${state}`, state === next);
+  }
 
   function measure() {
     const width = document.documentElement.clientWidth;
@@ -28,20 +35,36 @@
       const small = node.matches('.boton_color, .red-instagram');
       let r = heavy ? clamp(bounds.width * .09, 66, 108) : small ? clamp(bounds.width * .035, 29, 43) : clamp(bounds.width * .045, 37, 64);
       r = Math.min(r, (bounds.bottom - bounds.top) * (heavy ? .25 : .16));
+      const seed = seeds[index];
+      const homeX = r + seed[0] * (bounds.width - 2 * r);
+      const homeY = bounds.top + r + seed[1] * (bounds.bottom - bounds.top - 2 * r);
       node.style.setProperty('--orb-size', `${r * 2}px`);
       if (initial) {
-        const seed = seeds[index];
-        const body = physics.createBody({ id: node.className, x: r + seed[0] * (bounds.width - 2 * r), y: bounds.top + r + seed[1] * (bounds.bottom - bounds.top - 2 * r), r, mass: heavy ? 40 : 1, vx: paused ? 0 : (index % 2 ? 1 : -1) * (heavy ? 4 : 15 + index * 3), vy: paused ? 0 : (index % 3 ? -1 : 1) * (heavy ? 3 : 11 + index * 2) });
+        const body = physics.createBody({ id: node.className, x: homeX, y: homeY, r, mass: heavy ? 40 : 1, vx: paused ? 0 : (index % 2 ? 1 : -1) * (heavy ? 4 : 15 + index * 3), vy: paused ? 0 : (index % 3 ? -1 : 1) * (heavy ? 3 : 11 + index * 2) });
+        body.homeX = homeX; body.homeY = homeY;
         body.node = node; body.hue = hues[index]; body.wallHits = 0;
         bodies.push(body);
         node.style.setProperty('--orb-hue', body.hue);
         installInput(body);
       } else {
         const body = bodies[index];
+        const atHome = Math.hypot(body.x - body.homeX, body.y - body.homeY) < .1;
+        body.wasAtHome = atHome;
         body.x *= bounds.width / previous.width;
         body.y = bounds.top + (body.y - previous.top) * (bounds.bottom - bounds.top) / (previous.bottom - previous.top);
         body.r = r;
+        body.homeX = homeX; body.homeY = homeY;
       }
+    });
+    // Resolve tight responsive layouts once, rather than letting a final
+    // collision displace spheres immediately after they have arrived home.
+    const slots = bodies.map(body => physics.createBody({ x: body.homeX, y: body.homeY, r: body.r, mass: body.mass }));
+    physics.step(slots, 1 / 60, bounds);
+    bodies.forEach((body, index) => {
+      body.homeX = slots[index].x; body.homeY = slots[index].y;
+      if (initial || body.wasAtHome) { body.x = body.homeX; body.y = body.homeY; }
+      delete body.wasAtHome;
+      if (body.flight) body.flight = flightFor(body, index, 1.2);
     });
     physics.step(bodies, 0, bounds);
     paint();
@@ -58,20 +81,88 @@
     body.wallHits++;
     body.node.style.setProperty('--orb-hue', body.hue.toFixed(1));
   }
-  function active() { return ready && !paused && !document.hidden && !appOpen && !suspended; }
+  function active() { return ready && (!paused || motion === 'returning') && !document.hidden && !appOpen && !suspended; }
+  function flightFor(body, index, duration = 2.35) {
+    return { x: body.x, y: body.y, elapsed: 0, duration: reduced.matches ? .16 : duration, delay: reduced.matches ? 0 : index * .035, bend: reduced.matches ? 0 : (index % 2 ? -1 : 1) * Math.min(75, Math.hypot(body.homeX - body.x, body.homeY - body.y) * .18) };
+  }
+  function brake() {
+    cancelGrabs();
+    bodies.forEach(body => { body.flight = null; });
+    brakeElapsed = 0;
+    setMotion('braking');
+    if (paused || reduced.matches) {
+      bodies.forEach(body => { body.vx = body.vy = 0; });
+      setMotion('resting');
+    }
+    window.dispatchEvent(new CustomEvent('jk:orb-command', { detail: { action: 'brake' } }));
+    sync();
+  }
+  function returnHome() {
+    cancelGrabs();
+    bodies.forEach((body, index) => { body.flight = flightFor(body, index); body.vx = body.vy = 0; });
+    setMotion('returning');
+    window.dispatchEvent(new CustomEvent('jk:orb-command', { detail: { action: 'home' } }));
+    sync();
+  }
+  function wake(body) {
+    body.flight = null;
+    if (motion !== 'returning') setMotion('free');
+    if (!frame && active()) frame = requestAnimationFrame(tick);
+  }
+  function advanceMotion(dt) {
+    if (motion === 'braking') {
+      const before = Math.max(0, 1 - brakeElapsed / BRAKE_SECONDS);
+      brakeElapsed += dt;
+      const after = Math.max(0, 1 - brakeElapsed / BRAKE_SECONDS);
+      const factor = before > 0 ? (after / before) ** 2.5 : 0;
+      bodies.forEach(body => { if (!body.held) { body.vx *= factor; body.vy *= factor; } });
+      if (!after) setMotion('resting');
+    }
+    const returning = [];
+    if (motion !== 'returning') return returning;
+    for (const body of bodies) {
+      const flight = body.flight;
+      if (!flight) continue;
+      flight.elapsed += dt;
+      const t = clamp((flight.elapsed - flight.delay) / flight.duration, 0, 1);
+      const ease = t * t * t * (10 + t * (-15 + t * 6));
+      const dx = body.homeX - flight.x, dy = body.homeY - flight.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      const arc = Math.sin(Math.PI * t) ** 2 * flight.bend;
+      const x = clamp(flight.x + dx * ease - dy / distance * arc, body.r, bounds.width - body.r);
+      const y = clamp(flight.y + dy * ease + dx / distance * arc, bounds.top + body.r, bounds.bottom - body.r);
+      body.vx = dt ? (x - body.x) / dt : 0;
+      body.vy = dt ? (y - body.y) / dt : 0;
+      body.x = x; body.y = y;
+      // Scripted flights are kinematic during contact solving, so elastic
+      // collisions cannot knock a returning sphere away from its destination.
+      body.held = true;
+      returning.push(body);
+      if (t === 1) { body.flight = null; body.vx = body.vy = 0; }
+    }
+    return returning;
+  }
   function tick(now) {
     frame = 0;
     if (!active()) return;
-    const dt = Math.min((now - (last || now)) / 1000, .04);
+    const elapsed = Math.max(0, (now - (last || now)) / 1000);
+    const dt = Math.min(elapsed, .04);
     last = now;
     for (const [body, grab] of grabs) moveHeld(body, grab, now);
+    // Gesture transitions keep their duration even when rendering loses frames;
+    // free-body simulation retains its bounded collision workload.
+    const returning = advanceMotion(Math.min(elapsed, .25));
     physics.step(bodies, dt, { ...bounds, onWall: wall });
+    for (const body of returning) body.held = false;
+    if (motion === 'returning' && !bodies.some(body => body.flight)) {
+      setMotion(bodies.some(body => body.held || Math.hypot(body.vx, body.vy) > .1) ? 'free' : 'resting');
+    }
     paint();
-    frame = requestAnimationFrame(tick);
+    if (active() && motion !== 'resting') frame = requestAnimationFrame(tick);
   }
   function sync() {
     cancelAnimationFrame(frame); frame = 0; last = 0;
-    if (active()) frame = requestAnimationFrame(tick);
+    if (active() && motion !== 'resting') frame = requestAnimationFrame(tick);
     pauseButton?.setAttribute('aria-pressed', String(paused));
     if (pauseButton) pauseButton.textContent = paused ? 'Activar movimiento' : 'Pausar movimiento';
   }
@@ -92,7 +183,14 @@
     grabs.delete(body);
     body.held = false;
     body.node.classList.remove('orb-held');
-    if (cancel || !grab.moved || paused) body.vx = body.vy = 0;
+    if (cancel || paused) body.vx = body.vy = 0;
+    else if (!grab.moved) {
+      // A quick core tap is a command, not a catch. Retain its own momentum
+      // so the Yin Yang decelerates with the other six spheres.
+      const coreTap = body.node.classList.contains('escenario') && event && event.timeStamp - grab.startedAt < 360;
+      body.vx = coreTap ? grab.vx : 0;
+      body.vy = coreTap ? grab.vy : 0;
+    }
     else if (body.mass > 1) {
       body.vx *= .22; body.vy *= .22;
     } else {
@@ -120,7 +218,9 @@
       node.focus({ preventScroll: true });
       blockedClicks.delete(node);
       const now = performance.now();
-      grabs.set(body, { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, offsetX: body.x - event.clientX, offsetY: body.y - event.clientY, x: body.x, y: body.y, lastFrame: now, moved: false, samples: [{x: event.clientX, y: event.clientY, t: event.timeStamp}] });
+      if (!node.classList.contains('escenario')) lastCoreTap = -Infinity;
+      wake(body);
+      grabs.set(body, { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, offsetX: body.x - event.clientX, offsetY: body.y - event.clientY, x: body.x, y: body.y, vx: body.vx, vy: body.vy, startedAt: event.timeStamp, lastFrame: now, moved: false, samples: [{x: event.clientX, y: event.clientY, t: event.timeStamp}] });
       body.held = true; body.vx = body.vy = 0;
       node.classList.add('orb-held');
       node.setPointerCapture(event.pointerId);
@@ -129,6 +229,7 @@
       const grab = grabs.get(body);
       if (!grab || grab.pointerId !== event.pointerId) return;
       grab.moved ||= Math.hypot(event.clientX - grab.startX, event.clientY - grab.startY) > 7;
+      if (grab.moved) lastCoreTap = -Infinity;
       grab.x = event.clientX + grab.offsetX; grab.y = event.clientY + grab.offsetY;
       const now = performance.now();
       // Native timestamps and coalesced samples retain the user's actual gesture
@@ -146,17 +247,43 @@
         event.preventDefault(); event.stopImmediatePropagation(); blockedClicks.delete(node);
       }
     }, true);
+    if (node.classList.contains('escenario')) node.addEventListener('click', event => {
+      if (!ready || event.defaultPrevented) return;
+      const now = event.timeStamp || performance.now();
+      if (now - lastCoreTap <= 360) {
+        lastCoreTap = -Infinity;
+        returnHome();
+        // The second tap belongs to recall, not another rotation-speed change.
+        event.stopImmediatePropagation();
+      } else {
+        lastCoreTap = now;
+        brake();
+      }
+    }, true);
     node.addEventListener('keydown', event => {
       const vector = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] }[event.key];
       if (!ready || !vector) return;
       event.preventDefault();
+      lastCoreTap = -Infinity;
+      wake(body);
       if (paused) { body.x += vector[0] * 12; body.y += vector[1] * 12; physics.step(bodies, 0, bounds); paint(); }
       else { body.vx += vector[0] * 100 / Math.sqrt(body.mass); body.vy += vector[1] * 100 / Math.sqrt(body.mass); }
     });
   }
   function cancelGrabs() { for (const body of [...grabs.keys()]) release(body, null, true); }
-  pauseButton?.addEventListener('click', () => { paused = !paused; cancelGrabs(); sync(); });
-  reduced.addEventListener('change', () => { paused = reduced.matches; cancelGrabs(); sync(); });
+  pauseButton?.addEventListener('click', () => {
+    paused = !paused; cancelGrabs();
+    if (paused && motion === 'returning') { bodies.forEach(body => { body.flight = null; body.vx = body.vy = 0; }); setMotion('resting'); }
+    sync();
+  });
+  reduced.addEventListener('change', () => {
+    paused = reduced.matches; cancelGrabs();
+    if (reduced.matches) {
+      if (motion === 'returning') bodies.forEach((body, index) => { if (body.flight) body.flight = flightFor(body, index); });
+      if (motion === 'braking') { bodies.forEach(body => { body.vx = body.vy = 0; }); setMotion('resting'); }
+    }
+    sync();
+  });
   window.addEventListener('jk:ready', () => { ready = true; sync(); });
   window.addEventListener('jk:app-focus', event => { appOpen = event.detail.open; if (appOpen) cancelGrabs(); sync(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancelGrabs(); sync(); });
@@ -166,5 +293,5 @@
   window.addEventListener('pageshow', () => { suspended = false; sync(); });
   resize(true); sync();
   // Read-only diagnostics also help validate mobile layouts and elastic motion.
-  window.JKZeroGravity = { snapshot: () => ({ paused, active: active(), bounds: { ...bounds }, bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,held}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,held})) }) };
+  window.JKZeroGravity = { snapshot: () => ({ paused, motion, active: active(), bounds: { ...bounds }, bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,held,homeX,homeY}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,held,homeX,homeY})) }) };
 }());
