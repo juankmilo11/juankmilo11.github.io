@@ -6,7 +6,7 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var MAX_SPEED = 2200;
+  var MAX_SPEED = 850;
   var EPSILON = 1e-9;
   var SKIN = 1e-5;
 
@@ -309,7 +309,7 @@
     if (!dt || !bodies.length) return bodies;
     // Base the bound on the cap: a collision with a dragged disk can accelerate
     // another disk beyond its speed at the beginning of the frame.
-    var substeps = Math.min(8192, Math.max(1, Math.ceil(dt * 240), Math.ceil(dt * MAX_SPEED / (minimumRadius * 0.35))));
+    var substeps = Math.min(8192, Math.max(1, Math.ceil(dt * 120), Math.ceil(dt * MAX_SPEED / (minimumRadius * 0.35))));
     var interval = dt / substeps;
     for (var substep = 0; substep < substeps; substep++) {
       bodies.forEach(function (body) {

@@ -86,9 +86,12 @@ La compilación reemplaza `FCT/`; incluir su salida junto con los cambios de
 fuentes en el commit. Los recursos repetidos entre `projects/FCT/` y `FCT/`
 son fuente y salida de publicación y se conservan para servir el juego.
 Las siete esferas comparten un único renderizador WebGL local. Los nombres,
-cintas, Instagram y 光 son geometría en relieve sobre superficies esféricas;
+Instagram y 光 son geometría en relieve sobre superficies esféricas transparentes;
 los accesos ya no contienen iconos PNG separados. Los controles HTML mantienen
 su nombre accesible, foco y funciones, con un acabado CSS de reserva si WebGL falla.
+El acabado elimina aros rígidos y usa la fuente local Permanent Marker para
+letras sólidas de graffiti; su licencia se conserva en `shared/assets/`.
+La inclinación suave del frontal y los reflejos muestran el volumen de cada esfera.
 
 La portada inicia con cinco segundos de glitch en el título y las burbujas
 bloqueadas, incluido el Yin Yang. Después recuperan la interacción con ratón,
@@ -102,10 +105,13 @@ cambia su color; el Yin Yang tiene 40 veces más masa y responde con resistencia
 La física ocupa todo el viewport y reconoce las letras del título, el reloj
 y el botón inferior como obstáculos redondeados. Los pequeños huecos de las
 esquinas siguen siendo transitables; no hay franjas invisibles reservadas.
-El contacto ilumina brevemente el objeto y se recalcula al cambiar el tamaño.
-El reloj tiene carcasa, lente y dígitos con profundidad; abajo queda solo pausa.
+El contacto cambia suavemente el color de la letra, reloj o botón y lo devuelve
+a su color normal. Las colisiones se recalculan al cambiar el tamaño.
+El reloj tiene carcasa, lente y dígitos con profundidad; abajo queda solo
+«Organizar burbujas», que inicia el mismo regreso suave a las posiciones originales.
 Un toque conserva la acción original y un arrastre no abre ventanas. Las flechas
-impulsan la esfera enfocada; el control inferior permite pausar el movimiento.
+impulsan la esfera enfocada. Los lanzamientos se atenúan y tienen un tope de
+850 píxeles/s, también al recibir impulsos de otras esferas.
 La preferencia de movimiento reducido inicia la física en pausa.
 El arrastre filtra los primeros cinco píxeles y conserva el punto de contacto,
 con una presión visual más discreta para reducir el salto al seleccionar.
@@ -126,6 +132,9 @@ galaxia, carretera, metal líquido y cristales. Alternan sin repetirse por ciclo
 con un segundo para oscurecer, otro para aclarar y cinco de imagen. Los GIF
 originales sirven de reserva si WebGL no está disponible; no se decodifican
 de nuevo mientras el renderizador 3D esté activo. Ver [fondos 3D](img/fondos/DEPTH.md).
+El movimiento del cursor genera ondas suaves de agua en el fondo, sin deformar
+esferas, textos ni controles. Se reutiliza el contexto WebGL del propio fondo
+y una cantidad fija de ondas; color manual y movimiento reducido las desactivan.
 El color manual de 光 permanece hasta pulsar el Yin Yang, que también cambia
 su velocidad de giro. El glitch del título dura 2,4 segundos tras cada cambio,
 salvo a velocidad máxima (0,5 s), cuando permanece hasta cambiar de velocidad.

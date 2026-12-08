@@ -26,11 +26,11 @@ test('elastic unequal-mass impacts conserve energy and both momentum axes', () =
 });
 
 test('fast opposite throws collide rather than tunnelling', () => {
-  const a = physics.createBody({ x: 200, y: 350, r: 12, vx: 2200 });
-  const b = physics.createBody({ x: 600, y: 350, r: 12, vx: -2200 });
-  physics.step([a, b], 0.1, bounds);
-  near(a.vx, -2200);
-  near(b.vx, 2200);
+  const a = physics.createBody({ x: 200, y: 350, r: 12, vx: physics.MAX_SPEED });
+  const b = physics.createBody({ x: 600, y: 350, r: 12, vx: -physics.MAX_SPEED });
+  physics.step([a, b], 0.25, bounds);
+  near(a.vx, -physics.MAX_SPEED);
+  near(b.vx, physics.MAX_SPEED);
   assert.ok(a.x < b.x);
 });
 
@@ -52,7 +52,7 @@ test('wall bounces keep throw speed indefinitely and report color-change impacts
     assert.ok(orb.y >= 70 && orb.y <= 300);
   }
   near(Math.hypot(orb.vx, orb.vy), speed);
-  assert.ok(impacts > 200);
+  assert.ok(impacts > 80);
   assert.equal(sides.size, 4);
 });
 
@@ -64,6 +64,15 @@ test('a moving held disk remains kinematic and transfers its velocity', () => {
   near(held.vx, 100);
   near(free.vx, 200);
   assert.ok(free.x >= 360);
+});
+
+test('a fast held sphere cannot propel another beyond the friendly speed cap', () => {
+  const held = physics.createBody({ x: 300, y: 300, r: 30, vx: physics.MAX_SPEED, held: true, mass: 40 });
+  const free = physics.createBody({ x: 359, y: 300, r: 30 });
+  physics.step([held, free], 1 / 60, bounds);
+  assert.ok(free.vx > 0);
+  near(Math.hypot(free.vx, free.vy), physics.MAX_SPEED);
+  near(held.x, 300);
 });
 
 test('resize and malformed values stay finite inside the reserved viewport', () => {
@@ -152,11 +161,11 @@ test('rounded corners leave the empty AABB corner traversable', () => {
 
 test('fast throws cannot tunnel through a thin text or button obstacle', () => {
   const obstacle = { id: 'thin-glyph', x: 300, y: 100, width: 2, height: 400 };
-  const orb = physics.createBody({ x: 200, y: 300, r: 8, vx: 2200 });
+  const orb = physics.createBody({ x: 200, y: 300, r: 8, vx: physics.MAX_SPEED });
   let contacts = 0;
-  physics.step([orb], .1, { ...bounds, obstacles: [obstacle], onObstacle: () => contacts++ });
+  physics.step([orb], .2, { ...bounds, obstacles: [obstacle], onObstacle: () => contacts++ });
   assert.equal(contacts, 1);
-  near(orb.vx, -2200);
+  near(orb.vx, -physics.MAX_SPEED);
   assert.ok(orb.x < obstacle.x - orb.r);
 });
 
@@ -235,7 +244,7 @@ test('combined body, control and wall collisions conserve energy through repeate
   ];
   const initialEnergy = physics.kineticEnergy(bodies);
   let contacts = 0;
-  for (let frame = 0; frame < 900; frame++) {
+  for (let frame = 0; frame < 1800; frame++) {
     physics.step(bodies, 1 / 60, { width: 800, height: 500, obstacles, onObstacle: () => contacts++ });
     for (const body of bodies) {
       assert.ok(body.x >= body.r - 1e-6 && body.x <= 800 - body.r + 1e-6);

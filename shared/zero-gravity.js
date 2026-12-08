@@ -4,7 +4,7 @@
   if (!physics) return;
   const nodes = [document.querySelector('.boton_color'), ...document.querySelectorAll('.enlace'), document.querySelector('.red-instagram'), document.querySelector('.escenario')].filter(Boolean);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const pauseButton = document.querySelector('.pausa-orbitas');
+  const organizeButton = document.querySelector('.pausa-orbitas');
   const bodies = [];
   const grabs = new Map();
   const blockedClicks = new WeakMap();
@@ -16,6 +16,7 @@
   let paused = reduced.matches;
   let motion = 'free', brakeElapsed = 0, lastCoreTap = -Infinity;
   const BRAKE_SECONDS = 2.1;
+  const THROW_GAIN = .62;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
   function setMotion(next) {
@@ -114,10 +115,18 @@
     if (now - (contactTimes.get(obstacle.id) || -Infinity) < 90) return;
     contactTimes.set(obstacle.id, now);
     window.dispatchEvent(new CustomEvent('jk:orb-impact', { detail: { id: body.id, hue: body.hue, normal, obstacleId: obstacle.id } }));
-    if (reduced.matches || document.hidden) return;
+    if (document.hidden) return;
     const node = obstacle.node;
     contactAnimations.get(node)?.cancel();
-    const animation = node.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.55)', offset: .2 }, { filter: 'brightness(1)' }], { duration: 340 });
+    const style = getComputedStyle(node);
+    const base = { color: style.color, borderColor: style.borderColor, filter: 'brightness(1)' };
+    const accent = `hsl(${body.hue.toFixed(1)} 92% 78%)`;
+    const animation = node.animate([
+      base,
+      { color: accent, borderColor: accent, filter: 'brightness(1.12)', offset: .22 },
+      { color: accent, borderColor: accent, filter: 'brightness(1.06)', offset: .45 },
+      base
+    ], { duration: reduced.matches ? 260 : 780, easing: 'cubic-bezier(.2,.65,.3,1)' });
     contactAnimations.set(node, animation);
     animation.finished.catch(() => {}).finally(() => { if (contactAnimations.get(node) === animation) contactAnimations.delete(node); });
   }
@@ -203,8 +212,6 @@
   function sync() {
     cancelAnimationFrame(frame); frame = 0; last = 0;
     if (active() && motion !== 'resting') frame = requestAnimationFrame(tick);
-    pauseButton?.setAttribute('aria-pressed', String(paused));
-    if (pauseButton) pauseButton.textContent = paused ? 'Activar movimiento' : 'Pausar movimiento';
   }
   function moveHeld(body, grab, now) {
     const previousX = body.x, previousY = body.y;
@@ -245,6 +252,7 @@
       const fresh = (event?.timeStamp ?? performance.now()) - tail.t < 160;
       body.vx = duration > .004 && fresh ? (tail.x - head.x) / duration : 0;
       body.vy = duration > .004 && fresh ? (tail.y - head.y) / duration : 0;
+      body.vx *= THROW_GAIN; body.vy *= THROW_GAIN;
     }
     if (grab.moved) blockedClicks.set(body.node, performance.now() + 400);
     if (body.node.hasPointerCapture(grab.pointerId)) body.node.releasePointerCapture(grab.pointerId);
@@ -258,6 +266,7 @@
       if (!ready || event.button !== 0 || node.disabled || grabs.has(body)) return;
       // Keep native focus/click behavior for taps and keyboard activation.
       node.focus({ preventScroll: true });
+      node.classList.add('orb-pointer');
       blockedClicks.delete(node);
       const now = performance.now();
       if (!node.classList.contains('escenario')) lastCoreTap = -Infinity;
@@ -310,6 +319,7 @@
       }
     }, true);
     node.addEventListener('keydown', event => {
+      node.classList.remove('orb-pointer');
       const vector = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] }[event.key];
       if (!ready || !vector) return;
       event.preventDefault();
@@ -320,11 +330,8 @@
     });
   }
   function cancelGrabs() { for (const body of [...grabs.keys()]) release(body, null, true); }
-  pauseButton?.addEventListener('click', () => {
-    paused = !paused; cancelGrabs();
-    if (paused && motion === 'returning') { bodies.forEach(body => { body.flight = null; body.vx = body.vy = 0; }); setMotion('resting'); }
-    sync();
-  });
+  organizeButton?.addEventListener('click', () => { if (ready) { lastCoreTap = -Infinity; returnHome(); } });
+  document.addEventListener('keydown', event => { if (event.key === 'Tab') nodes.forEach(node => node.classList.remove('orb-pointer')); });
   reduced.addEventListener('change', () => {
     paused = reduced.matches; cancelGrabs();
     if (reduced.matches) {
@@ -333,7 +340,7 @@
     }
     sync();
   });
-  window.addEventListener('jk:ready', () => { ready = true; sync(); });
+  window.addEventListener('jk:ready', () => { ready = true; if (organizeButton) organizeButton.disabled = false; sync(); });
   window.addEventListener('jk:app-focus', event => { appOpen = event.detail.open; if (appOpen) cancelGrabs(); sync(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelGrabs(); contactAnimations.forEach(animation => animation.cancel()); contactAnimations.clear(); } sync(); });
   window.addEventListener('blur', cancelGrabs);
