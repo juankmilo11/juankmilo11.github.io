@@ -92,6 +92,8 @@ async function assertBounds(page) {
 
 async function ready(page) {
   await page.waitForFunction(() => window.JKZeroGravity?.snapshot().bodies.length === 7 && !document.querySelector('.escenario').disabled && (!window.JKExperience || window.JKExperience.snapshot().entered), null, { timeout: 15000 });
+  // Rare damage has dedicated deterministic coverage; keep energy/gesture QA repeatable.
+  await page.evaluate(()=>{if(window.JKOrbLife)JKOrbLife.damageAfterBounce=damage=>damage;});
 }
 
 async function clickCore(page) {
@@ -180,7 +182,7 @@ async function motionChecks(page) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.reload();
   await ready(page);
-  assert.equal((await snapshot(page)).motion, 'free');
+  assert.equal((await snapshot(page)).motion, 'resting');
   await page.locator('.escenario').focus();
   for (let index = 0; index < 5; index++) await page.keyboard.press('Shift+ArrowRight');
   await drag(page, '.enlace-paca', -200, -25);

@@ -96,6 +96,23 @@
     return result;
   }
 
+  function brushKanji() {
+    // Six pressure-shaped strokes: broad belly, tapered release and swept hook.
+    const contours = [
+      [[-.10,.76],[.035,.72],[.055,.28],[.02,.09],[-.075,.08],[-.075,.54]],
+      [[-.57,.58],[-.43,.55],[-.28,.28],[-.29,.16],[-.39,.24],[-.5,.44]],
+      [[.48,.62],[.64,.52],[.48,.34],[.23,.17],[.26,.29],[.41,.51]],
+      [[-.68,.09],[-.5,.13],[.39,.14],[.6,.2],[.69,.055],[.46,.03],[-.43,.035],[-.62,-.01]],
+      [[-.2,.025],[-.045,.015],[-.12,-.27],[-.28,-.48],[-.51,-.61],[-.73,-.65],[-.5,-.5],[-.3,-.27]],
+      [[.16,.04],[.29,.06],[.25,-.38],[.3,-.47],[.53,-.48],[.64,-.28],[.65,-.55],[.54,-.62],[.24,-.6],[.12,-.49]],
+    ];
+    const shapes = contours.map(points=>{const shape=new THREE.Shape();points.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();return shape;});
+    const result=new THREE.ExtrudeGeometry(shapes,{depth:.025,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:1,steps:1});
+    const positions=result.attributes.position;
+    for(let i=0;i<positions.count;i++){const p=onSphere(positions.getX(i),positions.getY(i),.035+positions.getZ(i));positions.setXYZ(i,p.x,p.y,p.z);}
+    result.computeVertexNormals(); return geometry(result);
+  }
+
   function environment() {
     const faces = Array.from({length: 6}, (_, face) => {
       const image = document.createElement('canvas');
@@ -123,7 +140,7 @@
   }
 
   function glassMaterial(){
-    const result=material(new THREE.MeshStandardMaterial({color:'#bdd7f4',metalness:.28,roughness:.18,envMapIntensity:.78,transparent:true,opacity:.8,depthWrite:false}));
+    const result=material(new THREE.MeshStandardMaterial({color:'#bdd7f4',metalness:.22,roughness:.14,envMapIntensity:.8,transparent:true,opacity:.4,depthWrite:false}));
     result.onBeforeCompile=softEdge;
     result.customProgramCacheKey=()=> 'jk-soft-glass-v1';
     return result;
@@ -148,7 +165,7 @@
   }
 
   function yinMaterial() {
-    const result = material(new THREE.MeshStandardMaterial({color: '#d9eaff', metalness: 0.5, roughness: 0.21, envMapIntensity: 0.8,transparent:true,opacity:.92,depthWrite:false}));
+    const result = material(new THREE.MeshStandardMaterial({color: '#d9eaff', metalness: 0.5, roughness: 0.18, envMapIntensity: 0.8,transparent:true,opacity:.62,depthWrite:false}));
     result.onBeforeCompile = shader => {
       softEdge(shader);
       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOrbPosition;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOrbPosition = position;');
@@ -186,13 +203,7 @@
           : mergeParts([graffitiGeometry(['','','PACA','FCT','JK'][index],1.48,index===4?.83:.62,0)],true);
         sculpture.add(new THREE.Mesh(label,[platinum,ink]));
       } else if (index === 0) {
-        // 光: six solid calligraphic strokes, following the curved shell.
-        const kanji = [
-          [[0,.68],[0,.12]], [[-.47,.51],[-.25,.23]], [[.48,.53],[.23,.25]],
-          [[-.6,.08],[.6,.08]], [[-.2,.05],[-.27,-.28],[-.53,-.58]],
-          [[.2,.05],[.2,-.45],[.3,-.56],[.57,-.56],[.63,-.33]],
-        ];
-        sculpture.add(new THREE.Mesh(pathsGeometry(kanji,.057,.035),platinum));
+        sculpture.add(new THREE.Mesh(brushKanji(),platinum));
       } else if (index === 5) {
         const cameraOutline = [];
         for (let corner = 0; corner < 4; corner++) {
@@ -209,15 +220,22 @@
         sculpture.add(new THREE.Mesh(pathsGeometry([cameraOutline,lens,dot],.048,.035,true),platinum));
       }
       root.add(sculpture);
-      let halo = null;
+      const halos = [];
       if (sculpture.children[1]) {
-        const haloMaterial = material(new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
-        halo = new THREE.Mesh(sculpture.children[1].geometry, haloMaterial);
-        halo.scale.setScalar(1.045); halo.position.z = -.01;
-        sculpture.add(halo);
+        for (const [scale,glow] of [[1.025,.7],[1.06,.3],[1.1,.12]]) {
+          const haloMaterial=material(new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+          const halo=new THREE.Mesh(sculpture.children[1].geometry,haloMaterial);
+          halo.scale.setScalar(scale);halo.position.z=-.005;halo.userData.glow=glow;
+          sculpture.add(halo);halos.push(halo);
+        }
       }
+      const cracks = new THREE.Mesh(pathsGeometry([
+        [[-.62,.42],[-.22,.18],[.02,-.12],[.34,-.28],[.57,-.61]],
+        [[-.22,.18],[-.45,-.15],[-.64,-.28]],[[.02,-.12],[.28,.2],[.54,.3]],[[.34,-.28],[.3,-.56]],
+      ],.008,.02), material(new THREE.MeshBasicMaterial({color:'#d8ffff',transparent:true,opacity:.82,depthWrite:false,toneMapped:false})));
+      cracks.visible=false;sculpture.add(cracks);
       scene.add(root);
-      return {root,sculpture,coreMaterial,letterMaterial:platinum,halo,neon:new THREE.Color(),white:new THREE.Color(0xffffff),node,hue: null,flash:0,impact:0,impactX:0,impactY:0};
+      return {root,sculpture,coreMaterial,letterMaterial:platinum,halos,cracks,neon:new THREE.Color(),white:new THREE.Color(0xffffff),node,hue: null,flash:0,impact:0,impactX:0,impactY:0};
     });
   }
 
@@ -225,10 +243,13 @@
     const width = innerWidth, height = innerHeight;
     models.forEach((model,index) => {
       const body = latest[index]; if (!body) return;
+      model.root.visible = !body.broken;
+      model.cracks.visible = body.damage === 1;
       const held = body.held || pressed.has(model.node);
       model.impact = Math.max(0,model.impact-dt*3);
       model.root.position.set(body.x-width/2,height/2-body.y,index*.02);
-      model.root.scale.setScalar(body.r);
+      const reform=body.reform??1;
+      model.root.scale.setScalar(body.r * reform*reform*(3-2*reform));
       model.sculpture.scale.set((held?1.012:1)-Math.abs(model.impactX)*model.impact*.018,(held?.976:1)-Math.abs(model.impactY)*model.impact*.018,held?1.018:1);
       model.sculpture.rotation.y = Math.sin(elapsed*.55+index)*.17+pointerX*.13;
       model.sculpture.rotation.x = Math.cos(elapsed*.43+index)*.12-pointerY*.1;
@@ -237,14 +258,15 @@
         model.coreMaterial.color.setHSL((body.hue??200)/360,.94,.5);
         model.hue = body.hue;
       }
-      const neon = model.neon.setHSL((body.hue??200)/360,.95,.58);
+      const neon = model.neon.setHSL((body.hue??200)/360,1,.48);
       const beat = reduced.matches ? .65 : Math.max(0, (((1 + Math.cos(elapsed * Math.PI * 2 / Math.max(.7, rotationSeconds * .58))) / 2) ** 3 - .15) / .85);
-      model.letterMaterial.color.copy(neon).lerp(model.white, .24);
-      model.letterMaterial.emissive.copy(neon); model.letterMaterial.emissiveIntensity = beat * 1.6;
-      if (model.halo) { model.halo.material.color.copy(neon); model.halo.material.opacity = beat * .34; }
+      const focused=model.node.matches(':focus-visible:not(.orb-pointer)');
+      model.letterMaterial.color.copy(neon).multiplyScalar(.16+beat*.2);
+      model.letterMaterial.emissive.copy(neon); model.letterMaterial.emissiveIntensity = .16+beat*3.8+(focused?.6:0);
+      for(const halo of model.halos){halo.material.color.copy(neon);halo.material.opacity=(beat+(focused?.25:0))*halo.userData.glow;}
       model.flash = Math.max(0,model.flash-dt*2);
       model.coreMaterial.emissive.setHSL((body.hue??200)/360,.95,.32);
-      model.coreMaterial.emissiveIntensity = (index < 5 ? .32 : 0) + model.flash*.8;
+      model.coreMaterial.emissiveIntensity = (index < 5 ? .12 : 0) + model.flash*.55;
     });
     scene.environmentRotation.y = Math.sin(elapsed*.09)*.17+pointerX*.07;
   }
@@ -335,7 +357,7 @@
     if(Array.isArray(event.detail?.bodies)){
       const next=event.detail.bodies;
       changed=next.length!==latest.length||next.some((body,index)=>{
-        const old=latest[index];return !old||Math.abs(body.x-old.x)>.001||Math.abs(body.y-old.y)>.001||body.r!==old.r||body.hue!==old.hue||body.held!==old.held;
+        const old=latest[index];return !old||Math.abs(body.x-old.x)>.001||Math.abs(body.y-old.y)>.001||body.r!==old.r||body.hue!==old.hue||body.held!==old.held||body.damage!==old.damage||body.reform!==old.reform;
       });
       latest=next;
     }
@@ -372,6 +394,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible,cracked:model.cracks.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{failed=true;dispose();}});
   void initialize();
 })();

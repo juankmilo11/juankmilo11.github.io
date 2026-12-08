@@ -1,7 +1,8 @@
 (function () {
   'use strict';
   const physics = window.JKOrbPhysics;
-  if (!physics) return;
+  const life = window.JKOrbLife;
+  if (!physics || !life) return;
   const nodes = [document.querySelector('.boton_color'), ...document.querySelectorAll('.enlace'), document.querySelector('.red-instagram'), document.querySelector('.escenario')].filter(Boolean);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const organizeButton = document.querySelector('.pausa-orbitas');
@@ -14,7 +15,8 @@
   const contactAnimations = new Map();
   const contactTimes = new Map();
   let paused = reduced.matches;
-  let motion = 'free', brakeElapsed = 0, lastCoreTap = -Infinity;
+  let motion = 'resting', brakeElapsed = 0, lastCoreTap = -Infinity;
+  const damageQueue = new Map(), collisionTimes = new Map();
   const BRAKE_SECONDS = 2.1;
   const THROW_GAIN = .62;
   let world = 'road', fieldTime = 0;
@@ -50,6 +52,7 @@
     obstacles = next;
   }
   function physicalOptions() { return { ...bounds, obstacles }; }
+  function liveBodies() { return bodies.filter(body => !body.broken); }
   function resize(initial = false) {
     const previous = bounds;
     bounds = measure();
@@ -66,10 +69,16 @@
       const homeY = bounds.top + r + seed[1] * (bounds.bottom - bounds.top - 2 * r);
       node.style.setProperty('--orb-size', `${r * 2}px`);
       if (initial) {
-        const body = physics.createBody({ id: node.className, x: homeX, y: homeY, r, mass: heavy ? 40 : 1, vx: paused ? 0 : (index % 2 ? 1 : -1) * (heavy ? 4 : 15 + index * 3), vy: paused ? 0 : (index % 3 ? -1 : 1) * (heavy ? 3 : 11 + index * 2) });
+        const body = physics.createBody({ id: node.className, x: homeX, y: homeY, r, mass: heavy ? 40 : 1, vx: 0, vy: 0 });
         body.homeX = homeX; body.homeY = homeY;
         body.baseHomeX = homeX; body.baseHomeY = homeY;
         body.node = node; body.hue = hues[index]; body.wallHits = 0; body.obstacleHits = 0;
+        body.damage = 0; body.broken = false; body.reform = 1;
+        const cracks = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        cracks.setAttribute('viewBox','-1 -1 2 2'); cracks.setAttribute('aria-hidden','true');
+        cracks.classList.add('orb-cracks');
+        cracks.innerHTML = '<path d="M-.62-.42L-.22-.18 .02.12 .34.28 .57.61M-.22-.18L-.45.15-.64.28M.02.12L.28-.2 .54-.3M.34.28L.3.56"/>';
+        node.append(cracks);
         bodies.push(body);
         node.style.setProperty('--orb-hue', body.hue);
         installInput(body);
@@ -102,9 +111,10 @@
     for (const body of bodies) {
       body.node.style.setProperty('--orb-x', `${(body.x - body.r).toFixed(2)}px`);
       body.node.style.setProperty('--orb-y', `${(body.y - body.r).toFixed(2)}px`);
+      body.node.style.setProperty('--reform', body.reform);
     }
     window.dispatchEvent(new CustomEvent('jk:orbs-painted', { detail: {
-      bodies: bodies.map(({id,x,y,r,hue,held}) => ({id,x,y,r,hue,held})),
+      bodies: bodies.map(({id,x,y,r,hue,held,damage,broken,reform}) => ({id,x,y,r,hue,held,damage,broken,reform})),
       rotationSeconds: parseFloat(document.documentElement.style.getPropertyValue('--rotation-speed')) || 30
     } }));
   }
@@ -112,6 +122,31 @@
     if (!body.id.includes('red-instagram')) body.hue = (body.hue + 75 + Math.random() * 100) % 360;
     body.wallHits++;
     body.node.style.setProperty('--orb-hue', body.hue.toFixed(1));
+    const damage = life.damageAfterBounce(damageQueue.get(body) ?? body.damage);
+    if (damage !== body.damage) damageQueue.set(body, damage);
+  }
+  function flushDamage() {
+    for (const [body, damage] of damageQueue) {
+      body.damage = damage;
+      body.node.classList.toggle('orb-cracked', damage === 1);
+      window.dispatchEvent(new CustomEvent('jk:orb-damage', {detail:{id:body.id,x:body.x,y:body.y,r:body.r,vx:body.vx,vy:body.vy,hue:body.hue,damage}}));
+      if (damage === 2) {
+        body.broken = true; body.flight = null;
+        release(body, null, true); body.vx = body.vy = 0;
+        body.savedTabIndex = body.node.getAttribute('tabindex');
+        body.node.inert = true; body.node.setAttribute('aria-hidden','true');
+        body.node.setAttribute('tabindex','-1'); body.node.classList.add('orb-broken');
+        if (document.activeElement === body.node) organizeButton?.focus({preventScroll:true});
+      }
+    }
+    damageQueue.clear();
+  }
+  function pairContact(a, b, contact) {
+    const key = [a.id,b.id].sort().join('|'), now = performance.now();
+    if (now - (collisionTimes.get(key) ?? -Infinity) < 140) return;
+    collisionTimes.set(key,now);
+    window.dispatchEvent(new CustomEvent('jk:orb-collision',{detail:{x:a.x+contact.x*a.r,y:a.y+contact.y*a.r,hue:a.hue,speed:contact.speed}}));
+    for (const [body,sign] of [[a,-1],[b,1]]) window.dispatchEvent(new CustomEvent('jk:orb-impact',{detail:{id:body.id,hue:body.hue,normal:{x:contact.x*sign,y:contact.y*sign}}}));
   }
   function obstacleContact(body, obstacle, normal) {
     body.obstacleHits++;
@@ -152,6 +187,17 @@
   }
   function returnHome() {
     cancelGrabs();
+    for (const body of bodies) {
+      if (body.damage) {
+        body.reform = body.broken && !reduced.matches ? 0 : 1;
+        body.damage = 0; body.broken = false;
+        body.node.classList.remove('orb-broken','orb-cracked'); body.node.inert = false;
+        body.node.removeAttribute('aria-hidden');
+        if (body.savedTabIndex == null) body.node.removeAttribute('tabindex');
+        else body.node.setAttribute('tabindex', body.savedTabIndex);
+      }
+    }
+    damageQueue.clear();
     readObstacles();
     const slots = bodies.map(body => physics.createBody({x:body.baseHomeX,y:body.baseHomeY,r:body.r,mass:body.mass}));
     physics.step(slots,1/60,physicalOptions());
@@ -162,6 +208,7 @@
     sync();
   }
   function wake(body) {
+    if (body.broken) return;
     body.flight = null;
     if (motion !== 'returning') setMotion('free');
     if (!frame && active()) frame = requestAnimationFrame(tick);
@@ -207,27 +254,24 @@
     last = now;
     fieldTime += dt;
     if (motion === 'free' && !paused) for (const body of bodies) {
-      if (body.held || body.flight) continue;
+      if (body.held || body.flight || body.broken || Math.hypot(body.vx,body.vy) < .5) continue;
       const weight = 1 / Math.sqrt(body.mass);
-      if (world === 'galaxy') {
-        const dx = bounds.width / 2 - body.x, dy = bounds.height / 2 - body.y;
-        const distance = Math.hypot(dx, dy) || 1;
-        body.vx += ((dx / distance) * 11 - (dy / distance) * 18) * weight * dt;
-        body.vy += ((dy / distance) * 11 + (dx / distance) * 18) * weight * dt;
-      } else if (world === 'liquid') {
-        body.vx += Math.sin(fieldTime * .55 + body.homeY * .01) * 17 * weight * dt;
-        body.vy += Math.cos(fieldTime * .42 + body.homeX * .01) * 22 * weight * dt;
-      }
+      const flow = life.field(world,body.x,body.y,bounds.width,bounds.height,fieldTime);
+      body.vx += flow.x * weight * dt; body.vy += flow.y * weight * dt;
     }
     for (const [body, grab] of grabs) moveHeld(body, grab, now);
     // Gesture transitions keep their duration even when rendering loses frames;
     // free-body simulation retains its bounded collision workload.
     const returning = advanceMotion(Math.min(elapsed, .25));
-    physics.step(bodies, dt, { ...physicalOptions(), onWall: wall, onObstacle: obstacleContact });
+    physics.step(liveBodies(), dt, { ...physicalOptions(), onWall: wall, onObstacle: obstacleContact, onCollision: pairContact });
+    flushDamage();
+    bodies.forEach(body=>{body.reform=Math.min(1,body.reform+dt/1.05);});
     for (const body of returning) body.held = false;
     if (motion === 'returning' && !bodies.some(body => body.flight)) {
+      bodies.forEach(body=>{body.reform=1;});
       setMotion(bodies.some(body => body.held || Math.hypot(body.vx, body.vy) > .1) ? 'free' : 'resting');
     }
+    if (motion === 'free' && !liveBodies().some(body=>body.held||body.reform<1||Math.hypot(body.vx,body.vy)>.1)) setMotion('resting');
     paint();
     if (active() && motion !== 'resting') frame = requestAnimationFrame(tick);
   }
@@ -285,7 +329,7 @@
     const node = body.node;
     node.addEventListener('dragstart', event => event.preventDefault());
     node.addEventListener('pointerdown', event => {
-      if (!ready || event.button !== 0 || node.disabled || grabs.has(body)) return;
+      if (!ready || body.broken || event.button !== 0 || node.disabled || grabs.has(body)) return;
       // Keep native focus/click behavior for taps and keyboard activation.
       node.focus({ preventScroll: true });
       node.classList.add('orb-pointer');
@@ -323,6 +367,7 @@
     node.addEventListener('pointercancel', event => release(body, event, true));
     node.addEventListener('lostpointercapture', event => release(body, event, true));
     node.addEventListener('click', event => {
+      if (body.broken) {event.preventDefault(); event.stopImmediatePropagation(); return;}
       if (event.detail !== 0 && performance.now() < (blockedClicks.get(node) || 0)) {
         event.preventDefault(); event.stopImmediatePropagation(); blockedClicks.delete(node);
       }
@@ -343,7 +388,7 @@
     node.addEventListener('keydown', event => {
       node.classList.remove('orb-pointer');
       const vector = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] }[event.key];
-      if (!ready || !vector) return;
+      if (!ready || body.broken || !vector) return;
       if (window.JKClockShip?.available && !event.shiftKey) return;
       event.preventDefault();
       lastCoreTap = -Infinity;
@@ -370,7 +415,7 @@
   window.addEventListener('resize', () => { cancelGrabs(); resize(); });
   window.addEventListener('pagehide', () => { suspended = true; cancelGrabs(); sync(); });
   window.addEventListener('pageshow', () => { suspended = false; sync(); });
-  resize(true); sync();
+  resize(true); setMotion('resting'); sync();
   window.addEventListener('jk:rotation', paint);
   window.addEventListener('jk:wallpaper', event => { world = ['road', 'galaxy', 'liquid'][event.detail?.index] || 'road'; });
   window.addEventListener('jk:wallpaper-color', () => { world = 'road'; });
@@ -378,7 +423,7 @@
     const clock = obstacles.find(obstacle => obstacle.id === 'clock');
     if (!clock) return;
     Object.assign(clock, event.detail);
-    physics.step(bodies, 0, { ...physicalOptions(), onObstacle: obstacleContact });
+    physics.step(liveBodies(), 0, { ...physicalOptions(), onObstacle: obstacleContact });
     if (!paused && motion === 'resting' && bodies.some(body => Math.hypot(body.vx, body.vy) > .1)) { setMotion('free'); sync(); }
     paint();
   });
@@ -392,5 +437,5 @@
   }
   document.fonts?.ready.then(() => resize());
   // Read-only diagnostics also help validate mobile layouts and elastic motion.
-  window.JKZeroGravity = { snapshot: () => ({ paused, motion, world, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius}) => ({id,x,y,width,height,radius})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY})) }) };
+  window.JKZeroGravity = { snapshot: () => ({ paused, motion, world, fractureChance:life.fractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius}) => ({id,x,y,width,height,radius})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform})) }) };
 }());
