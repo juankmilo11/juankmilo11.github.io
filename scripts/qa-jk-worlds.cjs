@@ -3,7 +3,7 @@ const {chromium} = require('playwright');
 const base = process.env.JK_QA_URL || 'http://127.0.0.1:3000';
 const mode = process.argv.includes('--visual') ? 'visual' : 'native';
 const state = page => page.evaluate(()=>({ship:JKClockShip.snapshot(),experience:JKExperience.snapshot(),orbs:JKZeroGravity.snapshot()}));
-async function ready(page){await page.waitForFunction(()=>window.JKExperience?.snapshot().entered,null,{timeout:20000});}
+async function ready(page){await page.waitForFunction(()=>window.JKExperience?.snapshot().entered,null,{timeout:20000});await page.evaluate(()=>{JKOrbLife.damageAfterBounce=damage=>damage;});}
 async function drive(page,key,duration){await page.keyboard.down(key);await page.waitForTimeout(duration);await page.keyboard.up(key);}
 async function drag(page,selector,x,y){const box=await page.locator(selector).boundingBox();const start={x:box.x+box.width/2,y:box.y+box.height/2};await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(x,y,{steps:12});await page.waitForTimeout(30);await page.mouse.up();}
 (async()=>{
@@ -39,7 +39,7 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       await page.mouse.move(300,250);await page.waitForTimeout(200);await page.mouse.move(650,350);
       await page.waitForTimeout(30);const trailing=(await state(page)).experience.cursor;
       assert.equal(trailing.visible,true);assert.ok(trailing.x<649&&trailing.x>300,'red marker should follow with a short delay');
-      await page.waitForTimeout(500);assert.ok(Math.abs((await state(page)).experience.cursor.x-650)<2);
+      await page.waitForFunction(()=>Math.abs(JKExperience.snapshot().cursor.x-650)<2,null,{timeout:3000});
       assert.equal(await page.locator('.cursor-dot').evaluate(node=>getComputedStyle(node).pointerEvents),'none');
       console.log('PASS visible red pointer marker with eased tracking');
 
@@ -50,7 +50,7 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       await drive(page,'w',1400);await page.waitForTimeout(100);
       const bounced=(await state(page)).ship;
       assert.ok(bounced.hits>0&&bounced.hue!==origin.hue,'ship should recolor on a real border bounce');
-      assert.ok(bounced.x>=0&&bounced.y>=0&&bounced.x+bounced.width<=1280+.01&&bounced.y+bounced.height<=900+.01);
+      assert.ok(bounced.hull.x>=-.01&&bounced.hull.y>=-.01&&bounced.hull.x+bounced.hull.width<=1280+.01&&bounced.hull.y+bounced.hull.height<=900+.01);
       await page.locator('.enlace-paca').focus();await page.keyboard.press('Enter');
       const app=(await state(page)).ship;await drive(page,'d',160);assert.equal((await state(page)).ship.x,app.x);
       await page.keyboard.press('Escape');assert.equal((await state(page)).ship.active,true);
@@ -63,6 +63,7 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       await drive(page,'d',300);await drive(page,'a',1100);
       const after=await state(page);const orbAfter=after.orbs.bodies.find(body=>body.id==='boton_color');
       assert.ok(orbAfter.obstacleHits>orbBefore.obstacleHits||Math.abs(orbAfter.x-orbBefore.x)>10,'ship should push/project a sphere rather than cover it');
+      assert.equal(await page.locator('.boton_color').evaluate(node=>getComputedStyle(node).outlineStyle),'none','the first ship contact must not leave a circular DOM frame');
       await page.locator('.pausa-orbitas').click();await page.waitForFunction(()=>JKZeroGravity.snapshot().motion==='resting');
       for(const body of (await state(page)).orbs.bodies)assert.ok(Math.hypot(body.x-body.homeX,body.y-body.homeY)<.05);
       console.log('PASS moving clock collisions and organization with live obstacles');

@@ -10,7 +10,7 @@ const api = 'https://juankmilo-apps-api.camilo200181.chatgpt.site';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const files = [
   ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/zero-gravity.js',
-    'shared/zero-gravity.css', 'shared/desktop-depth.css', 'shared/clock-ship.js', 'shared/jk-experience.js', 'shared/orb-surfaces.js', 'shared/orb-surfaces.css',
+    'shared/zero-gravity.css', 'shared/desktop-depth.css', 'shared/orb-life.js', 'shared/orb-effects.js', 'shared/clock-ship.js', 'shared/jk-experience.js', 'shared/orb-surfaces.js', 'shared/orb-surfaces.css',
     'shared/assets/PermanentMarker-Regular.woff2', 'shared/assets/permanent-marker-outlines.json',
     'shared/orb-feedback.js', 'shared/depth-wallpaper.js', 'pages/paula/js/vendor/three.module.js', 'pages/paula/index.html',
     'pages/paula/css/motion.css', 'FCT/index.html'].map(path => [home, path, path]),

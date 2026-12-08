@@ -1,11 +1,10 @@
 /* A brief arrival sequence and a red cursor marker; no persistent animation loop. */
 (() => {
   'use strict';
-  const intro=document.querySelector('.jk-intro'),status=intro?.querySelector('.intro-status');
+  const intro=document.querySelector('.jk-intro');
   const areas=[...document.querySelectorAll('.pagina,.redes,.footer,.ship-pad')];
   const dot=document.querySelector('.cursor-dot');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  if(matchMedia('(pointer:coarse)').matches){const guide=intro?.querySelector('.intro-guide');if(guide)guide.textContent='Usa las flechas táctiles para pilotar el reloj';}
   let ready=false,fontsReady=!document.fonts,done=false,poll=0,closed=false;
   const started=performance.now();
   areas.forEach(area=>{area.inert=true;});
@@ -15,10 +14,10 @@
     if(done||closed)return;
     const assets=assetsReady();
     document.body.dataset.launch=assets?'amber':'red';
-    if(status)status.textContent=assets?'Todo preparado. Ajustando motores…':'Cargando el universo JK…';
+    intro?.setAttribute('aria-label',assets?'JK preparado':'Cargando JK');
     if(ready&&(assets||performance.now()-started>12000)){
       done=true;clearTimeout(poll);document.body.dataset.launch='green';
-      if(status)status.textContent='Listo. Pilota el reloj con WASD o las flechas.';
+      intro?.setAttribute('aria-label','JK listo');
       intro?.classList.add('intro-leaving');
       setTimeout(()=>{if(intro)intro.hidden=true;areas.forEach(area=>{area.inert=false;});document.body.classList.add('jk-entered');window.dispatchEvent(new CustomEvent('jk:launch'));},reduced.matches?80:520);
       return;

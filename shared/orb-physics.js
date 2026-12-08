@@ -115,7 +115,8 @@
     });
     return { bounds: bounds, obstacles: obstacles,
       onWall: typeof options.onWall === 'function' ? options.onWall : null,
-      onObstacle: typeof options.onObstacle === 'function' ? options.onObstacle : null };
+      onObstacle: typeof options.onObstacle === 'function' ? options.onObstacle : null,
+      onCollision: typeof options.onCollision === 'function' ? options.onCollision : null };
   }
 
   function clamp(value, low, high) {
@@ -250,7 +251,7 @@
     return body;
   }
 
-  function collide(a, b) {
+  function collide(a, b, onCollision) {
     var dx = b.x - a.x;
     var dy = b.y - a.y;
     var radii = a.r + b.r;
@@ -291,6 +292,7 @@
     // gradually damp the free motion or normal elastic collisions.
     limitSpeed(a);
     limitSpeed(b);
+    if (onCollision) onCollision(a, b, {x: nx, y: ny, speed: -approach});
   }
 
   /** Mutate bodies in place. dt is seconds; held positions are caller-controlled. */
@@ -324,7 +326,7 @@
       // Multiple passes settle clusters and a disk wedged against a wall.
       for (var pass = 0; pass < 3; pass++) {
         for (var a = 0; a < bodies.length; a++) {
-          for (var b = a + 1; b < bodies.length; b++) collide(bodies[a], bodies[b]);
+          for (var b = a + 1; b < bodies.length; b++) collide(bodies[a], bodies[b], config.onCollision);
         }
         bodies.forEach(function (body) {
           walls(body, bounds, onWall, false);

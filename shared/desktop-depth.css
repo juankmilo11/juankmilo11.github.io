@@ -80,11 +80,9 @@ body.orb-surfaces-ready :is(.enlace, .escenario, .red-instagram, .boton_color)::
 .enlace > span { animation:word-neon var(--neon-period,17.4s) ease-in-out infinite; }
 @keyframes word-neon { 0%,100% { text-shadow:0 0 3px #fff,0 0 9px hsl(var(--orb-hue) 100% 65%),0 0 19px hsl(var(--orb-hue) 100% 60%); } 45%,70% { text-shadow:1px 2px 2px #091222; } }
 .reloj { pointer-events:auto; --ship-hue:195; border-color:hsl(var(--ship-hue) 85% 78%); background:linear-gradient(150deg,hsl(var(--ship-hue) 45% 74%),hsl(var(--ship-hue) 48% 24%) 14%,#071125 70%,hsl(var(--ship-hue) 55% 52%)); overflow:visible; }
-.ship-lights { position:absolute; right:6px; top:10px; display:flex; flex-direction:column; gap:3px; z-index:3; }
-.ship-lights i,.intro-traffic i { display:block; width:5px; height:5px; border-radius:50%; background:#243146; box-shadow:inset 0 1px 2px #000b; }
-body[data-launch=red] :is(.ship-lights,.intro-traffic) i:nth-child(1) { background:#ff3050; box-shadow:0 0 8px #ff164f; }
-body[data-launch=amber] :is(.ship-lights,.intro-traffic) i:nth-child(2) { background:#ffce3d; box-shadow:0 0 8px #ffad1a; }
-body[data-launch=green] :is(.ship-lights,.intro-traffic) i:nth-child(3) { background:#63ffa4; box-shadow:0 0 8px #2fff95; }
+body[data-launch=red] .intro-traffic i:nth-child(1) { background:#ff3050; box-shadow:0 0 8px #ff164f; }
+body[data-launch=amber] .intro-traffic i:nth-child(2) { background:#ffce3d; box-shadow:0 0 8px #ffad1a; }
+body[data-launch=green] .intro-traffic i:nth-child(3) { background:#63ffa4; box-shadow:0 0 8px #2fff95; }
 .ship-thruster { pointer-events:none; position:absolute; left:-10px; top:34%; width:12px; height:32%; border-radius:70% 10% 10% 70%; background:linear-gradient(90deg,transparent,#48d9ff,#ddfbff); opacity:0; transition:opacity 160ms; }
 .ship-moving .ship-thruster { opacity:.9; animation:ship-flame 180ms ease-in-out infinite alternate; }
 @keyframes ship-flame { to { scale:1.35 .8; } }
@@ -101,10 +99,47 @@ body[data-launch=green] :is(.ship-lights,.intro-traffic) i:nth-child(3) { backgr
 .intro-orbit { position:absolute; width:min(60vw,420px); aspect-ratio:1; border:1px solid #8be9ff29; border-radius:50%; box-shadow:inset 0 0 50px #3392cb15,0 0 65px #db33ed15; transform:rotateX(60deg) rotate(-20deg); }
 .intro-traffic { display:flex; gap:12px; }
 .intro-traffic i { width:12px; height:12px; }
-.intro-status { margin:0; font-size:.78rem; letter-spacing:.04em; }
-.intro-guide { font-size:.65rem; color:#8daacb; }
 .intro-leaving { opacity:0; visibility:hidden; }
 @keyframes intro-letters { 0% { opacity:0; transform:translateY(25px) scale(.7) rotate(-9deg); filter:blur(12px); } 45% { opacity:1; filter:blur(0); transform:translateY(0) scale(1.06) rotate(2deg); } 100% { opacity:1; transform:scale(1) rotate(-2deg); } }
 .cursor-dot { position:fixed; z-index:10000; top:0; left:0; width:12px; height:12px; border-radius:50%; background:#ff2344; border:1px solid #ffb1b8; box-shadow:0 0 7px #ff1d3fe8,0 0 17px #ff173955; pointer-events:none; }
 .cursor-dot[hidden] { display:none; }
 @media (prefers-reduced-motion:reduce) { .intro-mark,.ship-moving .ship-thruster,.enlace > span { animation:none; } .jk-intro { transition-duration:80ms; } }
+
+/* Focus belongs to the moving sculpture, never to a detached circular frame. */
+:is(.enlace,.escenario,.red-instagram,.boton_color):is(:focus,:focus-visible,.orb-held),
+body.orb-surfaces-ready :is(.enlace,.escenario,.red-instagram,.boton_color):focus-visible:not(.orb-pointer) { outline:0 !important; outline-offset:0; }
+:is(.enlace,.escenario,.red-instagram,.boton_color):focus-visible:not(.orb-pointer)::after {
+  content:""; width:10px; height:5px; inset:auto auto 15% 50%; transform:translateX(-50%);
+  border-radius:0; clip-path:polygon(0 0,50% 60%,100% 0,50% 100%); background:#d9ffff; opacity:1 !important;
+}
+:is(.enlace,.escenario,.redes .red-instagram,.boton_color) { opacity:var(--reform,1); }
+.enlace,.escenario,.redes .red-instagram,.boton_color { background:radial-gradient(ellipse at 28% 20%,#ffffff66,#ffffff09 18%,transparent 44%),radial-gradient(circle at 38% 31%,hsl(var(--orb-hue) 95% 65% / .15),hsl(var(--orb-hue) 95% 35% / .05) 61%,#0b173f33); box-shadow:inset 4px 6px 15px #ffffff38,inset -7px -10px 19px #030b2529,5px 9px 18px #0002; }
+.orb-broken { visibility:hidden !important; pointer-events:none !important; }
+.orb-cracks { position:absolute; z-index:5; width:88%; height:88%; inset:6%; pointer-events:none; opacity:0; fill:none; stroke:#e8ffff; stroke-width:.012; stroke-linecap:round; filter:drop-shadow(0 0 2px #70deff); }
+.orb-cracked > .orb-cracks { opacity:.9; }
+body.orb-surfaces-ready .orb-cracks { display:none; }
+.orb-effects-canvas { position:fixed; z-index:3; inset:0; width:100%; height:100%; pointer-events:none; }
+.boton_color > span { width:88%; height:88%; color:hsl(var(--orb-hue) 100% 72%); filter:drop-shadow(0 0 5px hsl(var(--orb-hue) 100% 55%)); }
+.brush-kanji { width:100%;height:100%;fill:currentColor; }
+@keyframes word-neon { 0%,100% { color:hsl(var(--orb-hue) 100% 76%); text-shadow:0 0 2px #fff,0 0 7px hsl(var(--orb-hue) 100% 65%),0 0 16px hsl(var(--orb-hue) 100% 50%),0 0 28px hsl(var(--orb-hue) 100% 50%); } 45%,70% { color:hsl(var(--orb-hue) 100% 40%); text-shadow:1px 2px 2px #091222; } }
+.reloj { transform:rotate(var(--ship-angle,0rad)); transform-origin:center; border-radius:19px 30px 30px 19px; }
+.clock-digits { transform:rotate(calc(-1 * var(--ship-angle,0rad))); transform-origin:center; }
+.ship-thruster { left:50%; top:50%; width:30px; height:24px; margin:0; background:none; border-radius:0; transform:translate(-50%,-50%) rotate(var(--thrust-angle,0rad)) translateX(-65px); transition:opacity 160ms; }
+.ship-thruster::before,.ship-thruster::after { content:""; position:absolute; left:0; width:30px; height:7px; border-radius:90% 10% 10% 90%; background:linear-gradient(90deg,transparent,#a047ff66 12%,#21cdff 60%,#ecffff); box-shadow:3px 0 6px #29deff88; }
+.ship-thruster::before { top:1px; } .ship-thruster::after { bottom:1px; }
+.ship-moving .ship-thruster { animation:none; }
+.ship-moving .ship-thruster::before,.ship-moving .ship-thruster::after { animation:ship-flame 160ms ease-in-out infinite alternate; transform-origin:right; }
+.ship-moving .ship-thruster::after { animation-delay:-80ms; }
+.clock-glitch .clock-digits { animation:clock-glitch 1.5s steps(1) infinite; }
+@keyframes clock-glitch { 0%,100% { color:#c9fbff; text-shadow:-2px 0 #f92dce,2px 0 #0df8ff,0 0 10px #40dfff; } 13%,21% { color:#ff47d0; text-shadow:3px 0 #19ffff,-2px 1px #ffe243,0 0 15px #ff29dd; } 15%,53% { color:#79ff76; text-shadow:-3px 0 #ff2db0,2px 1px #2cfaff,0 0 14px #45ff6c; } 55%,57% { color:#ffe63d; text-shadow:2px -1px #ff3fe3,-2px 1px #3bffff,0 0 13px #ffe63d; } }
+.pausa-orbitas { position:relative; display:grid; place-items:center; width:72px; height:72px; min-height:72px; padding:9px; border-radius:50%; border:1px solid #8094a9; background:conic-gradient(#566677,#c4d5e0,#253443,#adbfcc,#3b4a5c,#566677); box-shadow:0 5px #030b18,0 10px 20px #0008,inset 0 1px #fff9; }
+.pausa-orbitas:hover { background:conic-gradient(#6c7e8f,#dfedf5,#35485a,#c1d3df,#536478,#6c7e8f); box-shadow:0 5px #030b18,0 9px 25px #ffde3029,inset 0 1px #fff9; }
+.launch-bezel { display:grid; place-items:center; width:100%; aspect-ratio:1; border-radius:50%; border:3px solid #071322; background:radial-gradient(ellipse at 32% 20%,#fff59c,#ffe235 38%,#e2a800 76%,#ffdb3d); box-shadow:inset 0 2px 2px #ffffd2, inset 0 -4px #ac7800,0 3px #765000,0 4px 3px #0009; transition:transform 140ms,box-shadow 140ms; }
+.launch-bezel svg { width:85%; overflow:visible; fill:none; stroke:#382805; stroke-width:3; stroke-linecap:round; }
+.launch-bezel circle { stroke:#fff9; stroke-width:.6; }
+.launch-bezel ellipse { stroke:none; fill:#382805; }
+.pausa-orbitas:active .launch-bezel { transform:translateY(3px); box-shadow:inset 0 2px 5px #75500066,0 1px #765000; }
+body.orbits-returning .launch-bezel { animation:launch-recall 1.2s ease-in-out infinite; }
+@keyframes launch-recall { 50% { filter:brightness(1.25); box-shadow:inset 0 2px 2px #fff,0 3px #765000,0 0 18px #ffe43588; } }
+@media (max-width:600px) { .pausa-orbitas { width:58px;height:58px;min-height:58px;padding:7px; } .ship-thruster { transform:translate(-50%,-50%) rotate(var(--thrust-angle,0rad)) translateX(-50px); } }
+@media (prefers-reduced-motion:reduce) { .clock-glitch .clock-digits { animation-duration:4s; } body.orbits-returning .launch-bezel,.ship-moving .ship-thruster::before,.ship-moving .ship-thruster::after { animation:none; } }

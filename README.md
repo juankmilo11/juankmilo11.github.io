@@ -92,13 +92,16 @@ su nombre accesible, foco y funciones, con un acabado CSS de reserva si WebGL fa
 El acabado elimina aros rígidos y usa la fuente local Permanent Marker para
 letras sólidas de graffiti; su licencia se conserva en `shared/assets/`.
 La inclinación amplia del frontal y los reflejos muestran el volumen de cada esfera.
-Los colores son intensos y las letras tienen neón sincronizado con el giro del
-Yin Yang. Instagram conserva su degradado de marca incluso al rebotar.
+Los colores son intensos y las letras tienen neón de alto contraste, con tres
+capas de resplandor sincronizadas con el giro del Yin Yang. El vidrio deja ver
+más fondo. 光 usa seis trazos con presión y remates de pincel, en relieve.
+Instagram conserva su degradado de marca incluso al rebotar.
 
 La portada presenta JK sobre un fondo opaco al cargar. El semáforo pasa de
 carga a preparación y salida al estar disponibles los controles y recursos
 o sus reservas. Conserva cinco segundos mínimos de arranque y evita bloquearse
-indefinidamente si falla un recurso. Un punto rojo sigue al ratón con un leve
+indefinidamente si falla un recurso. La presentación no contiene textos inferiores
+y la nave no tiene luces de semáforo. Un punto rojo sigue al ratón con un leve
 retraso, sin interceptar pulsaciones ni aparecer al usar gestos táctiles.
 
 El título es JUANKA y el cristal translúcido cubre toda la pantalla. Las siete
@@ -111,13 +114,17 @@ esquinas siguen siendo transitables; no hay franjas invisibles reservadas.
 El contacto cambia suavemente el color de la letra, reloj o botón y lo devuelve
 a su color normal. Las colisiones se recalculan al cambiar el tamaño.
 El reloj es una nave con carcasa, lente y dígitos con profundidad; abajo queda solo
-«Organizar burbujas», que inicia el mismo regreso suave a las posiciones originales.
+un pulsador físico con carita amarilla, sin texto visible, que organiza y reconstruye
+las esferas. Conserva nombre accesible y uso por teclado.
 Un toque conserva la acción original y un arrastre no abre ventanas. Las flechas
 con Shift ajustan la esfera enfocada; flechas o WASD pilotan la nave con inercia,
-colisiones y cambio de color al tocar bordes. En móvil hay un mando táctil.
+colisiones y cambio de color al tocar bordes. La nave gira con suavizado y su
+escape sigue la dirección de avance; los dígitos tienen glitch a máxima velocidad
+del Yin Yang. En móvil hay un mando táctil.
 Los lanzamientos se atenúan y tienen un tope de
 850 píxeles/s, también al recibir impulsos de otras esferas.
 La preferencia de movimiento reducido inicia la física en pausa.
+Todas las esferas comienzan quietas, con cualquier preferencia de movimiento.
 El arrastre filtra los primeros cinco píxeles y conserva el punto de contacto,
 con una presión visual más discreta para reducir el salto al seleccionar.
 
@@ -131,6 +138,12 @@ En reposo no se mantienen fotogramas de física innecesarios. El doble toque
 cuenta como una sola activación para el cambio de velocidad y el glitch.
 Al pulsar una esfera, una deformación de cristal, destellos y ondas de color
 responden al gesto, sin alterar su posición física ni la apertura de aplicaciones.
+Los choques entre esferas emiten partículas (máximo 120). Cada rebote real contra
+un borde tiene una probabilidad del 1 % de añadir daño: la primera vez agrieta
+el cristal, la segunda lo rompe. Una esfera rota deja de recibir clics y colisiones;
+sus 12 fragmentos caen y son arrastrados sobre el suelo por la corriente del fondo.
+El pulsador de carita los recoge y reconstruye los controles. Solo se conservan
+84 fragmentos como máximo, en un canvas 2D sin añadir contextos WebGL.
 
 Los tres fondos activos son carretera, galaxia y líquido morado, recreados con
 perspectiva, reflejos y relieve WebGL. Alternan sin repetirse por ciclo,
@@ -141,7 +154,8 @@ El movimiento del cursor genera ondas intensas de agua en el fondo, sin deformar
 esferas, textos ni controles. Se reutiliza el contexto WebGL del propio fondo
 y cuatro ondas de hasta 30 píxeles; color manual y movimiento reducido las
 desactivan. La carretera permite deriva libre, la galaxia añade atracción orbital
-suave y el líquido flotación oscilante. Frenar u organizar mantiene el reposo.
+suave y el líquido una corriente coherente. Los campos solo afectan a esferas
+que ya se están desplazando; cargar, frenar u organizar mantiene el reposo.
 El color manual de 光 permanece hasta pulsar el Yin Yang, que también cambia
 su velocidad de giro. El glitch del título dura 2,4 segundos tras cada cambio,
 salvo a velocidad máxima (0,5 s), cuando permanece hasta cambiar de velocidad.
@@ -153,10 +167,12 @@ con una actualización inmediata al volver a la pestaña.
 El inventario de fondos vive en [img/fondos](img/fondos/README.md);
 la comprobación detecta referencias a archivos eliminados o sin registrar.
 
-Comprobaciones de la portada: `node --test scripts/tests/home.test.cjs scripts/tests/orb-physics.test.cjs`
+Comprobaciones de la portada: `node --test scripts/tests/home.test.cjs scripts/tests/orb-physics.test.cjs scripts/tests/orb-life.test.cjs`
 y `node scripts/qa-home.cjs` con el servidor local en el puerto 3000.
 `node scripts/qa-jk-worlds.cjs` comprueba presentación, nave y controles táctiles;
 `node scripts/qa-jk-worlds.cjs --visual` comprueba escenarios y neón reales.
+`node scripts/qa-jk-fractures.cjs` comprueba reposo, fracturas, fragmentos, reparación
+y partículas con contactos reales; `--visual` comprueba vidrio, pincel y neón WebGL.
 
 Subir los commits al `origin` configurado:
 [juankmilo11.github.io](https://github.com/juankmilo11/juankmilo11.github.io).

@@ -169,6 +169,7 @@
     const yin = nodes.find(node => node.classList.contains('escenario'));
     const center = yin?.getBoundingClientRect();
     for (const node of nodes) {
+      if (node.classList.contains('orb-broken')) continue;
       const bounds = node.getBoundingClientRect();
       const distance = center ? Math.hypot(bounds.left + bounds.width / 2 - center.left - center.width / 2, bounds.top + bounds.height / 2 - center.top - center.height / 2) : 0;
       const delay = Math.min(180, distance * 0.3);
