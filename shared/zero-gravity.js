@@ -272,9 +272,11 @@
       if (!grab || grab.pointerId !== event.pointerId) return;
       if (!grab.moved && Math.hypot(event.clientX - grab.startX, event.clientY - grab.startY) > 5) {
         grab.moved = true;
-        // Consume the drag threshold at the contact point, rather than jumping
-        // the sphere several pixels when a tap becomes a deliberate drag.
-        grab.offsetX = body.x - event.clientX; grab.offsetY = body.y - event.clientY;
+        // Consume only the five-pixel threshold, even when a slow input frame
+        // delivers a large first movement. Never lose that whole movement.
+        const dx = event.clientX - grab.startX, dy = event.clientY - grab.startY;
+        const distance = Math.hypot(dx, dy);
+        grab.offsetX -= dx / distance * 5; grab.offsetY -= dy / distance * 5;
       }
       if (grab.moved) lastCoreTap = -Infinity;
       grab.x = event.clientX + grab.offsetX; grab.y = event.clientY + grab.offsetY;

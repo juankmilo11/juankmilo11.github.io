@@ -144,7 +144,7 @@
     own.push(track(lights.get(node), [{opacity: 0}, {opacity: kind === 'click' ? 0.8 : 1, offset: 0.16}, {opacity: 0}], {
       duration, delay: reduced.matches ? 0 : delay, easing: 'ease-out', fill: 'none',
     }));
-    if (!reduced.matches && kind === 'click') own.push(track(node, [{scale: 0.97}, {scale: 1.035, offset: 0.38}, {scale: 1}], {duration: 330, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'none'}));
+    if (!reduced.matches && kind === 'click') own.push(track(node, [{scale: 0.99}, {scale: 1.015, offset: 0.38}, {scale: 1}], {duration: 330, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'none'}));
     surfaceAnimations.set(node, own);
     Promise.allSettled(own.map(animation => animation.finished)).then(() => {
       if (surfaceAnimations.get(node) === own) surfaceAnimations.delete(node);

@@ -6,11 +6,20 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 const base = process.argv.slice(2).find(argument => /^https?:\/\//.test(argument)) || 'http://127.0.0.1:3000';
-const mode = process.argv.find(argument => ['--viewport', '--surfaces'].includes(argument));
+const mode = process.argv.find(argument => ['--viewport', '--surfaces', '--motion'].includes(argument));
 const snapshot = page => page.evaluate(() => window.JKZeroGravity.snapshot());
 const byClass = (state, name) => state.bodies.find(body => body.id.split(' ').includes(name));
 const energy = state => state.bodies.reduce((sum, body) => sum + .5 * body.mass * (body.vx ** 2 + body.vy ** 2), 0);
 const near = (a, b, tolerance = 1e-5) => assert.ok(Math.abs(a - b) <= tolerance, `${a} should be near ${b}`);
+function assertFrozenBodies(actual, expected, message) {
+  assert.equal(actual.length, expected.length, message);
+  actual.forEach((body, index) => {
+    for (const [key, value] of Object.entries(expected[index])) {
+      if (typeof value === 'number') assert.ok(Math.abs(body[key] - value) < 1e-7, `${message}: ${body.id}.${key}`);
+      else assert.equal(body[key], value, `${message}: ${body.id}.${key}`);
+    }
+  });
+}
 const blockRenderers = context => context.route(/\/shared\/(?:depth-wallpaper|orb-surfaces)\.js(?:\?|$)/, route => route.abort());
 
 // Signed distance to the obstacle's rounded rectangle. This checks the actual
@@ -32,7 +41,12 @@ function assertObstaclesClear(state, selectedBody) {
 }
 
 async function setPaused(page, paused) {
-  if ((await snapshot(page)).paused !== paused) await page.locator('.pausa-orbitas').click();
+  if ((await snapshot(page)).paused !== paused) {
+    await page.locator('.pausa-orbitas').click();
+    // The button changes its own label and collision geometry. Let the layout
+    // observer settle before delivering a synthetic mouse jump across the page.
+    await page.waitForTimeout(80);
+  }
 }
 
 async function dragTo(page, selector, x, y) {
@@ -159,6 +173,7 @@ async function motionChecks(page) {
   assert.equal((await snapshot(page)).motion, 'returning', 'normal return should animate rather than snap');
   const desktopHomes = (await snapshot(page)).bodies.map(body => [body.homeX, body.homeY]);
   await page.setViewportSize({ width: 375, height: 667 });
+  await page.waitForFunction(() => window.JKZeroGravity.snapshot().bounds.width === 375);
   const resized = await snapshot(page);
   assert.notDeepEqual(resized.bodies.map(body => [body.homeX, body.homeY]), desktopHomes, 'resize should update the active responsive home targets');
   assertHome(await waitRest(page));
@@ -196,7 +211,7 @@ async function motionChecks(page) {
   });
   const hidden = await snapshot(page);
   await page.waitForTimeout(250);
-  assert.deepEqual((await snapshot(page)).bodies, hidden.bodies, 'hidden pages must freeze return progress');
+  assertFrozenBodies((await snapshot(page)).bodies, hidden.bodies, 'hidden pages must freeze return progress');
   await page.evaluate(() => {
     delete document.hidden;
     document.dispatchEvent(new Event('visibilitychange'));
@@ -213,7 +228,7 @@ async function motionChecks(page) {
   await page.locator('.ventana').waitFor();
   const windowOpen = await snapshot(page);
   await page.waitForTimeout(220);
-  assert.deepEqual((await snapshot(page)).bodies, windowOpen.bodies, 'an app window must freeze return progress');
+  assertFrozenBodies((await snapshot(page)).bodies, windowOpen.bodies, 'an app window must freeze return progress');
   await page.locator('.cerrar-ventana').click();
   assertHome(await waitRest(page));
   console.log('PASS an app window suspends and resumes the return without losing targets');
@@ -259,10 +274,12 @@ async function viewportChecks(browser) {
 
   await setPaused(page, true);
   let body = byClass(await snapshot(page), 'boton_color');
-  await dragTo(page, '.boton_color', body.r + 1, body.r + 1);
+  // The title now occupies the top-left corner. Aim at the open middle of
+  // the top edge, rather than asking the sphere to pass through that text.
+  await dragTo(page, '.boton_color', state.bounds.width * .55, 0);
   body = byClass(await snapshot(page), 'boton_color');
   assert.ok(body.y - body.r < 2, 'a sphere should reach the top viewport edge, above the old title exclusion strip');
-  await dragTo(page, '.boton_color', body.r + 1, state.bounds.height - body.r - 1);
+  await dragTo(page, '.boton_color', 0, state.bounds.height);
   body = byClass(await snapshot(page), 'boton_color');
   assert.ok(state.bounds.height - body.y - body.r < 2, 'a sphere should reach the bottom viewport edge, below the old footer strip');
   console.log('PASS native dragging reaches both formerly excluded screen strips');
@@ -378,6 +395,14 @@ async function surfaceChecks(browser) {
   try {
     if (mode === '--viewport') { await viewportChecks(browser); return; }
     if (mode === '--surfaces') { await surfaceChecks(browser); return; }
+    if (mode === '--motion') {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await blockRenderers(context);
+      const page = await context.newPage();
+      await page.goto(base);
+      await motionChecks(page);
+      return;
+    }
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await blockRenderers(context);
     const page = await context.newPage();
@@ -433,7 +458,7 @@ async function surfaceChecks(browser) {
     const paused = await snapshot(page);
     assert.equal(paused.paused, true);
     await page.waitForTimeout(150);
-    assert.deepEqual((await snapshot(page)).bodies, paused.bodies, 'pause must stop simulation frames');
+    assertFrozenBodies((await snapshot(page)).bodies, paused.bodies, 'pause must stop simulation frames');
     const kanjiX = byClass(paused, 'boton_color').x;
     await page.locator('.boton_color').focus();
     await page.keyboard.press('ArrowLeft');

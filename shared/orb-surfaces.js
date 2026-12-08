@@ -193,7 +193,7 @@
         sculpture.add(flowing);
         if (index === 1) {
           raisedPaths(sculpture,textPaths('LBD',.92,.39,.2),.025,platinum,ink);
-          raisedPaths(sculpture,textPaths('SEGUROS',1.39,.23,-.28),.014,platinum,ink);
+          raisedPaths(sculpture,textPaths('SEGUROS',1.43,.28,-.28),.016,platinum,ink);
         } else {
           const word = ['', '', 'PACA','FCT','JK'][index];
           raisedPaths(sculpture,textPaths(word,1.3,index === 4 ? .65 : .46,0),.032,platinum,ink);
@@ -249,11 +249,11 @@
       model.sculpture.rotation.x = index === nodes.length-1 ? 0 : Math.cos(elapsed*.18+index)*.035-pointerY*.035;
       if (index === nodes.length-1) model.sculpture.rotation.z = angle;
       if (model.hue !== body.hue && index !== nodes.length-1) {
-        model.coreMaterial.color.setHSL((body.hue||200)/360,.39,.46);
+        model.coreMaterial.color.setHSL((body.hue??200)/360,.39,.46);
         model.hue = body.hue;
       }
       model.flash = Math.max(0,model.flash-dt*2);
-      model.coreMaterial.emissive.setHSL((body.hue||200)/360,.65,.1);
+      model.coreMaterial.emissive.setHSL((body.hue??200)/360,.65,.1);
       model.coreMaterial.emissiveIntensity = model.flash*.8;
     });
     scene.environmentRotation.y = Math.sin(elapsed*.09)*.17+pointerX*.07;
@@ -285,7 +285,7 @@
     if(renderer&&(!reduced.matches||dirty))frame=requestAnimationFrame(tick);
   }
   function schedule() {
-    if(!renderer||!available()||frame)return;
+    if(!renderer||!available()||frame||(reduced.matches&&!dirty))return;
     frame=requestAnimationFrame(tick);
   }
   function resize() {
@@ -337,10 +337,17 @@
   }
 
   window.addEventListener('jk:orbs-painted',event=>{
-    if(Array.isArray(event.detail?.bodies))latest=event.detail.bodies;
+    let changed=false;
+    if(Array.isArray(event.detail?.bodies)){
+      const next=event.detail.bodies;
+      changed=next.length!==latest.length||next.some((body,index)=>{
+        const old=latest[index];return !old||Math.abs(body.x-old.x)>.001||Math.abs(body.y-old.y)>.001||body.r!==old.r||body.hue!==old.hue||body.held!==old.held;
+      });
+      latest=next;
+    }
     const seconds=Number.parseFloat(event.detail?.rotationSeconds);
     if(Number.isFinite(seconds)&&seconds>0)rotationSeconds=Math.max(.25,seconds);
-    dirty=true;if(renderer)schedule();else void initialize();
+    dirty=dirty||changed;if(renderer)schedule();else void initialize();
   });
   window.addEventListener('jk:rotation',event=>{
     const seconds=Number.parseFloat(event.detail?.seconds);if(Number.isFinite(seconds)&&seconds>0)rotationSeconds=Math.max(.25,seconds);
