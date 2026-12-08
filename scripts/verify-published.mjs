@@ -9,7 +9,8 @@ const paca = 'https://paca-paula-daniela.pages.dev/';
 const api = 'https://juankmilo-apps-api.camilo200181.chatgpt.site';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const files = [
-  ...['index.html', 'script.js', 'styles.css', 'pages/paula/index.html',
+  ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/zero-gravity.js',
+    'shared/zero-gravity.css', 'shared/depth-wallpaper.js', 'pages/paula/js/vendor/three.module.js', 'pages/paula/index.html',
     'pages/paula/css/motion.css', 'FCT/index.html'].map(path => [home, path, path]),
   ...['index.html', 'css/motion.css', 'js/catalog-motion.js', 'js/experience.js',
     'js/locales.js', 'js/app.js', 'js/motion-runtime.js', 'js/hero-motion.js',

@@ -13,6 +13,7 @@ function collect(directory) {
   }
 }
 files.push(path.join(root, 'index.html'), path.join(root, 'styles.css'));
+collect(path.join(root, 'shared'));
 collect(path.join(root, 'pages'));
 collect(path.join(root, 'FCT'));
 
