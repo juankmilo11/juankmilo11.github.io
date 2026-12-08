@@ -43,7 +43,7 @@ const formatoHora = new Intl.DateTimeFormat("es-CO", {
 function actualizarHora() {
   clearTimeout(temporizadorReloj);
   if (document.hidden) return;
-  reloj.textContent = formatoHora.format(new Date());
+  (reloj.querySelector('.clock-digits') || reloj).textContent = formatoHora.format(new Date());
   // The display has no seconds; update only at the next minute boundary.
   temporizadorReloj = setTimeout(actualizarHora, 60000 - Date.now() % 60000);
 }
@@ -337,6 +337,7 @@ function cambiarVelocidad() {
   const velocidad = velocidades[velocidadActual];
   velocidadMaxima = velocidad === '0.5s';
   document.documentElement.style.setProperty("--rotation-speed", velocidad);
+  window.dispatchEvent(new CustomEvent('jk:rotation', { detail: { seconds: parseFloat(velocidad) } }));
   escenario.title = `Yin Yang · un toque frena, dos reúnen las esferas · ${velocidadMaxima ? 'velocidad máxima' : 'cambiar velocidad'} · arrastra para mover`;
   escenario.setAttribute("aria-label", `Yin Yang · un toque frena, doble toque devuelve las esferas a su lugar${velocidadMaxima ? ' · velocidad máxima' : ''}`);
   velocidadActual = (velocidadActual + 1) % velocidades.length;
