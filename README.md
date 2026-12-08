@@ -102,6 +102,17 @@ Un toque conserva la acción original y un arrastre no abre ventanas. Las flecha
 impulsan la esfera enfocada; el control inferior permite pausar el movimiento.
 La preferencia de movimiento reducido inicia la física en pausa.
 
+Un toque en el Yin Yang frena todas las esferas progresivamente durante unos
+dos segundos. Un segundo toque en 360 ms las reúne con trayectorias curvas y
+una llegada suave a sus posiciones iniciales, adaptadas al tamaño de pantalla.
+El regreso incluye el Yin Yang y dura unos 2,6 segundos; con movimiento reducido
+es breve y directo. Arrastrar una esfera interrumpe solamente su propio regreso.
+Después de frenar o reunirlas, un nuevo lanzamiento recupera la física sin fricción.
+En reposo no se mantienen fotogramas de física innecesarios. El doble toque
+cuenta como una sola activación para el cambio de velocidad y el glitch.
+Al pulsar una esfera, una deformación de cristal, destellos y ondas de color
+responden al gesto, sin alterar su posición física ni la apertura de aplicaciones.
+
 Los cinco motivos originales se recrean en escenas WebGL locales: bonsái,
 galaxia, carretera, metal líquido y cristales. Alternan sin repetirse por ciclo,
 con un segundo para oscurecer, otro para aclarar y cinco de imagen. Los GIF
