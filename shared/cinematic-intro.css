@@ -1,0 +1,81 @@
+/* A finite optical reveal. Geometry is SVG; the camera and light use CSS only. */
+.jk-intro.intro-cinematic {
+  display:block;overflow:hidden;isolation:isolate;perspective:1200px;
+  background:radial-gradient(ellipse at 48% 48%,#13191e 0%,#080b0e 35%,#020304 72%);
+  color:#cbd4db;transition:opacity 850ms cubic-bezier(.25,.55,.25,1),visibility 850ms;
+}
+.jk-intro.intro-cinematic[hidden] { display:none; }
+.intro-cinematic::before {
+  content:"";position:absolute;z-index:3;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 47%,transparent 18%,#0007 71%,#000d 100%);
+}
+.cinema-atmosphere {
+  position:absolute;inset:-20%;opacity:0;pointer-events:none;
+  background:conic-gradient(from 205deg at 60% 15%,transparent 0deg,#b5cbd014 16deg,transparent 33deg),radial-gradient(ellipse at 33% 55%,#b4b8b010,transparent 48%);
+  filter:blur(22px);animation:cinema-atmosphere 5s ease-out both;
+}
+.cinema-letterbox { position:absolute;z-index:4;left:0;right:0;height:clamp(24px,10vh,108px);background:#010203;pointer-events:none; }
+.letterbox-top { top:0; }.letterbox-bottom { bottom:0; }
+.cinema-camera { position:absolute;inset:0;display:grid;place-items:center;perspective:1150px;transform-style:preserve-3d; }
+.cinema-stage { position:relative;width:min(64vw,440px);aspect-ratio:296/180;transform-style:preserve-3d; }
+.cinema-monogram {
+  position:absolute;inset:0;transform-style:preserve-3d;opacity:0;
+  animation:cinema-camera-resolve 4.85s cubic-bezier(.2,.65,.2,1) both;
+}
+.cinema-slice,.cinema-face { position:absolute;inset:0;display:block;backface-visibility:hidden; }
+.cinema-slice { transform:translateZ(calc(var(--slice) * -1.8px - 1.6px)); }
+.cinema-slice svg,.cinema-face svg,.cinema-reflection svg { width:100%;height:100%;overflow:visible; }
+.cinema-slice path { fill:#29343d;stroke:#0a1117;stroke-width:.55; }
+.cinema-slice:nth-child(2n) path { fill:#39454e; }
+.cinema-slice:nth-child(3n) path { fill:#596570; }
+.cinema-face { transform:translateZ(1px); }
+.cinema-metal { stroke:#cad4dd66;stroke-width:.7;paint-order:stroke fill; }
+.cinema-scan { opacity:0;animation:cinema-raking-light 4.5s cubic-bezier(.15,.5,.2,1) .3s both; }
+.cinema-reflection {
+  position:absolute;inset:0;top:91%;height:64%;opacity:0;
+  transform:rotateX(70deg) scaleY(-.8) translateZ(-30px);transform-origin:center top;
+  mask-image:linear-gradient(to bottom,#0007,transparent 75%);filter:blur(2px);
+  animation:cinema-floor-reveal 4.5s ease-out both;
+}
+.cinema-reflection path { fill:#bcc9d0; }
+.cinema-ground-light {
+  position:absolute;left:-20%;right:-20%;top:110%;height:1px;
+  background:linear-gradient(90deg,transparent,#7e949d35,transparent);
+  opacity:0;box-shadow:0 0 20px 8px #718a9310;animation:cinema-floor-reveal 4.5s ease-out both;
+}
+.cinema-lens-line {
+  position:absolute;z-index:2;left:15%;right:15%;top:52%;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#bad6df26 47%,#e9f8ff5c 50%,#bad6df20 53%,transparent);
+  opacity:0;animation:cinema-lens 4.6s ease-out both;
+}
+.intro-cinematic.intro-leaving { opacity:0;visibility:hidden; }
+.intro-leaving .cinema-camera { transform:scale(1.09);filter:blur(2px);transition:transform 850ms cubic-bezier(.25,.5,.3,1),filter 850ms; }
+.intro-leaving .cinema-letterbox { transform:scaleY(1.35);transition:transform 850ms ease-in; }
+.intro-paused :is(.cinema-atmosphere,.cinema-monogram,.cinema-scan,.cinema-reflection,.cinema-ground-light,.cinema-lens-line) { animation-play-state:paused; }
+@keyframes cinema-camera-resolve {
+  0% { opacity:0;transform:translateY(10px) translateZ(-100px) rotateX(13deg) rotateY(-37deg) scale(.84);filter:blur(10px); }
+  19% { opacity:.45;filter:blur(3px); }
+  46% { opacity:1;filter:blur(.25px); }
+  100% { opacity:1;transform:translateY(0) translateZ(0) rotateX(3deg) rotateY(9deg) scale(1);filter:blur(0); }
+}
+@keyframes cinema-raking-light {
+  0%,10% { opacity:0;clip-path:polygon(-80% 0,-60% 0,-100% 100%,-120% 100%); }
+  35% { opacity:.75; }
+  76% { opacity:.45; }
+  100% { opacity:0;clip-path:polygon(190% 0,210% 0,170% 100%,150% 100%); }
+}
+@keyframes cinema-atmosphere { 0% { opacity:0;transform:translateX(-3%); } 65% { opacity:.7; } 100% { opacity:.45;transform:translateX(2%); } }
+@keyframes cinema-floor-reveal { 0%,25% { opacity:0; } 65%,100% { opacity:.14; } }
+@keyframes cinema-lens { 0%,26% { opacity:0;transform:scaleX(.05); } 46% { opacity:.5; } 85%,100% { opacity:0;transform:scaleX(1); } }
+@media (max-width:600px) {
+  .cinema-stage { width:min(72vw,350px); }
+  .cinema-letterbox { height:clamp(30px,12vh,90px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .jk-intro.intro-cinematic { transition-duration:180ms; }
+  .cinema-monogram { animation:none;opacity:1;transform:rotateX(3deg) rotateY(9deg);filter:none; }
+  .cinema-atmosphere,.cinema-scan,.cinema-lens-line { animation:none;opacity:0; }
+  .cinema-reflection,.cinema-ground-light { animation:none;opacity:.1; }
+  .intro-leaving .cinema-camera { transform:none;filter:none;transition:none; }
+  .intro-leaving .cinema-letterbox { transform:none;transition:none; }
+}

@@ -91,22 +91,30 @@ los accesos ya no contienen iconos PNG separados. Los controles HTML mantienen
 su nombre accesible, foco y funciones, con un acabado CSS de reserva si WebGL falla.
 El acabado elimina aros rígidos y usa la fuente local Permanent Marker para
 letras sólidas de graffiti; su licencia se conserva en `shared/assets/`.
-JUANKA usa Rubik Spray Paint, con huecos y bordes de aerosol en los propios
-glifos, más salpicaduras y capas de pintura. La fuente local recortada pesa
-5,3 KB; se conserva su licencia SIL OFL en `shared/assets/rubik-spray-paint-OFL.txt`.
+JUANKA es un tag original entrelazado, con remates largos y gesto de tinta,
+creado a partir de la referencia gráfica del propietario. Una máscara PNG local
+se divide en seis celdas para conservar el color vivo y los flashes por contacto.
+El botón del título reenvía su clic al Yin Yang: frenado/cambio de velocidad,
+doble toque para reunir y acceso por Enter/Espacio. Si falla la imagen, queda el
+lettering de aerosol anterior como reserva funcional. Su fuente Rubik Spray Paint
+y licencia SIL OFL siguen en `shared/assets/`.
 La inclinación amplia del frontal y los reflejos muestran el volumen de cada esfera.
 Los colores son intensos y las letras tienen neón de alto contraste, con tres
 capas de resplandor ligadas a la velocidad del Yin Yang y con fases distintas
-por esfera. El hover enciende el cristal y emite tres partículas orbitales con
-destellos limitados por el mismo pool. El vidrio deja ver más fondo. 光 usa seis
+por esfera. El hover enciende el cristal y despliega tres planos orbitales inclinados: sus
+electrones y estelas se ocultan detrás de la esfera y responden a su movimiento
+y color. El cambio de burbuja funde como máximo dos conjuntos (seis electrones
+transitorios); los destellos conservan el pool acotado. El vidrio deja ver más fondo. 光 usa seis
 trazos pequeños con presión y remates de pincel, en relieve.
 Instagram conserva su degradado de marca incluso al rebotar.
 
-La portada presenta JK sobre un fondo opaco al cargar. El semáforo pasa de
-carga a preparación y salida al estar disponibles los controles y recursos
-o sus reservas. Conserva cinco segundos mínimos de arranque y evita bloquearse
+La portada presenta un monograma JK metálico con extrusión SVG, cámara 3D,
+reflejo de suelo y luz rasante sobre negro. La entrada y salida cinematográficas
+son finitas; no añaden otro contexto WebGL. El estado de carga interno pasa a
+preparación y salida al estar disponibles los controles, el tag y sus recursos
+o reservas. Conserva cinco segundos mínimos de arranque y evita bloquearse
 indefinidamente si falla un recurso. La presentación no contiene textos inferiores
-y la nave no tiene luces de semáforo. Un punto rojo sigue al ratón con un leve
+ni semáforo visible, y la nave conserva ese mismo criterio. Un punto rojo sigue al ratón con un leve
 retraso, sin interceptar pulsaciones ni aparecer al usar gestos táctiles.
 
 El título es JUANKA y el cristal translúcido cubre toda la pantalla. Las siete
@@ -121,10 +129,12 @@ a su color normal. Las colisiones se recalculan al cambiar el tamaño.
 El reloj permanece rectangular con esquinas redondeadas. Solo con el Yin Yang
 al máximo (0,5 s) puede desplegar sus paneles y aletas como una nave inspirada
 en Cadillac: cromo, esmalte, parrilla y cabina. En escritorio, WASD o flechas
-inician el despliegue y pilotan con inercia. En móvil hay que tocar el reloj y
+inician un despliegue mecánico de 1,55 s por fases: carcasa, carrocería, aletas,
+cabina e ignición. El repliegue dura 1,45 s. Los paneles articulados y herrajes
+mantienen la forma rectangular del reloj en reposo; el vuelo conserva inercia. En móvil hay que tocar el reloj y
 arrastrar un joystick tenue. Su base sigue el dedo más allá de 48 px; una zona
 muerta de 8 px permite mantenerlo quieto. Al soltar se detiene con suavidad y,
-tras 3,25 s de reposo, se pliega de nuevo. Cambiar de velocidad bloquea el vuelo
+tras 3,25 s de reposo una vez terminado el despliegue, se pliega de nuevo. Cambiar de velocidad bloquea el vuelo
 y repliega la nave. La silueta física cambia con el despliegue y el giro.
 Abajo queda un pulsador pequeño con carita amarilla, sin texto visible, que
 organiza y reconstruye las esferas; conserva nombre accesible y uso por teclado.
@@ -173,7 +183,8 @@ Las esferas no tienen glitch. Las ventanas conservan su tamaño adaptable.
 Las animaciones se pausan al ocultar la pestaña; física y fondos 3D también
 se pausan mientras hay una aplicación abierta, conservando su estado.
 Pequeños UFO, alienígenas, cruceros y cometas de píxeles cruzan ocasionalmente
-el fondo: un solo visitante a la vez, con intervalos de 70–110 s tras cada paso.
+el fondo: un solo visitante a la vez, con entradas y salidas a distintas alturas, sentidos aleatorios y pausas de
+55–90 s tras cada paso (20–34 s para el primero).
 Usan SVG local y animación del navegador, sin otro bucle de renderizado.
 El reloj reutiliza su formateador y solo se actualiza al cambiar de minuto,
 con una actualización inmediata al volver a la pestaña.
@@ -189,6 +200,9 @@ y partículas con contactos reales; `--visual` comprueba vidrio, pincel y neón 
 `node scripts/qa-jk-cruiser.cjs` comprueba bloqueo, transformación, regreso por
 reposo, hover, joystick móvil y visitantes ocasionales; `--visual` comprueba
 el acabado real de neón, aerosol y nave.
+`qa-tag-title.cjs`, `qa-intro-cinema.cjs`, `qa-clock-cinema.cjs` y
+`qa-atomic-visitors.cjs`, en `scripts/`, verifican los nuevos gestos del tag,
+la intro finita, las fases mecánicas y las órbitas/visitantes, respectivamente.
 
 Subir los commits al `origin` configurado:
 [juankmilo11.github.io](https://github.com/juankmilo11/juankmilo11.github.io).

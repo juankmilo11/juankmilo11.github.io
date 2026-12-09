@@ -3,6 +3,17 @@
   'use strict';
   const node=document.querySelector('#reloj'),controls=window.JKShipControls;
   if(!node||!controls)return;
+  const hardware=document.createElement('span');
+  hardware.className='clock-hardware';hardware.setAttribute('aria-hidden','true');
+  hardware.innerHTML='<i class="clock-fastener fastener-nw"></i><i class="clock-fastener fastener-ne"></i><i class="clock-fastener fastener-sw"></i><i class="clock-fastener fastener-se"></i><i class="clock-case-rail rail-upper"></i><i class="clock-case-rail rail-lower"></i><i class="clock-case-joint joint-left"></i><i class="clock-case-joint joint-right"></i>';
+  node.prepend(hardware);
+  const ship=node.querySelector('.cadillac-ship');
+  if(ship){
+    const linkage=document.createElementNS('http://www.w3.org/2000/svg','g');
+    linkage.classList.add('cruiser-linkage');
+    linkage.innerHTML='<path class="linkage-upper" d="M34 44L39 29 58 24M43 43L52 29"/><path class="linkage-lower" d="M34 56L39 71 58 76M43 57L52 71"/><circle cx="39" cy="29" r="2"/><circle cx="39" cy="71" r="2"/>';
+    ship.insertBefore(linkage,ship.firstElementChild?.nextElementSibling||null);
+  }
   const pad=document.querySelector('.ship-joystick');
   const coarse=matchMedia('(pointer:coarse)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const keys=new Set(),directions={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
@@ -10,11 +21,15 @@
   let launched=false,armed=false,appOpen=false,suspended=false,frame=0,last=0,hue=195,hits=0;
   let x=0,y=0,vx=0,vy=0,width=0,height=0,angle=0,heading=0,blocks=[];
   let deploy=0,target=0,from=0,transformTime=0,idle=0;
+  const OPEN_SECONDS=1.55,CLOSE_SECONDS=1.45;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function segment(start,end){const t=clamp((deploy-start)/(end-start),0,1);return t*t*(3-2*t);}
+  function sequence(){return {case:segment(.015,.34),hull:segment(.12,.79),fins:segment(.34,.96),cockpit:segment(.46,.92),ignition:segment(.81,1)};}
   function surface(){return launched&&!appOpen&&!document.hidden&&!suspended;}
   function available(){return surface()&&armed&&(!coarse.matches||target===1);}
   function shape(){
-    const length=width+deploy*50,breadth=height+deploy*32,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+    const phases=sequence();
+    const length=width+Math.max(deploy,phases.hull)*50,breadth=height+Math.max(deploy,phases.fins)*32,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
     const w=Math.max(width*.82,length*c+breadth*s),h=Math.max(height*.65,length*s+breadth*c);
     return {x:x+(width-w)/2,y:y+(height-h)/2,width:w,height:h,radius:13};
   }
@@ -31,6 +46,7 @@
     node.style.left=`${x.toFixed(2)}px`;node.style.top=`${y.toFixed(2)}px`;node.style.right='auto';
     node.style.setProperty('--ship-hue',hue);node.style.setProperty('--ship-angle',`${angle}rad`);
     node.style.setProperty('--thrust-angle',`${heading-angle}rad`);node.style.setProperty('--deploy',deploy.toFixed(4));
+    for(const [part,value]of Object.entries(sequence()))node.style.setProperty(`--deploy-${part}`,value.toFixed(4));
     node.dataset.mode=controls.phase(deploy,target);node.dataset.armed=String(armed);
     node.classList.toggle('ship-moving',target===1&&Math.hypot(vx,vy)>12);
     node.setAttribute('aria-pressed',String(target===1));
@@ -73,7 +89,7 @@
     frame=0;if(!surface())return;
     const dt=Math.min(.04,(now-(last||now))/1000);last=now;
     if(deploy!==target){
-      transformTime+=dt;const t=Math.min(1,transformTime/(reduced.matches?.16:.92));
+      transformTime+=dt;const t=Math.min(1,transformTime/(reduced.matches?.16:target?OPEN_SECONDS:CLOSE_SECONDS));
       const ease=t*t*t*(10+t*(-15+t*6));deploy=from+(target-from)*ease;
       if(t===1)deploy=target;
     }
@@ -84,7 +100,7 @@
     }
     const magnitude=Math.hypot(ax,ay),normal=Math.max(1,magnitude);
     if(magnitude>.01){vx+=ax/normal*680*dt*deploy;vy+=ay/normal*680*dt*deploy;idle=0;}
-    else{const decay=Math.exp(-6.5*dt);vx*=decay;vy*=decay;if(Math.hypot(vx,vy)<8)idle+=dt;}
+    else{const decay=Math.exp(-6.5*dt);vx*=decay;vy*=decay;if(Math.hypot(vx,vy)<8&&deploy===target)idle+=dt;}
     const speed=Math.hypot(vx,vy);if(speed>260){vx*=260/speed;vy*=260/speed;}
     if(speed>8&&target)heading=Math.atan2(vy,vx);
     if(!target)heading=0;
@@ -94,7 +110,7 @@
     if(target&&idle>=3.25)setTarget(0);
     if(!target&&deploy===0&&speed<1&&Math.abs(angle)<.003){angle=0;vx=vy=0;}
     publish();
-    if(!frame&&(target||deploy!==target||Math.hypot(vx,vy)>1||Math.abs(turn)>.003))frame=requestAnimationFrame(tick);
+    if(target||deploy!==target||Math.hypot(vx,vy)>1||Math.abs(turn)>.003){if(!frame)frame=requestAnimationFrame(tick);}
     else last=0;
   }
   function wake(){if(surface()&&!frame){last=0;frame=requestAnimationFrame(tick);}}
@@ -141,5 +157,5 @@
   window.addEventListener('pagehide',()=>{suspended=true;stop();});
   window.addEventListener('pageshow',()=>{suspended=false;measure();if(target||deploy!==target)wake();});
   document.fonts?.ready.then(measure);measure();
-  window.JKClockShip={get available(){return available();},snapshot:()=>({launched,armed,active:available(),mode:controls.phase(deploy,target),deploy,idle,x,y,width,height,vx,vy,hue,hits,angle,heading,hull:shape(),joystick:{visible:pad?!pad.hidden:false,x:joy.x,y:joy.y,inputX:joy.inputX,inputY:joy.inputY,held:joy.pointer!==null}})};
+  window.JKClockShip={get available(){return available();},snapshot:()=>({launched,armed,active:available(),mode:controls.phase(deploy,target),deploy,sequence:sequence(),openSeconds:OPEN_SECONDS,closeSeconds:CLOSE_SECONDS,idle,x,y,width,height,vx,vy,hue,hits,angle,heading,hull:shape(),joystick:{visible:pad?!pad.hidden:false,x:joy.x,y:joy.y,inputX:joy.inputX,inputY:joy.inputY,held:joy.pointer!==null}})};
 })();

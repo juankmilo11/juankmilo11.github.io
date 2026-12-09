@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ try{
+  for(const reduced of [false,true]){
+   const context=await browser.newContext({viewport:{width:1280,height:900},reducedMotion:reduced?'reduce':'no-preference'});
+   await context.route(/\/shared\/(?:orb-surfaces|depth-wallpaper)\.js/,r=>r.abort());
+   await context.route(/\/img\/fondos\/gif\d+\.gif/,r=>r.abort());
+   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(process.env.JK_QA_URL||'http://127.0.0.1:3000');
+   await page.addStyleTag({path:path.resolve('shared/cinematic-intro.css')});
+   assert.equal(await page.locator('.cinema-slice').count(),10);
+   assert.equal(await page.locator('.intro-orbit,.intro-traffic,.intro-mark').count(),0);
+   assert.equal(await page.locator('.jk-intro').isVisible(),true);
+   assert.equal(await page.locator('.pagina').evaluate(n=>n.inert),true);
+   const state=await page.evaluate(()=>JKExperience.snapshot());assert.equal(state.style,'cinematic-metal');assert.equal(state.closingMilliseconds,reduced?180:850);
+   const camera=await page.locator('.cinema-camera').evaluate(n=>getComputedStyle(n).perspective);assert.equal(camera,'1150px');
+   if(reduced)assert.equal(await page.locator('.cinema-monogram').evaluate(n=>getComputedStyle(n).animationName),'none');
+   await page.waitForTimeout(2200);
+   assert.equal(await page.locator('.jk-intro').isVisible(),true,'the cinematic loading gate should retain the minimum startup');
+   if(!reduced)await page.screenshot({path:'/tmp/jk-cinema-intro.png'});
+   await page.waitForFunction(()=>JKExperience.snapshot().entered,null,{timeout:15000});
+   assert.equal(await page.locator('.jk-intro').isVisible(),false);assert.equal(await page.locator('.pagina').evaluate(n=>n.inert),false);
+   assert.equal(await page.locator('.cinema-camera canvas').count(),0,'the opening must not allocate another WebGL context');
+   assert.deepEqual(errors,[]);
+   console.log(`PASS cinematic metal, finite layers, launch gate and ${reduced?'reduced':'standard'} reveal`);
+   await context.close();
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -91,7 +91,7 @@ async function assertBounds(page) {
 }
 
 async function ready(page) {
-  await page.waitForFunction(() => window.JKZeroGravity?.snapshot().bodies.length === 7 && !document.querySelector('.escenario').disabled && (!window.JKExperience || window.JKExperience.snapshot().entered), null, { timeout: 15000 });
+  await page.waitForFunction(() => window.JKZeroGravity?.snapshot().bodies.length === 7 && !document.querySelector('.escenario').disabled && (!window.JKExperience || window.JKExperience.snapshot().entered), null, { timeout: 18000 });
   // Rare damage has dedicated deterministic coverage; keep energy/gesture QA repeatable.
   await page.evaluate(()=>{if(window.JKOrbLife)JKOrbLife.damageAfterBounce=damage=>damage;});
 }
@@ -486,7 +486,7 @@ async function surfaceChecks(browser) {
     context.on('page', popup => { if (popup !== page) { unexpectedPages++; popup.close().catch(() => {}); } });
     await page.goto(base);
     await ready(page);
-    assert.equal(await page.locator('h1').textContent(), 'JUANKA');
+    assert.equal((await page.locator('h1').textContent()).replace(/\s+/g,''), 'JUANKA');
     assert.equal((await snapshot(page)).bodies.length, 7);
     await assertBounds(page);
 

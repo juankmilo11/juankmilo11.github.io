@@ -1,4 +1,4 @@
-/* Bounded 2D light motes and glass fragments; no additional WebGL context. */
+/* Projected atomic orbits, bounded light motes and glass fragments; no extra WebGL context. */
 (() => {
   'use strict';
   const rules = window.JKOrbLife;
@@ -12,7 +12,11 @@
   const MAX_SPARKS = 120, SHARDS_PER_ORB = 12;
   let frame = 0, last = 0, time = 0, world = 'road', appOpen = false, suspended = false;
   let width = innerWidth, height = innerHeight, collisions = 0;
-  let hover=null,orbitAnchor=null,orbitFade=0,lastEmission=-1;
+  let hover=null;
+  const assemblies=[];
+  const ORBIT_PLANES=[{tilt:1.10,roll:.08,phase:.3},{tilt:1.04,roll:1.13,phase:2.45},{tilt:1.18,roll:-1.03,phase:4.55}];
+  const ORBIT_SAMPLES=48,MAX_ASSEMBLIES=2;
+  let orbitalStats={visibleElectrons:0,hiddenElectrons:0,frontSegments:0,backSegments:0,occludedSegments:0};
   function resize() {
     width = innerWidth; height = innerHeight;
     const ratio = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(800000 / (width * height)));
@@ -20,7 +24,7 @@
     context.setTransform(ratio, 0, 0, ratio, 0, 0); wake();
   }
   function available() {return !document.hidden && !appOpen && !suspended;}
-  function wake() {if (!frame && available() && (sparks.length || shards.length || hover || orbitFade>.01)) {last = 0; frame = requestAnimationFrame(tick);}}
+  function wake() {if (!frame && available() && (sparks.length || shards.length || assemblies.length)) {last = 0; frame = requestAnimationFrame(tick);}}
   function stop() {cancelAnimationFrame(frame); frame = 0; last = 0;}
   function burst({x, y, hue, speed = 120}) {
     const count = reduced.matches ? 3 : 12;
@@ -32,22 +36,94 @@
     }
     wake();
   }
-  function tick(now) {
-    frame = 0; if (!available()) return;
-    const dt = Math.min(.04, (now - (last || now - 16)) / 1000); last = now; time += dt;
-    context.clearRect(0,0,width,height);
-    orbitFade+=(hover?1-orbitFade:-orbitFade)*(1-Math.exp(-dt*9));
-    if(hover&&time-lastEmission>.6){const b=targets.get(hover.id)||hover;if(!b.broken){burst({...b,speed:35});lastEmission=time;}else hover=null;}
-    if(orbitFade>.01&&orbitAnchor){
-      const b=targets.get(orbitAnchor.id)||orbitAnchor;
-      for(let i=0;i<3;i++){
-        const a=time*(reduced.matches?.4:2.2)+i*Math.PI*2/3,r=b.r*1.04;
-        const px=b.x+Math.cos(a)*r,py=b.y+Math.sin(a)*r*.67;
-        context.globalAlpha=orbitFade*(.5+.5*(Math.sin(a)+1)/2);
-        context.strokeStyle=`hsl(${(b.hue+i*55)%360} 100% 78%)`;context.shadowColor=context.strokeStyle;context.shadowBlur=9;context.lineWidth=1.2;
-        context.beginPath();context.moveTo(b.x+Math.cos(a-.16)*r,b.y+Math.sin(a-.16)*r*.67);context.lineTo(px,py);context.stroke();
-        context.fillStyle='#eaffff';context.beginPath();context.arc(px,py,2,0,Math.PI*2);context.fill();
+  function pointOnOrbit(assembly,plane,phase,result={}){
+    const radius=assembly.r*(1.29+assembly.energy*.065);
+    const tilt=plane.tilt+assembly.tiltY*.10;
+    const roll=plane.roll+Math.sin(time*.11+plane.phase)*.055+assembly.tiltX*.12;
+    const circleX=Math.cos(phase)*radius,circleY=Math.sin(phase)*radius*Math.cos(tilt);
+    const z=Math.sin(phase)*radius*Math.sin(tilt);
+    const perspective=1+z/(assembly.r*6);
+    const dx=(circleX*Math.cos(roll)-circleY*Math.sin(roll))*perspective;
+    const dy=(circleX*Math.sin(roll)+circleY*Math.cos(roll))*perspective;
+    const distance=Math.hypot(dx,dy);
+    result.x=assembly.x+dx;result.y=assembly.y+dy;result.z=z;result.distance=distance;result.hidden=z<0&&distance<assembly.r*1.015;return result;
+  }
+  function electronGlint(point,assembly,index){
+    if(sparks.length>=MAX_SPARKS)sparks.shift();
+    const a=time+index*2.1;
+    sparks.push({x:point.x,y:point.y,vx:Math.cos(a)*12,vy:Math.sin(a)*12,age:0,life:reduced.matches?.18:.36,hue:(assembly.hue+index*55)%360});
+  }
+  function drawAssembly(assembly,dt){
+    const body=targets.get(assembly.id)||assembly.fallback;
+    if(body.broken){assembly.target=0;assembly.fade=0;if(hover?.id===assembly.id)hover=null;return;}
+    const speed=Math.hypot(body.x-assembly.lastX,body.y-assembly.lastY)/Math.max(.008,dt);
+    const dx=body.x-assembly.lastX,dy=body.y-assembly.lastY;
+    const follow=1-Math.exp(-dt*8);
+    assembly.energy+=(Math.min(1,speed/650)-assembly.energy)*follow;
+    assembly.tiltX+=((reduced.matches?0:Math.max(-1,Math.min(1,dx/Math.max(1,assembly.r*.15))))-assembly.tiltX)*follow;
+    assembly.tiltY+=((reduced.matches?0:Math.max(-1,Math.min(1,dy/Math.max(1,assembly.r*.15))))-assembly.tiltY)*follow;
+    assembly.lastX=assembly.x=body.x;assembly.lastY=assembly.y=body.y;assembly.r=body.r;
+    const delta=((body.hue-assembly.hue+540)%360)-180;
+    assembly.hue=(assembly.hue+delta*follow+360)%360;
+    assembly.phase+=dt*(reduced.matches?.16:1.65+assembly.energy*.65);
+    assembly.fade+=(assembly.target-assembly.fade)*(1-Math.exp(-dt*9));
+    const visible=[];
+    for(let index=0;index<ORBIT_PLANES.length;index++){
+      const plane=ORBIT_PLANES[index];
+      const samples=assembly.samples[index];
+      for(let sample=0;sample<=ORBIT_SAMPLES;sample++)pointOnOrbit(assembly,plane,sample/ORBIT_SAMPLES*Math.PI*2,samples[sample]);
+      // Back arcs are hidden by the glass silhouette, rather than painted over its label.
+      for(const section of ['back','front']){
+        context.beginPath();let drawing=false;
+        for(let sample=0;sample<=ORBIT_SAMPLES;sample++){
+          const point=samples[sample];
+          const show=!point.hidden&&((section==='front')===(point.z>=0));
+          if(point.hidden)orbitalStats.occludedSegments++;
+          else if(section==='front'&&point.z>=0)orbitalStats.frontSegments++;
+          else if(section==='back'&&point.z<0)orbitalStats.backSegments++;
+          if(!show){drawing=false;continue;}
+          if(drawing)context.lineTo(point.x,point.y);else{context.moveTo(point.x,point.y);drawing=true;}
+        }
+        context.globalAlpha=assembly.fade*(section==='front'?.28:.12);
+        context.strokeStyle=`hsl(${(assembly.hue+index*18)%360} 65% 84%)`;
+        context.lineWidth=section==='front'?.8:.6;context.shadowBlur=0;context.stroke();
       }
+      const phase=assembly.phase*(index===1?-.94:1+index*.045)+plane.phase;
+      const point=pointOnOrbit(assembly,plane,phase);
+      if(point.hidden){orbitalStats.hiddenElectrons++;continue;}
+      orbitalStats.visibleElectrons++;
+      const alpha=assembly.fade*(point.z>=0?.95:.5);
+      const goldDelta=((52-assembly.hue+540)%360)-180;
+      const particleHue=(assembly.hue+goldDelta*.65+index*27+360)%360;
+      context.globalAlpha=alpha;context.strokeStyle=`hsl(${particleHue} 100% 80%)`;context.lineWidth=1.15;
+      context.shadowColor=`hsl(${particleHue} 100% 65%)`;context.shadowBlur=reduced.matches?4:8;
+      context.beginPath();let drawing=false;
+      for(let trail=0;trail<=8;trail++){
+        const tail=pointOnOrbit(assembly,plane,phase-(index===1?-1:1)*(1-trail/8)*.22);
+        if(tail.hidden){drawing=false;continue;}
+        if(drawing)context.lineTo(tail.x,tail.y);else{context.moveTo(tail.x,tail.y);drawing=true;}
+      }
+      context.stroke();
+      const r=2.1+Math.max(0,point.z/assembly.r)*.65;
+      const fill=context.createRadialGradient(point.x-r*.3,point.y-r*.4,.1,point.x,point.y,r);
+      fill.addColorStop(0,'#fffef0');fill.addColorStop(.3,`hsl(${particleHue} 100% 83%)`);fill.addColorStop(1,`hsl(${particleHue} 95% 45%)`);
+      context.fillStyle=fill;context.beginPath();context.arc(point.x,point.y,r,0,Math.PI*2);context.fill();
+      visible.push({point,index});
+    }
+    context.shadowBlur=0;
+    if(assembly.target&&time-assembly.lastEmission>(reduced.matches?3:.85)){
+      for(const {point,index}of visible)electronGlint(point,assembly,index);
+      assembly.lastEmission=time;
+    }
+  }
+  function tick(now) {
+    frame=0;if(!available())return;
+    const dt=Math.min(.04,(now-(last||now-16))/1000);last=now;time+=dt;
+    context.clearRect(0,0,width,height);
+    orbitalStats={visibleElectrons:0,hiddenElectrons:0,frontSegments:0,backSegments:0,occludedSegments:0};
+    for(let i=assemblies.length-1;i>=0;i--){
+      const assembly=assemblies[i];drawAssembly(assembly,dt);
+      if(!assembly.target&&assembly.fade<.01)assemblies.splice(i,1);
     }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const p = sparks[i]; p.age += dt;
@@ -78,12 +154,23 @@
     }
     context.globalAlpha=1;
     // Landed fragments keep a gentle floor current, with a fixed bounded pool.
-    if (!frame&&(sparks.length || shards.length || hover || orbitFade>.01)) frame=requestAnimationFrame(tick);
+    if (!frame&&(sparks.length || shards.length || assemblies.length)) frame=requestAnimationFrame(tick);
   }
   window.addEventListener('jk:orb-collision',event=>{collisions++;burst(event.detail);});
   window.addEventListener('jk:orb-hover',event=>{
-    if(event.detail.active){hover=event.detail;orbitAnchor=hover;lastEmission=-1;}
-    else if(hover?.id===event.detail.id)hover=null;
+    const detail=event.detail;
+    if(detail.active){
+      hover=detail;assemblies.forEach(assembly=>assembly.target=0);
+      let assembly=assemblies.find(item=>item.id===detail.id);
+      if(!assembly){
+        if(assemblies.length>=MAX_ASSEMBLIES){assemblies.sort((a,b)=>a.fade-b.fade);assemblies.shift();}
+        assembly={id:detail.id,fallback:detail,x:detail.x,y:detail.y,r:detail.r,hue:detail.hue,lastX:detail.x,lastY:detail.y,tiltX:0,tiltY:0,energy:0,phase:0,fade:0,target:1,lastEmission:-1,samples:ORBIT_PLANES.map(()=>Array.from({length:ORBIT_SAMPLES+1},()=>({})))};
+        assemblies.push(assembly);
+      }else assembly.target=1;
+    }else{
+      if(hover?.id===detail.id)hover=null;
+      const assembly=assemblies.find(item=>item.id===detail.id);if(assembly)assembly.target=0;
+    }
     wake();
   });
   window.addEventListener('jk:orb-damage',event=>{
@@ -99,11 +186,14 @@
   window.addEventListener('jk:orb-command',event=>{if(event.detail.action==='home'){shards.forEach(p=>{p.recall=0;p.startX=p.x;p.startY=p.y;});wake();}});
   window.addEventListener('jk:wallpaper',event=>{world=['road','galaxy'][event.detail.index]||'road';});
   window.addEventListener('jk:wallpaper-color',()=>{world='road';});
-  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail.open);if(appOpen){hover=null;stop();}else wake();});
+  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail.open);if(appOpen){hover=null;assemblies.forEach(a=>a.target=0);stop();}else wake();});
   document.addEventListener('visibilitychange',()=>document.hidden?stop():wake());
   window.addEventListener('pagehide',()=>{suspended=true;stop();});
   window.addEventListener('pageshow',()=>{suspended=false;wake();});
   window.addEventListener('resize',resize);
   resize();
-  window.JKOrbEffects={snapshot:()=>({sparks:sparks.length,shards:shards.length,landed:shards.filter(p=>p.landed).length,recalling:shards.filter(p=>p.recall!=null).length,maxSparks:MAX_SPARKS,maxShards:SHARDS_PER_ORB*7,collisions,hovering:hover?.id||null,orbitParticles:orbitFade>.01?3:0,active:Boolean(frame)})};
+  window.JKOrbEffects={snapshot:()=>{
+    const current=assemblies.find(a=>a.target)||assemblies[0];
+    return {sparks:sparks.length,shards:shards.length,landed:shards.filter(p=>p.landed).length,recalling:shards.filter(p=>p.recall!=null).length,maxSparks:MAX_SPARKS,maxShards:SHARDS_PER_ORB*7,collisions,hovering:hover?.id||null,orbitParticles:assemblies.filter(a=>a.fade>.01).length*3,orbitalPlanes:3,maxOrbitParticles:MAX_ASSEMBLIES*3,orbitOcclusion:true,...orbitalStats,orbitEnergy:current?.energy||0,orbitCenter:current?{x:current.x,y:current.y,r:current.r,hue:current.hue}:null,orbitAssemblies:assemblies.length,maxOrbitAssemblies:MAX_ASSEMBLIES,active:Boolean(frame)};
+  }};
 })();

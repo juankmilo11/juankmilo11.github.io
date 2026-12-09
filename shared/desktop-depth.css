@@ -101,10 +101,7 @@ body[data-launch=green] .intro-traffic i:nth-child(3) { background:#63ffa4; box-
 /* Focus belongs to the moving sculpture, never to a detached circular frame. */
 :is(.enlace,.escenario,.red-instagram,.boton_color):is(:focus,:focus-visible,.orb-held),
 body.orb-surfaces-ready :is(.enlace,.escenario,.red-instagram,.boton_color):focus-visible:not(.orb-pointer) { outline:0 !important; outline-offset:0; }
-:is(.enlace,.escenario,.red-instagram,.boton_color):focus-visible:not(.orb-pointer)::after {
-  content:""; width:10px; height:5px; inset:auto auto 15% 50%; transform:translateX(-50%);
-  border-radius:0; clip-path:polygon(0 0,50% 60%,100% 0,50% 100%); background:#d9ffff; opacity:1 !important;
-}
+
 :is(.enlace,.escenario,.redes .red-instagram,.boton_color) { opacity:var(--reform,1); }
 .enlace,.escenario,.redes .red-instagram,.boton_color { background:radial-gradient(ellipse at 28% 20%,#ffffff66,#ffffff09 18%,transparent 44%),radial-gradient(circle at 38% 31%,hsl(var(--orb-hue) 95% 65% / .15),hsl(var(--orb-hue) 95% 35% / .05) 61%,#0b173f33); box-shadow:inset 4px 6px 15px #ffffff38,inset -7px -10px 19px #030b2529,5px 9px 18px #0002; }
 .orb-broken { visibility:hidden !important; pointer-events:none !important; }
