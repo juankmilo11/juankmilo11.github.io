@@ -42,10 +42,12 @@
       next.push({ id: `title-${index}`, x: title.offsetLeft + letter.offsetLeft + 1, y: title.offsetTop + letter.offsetTop + size * .12,
         width: Math.max(1, letter.offsetWidth - 2), height: size * .83, radius: 3, node: letter });
     });
-    for (const [id, selector] of [['clock', '#reloj'], ['pause', '.pausa-orbitas'], ['ship-pad', '.ship-pad']]) {
+    for (const [id, selector] of [['clock', '#reloj'], ['pause', '.pausa-orbitas'], ['joystick', '.ship-joystick']]) {
       const node = document.querySelector(selector);
       if (!node) continue;
-      const rect = node.getBoundingClientRect();
+      const hull = id === 'clock' ? window.JKClockShip?.snapshot().hull : null;
+      const rect = hull ? {...hull,left:hull.x,top:hull.y} : node.getBoundingClientRect();
+      if(node.hidden)continue;
       if (!rect.width || !rect.height) continue;
       next.push({ id, x: rect.left, y: rect.top, width: rect.width, height: rect.height, radius: parseFloat(getComputedStyle(node).borderRadius) || 0, node });
     }
@@ -74,6 +76,8 @@
         body.baseHomeX = homeX; body.baseHomeY = homeY;
         body.node = node; body.hue = hues[index]; body.wallHits = 0; body.obstacleHits = 0;
         body.damage = 0; body.broken = false; body.reform = 1;
+        node.dataset.orbId=body.id;
+        node.style.setProperty('--neon-offset',String(index*.137));
         const cracks = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         cracks.setAttribute('viewBox','-1 -1 2 2'); cracks.setAttribute('aria-hidden','true');
         cracks.classList.add('orb-cracks');
@@ -417,7 +421,7 @@
   window.addEventListener('pageshow', () => { suspended = false; sync(); });
   resize(true); setMotion('resting'); sync();
   window.addEventListener('jk:rotation', paint);
-  window.addEventListener('jk:wallpaper', event => { world = ['road', 'galaxy', 'liquid'][event.detail?.index] || 'road'; });
+  window.addEventListener('jk:wallpaper', event => { world = ['road', 'galaxy'][event.detail?.index] || 'road'; });
   window.addEventListener('jk:wallpaper-color', () => { world = 'road'; });
   window.addEventListener('jk:ship-move', event => {
     const clock = obstacles.find(obstacle => obstacle.id === 'clock');
@@ -426,6 +430,12 @@
     physics.step(liveBodies(), 0, { ...physicalOptions(), onObstacle: obstacleContact });
     if (!paused && motion === 'resting' && bodies.some(body => Math.hypot(body.vx, body.vy) > .1)) { setMotion('free'); sync(); }
     paint();
+  });
+  window.addEventListener('jk:joystick-move',event=>{
+    const data=event.detail,existing=obstacles.find(o=>o.id==='joystick');
+    if(!data.visible){if(existing)obstacles=obstacles.filter(o=>o!==existing);return;}
+    if(existing)Object.assign(existing,data);
+    else obstacles.push({id:'joystick',node:document.querySelector('.ship-joystick'),...data});
   });
   if (window.ResizeObserver) {
     let pendingLayout = 0;

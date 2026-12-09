@@ -91,10 +91,15 @@ los accesos ya no contienen iconos PNG separados. Los controles HTML mantienen
 su nombre accesible, foco y funciones, con un acabado CSS de reserva si WebGL falla.
 El acabado elimina aros rígidos y usa la fuente local Permanent Marker para
 letras sólidas de graffiti; su licencia se conserva en `shared/assets/`.
+JUANKA usa Rubik Spray Paint, con huecos y bordes de aerosol en los propios
+glifos, más salpicaduras y capas de pintura. La fuente local recortada pesa
+5,3 KB; se conserva su licencia SIL OFL en `shared/assets/rubik-spray-paint-OFL.txt`.
 La inclinación amplia del frontal y los reflejos muestran el volumen de cada esfera.
 Los colores son intensos y las letras tienen neón de alto contraste, con tres
-capas de resplandor sincronizadas con el giro del Yin Yang. El vidrio deja ver
-más fondo. 光 usa seis trazos con presión y remates de pincel, en relieve.
+capas de resplandor ligadas a la velocidad del Yin Yang y con fases distintas
+por esfera. El hover enciende el cristal y emite tres partículas orbitales con
+destellos limitados por el mismo pool. El vidrio deja ver más fondo. 光 usa seis
+trazos pequeños con presión y remates de pincel, en relieve.
 Instagram conserva su degradado de marca incluso al rebotar.
 
 La portada presenta JK sobre un fondo opaco al cargar. El semáforo pasa de
@@ -113,14 +118,19 @@ y el botón inferior como obstáculos redondeados. Los pequeños huecos de las
 esquinas siguen siendo transitables; no hay franjas invisibles reservadas.
 El contacto cambia suavemente el color de la letra, reloj o botón y lo devuelve
 a su color normal. Las colisiones se recalculan al cambiar el tamaño.
-El reloj es una nave con carcasa, lente y dígitos con profundidad; abajo queda solo
-un pulsador físico con carita amarilla, sin texto visible, que organiza y reconstruye
-las esferas. Conserva nombre accesible y uso por teclado.
+El reloj permanece rectangular con esquinas redondeadas. Solo con el Yin Yang
+al máximo (0,5 s) puede desplegar sus paneles y aletas como una nave inspirada
+en Cadillac: cromo, esmalte, parrilla y cabina. En escritorio, WASD o flechas
+inician el despliegue y pilotan con inercia. En móvil hay que tocar el reloj y
+arrastrar un joystick tenue. Su base sigue el dedo más allá de 48 px; una zona
+muerta de 8 px permite mantenerlo quieto. Al soltar se detiene con suavidad y,
+tras 3,25 s de reposo, se pliega de nuevo. Cambiar de velocidad bloquea el vuelo
+y repliega la nave. La silueta física cambia con el despliegue y el giro.
+Abajo queda un pulsador pequeño con carita amarilla, sin texto visible, que
+organiza y reconstruye las esferas; conserva nombre accesible y uso por teclado.
 Un toque conserva la acción original y un arrastre no abre ventanas. Las flechas
-con Shift ajustan la esfera enfocada; flechas o WASD pilotan la nave con inercia,
-colisiones y cambio de color al tocar bordes. La nave gira con suavizado y su
-escape sigue la dirección de avance; los dígitos tienen glitch a máxima velocidad
-del Yin Yang. En móvil hay un mando táctil.
+con Shift ajustan la esfera enfocada. La nave cambia de color al tocar bordes,
+orienta el escape con su avance y conserva el glitch de dígitos a máxima velocidad.
 Los lanzamientos se atenúan y tienen un tope de
 850 píxeles/s, también al recibir impulsos de otras esferas.
 La preferencia de movimiento reducido inicia la física en pausa.
@@ -145,7 +155,7 @@ sus 12 fragmentos caen y son arrastrados sobre el suelo por la corriente del fon
 El pulsador de carita los recoge y reconstruye los controles. Solo se conservan
 84 fragmentos como máximo, en un canvas 2D sin añadir contextos WebGL.
 
-Los tres fondos activos son carretera, galaxia y líquido morado, recreados con
+Los dos fondos activos son carretera y galaxia, recreados con
 perspectiva, reflejos y relieve WebGL. Alternan sin repetirse por ciclo,
 con un segundo para oscurecer, otro para aclarar y cinco de imagen. Los GIF
 originales sirven de reserva si WebGL no está disponible; no se decodifican
@@ -154,7 +164,7 @@ El movimiento del cursor genera ondas intensas de agua en el fondo, sin deformar
 esferas, textos ni controles. Se reutiliza el contexto WebGL del propio fondo
 y cuatro ondas de hasta 30 píxeles; color manual y movimiento reducido las
 desactivan. La carretera permite deriva libre, la galaxia añade atracción orbital
-suave y el líquido una corriente coherente. Los campos solo afectan a esferas
+suave. Los campos solo afectan a esferas
 que ya se están desplazando; cargar, frenar u organizar mantiene el reposo.
 El color manual de 光 permanece hasta pulsar el Yin Yang, que también cambia
 su velocidad de giro. El glitch del título dura 2,4 segundos tras cada cambio,
@@ -162,17 +172,23 @@ salvo a velocidad máxima (0,5 s), cuando permanece hasta cambiar de velocidad.
 Las esferas no tienen glitch. Las ventanas conservan su tamaño adaptable.
 Las animaciones se pausan al ocultar la pestaña; física y fondos 3D también
 se pausan mientras hay una aplicación abierta, conservando su estado.
+Pequeños UFO, alienígenas, cruceros y cometas de píxeles cruzan ocasionalmente
+el fondo: un solo visitante a la vez, con intervalos de 70–110 s tras cada paso.
+Usan SVG local y animación del navegador, sin otro bucle de renderizado.
 El reloj reutiliza su formateador y solo se actualiza al cambiar de minuto,
 con una actualización inmediata al volver a la pestaña.
 El inventario de fondos vive en [img/fondos](img/fondos/README.md);
 la comprobación detecta referencias a archivos eliminados o sin registrar.
 
-Comprobaciones de la portada: `node --test scripts/tests/home.test.cjs scripts/tests/orb-physics.test.cjs scripts/tests/orb-life.test.cjs`
+Comprobaciones de la portada: `node --test scripts/tests/home.test.cjs scripts/tests/orb-physics.test.cjs scripts/tests/orb-life.test.cjs scripts/tests/ship-controls.test.cjs`
 y `node scripts/qa-home.cjs` con el servidor local en el puerto 3000.
 `node scripts/qa-jk-worlds.cjs` comprueba presentación, nave y controles táctiles;
 `node scripts/qa-jk-worlds.cjs --visual` comprueba escenarios y neón reales.
 `node scripts/qa-jk-fractures.cjs` comprueba reposo, fracturas, fragmentos, reparación
 y partículas con contactos reales; `--visual` comprueba vidrio, pincel y neón WebGL.
+`node scripts/qa-jk-cruiser.cjs` comprueba bloqueo, transformación, regreso por
+reposo, hover, joystick móvil y visitantes ocasionales; `--visual` comprueba
+el acabado real de neón, aerosol y nave.
 
 Subir los commits al `origin` configurado:
 [juankmilo11.github.io](https://github.com/juankmilo11/juankmilo11.github.io).

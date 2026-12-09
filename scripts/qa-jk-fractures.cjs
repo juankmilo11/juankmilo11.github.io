@@ -32,7 +32,7 @@ async function impulse(p,selector,key,count=2){await p.locator(selector).focus()
       assert.equal(await p.locator('.intro-status,.intro-guide,.ship-lights').count(),0);
       assert.equal((await p.locator('.pausa-orbitas').textContent()).trim(),'');
       const initial=(await state(p)).bodies;
-      for(const index of [1,2,0]){
+      for(const index of [1,0]){
         await p.evaluate(index=>dispatchEvent(new CustomEvent('jk:wallpaper',{detail:{index}})),index);
         await p.waitForTimeout(180);
         for(const [i,b]of(await state(p)).bodies.entries()){
@@ -42,7 +42,8 @@ async function impulse(p,selector,key,count=2){await p.locator(selector).focus()
       assert.equal((await state(p)).motion,'resting');
       console.log('PASS quiet startup through every scene, clean intro and graphic-only recall control');
       await p.evaluate(()=>{window.__bounceDamage=JKOrbLife.damageAfterBounce;JKOrbLife.damageAfterBounce=d=>d;});
-      await p.keyboard.down('a');await p.waitForTimeout(400);await p.keyboard.up('a');
+      for(let i=0;i<3;i++){await p.locator('.escenario').focus();await p.keyboard.press('Enter');await p.waitForTimeout(430);}
+      await p.keyboard.down('a');await p.waitForTimeout(1200);await p.keyboard.up('a');
       const left=await p.evaluate(()=>JKClockShip.snapshot());assert.ok(Math.abs(left.angle)>.5);
       assert.ok(Math.abs(left.heading-left.angle)>0||left.angle!==0);
       const thrust=await p.locator('.ship-thruster').evaluate(n=>getComputedStyle(n).transform);assert.notEqual(thrust,'none');

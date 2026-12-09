@@ -106,7 +106,7 @@
       [[-.2,.025],[-.045,.015],[-.12,-.27],[-.28,-.48],[-.51,-.61],[-.73,-.65],[-.5,-.5],[-.3,-.27]],
       [[.16,.04],[.29,.06],[.25,-.38],[.3,-.47],[.53,-.48],[.64,-.28],[.65,-.55],[.54,-.62],[.24,-.6],[.12,-.49]],
     ];
-    const shapes = contours.map(points=>{const shape=new THREE.Shape();points.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();return shape;});
+    const shapes = contours.map(points=>{const shape=new THREE.Shape();points.forEach(([x,y],i)=>i?shape.lineTo(x*.72,y*.72):shape.moveTo(x*.72,y*.72));shape.closePath();return shape;});
     const result=new THREE.ExtrudeGeometry(shapes,{depth:.025,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:1,steps:1});
     const positions=result.attributes.position;
     for(let i=0;i<positions.count;i++){const p=onSphere(positions.getX(i),positions.getY(i),.035+positions.getZ(i));positions.setXYZ(i,p.x,p.y,p.z);}
@@ -235,7 +235,7 @@
       ],.008,.02), material(new THREE.MeshBasicMaterial({color:'#d8ffff',transparent:true,opacity:.82,depthWrite:false,toneMapped:false})));
       cracks.visible=false;sculpture.add(cracks);
       scene.add(root);
-      return {root,sculpture,coreMaterial,letterMaterial:platinum,halos,cracks,neon:new THREE.Color(),white:new THREE.Color(0xffffff),node,hue: null,flash:0,impact:0,impactX:0,impactY:0};
+      return {root,sculpture,coreMaterial,baseOpacity:coreMaterial.opacity,letterMaterial:platinum,halos,cracks,neon:new THREE.Color(),white:new THREE.Color(0xffffff),node,hue: null,hover:0,hoverTarget:node.classList.contains('orb-lit')?1:0,flash:0,impact:0,impactX:0,impactY:0};
     });
   }
 
@@ -243,6 +243,7 @@
     const width = innerWidth, height = innerHeight;
     models.forEach((model,index) => {
       const body = latest[index]; if (!body) return;
+      model.hover+=(model.hoverTarget-model.hover)*(reduced.matches?1:1-Math.exp(-dt*10));
       model.root.visible = !body.broken;
       model.cracks.visible = body.damage === 1;
       const held = body.held || pressed.has(model.node);
@@ -259,14 +260,15 @@
         model.hue = body.hue;
       }
       const neon = model.neon.setHSL((body.hue??200)/360,1,.48);
-      const beat = reduced.matches ? .65 : Math.max(0, (((1 + Math.cos(elapsed * Math.PI * 2 / Math.max(.7, rotationSeconds * .58))) / 2) ** 3 - .15) / .85);
+      const beat = reduced.matches ? .65 : Math.max(0, (((1 + Math.cos(elapsed * Math.PI * 2 / Math.max(.7, rotationSeconds * .58) + index * 2.399963)) / 2) ** 3 - .15) / .85);
       const focused=model.node.matches(':focus-visible:not(.orb-pointer)');
       model.letterMaterial.color.copy(neon).multiplyScalar(.16+beat*.2);
-      model.letterMaterial.emissive.copy(neon); model.letterMaterial.emissiveIntensity = .16+beat*3.8+(focused?.6:0);
-      for(const halo of model.halos){halo.material.color.copy(neon);halo.material.opacity=(beat+(focused?.25:0))*halo.userData.glow;}
+      model.letterMaterial.emissive.copy(neon); model.letterMaterial.emissiveIntensity = .16+beat*3.8+(focused?.6:0)+model.hover*1.1;
+      for(const halo of model.halos){halo.material.color.copy(neon);halo.material.opacity=(beat+(focused?.25:0)+model.hover*.5)*halo.userData.glow;}
       model.flash = Math.max(0,model.flash-dt*2);
       model.coreMaterial.emissive.setHSL((body.hue??200)/360,.95,.32);
-      model.coreMaterial.emissiveIntensity = (index < 5 ? .12 : 0) + model.flash*.55;
+      model.coreMaterial.opacity=model.baseOpacity+model.hover*.12;
+      model.coreMaterial.emissiveIntensity = (index < 5 ? .12 : 0) + model.flash*.55+model.hover*1.25;
     });
     scene.environmentRotation.y = Math.sin(elapsed*.09)*.17+pointerX*.07;
   }
@@ -378,7 +380,11 @@
     model.impactX=Number(event.detail?.normal?.x)||0;model.impactY=Number(event.detail?.normal?.y)||0;
     dirty=true;schedule();
   });
-  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail?.open);if(appOpen)stop();else{dirty=true;void initialize();schedule();}});
+  window.addEventListener('jk:orb-hover',event=>{
+    const model=models.find(m=>m.node===event.detail?.node);if(!model)return;
+    model.hoverTarget=event.detail.active?1:0;dirty=true;schedule();
+  });
+  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail?.open);if(appOpen){models.forEach(m=>m.hoverTarget=0);stop();}else{dirty=true;void initialize();schedule();}});
   document.addEventListener('pointermove',event=>{pointerX=clamp(event.clientX/innerWidth*2-1,-1,1);pointerY=clamp(event.clientY/innerHeight*2-1,-1,1);},{passive:true});
   document.addEventListener('pointerdown',event=>{
     const node=event.target instanceof Element?event.target.closest('.boton_color,.enlace,.red-instagram,.escenario'):null;
@@ -394,6 +400,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible,cracked:model.cracks.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible,cracked:model.cracks.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{failed=true;dispose();}});
   void initialize();
 })();

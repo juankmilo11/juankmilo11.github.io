@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const intro=document.querySelector('.jk-intro');
-  const areas=[...document.querySelectorAll('.pagina,.redes,.footer,.ship-pad')];
+  const areas=[...document.querySelectorAll('.pagina,.redes,.footer,.ship-joystick')];
   const dot=document.querySelector('.cursor-dot');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let ready=false,fontsReady=!document.fonts,done=false,poll=0,closed=false;

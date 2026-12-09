@@ -16,12 +16,11 @@
       // One coherent, slow orbit rather than unrelated per-sphere impulses.
       return {x: dx / distance * 3 - dy / distance * 6, y: dy / distance * 3 + dx / distance * 6};
     }
-    if (world === 'liquid') return {x: Math.sin(time * .35) * 5, y: Math.cos(time * .35) * 3};
     return {x: 0, y: 0};
   }
   function stepShard(piece, dt, world, width, height, time) {
     const floor = Math.max(0, height - piece.size * .35 - 2);
-    const flow = world === 'galaxy' ? Math.sign(width / 2 - piece.x) * 16 : world === 'liquid' ? Math.sin(time * .6) * 20 : 12;
+    const flow = world === 'galaxy' ? Math.sign(width / 2 - piece.x) * 16 : 12;
     if (!piece.landed) {
       piece.vx += (flow - piece.vx) * (1 - Math.exp(-dt * .7));
       piece.vy += 540 * dt;

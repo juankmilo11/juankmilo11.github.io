@@ -1,87 +1,145 @@
-/* One lightweight DOM ship, sharing the clock's existing collision surface. */
+/* A gated chrome clock that unfolds into a finned cruiser. */
 (() => {
   'use strict';
-  const node = document.querySelector('#reloj');
-  if (!node) return;
-  const keys = new Set();
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const directions = {ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
-  let launched=false, appOpen=false, suspended=false, frame=0, last=0, hue=195, hits=0;
+  const node=document.querySelector('#reloj'),controls=window.JKShipControls;
+  if(!node||!controls)return;
+  const pad=document.querySelector('.ship-joystick');
+  const coarse=matchMedia('(pointer:coarse)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const keys=new Set(),directions={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
+  const joy={x:0,y:0,dx:0,dy:0,inputX:0,inputY:0,pointer:null,initialized:false};
+  let launched=false,armed=false,appOpen=false,suspended=false,frame=0,last=0,hue=195,hits=0;
   let x=0,y=0,vx=0,vy=0,width=0,height=0,angle=0,heading=0,blocks=[];
-  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-  function available(){return launched&&!appOpen&&!document.hidden&&!suspended;}
+  let deploy=0,target=0,from=0,transformTime=0,idle=0;
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function surface(){return launched&&!appOpen&&!document.hidden&&!suspended;}
+  function available(){return surface()&&armed&&(!coarse.matches||target===1);}
   function shape(){
-    const c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
-    const w=Math.max(width*.82,width*c+height*s),h=Math.max(height*.65,width*s+height*c);
+    const length=width+deploy*50,breadth=height+deploy*32,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+    const w=Math.max(width*.82,length*c+breadth*s),h=Math.max(height*.65,length*s+breadth*c);
     return {x:x+(width-w)/2,y:y+(height-h)/2,width:w,height:h,radius:13};
+  }
+  function publishJoy(){
+    if(!pad)return;
+    const visible=surface()&&armed&&coarse.matches&&target===1&&deploy>.04;
+    pad.hidden=!visible;
+    pad.style.left=`${joy.x}px`;pad.style.top=`${joy.y}px`;
+    pad.style.setProperty('--joy-dx',`${joy.dx}px`);pad.style.setProperty('--joy-dy',`${joy.dy}px`);
+    pad.classList.toggle('joy-held',joy.pointer!==null);
+    window.dispatchEvent(new CustomEvent('jk:joystick-move',{detail:{visible,x:joy.x-28,y:joy.y-28,width:56,height:56,radius:28}}));
   }
   function publish(){
     node.style.left=`${x.toFixed(2)}px`;node.style.top=`${y.toFixed(2)}px`;node.style.right='auto';
-    node.style.setProperty('--ship-hue',hue);
-    node.style.setProperty('--ship-angle',`${angle}rad`);
-    node.style.setProperty('--thrust-angle',`${heading-angle}rad`);
-    node.classList.toggle('ship-moving',Math.hypot(vx,vy)>12);
+    node.style.setProperty('--ship-hue',hue);node.style.setProperty('--ship-angle',`${angle}rad`);
+    node.style.setProperty('--thrust-angle',`${heading-angle}rad`);node.style.setProperty('--deploy',deploy.toFixed(4));
+    node.dataset.mode=controls.phase(deploy,target);node.dataset.armed=String(armed);
+    node.classList.toggle('ship-moving',target===1&&Math.hypot(vx,vy)>12);
+    node.setAttribute('aria-pressed',String(target===1));
     window.dispatchEvent(new CustomEvent('jk:ship-move',{detail:{...shape(),vx,vy}}));
+    publishJoy();
   }
   function measure(){
     width=node.offsetWidth;height=node.offsetHeight;
     if(!launched){x=innerWidth-width-(innerWidth<600?16:26);y=innerWidth<600?18:23;}
-    x=clamp(x,0,Math.max(0,innerWidth-width));y=clamp(y,0,Math.max(0,innerHeight-height));
-    blocks=[...document.querySelectorAll('.titulo,.pausa-orbitas,.ship-pad')].map(element=>element.getBoundingClientRect()).filter(rect=>rect.width&&rect.height);
-    publish();
+    blocks=[...document.querySelectorAll('.titulo,.pausa-orbitas')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
+    if(!joy.initialized){joy.x=innerWidth*.82;joy.y=innerHeight*.76;joy.initialized=true;}
+    joy.x=clamp(joy.x,28,innerWidth-28);joy.y=clamp(joy.y,28,innerHeight-28);
+    boundary();publish();
   }
   function boundary(){
-    let hit=false;
     const hull=shape(),padX=(hull.width-width)/2,padY=(hull.height-height)/2;
     const left=padX,top=padY,right=Math.max(left,innerWidth-width-padX),bottom=Math.max(top,innerHeight-height-padY);
+    let hit=false;
     if(x<left){x=left;if(vx<0){vx=-vx*.8;hit=true;}}
     if(x>right){x=right;if(vx>0){vx=-vx*.8;hit=true;}}
     if(y<top){y=top;if(vy<0){vy=-vy*.8;hit=true;}}
     if(y>bottom){y=bottom;if(vy>0){vy=-vy*.8;hit=true;}}
     if(hit){hue=(hue+83)%360;hits++;}
     for(const block of blocks){
-      const hull=shape();
-      if(hull.x+hull.width<=block.left||hull.x>=block.right||hull.y+hull.height<=block.top||hull.y>=block.bottom)continue;
-      const exits=[{d:Math.abs(hull.x+hull.width-block.left),axis:'x',p:block.left-width-padX,sign:-1},{d:Math.abs(block.right-hull.x),axis:'x',p:block.right+padX,sign:1},{d:Math.abs(hull.y+hull.height-block.top),axis:'y',p:block.top-height-padY,sign:-1},{d:Math.abs(block.bottom-hull.y),axis:'y',p:block.bottom+padY,sign:1}].filter(exit=>exit.axis==='x'?exit.p>=left&&exit.p<=right:exit.p>=top&&exit.p<=bottom).sort((a,b)=>a.d-b.d);
+      const box=shape();
+      if(box.x+box.width<=block.left||box.x>=block.right||box.y+box.height<=block.top||box.y>=block.bottom)continue;
+      const exits=[{d:Math.abs(box.x+box.width-block.left),axis:'x',p:block.left-width-padX,sign:-1},{d:Math.abs(block.right-box.x),axis:'x',p:block.right+padX,sign:1},{d:Math.abs(box.y+box.height-block.top),axis:'y',p:block.top-height-padY,sign:-1},{d:Math.abs(block.bottom-box.y),axis:'y',p:block.bottom+padY,sign:1}].filter(e=>e.axis==='x'?e.p>=left&&e.p<=right:e.p>=top&&e.p<=bottom).sort((a,b)=>a.d-b.d);
       const exit=exits[0];if(!exit)continue;
       if(exit.axis==='x'){x=exit.p;vx=exit.sign*Math.abs(vx)*.65;}else{y=exit.p;vy=exit.sign*Math.abs(vy)*.65;}
     }
   }
+  function setTarget(next){
+    if(next===target)return;
+    target=next;from=deploy;transformTime=0;idle=0;
+    if(!next)releaseJoystick();
+    wake();
+  }
+  function requestFlight(){if(!armed||!surface())return false;setTarget(1);idle=0;wake();return true;}
   function tick(now){
-    frame=0;if(!available())return;
+    frame=0;if(!surface())return;
     const dt=Math.min(.04,(now-(last||now))/1000);last=now;
-    let ax=0,ay=0;for(const key of keys){const direction=directions[key];if(direction){ax+=direction[0];ay+=direction[1];}}
-    const magnitude=Math.hypot(ax,ay)||1;
-    if(ax||ay){vx+=ax/magnitude*680*dt;vy+=ay/magnitude*680*dt;}else{const decay=Math.exp(-6.5*dt);vx*=decay;vy*=decay;}
+    if(deploy!==target){
+      transformTime+=dt;const t=Math.min(1,transformTime/(reduced.matches?.16:.92));
+      const ease=t*t*t*(10+t*(-15+t*6));deploy=from+(target-from)*ease;
+      if(t===1)deploy=target;
+    }
+    let ax=0,ay=0;
+    if(armed&&target===1){
+      for(const key of keys){const direction=directions[key];if(direction){ax+=direction[0];ay+=direction[1];}}
+      ax+=joy.inputX;ay+=joy.inputY;
+    }
+    const magnitude=Math.hypot(ax,ay),normal=Math.max(1,magnitude);
+    if(magnitude>.01){vx+=ax/normal*680*dt*deploy;vy+=ay/normal*680*dt*deploy;idle=0;}
+    else{const decay=Math.exp(-6.5*dt);vx*=decay;vy*=decay;if(Math.hypot(vx,vy)<8)idle+=dt;}
     const speed=Math.hypot(vx,vy);if(speed>260){vx*=260/speed;vy*=260/speed;}
-    if(speed>8)heading=Math.atan2(vy,vx);
+    if(speed>8&&target)heading=Math.atan2(vy,vx);
+    if(!target)heading=0;
     const turn=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle));
     angle+=turn*(reduced.matches?1:1-Math.exp(-dt*9));
-    x+=vx*dt;y+=vy*dt;boundary();publish();
-    if(keys.size||Math.hypot(vx,vy)>1||Math.abs(turn)>.003)frame=requestAnimationFrame(tick);else{vx=vy=0;last=0;publish();}
+    x+=vx*dt;y+=vy*dt;boundary();
+    if(target&&idle>=3.25)setTarget(0);
+    if(!target&&deploy===0&&speed<1&&Math.abs(angle)<.003){angle=0;vx=vy=0;}
+    publish();
+    if(!frame&&(target||deploy!==target||Math.hypot(vx,vy)>1||Math.abs(turn)>.003))frame=requestAnimationFrame(tick);
+    else last=0;
   }
-  function wake(){if(available()&&!frame){last=0;frame=requestAnimationFrame(tick);}}
-  function stop(){cancelAnimationFrame(frame);frame=0;last=0;keys.clear();vx=vy=0;publish();}
-  function keyOf(event){return event.key.length===1?event.key.toLowerCase():event.key;}
-  document.addEventListener('keydown',event=>{
-    const key=keyOf(event);
-    if(!directions[key]||!available()||event.ctrlKey||event.metaKey||event.altKey||event.defaultPrevented||event.target.closest('input,textarea,select,[contenteditable=true],iframe'))return;
-    event.preventDefault();keys.add(key);wake();
+  function wake(){if(surface()&&!frame){last=0;frame=requestAnimationFrame(tick);}}
+  function releaseJoystick(){
+    const pointer=joy.pointer;joy.pointer=null;joy.dx=joy.dy=joy.inputX=joy.inputY=0;
+    if(pointer!==null&&pad?.hasPointerCapture(pointer))pad.releasePointerCapture(pointer);
+    publishJoy();
+  }
+  function stop(){cancelAnimationFrame(frame);frame=0;last=0;keys.clear();releaseJoystick();vx=vy=0;publish();}
+  function keyOf(e){return e.key.length===1?e.key.toLowerCase():e.key;}
+  document.addEventListener('keydown',e=>{
+    const key=keyOf(e);
+    if(!directions[key]||!available()||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable=true],iframe'))return;
+    e.preventDefault();requestFlight();keys.add(key);wake();
   });
-  document.addEventListener('keyup',event=>{keys.delete(keyOf(event));});
-  document.querySelectorAll('[data-ship-key]').forEach(button=>{
-    button.addEventListener('pointerdown',event=>{if(!available())return;event.preventDefault();button.setPointerCapture(event.pointerId);keys.add(button.dataset.shipKey);wake();});
-    for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,()=>keys.delete(button.dataset.shipKey));
+  document.addEventListener('keyup',e=>keys.delete(keyOf(e)));
+  node.addEventListener('click',requestFlight);
+  pad?.addEventListener('pointerdown',e=>{
+    if(!available()||e.button!==0||joy.pointer!==null)return;
+    e.preventDefault();joy.pointer=e.pointerId;pad.setPointerCapture(e.pointerId);publishJoy();
   });
-  window.addEventListener('jk:launch',()=>{launched=true;node.setAttribute('aria-label','Reloj nave · mover con flechas o WASD');measure();});
-  window.addEventListener('jk:rotation',event=>node.classList.toggle('clock-glitch',Number.parseFloat(event.detail?.seconds)<=.5));
-  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail?.open);if(appOpen)stop();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  pad?.addEventListener('pointermove',e=>{
+    if(joy.pointer!==e.pointerId)return;
+    let dx=e.clientX-joy.x,dy=e.clientY-joy.y,distance=Math.hypot(dx,dy);
+    // Beyond the leash the base follows the finger; short gestures stay anchored.
+    if(distance>48){joy.x=clamp(e.clientX-dx/distance*48,28,innerWidth-28);joy.y=clamp(e.clientY-dy/distance*48,28,innerHeight-28);dx=e.clientX-joy.x;dy=e.clientY-joy.y;distance=Math.hypot(dx,dy);}
+    const input=controls.joystick(dx,dy);joy.inputX=input.x;joy.inputY=input.y;
+    const reach=Math.min(22,distance);joy.dx=distance?dx/distance*reach:0;joy.dy=distance?dy/distance*reach:0;
+    publishJoy();wake();
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])pad?.addEventListener(type,releaseJoystick);
+  window.addEventListener('jk:rotation',e=>{
+    armed=controls.unlocked(Number.parseFloat(e.detail?.seconds));node.classList.toggle('clock-glitch',armed);
+    node.title=armed?(coarse.matches?'Toca para transformar · arrastra el joystick':'Pilota con WASD o flechas'):'Yin Yang al máximo para activar la nave';
+    node.setAttribute('aria-label',armed?'Reloj nave disponible · activar y pilotar':'Reloj · nave bloqueada hasta máxima velocidad del Yin Yang');
+    if(!armed){keys.clear();releaseJoystick();setTarget(0);}publish();
+  });
+  window.addEventListener('jk:launch',()=>{launched=true;measure();});
+  window.addEventListener('jk:app-focus',e=>{appOpen=Boolean(e.detail?.open);if(appOpen)stop();else{publish();if(target||deploy!==target)wake();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(target||deploy!==target)wake();});
   window.addEventListener('blur',stop);
-  window.addEventListener('resize',()=>{stop();measure();});
+  window.addEventListener('focus',()=>{if(target||deploy!==target)wake();});
+  window.addEventListener('resize',()=>{stop();measure();if(target||deploy!==target)wake();});
   window.addEventListener('pagehide',()=>{suspended=true;stop();});
-  window.addEventListener('pageshow',()=>{suspended=false;measure();});
-  document.fonts?.ready.then(measure);
-  measure();
-  window.JKClockShip={get available(){return available();},snapshot:()=>({launched,active:available(),x,y,width,height,vx,vy,hue,hits,angle,heading,hull:shape()})};
+  window.addEventListener('pageshow',()=>{suspended=false;measure();if(target||deploy!==target)wake();});
+  document.fonts?.ready.then(measure);measure();
+  window.JKClockShip={get available(){return available();},snapshot:()=>({launched,armed,active:available(),mode:controls.phase(deploy,target),deploy,idle,x,y,width,height,vx,vy,hue,hits,angle,heading,hull:shape(),joystick:{visible:pad?!pad.hidden:false,x:joy.x,y:joy.y,inputX:joy.inputX,inputY:joy.inputY,held:joy.pointer!==null}})};
 })();

@@ -12,6 +12,7 @@
   const MAX_SPARKS = 120, SHARDS_PER_ORB = 12;
   let frame = 0, last = 0, time = 0, world = 'road', appOpen = false, suspended = false;
   let width = innerWidth, height = innerHeight, collisions = 0;
+  let hover=null,orbitAnchor=null,orbitFade=0,lastEmission=-1;
   function resize() {
     width = innerWidth; height = innerHeight;
     const ratio = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(800000 / (width * height)));
@@ -19,10 +20,9 @@
     context.setTransform(ratio, 0, 0, ratio, 0, 0); wake();
   }
   function available() {return !document.hidden && !appOpen && !suspended;}
-  function wake() {if (!frame && available() && (sparks.length || shards.length)) {last = 0; frame = requestAnimationFrame(tick);}}
+  function wake() {if (!frame && available() && (sparks.length || shards.length || hover || orbitFade>.01)) {last = 0; frame = requestAnimationFrame(tick);}}
   function stop() {cancelAnimationFrame(frame); frame = 0; last = 0;}
   function burst({x, y, hue, speed = 120}) {
-    collisions++;
     const count = reduced.matches ? 3 : 12;
     for (let i = 0; i < count; i++) {
       if (sparks.length >= MAX_SPARKS) sparks.shift();
@@ -36,6 +36,19 @@
     frame = 0; if (!available()) return;
     const dt = Math.min(.04, (now - (last || now - 16)) / 1000); last = now; time += dt;
     context.clearRect(0,0,width,height);
+    orbitFade+=(hover?1-orbitFade:-orbitFade)*(1-Math.exp(-dt*9));
+    if(hover&&time-lastEmission>.6){const b=targets.get(hover.id)||hover;if(!b.broken){burst({...b,speed:35});lastEmission=time;}else hover=null;}
+    if(orbitFade>.01&&orbitAnchor){
+      const b=targets.get(orbitAnchor.id)||orbitAnchor;
+      for(let i=0;i<3;i++){
+        const a=time*(reduced.matches?.4:2.2)+i*Math.PI*2/3,r=b.r*1.04;
+        const px=b.x+Math.cos(a)*r,py=b.y+Math.sin(a)*r*.67;
+        context.globalAlpha=orbitFade*(.5+.5*(Math.sin(a)+1)/2);
+        context.strokeStyle=`hsl(${(b.hue+i*55)%360} 100% 78%)`;context.shadowColor=context.strokeStyle;context.shadowBlur=9;context.lineWidth=1.2;
+        context.beginPath();context.moveTo(b.x+Math.cos(a-.16)*r,b.y+Math.sin(a-.16)*r*.67);context.lineTo(px,py);context.stroke();
+        context.fillStyle='#eaffff';context.beginPath();context.arc(px,py,2,0,Math.PI*2);context.fill();
+      }
+    }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const p = sparks[i]; p.age += dt;
       if (p.age >= p.life) {sparks.splice(i,1); continue;}
@@ -65,9 +78,14 @@
     }
     context.globalAlpha=1;
     // Landed fragments keep a gentle floor current, with a fixed bounded pool.
-    if (sparks.length || shards.length) frame=requestAnimationFrame(tick);
+    if (!frame&&(sparks.length || shards.length || hover || orbitFade>.01)) frame=requestAnimationFrame(tick);
   }
-  window.addEventListener('jk:orb-collision',event=>burst(event.detail));
+  window.addEventListener('jk:orb-collision',event=>{collisions++;burst(event.detail);});
+  window.addEventListener('jk:orb-hover',event=>{
+    if(event.detail.active){hover=event.detail;orbitAnchor=hover;lastEmission=-1;}
+    else if(hover?.id===event.detail.id)hover=null;
+    wake();
+  });
   window.addEventListener('jk:orb-damage',event=>{
     const body=event.detail; burst({...body,speed:240});
     if (body.damage!==2 || shards.some(p=>p.id===body.id)) return;
@@ -79,13 +97,13 @@
   });
   window.addEventListener('jk:orbs-painted',event=>{for(const body of event.detail.bodies)targets.set(body.id,body);});
   window.addEventListener('jk:orb-command',event=>{if(event.detail.action==='home'){shards.forEach(p=>{p.recall=0;p.startX=p.x;p.startY=p.y;});wake();}});
-  window.addEventListener('jk:wallpaper',event=>{world=['road','galaxy','liquid'][event.detail.index]||'road';});
+  window.addEventListener('jk:wallpaper',event=>{world=['road','galaxy'][event.detail.index]||'road';});
   window.addEventListener('jk:wallpaper-color',()=>{world='road';});
-  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail.open);if(appOpen)stop();else wake();});
+  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail.open);if(appOpen){hover=null;stop();}else wake();});
   document.addEventListener('visibilitychange',()=>document.hidden?stop():wake());
   window.addEventListener('pagehide',()=>{suspended=true;stop();});
   window.addEventListener('pageshow',()=>{suspended=false;wake();});
   window.addEventListener('resize',resize);
   resize();
-  window.JKOrbEffects={snapshot:()=>({sparks:sparks.length,shards:shards.length,landed:shards.filter(p=>p.landed).length,recalling:shards.filter(p=>p.recall!=null).length,maxSparks:MAX_SPARKS,maxShards:SHARDS_PER_ORB*7,collisions,active:Boolean(frame)})};
+  window.JKOrbEffects={snapshot:()=>({sparks:sparks.length,shards:shards.length,landed:shards.filter(p=>p.landed).length,recalling:shards.filter(p=>p.recall!=null).length,maxSparks:MAX_SPARKS,maxShards:SHARDS_PER_ORB*7,collisions,hovering:hover?.id||null,orbitParticles:orbitFade>.01?3:0,active:Boolean(frame)})};
 })();

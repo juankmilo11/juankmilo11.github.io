@@ -1,11 +1,11 @@
-/* Procedural, local-only counterparts of the three selected JK GIF wallpapers. */
+/* Procedural, local-only counterparts of the two selected JK GIF wallpapers. */
 (() => {
   "use strict";
 
   const scriptUrl = document.currentScript?.src || new URL("shared/depth-wallpaper.js", document.baseURI).href;
   const threeUrl = new URL("../pages/paula/js/vendor/three.module.js", scriptUrl).href;
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const sceneNames = ["night-drive", "spiral-galaxy", "liquid-chrome"];
+  const sceneNames = ["night-drive", "spiral-galaxy"];
   let THREE, renderer, canvas, scene, camera, animateScene;
   let sceneIndex = null, requestedIndex = null, colorMode = true;
   let frame = 0, previousTime = 0, elapsed = 0, lastRendered = 0;
@@ -443,45 +443,7 @@
     return result;
   }
 
-  function makeLiquid() {
-    const result = baseScene("#0b0218", 45);
-    const {scene: world, camera: view} = result;
-    world.environment = studioEnvironment();
-    world.fog = new THREE.FogExp2("#11041f", 0.045);
-    world.add(new THREE.AmbientLight("#381c5a", 1.3));
-    const lights = [["#e531ff", -7, 5, 1, 280], ["#7159ff", 5, 5, -5, 320], ["#ffe1ff", 2, 7, 4, 190]];
-    lights.forEach(([color, x, y, z, intensity]) => {
-      const light = new THREE.PointLight(color, intensity, 35, 2);
-      light.position.set(x, y, z);
-      world.add(light);
-    });
-    const geometry = new THREE.PlaneGeometry(28, 25, 52, 46);
-    geometry.rotateX(-Math.PI / 2);
-    const chrome = new THREE.Mesh(geometry, standard("#b49cc8", {metalness: 0.92, roughness: 0.16, envMapIntensity: 1.25}));
-    world.add(chrome);
-    const positions = geometry.attributes.position;
-    const normals = geometry.attributes.normal;
-    const seedPositions = new Float32Array(positions.array);
-    result.animate = time => {
-      for (let i = 0; i < positions.count; i++) {
-        const x = seedPositions[i * 3], z = seedPositions[i * 3 + 2];
-        const a = x * 1.15 + time * .32, b = z * .83 - time * .23, c = x * .46 + z * .7 + time * .18;
-        const sinA = Math.sin(a), cosA = Math.cos(a), sinB = Math.sin(b), cosB = Math.cos(b), cosC = Math.cos(c);
-        positions.setY(i, sinA * cosB * .9 + Math.sin(c) * .85);
-        const dx = cosA * 1.15 * cosB * .9 + cosC * .46 * .85;
-        const dz = -sinA * sinB * .83 * .9 + cosC * .7 * .85;
-        const inverse = 1 / Math.hypot(dx, 1, dz);
-        normals.setXYZ(i, -dx * inverse, inverse, -dz * inverse);
-      }
-      positions.needsUpdate = true;
-      normals.needsUpdate = true;
-      view.position.set(Math.sin(time * 0.08) * 2, 7.5, 9);
-      view.lookAt(0, -0.3, -4);
-    };
-    return result;
-  }
-
-  const constructors = [makeRoad, makeGalaxy, makeLiquid];
+  const constructors = [makeRoad, makeGalaxy];
 
   function render(time = performance.now()) {
     if (colorMode || pageSuspended || document.hidden || appOpen) return;
