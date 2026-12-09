@@ -27,15 +27,20 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       await ready(page);
       assert.equal((await state(page)).experience.stage,'green');
       assert.equal(await page.locator('.jk-intro').isVisible(),false);
-      console.log('PASS opaque JK arrival, resource traffic lights and launch gate');
+      assert.equal(await page.locator('.cinema-monogram').count(),1);
+      assert.equal(await page.locator('.intro-traffic,.intro-mark').count(),0);
+      console.log('PASS opaque cinematic JK arrival and resource launch gate');
 
       const colors=new Set(),fonts=new Set();
       for(let sample=0;sample<7;sample++){
         const style=await page.locator('.titulo').evaluate(node=>({color:getComputedStyle(node).color,font:getComputedStyle(node).fontFamily}));
         colors.add(style.color);fonts.add(style.font);await page.waitForTimeout(190);
       }
-      assert.ok(colors.size>=3&&fonts.size>=3,'the title must visibly vary both color and font');
-      console.log('PASS colorful glitch with several actual font families');
+      assert.ok(colors.size>=3,'the tag must retain a colorful glitch');
+      const tag=await page.evaluate(()=>({status:window.JKTagTitle?.status,tagged:document.querySelector('.titulo').classList.contains('title-tagged')}));
+      if(tag.status==='ready')assert.equal(tag.tagged,true,'glitch should preserve the tag artwork');
+      else assert.ok(fonts.size>=3,'fallback lettering should retain font variation');
+      console.log('PASS colorful glitch with stable tag artwork or local font fallback');
 
       await page.mouse.move(300,250);await page.waitForTimeout(200);await page.mouse.move(650,350);
       await page.waitForTimeout(30);const trailing=(await state(page)).experience.cursor;
@@ -47,7 +52,7 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       const locked=(await state(page)).ship;await drive(page,'a',120);assert.equal((await state(page)).ship.x,locked.x);
       await unlock(page);
       const origin=(await state(page)).ship;
-      await drive(page,'a',1100);await page.waitForTimeout(200);
+      await drive(page,'a',1800);await page.waitForTimeout(200);
       assert.ok((await state(page)).ship.x<origin.x-45);
       await drive(page,'ArrowDown',350);assert.ok((await state(page)).ship.y>origin.y+20);
       await drive(page,'w',1400);await page.waitForTimeout(100);

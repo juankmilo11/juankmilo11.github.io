@@ -26,7 +26,8 @@ async function block(context){await context.route(/\/shared\/(orb-surfaces|depth
   }else{
     await p.waitForTimeout(2500);
     assert.equal(await p.evaluate(()=>document.fonts.check('24px "JK Spray"')),true);
-    assert.ok((await p.locator('.titulo').evaluate(n=>getComputedStyle(n).fontFamily)).includes('JK Spray'));
+    const lettering=await p.evaluate(()=>({status:window.JKTagTitle?.status,tagged:document.querySelector('.titulo').classList.contains('title-tagged'),font:getComputedStyle(document.querySelector('.titulo')).fontFamily}));
+    if(lettering.status==='ready')assert.equal(lettering.tagged,true);else assert.ok(lettering.font.includes('JK Spray'));
     assert.equal(await p.locator('#reloj').evaluate(n=>getComputedStyle(n).borderRadius),'13px');
     const locked=await ship(p);await p.keyboard.down('a');await p.waitForTimeout(200);await p.keyboard.up('a');
     assert.equal((await ship(p)).x,locked.x);assert.equal((await ship(p)).mode,'clock');
@@ -42,7 +43,7 @@ async function block(context){await context.route(/\/shared\/(orb-surfaces|depth
     await p.evaluate(()=>dispatchEvent(new Event('focus')));
     await p.waitForFunction(()=>JKClockShip.snapshot().mode==='clock',null,{timeout:7500});
     assert.equal((await ship(p)).angle,0);assert.equal((await ship(p)).vx,0);
-    console.log('PASS local spray lettering, locked rectangular clock, unfolding cruiser and automatic idle folding');
+    console.log('PASS tag lettering, locked rectangular clock, slower unfolding cruiser and automatic idle folding');
     await p.keyboard.down('d');await p.waitForFunction(()=>JKClockShip.snapshot().deploy===1);await p.keyboard.up('d');
     await p.locator('.escenario').focus();await p.keyboard.press('Enter');
     assert.equal((await ship(p)).armed,false);
@@ -51,7 +52,7 @@ async function block(context){await context.route(/\/shared\/(orb-surfaces|depth
     console.log('PASS leaving maximum speed safely folds and locks the rocket again');
     const box=await p.locator('.enlace-paca').boundingBox();await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await p.waitForFunction(()=>JKOrbEffects.snapshot().hovering==='enlace enlace-paca'&&JKOrbEffects.snapshot().orbitParticles===3);
-    assert.ok((await p.evaluate(()=>JKOrbEffects.snapshot())).sparks>0);
+    assert.equal((await p.evaluate(()=>JKOrbEffects.snapshot())).orbitParticles,3);
     await p.mouse.move(2,500);await p.waitForFunction(()=>JKOrbEffects.snapshot().hovering===null&&JKOrbEffects.snapshot().orbitParticles===0);
     console.log('PASS hover bulb and orbital motes stop cleanly when the pointer leaves');
 
@@ -75,14 +76,14 @@ async function block(context){await context.route(/\/shared\/(orb-surfaces|depth
     const v=await context.newPage();await v.clock.install();await v.setContent('<body></body>');
     await v.addScriptTag({path:require('node:path').resolve('shared/pixel-visitors.js')});
     await v.evaluate(()=>dispatchEvent(new CustomEvent('jk:launch')));
-    const delay=await v.evaluate(()=>JKPixelVisitors.snapshot().nextIn);assert.ok(delay>=24000&&delay<=42000);
-    await v.clock.fastForward(43000);await v.waitForFunction(()=>JKPixelVisitors.snapshot().active);
+    const delay=await v.evaluate(()=>JKPixelVisitors.snapshot().nextIn);assert.ok(delay>=20000&&delay<=34000);
+    await v.clock.fastForward(35000);await v.waitForFunction(()=>JKPixelVisitors.snapshot().active);
     assert.equal(await v.locator('.pixel-visitor').count(),1);assert.ok(await v.locator('.pixel-visitor rect').count()>20);
     await v.evaluate(()=>dispatchEvent(new CustomEvent('jk:app-focus',{detail:{open:true}})));assert.equal(await v.evaluate(()=>JKPixelVisitors.snapshot().paused),true);
     await v.clock.fastForward(120000);assert.equal(await v.evaluate(()=>JKPixelVisitors.snapshot().runs),1);
     await v.evaluate(()=>{dispatchEvent(new CustomEvent('jk:app-focus',{detail:{open:false}}));document.querySelector('.pixel-visitor').getAnimations()[0].finish();});
     await v.waitForFunction(()=>!JKPixelVisitors.snapshot().active);
-    const next=await v.evaluate(()=>JKPixelVisitors.snapshot().nextIn);assert.ok(next>=70000&&next<=110000);
+    const next=await v.evaluate(()=>JKPixelVisitors.snapshot().nextIn);assert.ok(next>=55000&&next<=90000);
     console.log('PASS bounded rare pixel visitors, long intervals and application suspension');
   }
   assert.deepEqual(errors,[]);

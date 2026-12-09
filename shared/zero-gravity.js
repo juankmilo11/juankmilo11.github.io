@@ -39,8 +39,9 @@
     // visual pixels. The empty width of the heading is never a collision wall.
     title?.querySelectorAll('.title-letter').forEach((letter, index) => {
       const size = parseFloat(getComputedStyle(title).fontSize);
-      next.push({ id: `title-${index}`, x: title.offsetLeft + letter.offsetLeft + 1, y: title.offsetTop + letter.offsetTop + size * .12,
-        width: Math.max(1, letter.offsetWidth - 2), height: size * .83, radius: 3, node: letter });
+      const tagged=title.classList.contains('title-tagged'),height=tagged?letter.offsetHeight:size;
+      next.push({ id: `title-${index}`, x: title.offsetLeft + letter.offsetLeft + 1, y: title.offsetTop + letter.offsetTop + height * .12,
+        width: Math.max(1, letter.offsetWidth - 2), height: height * (tagged?.76:.83), radius: 3, node: letter });
     });
     for (const [id, selector] of [['clock', '#reloj'], ['pause', '.pausa-orbitas'], ['joystick', '.ship-joystick']]) {
       const node = document.querySelector(selector);

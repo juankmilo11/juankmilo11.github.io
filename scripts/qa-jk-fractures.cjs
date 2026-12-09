@@ -43,7 +43,7 @@ async function impulse(p,selector,key,count=2){await p.locator(selector).focus()
       console.log('PASS quiet startup through every scene, clean intro and graphic-only recall control');
       await p.evaluate(()=>{window.__bounceDamage=JKOrbLife.damageAfterBounce;JKOrbLife.damageAfterBounce=d=>d;});
       for(let i=0;i<3;i++){await p.locator('.escenario').focus();await p.keyboard.press('Enter');await p.waitForTimeout(430);}
-      await p.keyboard.down('a');await p.waitForTimeout(1200);await p.keyboard.up('a');
+      await p.keyboard.down('a');await p.waitForFunction(()=>JKClockShip.snapshot().deploy===1);await p.waitForTimeout(250);await p.keyboard.up('a');
       const left=await p.evaluate(()=>JKClockShip.snapshot());assert.ok(Math.abs(left.angle)>.5);
       assert.ok(Math.abs(left.heading-left.angle)>0||left.angle!==0);
       const thrust=await p.locator('.ship-thruster').evaluate(n=>getComputedStyle(n).transform);assert.notEqual(thrust,'none');
