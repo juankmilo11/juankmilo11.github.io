@@ -95,14 +95,14 @@ JUANKA es un tag original entrelazado, con remates largos y gesto de tinta,
 creado a partir de la referencia gráfica del propietario. Una máscara PNG local
 se dibuja de una sola pieza, sin uniones entre letras durante el glitch. Las seis
 celdas invisibles conservan las colisiones; los contactos iluminan la tinta.
-El botón del título reenvía su clic al Yin Yang: frenado/cambio de velocidad,
-doble toque para reunir y acceso por Enter/Espacio. Si falla la imagen, queda el
+El botón del título reenvía su clic al Yin Yang: marcha suave, rápida y parada/cambio de velocidad,
+con acceso por Enter/Espacio; el pulsador inferior organiza las esferas. Si falla la imagen, queda el
 lettering de aerosol anterior como reserva funcional. Su fuente Rubik Spray Paint
 y licencia SIL OFL siguen en `shared/assets/`.
 La inclinación amplia del frontal y los reflejos muestran el volumen de cada esfera.
 Los colores son intensos y las letras tienen neón de alto contraste, con tres
 capas de resplandor ligadas a la velocidad del Yin Yang y con fases distintas
-por esfera. El hover enciende el cristal y despliega tres planos orbitales inclinados RGB: sus
+por esfera. El hover ilumina todo el cristal, intensifica las letras y emite un halo suave unido a la esfera; despliega tres planos orbitales inclinados RGB: sus
 electrones y estelas se ocultan detrás de la esfera y responden a su movimiento
 y color. Siguen la posición realmente dibujada por WebGL, se mantienen durante
 el arrastre y acompañan brevemente el lanzamiento. El cambio de burbuja funde como máximo dos conjuntos (seis electrones
@@ -110,9 +110,9 @@ transitorios); los destellos conservan el pool acotado. El vidrio deja ver más 
 trazos pequeños con presión y remates de pincel, en relieve.
 Instagram conserva su degradado de marca incluso al rebotar.
 
-La portada presenta JK con veinte capas de extrusión SVG, cámara 3D y un
+La portada presenta un JK de graffiti en 8 bits, con veinte capas de extrusión SVG, cámara 3D y un
 acercamiento rápido desde lejos. El paisaje pixelado inspirado en Windows XP
-sustituye al negro; ráfagas de aire neón RGB y destellos completan una secuencia
+sustituye al negro; píxeles cercanos con paralaje, ráfagas de aire neón RGB y destellos completan una secuencia
 de tres segundos (2,7 s de entrada y 0,3 s de salida). Los recursos lentos
 continúan cargando sobre sus reservas funcionales sin prolongar la intro. No se
 añade otro contexto WebGL. La presentación no contiene textos inferiores
@@ -128,13 +128,13 @@ y el botón inferior como obstáculos redondeados. Los pequeños huecos de las
 esquinas siguen siendo transitables; no hay franjas invisibles reservadas.
 El contacto cambia suavemente el color de la letra, reloj o botón y lo devuelve
 a su color normal. Las colisiones se recalculan al cambiar el tamaño.
-El reloj permanece rectangular con esquinas redondeadas. Solo con el Yin Yang
+El reloj permanece rectangular con esquinas redondeadas. La nave conserva su largo y sus dígitos giran con la carrocería. Dos pulsaciones seguidas en la misma dirección activan un turbo breve, con escape más largo y aceleración progresiva. Solo con el Yin Yang
 al máximo (0,5 s) puede desplegar sus paneles y aletas como una nave inspirada
 en Cadillac: cromo, esmalte, parrilla y cabina. En escritorio, WASD o flechas
 inician un despliegue mecánico de 1,55 s por fases: carcasa, carrocería, aletas,
 cabina e ignición. El repliegue dura 1,45 s. Los paneles articulados y herrajes
 mantienen la forma rectangular del reloj en reposo; el vuelo conserva inercia. En móvil hay que tocar el reloj y
-arrastrar un joystick tenue. Su base sigue el dedo más allá de 48 px; una zona
+arrastrar un joystick tenue. Tocar el fondo vacío teletransporta su base a ese punto sin activar otros controles. Su base sigue el dedo más allá de 48 px; una zona
 muerta de 8 px permite mantenerlo quieto. Al soltar se detiene con suavidad y,
 tras 3,25 s de reposo una vez terminado el despliegue, se pliega de nuevo. Cambiar de velocidad bloquea el vuelo
 y repliega la nave. La silueta física cambia con el despliegue y el giro.
@@ -144,7 +144,7 @@ Un toque conserva la acción original y un arrastre no abre ventanas. Las flecha
 con Shift ajustan la esfera enfocada. La nave cambia de color al tocar bordes,
 orienta el escape con su avance y conserva el glitch de dígitos a máxima velocidad.
 Las aletas recorren colores RGB; los tooltips nativos se eliminan conservando
-los nombres accesibles. El tag gotea sutilmente y no hace glitch al cargar: este
+los nombres accesibles. El tag y el pulsador emiten aura al pasar el ratón; la tinta añade un brillo prismático e inclinación local. El tag gotea sutilmente y no hace glitch al cargar: este
 se activa únicamente al usar el Yin Yang o el propio tag.
 Los lanzamientos se atenúan y tienen un tope de
 850 píxeles/s, también al recibir impulsos de otras esferas.
@@ -153,14 +153,17 @@ Todas las esferas comienzan quietas, con cualquier preferencia de movimiento.
 El arrastre filtra los primeros cinco píxeles y conserva el punto de contacto,
 con una presión visual más discreta para reducir el salto al seleccionar.
 
-Un toque en el Yin Yang frena todas las esferas progresivamente durante unos
-dos segundos. Un segundo toque en 360 ms las reúne con trayectorias curvas y
+El Yin Yang alterna tres estados: libera una marcha suave, acelera la marcha
+y frena donde estén las esferas durante unos dos segundos. La carretera las
+libera en una corriente común; la galaxia inicia trayectorias orbitales. Los
+rebotes conservan su dirección y el arrastre permite salir de la marcha individualmente.
+El pulsador inferior las reúne con trayectorias curvas y
 una llegada suave a sus posiciones iniciales, adaptadas al tamaño de pantalla.
 El regreso incluye el Yin Yang y dura unos 2,6 segundos; con movimiento reducido
 es breve y directo. Arrastrar una esfera interrumpe solamente su propio regreso.
 Después de frenar o reunirlas, un nuevo lanzamiento recupera la física sin fricción.
-En reposo no se mantienen fotogramas de física innecesarios. El doble toque
-cuenta como una sola activación para el cambio de velocidad y el glitch.
+En reposo no se mantienen fotogramas de física innecesarios. Cada clic cuenta
+como un paso del ciclo, incluso al pulsar rápidamente.
 Al pulsar una esfera, una deformación de cristal, destellos y ondas de color
 responden al gesto, sin alterar su posición física ni la apertura de aplicaciones.
 Los choques entre esferas emiten partículas (máximo 120). Cada rebote real contra
@@ -198,6 +201,8 @@ la comprobación detecta referencias a archivos eliminados o sin registrar.
 
 Comprobaciones de la portada: `node --test scripts/tests/home.test.cjs scripts/tests/orb-physics.test.cjs scripts/tests/orb-life.test.cjs scripts/tests/ship-controls.test.cjs`
 y `node scripts/qa-home.cjs` con el servidor local en el puerto 3000.
+`node scripts/qa-aura-march.cjs` comprueba marcha, aura, giro, turbo y joystick;
+`--visual` comprueba el cristal y las ondas de clic con WebGL real.
 `node scripts/qa-jk-worlds.cjs` comprueba presentación, nave y controles táctiles;
 `node scripts/qa-jk-worlds.cjs --visual` comprueba escenarios y neón reales.
 `node scripts/qa-jk-fractures.cjs` comprueba reposo, fracturas, fragmentos, reparación
@@ -270,3 +275,6 @@ y solo se necesita cuando cambie su código o configuración.
 
 `node scripts/qa-rgb-opening.cjs` y `--visual` comprueban el plazo de entrada,
 la tinta continua, la ausencia de etiquetas, el seguimiento de órbitas y RGB.
+
+La onda del fondo también responde a una pulsación sin movimiento, con un
+máximo de cuatro frentes de onda y sin interceptar los botones ni las ventanas.

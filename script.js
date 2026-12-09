@@ -336,8 +336,8 @@ function cambiarVelocidad() {
   document.documentElement.style.setProperty("--rotation-speed", velocidad);
   document.documentElement.style.setProperty('--neon-period', `${Math.max(.7, parseFloat(velocidad) * .58)}s`);
   window.dispatchEvent(new CustomEvent('jk:rotation', { detail: { seconds: parseFloat(velocidad) } }));
-  escenario.title = `Yin Yang · un toque frena, dos reúnen las esferas · ${velocidadMaxima ? 'velocidad máxima' : 'cambiar velocidad'} · arrastra para mover`;
-  escenario.setAttribute("aria-label", `Yin Yang · un toque frena, doble toque devuelve las esferas a su lugar${velocidadMaxima ? ' · velocidad máxima' : ''}`);
+  escenario.title = `Yin Yang · marcha suave, rápida y parada · ${velocidadMaxima ? 'velocidad máxima' : 'cambiar velocidad'} · arrastra para mover`;
+  escenario.setAttribute("aria-label", `Yin Yang · marcha suave, rápida y parada${velocidadMaxima ? ' · velocidad máxima' : ''}`);
   velocidadActual = (velocidadActual + 1) % velocidades.length;
 }
 

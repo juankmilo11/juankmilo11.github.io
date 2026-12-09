@@ -21,6 +21,7 @@
   let launched=false,armed=false,appOpen=false,suspended=false,frame=0,last=0,hue=195,hits=0;
   let x=0,y=0,vx=0,vy=0,width=0,height=0,angle=0,heading=0,blocks=[];
   let deploy=0,target=0,from=0,transformTime=0,idle=0;
+  let turbo=0,turboUntil=0,lastDirection='',lastPress=-Infinity,joyDirection='';
   const OPEN_SECONDS=1.55,CLOSE_SECONDS=1.45;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   function segment(start,end){const t=clamp((deploy-start)/(end-start),0,1);return t*t*(3-2*t);}
@@ -29,13 +30,14 @@
   function available(){return surface()&&armed&&(!coarse.matches||target===1);}
   function shape(){
     const phases=sequence();
-    const length=width+Math.max(deploy,phases.hull)*50,breadth=height+Math.max(deploy,phases.fins)*32,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+    const length=width,breadth=height+Math.max(deploy,phases.fins)*10,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
     const w=Math.max(width*.82,length*c+breadth*s),h=Math.max(height*.65,length*s+breadth*c);
     return {x:x+(width-w)/2,y:y+(height-h)/2,width:w,height:h,radius:13};
   }
   function publishJoy(){
     if(!pad)return;
     const visible=surface()&&armed&&coarse.matches&&target===1&&deploy>.04;
+    document.body.classList.toggle('ship-touch-pilot',visible);
     pad.hidden=!visible;
     pad.style.left=`${joy.x}px`;pad.style.top=`${joy.y}px`;
     pad.style.setProperty('--joy-dx',`${joy.dx}px`);pad.style.setProperty('--joy-dy',`${joy.dy}px`);
@@ -49,6 +51,7 @@
     for(const [part,value]of Object.entries(sequence()))node.style.setProperty(`--deploy-${part}`,value.toFixed(4));
     node.dataset.mode=controls.phase(deploy,target);node.dataset.armed=String(armed);
     node.classList.toggle('ship-moving',target===1&&Math.hypot(vx,vy)>12);
+    node.classList.toggle('ship-turbo',target===1&&turbo>0);
     node.setAttribute('aria-pressed',String(target===1));
     window.dispatchEvent(new CustomEvent('jk:ship-move',{detail:{...shape(),vx,vy}}));
     publishJoy();
@@ -85,9 +88,15 @@
     wake();
   }
   function requestFlight(){if(!armed||!surface())return false;setTarget(1);idle=0;wake();return true;}
+  function directionalPress(dx,dy){
+    const direction=`${dx},${dy}`,now=performance.now();
+    if(direction===lastDirection&&now-lastPress<=320){turbo=.85;turboUntil=now+850;lastDirection='';lastPress=-Infinity;}
+    else{lastDirection=direction;lastPress=now;}
+  }
   function tick(now){
     frame=0;if(!surface())return;
     const dt=Math.min(.04,(now-(last||now))/1000);last=now;
+    turbo=Math.max(0,(turboUntil-now)/1000);
     if(deploy!==target){
       transformTime+=dt;const t=Math.min(1,transformTime/(reduced.matches?.16:target?OPEN_SECONDS:CLOSE_SECONDS));
       const ease=t*t*t*(10+t*(-15+t*6));deploy=from+(target-from)*ease;
@@ -99,9 +108,11 @@
       ax+=joy.inputX;ay+=joy.inputY;
     }
     const magnitude=Math.hypot(ax,ay),normal=Math.max(1,magnitude);
-    if(magnitude>.01){vx+=ax/normal*680*dt*deploy;vy+=ay/normal*680*dt*deploy;idle=0;}
+    const boost=turbo>0?clamp(Math.min((.85-turbo)/.1,turbo/.2),0,1):0;
+    if(magnitude>.01){const acceleration=680+boost*400;vx+=ax/normal*acceleration*dt*deploy;vy+=ay/normal*acceleration*dt*deploy;idle=0;}
     else{const decay=Math.exp(-6.5*dt);vx*=decay;vy*=decay;if(Math.hypot(vx,vy)<8&&deploy===target)idle+=dt;}
-    const speed=Math.hypot(vx,vy);if(speed>260){vx*=260/speed;vy*=260/speed;}
+    const speed=Math.hypot(vx,vy),limit=260+boost*85;
+    if(speed>limit){vx*=limit/speed;vy*=limit/speed;}
     if(speed>8&&target)heading=Math.atan2(vy,vx);
     if(!target)heading=0;
     const turn=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle));
@@ -115,16 +126,16 @@
   }
   function wake(){if(surface()&&!frame){last=0;frame=requestAnimationFrame(tick);}}
   function releaseJoystick(){
-    const pointer=joy.pointer;joy.pointer=null;joy.dx=joy.dy=joy.inputX=joy.inputY=0;
+    const pointer=joy.pointer;joy.pointer=null;joy.dx=joy.dy=joy.inputX=joy.inputY=0;joyDirection='';
     if(pointer!==null&&pad?.hasPointerCapture(pointer))pad.releasePointerCapture(pointer);
     publishJoy();
   }
-  function stop(){cancelAnimationFrame(frame);frame=0;last=0;keys.clear();releaseJoystick();vx=vy=0;publish();}
+  function stop(){cancelAnimationFrame(frame);frame=0;last=0;turbo=turboUntil=0;lastDirection='';lastPress=-Infinity;keys.clear();releaseJoystick();vx=vy=0;publish();}
   function keyOf(e){return e.key.length===1?e.key.toLowerCase():e.key;}
   document.addEventListener('keydown',e=>{
     const key=keyOf(e);
     if(!directions[key]||!available()||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable=true],iframe'))return;
-    e.preventDefault();requestFlight();keys.add(key);wake();
+    e.preventDefault();requestFlight();if(!e.repeat&&!keys.has(key))directionalPress(...directions[key]);keys.add(key);wake();
   });
   document.addEventListener('keyup',e=>keys.delete(keyOf(e)));
   node.addEventListener('click',requestFlight);
@@ -132,12 +143,22 @@
     if(!available()||e.button!==0||joy.pointer!==null)return;
     e.preventDefault();joy.pointer=e.pointerId;pad.setPointerCapture(e.pointerId);publishJoy();
   });
+  document.addEventListener('pointerdown',e=>{
+    if(!pad||!coarse.matches||!available()||target!==1||e.button!==0||joy.pointer!==null||e.target.closest('button,a,input,textarea,select,iframe,.ventana,.titulo,[role=dialog]'))return;
+    // Empty space is a new local origin; existing controls keep their gestures.
+    joy.x=clamp(e.clientX,28,innerWidth-28);joy.y=clamp(e.clientY,28,innerHeight-28);
+    joy.dx=joy.dy=joy.inputX=joy.inputY=0;joy.pointer=e.pointerId;
+    pad.setPointerCapture(e.pointerId);publishJoy();
+  });
   pad?.addEventListener('pointermove',e=>{
     if(joy.pointer!==e.pointerId)return;
     let dx=e.clientX-joy.x,dy=e.clientY-joy.y,distance=Math.hypot(dx,dy);
     // Beyond the leash the base follows the finger; short gestures stay anchored.
     if(distance>48){joy.x=clamp(e.clientX-dx/distance*48,28,innerWidth-28);joy.y=clamp(e.clientY-dy/distance*48,28,innerHeight-28);dx=e.clientX-joy.x;dy=e.clientY-joy.y;distance=Math.hypot(dx,dy);}
     const input=controls.joystick(dx,dy);joy.inputX=input.x;joy.inputY=input.y;
+    const direction=input.power>.35?(Math.abs(dx)>Math.abs(dy)?`${Math.sign(dx)},0`:`0,${Math.sign(dy)}`):'';
+    if(direction&&direction!==joyDirection)directionalPress(...direction.split(',').map(Number));
+    joyDirection=direction;
     const reach=Math.min(22,distance);joy.dx=distance?dx/distance*reach:0;joy.dy=distance?dy/distance*reach:0;
     publishJoy();wake();
   });
@@ -146,7 +167,7 @@
     armed=controls.unlocked(Number.parseFloat(e.detail?.seconds));node.classList.toggle('clock-glitch',armed);
     node.title=armed?(coarse.matches?'Toca para transformar · arrastra el joystick':'Pilota con WASD o flechas'):'Yin Yang al máximo para activar la nave';
     node.setAttribute('aria-label',armed?'Reloj nave disponible · activar y pilotar':'Reloj · nave bloqueada hasta máxima velocidad del Yin Yang');
-    if(!armed){keys.clear();releaseJoystick();setTarget(0);}publish();
+    if(!armed){turbo=turboUntil=0;lastDirection='';keys.clear();releaseJoystick();setTarget(0);}publish();
   });
   window.addEventListener('jk:launch',()=>{launched=true;measure();});
   window.addEventListener('jk:app-focus',e=>{appOpen=Boolean(e.detail?.open);if(appOpen)stop();else{publish();if(target||deploy!==target)wake();}});
@@ -157,5 +178,5 @@
   window.addEventListener('pagehide',()=>{suspended=true;stop();});
   window.addEventListener('pageshow',()=>{suspended=false;measure();if(target||deploy!==target)wake();});
   document.fonts?.ready.then(measure);measure();
-  window.JKClockShip={get available(){return available();},snapshot:()=>({launched,armed,active:available(),mode:controls.phase(deploy,target),deploy,sequence:sequence(),openSeconds:OPEN_SECONDS,closeSeconds:CLOSE_SECONDS,idle,x,y,width,height,vx,vy,hue,hits,angle,heading,hull:shape(),joystick:{visible:pad?!pad.hidden:false,x:joy.x,y:joy.y,inputX:joy.inputX,inputY:joy.inputY,held:joy.pointer!==null}})};
+  window.JKClockShip={get available(){return available();},snapshot:()=>({launched,armed,active:available(),mode:controls.phase(deploy,target),deploy,sequence:sequence(),openSeconds:OPEN_SECONDS,closeSeconds:CLOSE_SECONDS,idle,turbo,x,y,width,height,vx,vy,hue,hits,angle,heading,hull:shape(),joystick:{visible:pad?!pad.hidden:false,x:joy.x,y:joy.y,inputX:joy.inputX,inputY:joy.inputY,held:joy.pointer!==null}})};
 })();

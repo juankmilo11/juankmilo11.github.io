@@ -14,7 +14,7 @@ const path=require('node:path');
    assert.equal(await page.locator('.intro-orbit,.intro-traffic,.intro-mark').count(),0);
    assert.equal(await page.locator('.jk-intro').isVisible(),true);
    assert.equal(await page.locator('.pagina').evaluate(n=>n.inert),true);
-   const state=await page.evaluate(()=>JKExperience.snapshot());assert.equal(state.style,'pixel-xp-3d');assert.equal(state.closingMilliseconds,300);
+   const state=await page.evaluate(()=>JKExperience.snapshot());assert.equal(state.style,'pixel-xp-3d');assert.equal(state.lettering,'8-bit-graffiti');assert.equal(await page.locator('.cinema-depth-pixel').count(),14);assert.equal(state.closingMilliseconds,300);
    const camera=await page.locator('.cinema-camera').evaluate(n=>getComputedStyle(n).perspective);assert.equal(camera,'1150px');
    if(reduced)assert.equal(await page.locator('.cinema-monogram').evaluate(n=>getComputedStyle(n).animationName),'none');
    await page.waitForTimeout(1700);
@@ -24,7 +24,7 @@ const path=require('node:path');
    assert.equal(await page.locator('.jk-intro').isVisible(),false);assert.equal(await page.locator('.pagina').evaluate(n=>n.inert),false);
    assert.equal(await page.locator('.cinema-camera canvas').count(),0,'the opening must not allocate another WebGL context');
    assert.deepEqual(errors,[]);
-   console.log(`PASS cinematic metal, finite layers, launch gate and ${reduced?'reduced':'standard'} reveal`);
+   console.log(`PASS pixel graffiti, finite 3D layers, launch gate and ${reduced?'reduced':'standard'} reveal`);
    await context.close();
   }
  }finally{await browser.close();}

@@ -171,7 +171,7 @@
 
   function command(event) {
     const action = event.detail?.action;
-    if (!available() || !['brake', 'home'].includes(action)) return;
+    if (!available() || !['brake', 'home', 'march'].includes(action)) return;
     lastCommand = performance.now();
     const yin = nodes.find(node => node.classList.contains('escenario'));
     const center = yin?.getBoundingClientRect();

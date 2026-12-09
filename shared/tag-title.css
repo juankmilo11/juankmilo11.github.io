@@ -24,3 +24,23 @@
 .paint-drip::after { content:"";position:absolute;left:-1px;bottom:-2px;width:4px;height:5px;border-radius:50%;background:currentColor; }
 @keyframes fresh-ink { 0%,10%{transform:scaleY(.06);opacity:.2} 65%,82%{transform:scaleY(1);opacity:.9} 100%{transform:translateY(5px) scaleY(.15);opacity:0} }
 @media(prefers-reduced-motion:reduce){.paint-drip{animation:none;height:5px;opacity:.5}}
+
+/* A word-shaped plasma afterimage: no rectangular hover surface or outline. */
+.titulo.title-tagged .title-trigger::before {transition:filter .35s,transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:50% 55%;}
+.titulo.title-tagged .title-trigger::after {content:"";position:absolute;inset:-2px;pointer-events:none;mask:url("assets/juanka-tag.png") center/100% 100% no-repeat;background:conic-gradient(from 30deg at var(--aura-x,50%) var(--aura-y,50%),#21e6ff,#ff37ae,#ccff53,#9d6bff,#21e6ff);filter:blur(8px);opacity:0;transition:opacity .4s,transform .5s;z-index:-1;}
+.titulo.title-tagged .title-trigger:focus-visible::after {opacity:.8;}
+.titulo.title-tagged .title-trigger {transition:filter .35s;}
+.titulo.title-tagged .title-trigger:focus-visible {filter:drop-shadow(0 0 8px #36e9ff77) drop-shadow(0 0 20px #ec48f366);}
+.pausa-orbitas {isolation:isolate;}
+.pausa-orbitas::before {content:"";position:absolute;z-index:-1;inset:-18px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff5a777 4%,#ffdb3b55 30%,#ff803733 48%,transparent 70%);opacity:0;transform:scale(.7);transition:opacity .35s,transform .55s;}
+.pausa-orbitas:focus-visible::before {opacity:1;transform:scale(1.15);}
+body:not(.orb-surfaces-ready) :is(.enlace,.escenario,.red-instagram,.boton_color).orb-lit {background:radial-gradient(ellipse at 28% 20%,#ffffffb0,transparent 30%),radial-gradient(circle,hsl(var(--orb-hue) 100% 72% / .55),hsl(var(--orb-hue) 100% 50% / .28) 65%,transparent 77%);box-shadow:inset 0 0 30px hsl(var(--orb-hue) 100% 75% / .7),0 0 25px hsl(var(--orb-hue) 100% 60% / .5),0 0 45px hsl(var(--orb-hue) 100% 60% / .25);}
+@media(hover:hover) {
+  .titulo.title-tagged .title-trigger:hover {filter:drop-shadow(0 0 8px #36e9ff77) drop-shadow(0 0 20px #ec48f366);}
+  .titulo.title-tagged .title-trigger:hover::before {background:linear-gradient(115deg,#e9ffff 4%,#74f5ff 23%,#fff 37%,#fb83f0 52%,#c6ff88 69%,#efffff 85%);background-size:240% 100%;animation:ink-prism 3s ease-in-out infinite alternate;filter:drop-shadow(0 0 2px #fff9) drop-shadow(0 0 10px #62e8ff88);transform:perspective(550px) rotateY(var(--ink-tilt-y,0deg)) rotateX(var(--ink-tilt-x,0deg)) translateZ(5px);}
+  .titulo.title-tagged .title-trigger:hover::after {opacity:.9;transform:scale(1.07) skewY(-2deg);}
+  .pausa-orbitas:hover::before {opacity:1;transform:scale(1.15);}
+  .pausa-orbitas:hover .launch-bezel {filter:brightness(1.2) drop-shadow(0 0 5px #fff480aa);}
+}
+@keyframes ink-prism {from{background-position:0% 50%}to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.titulo.title-tagged .title-trigger:hover::before{animation:none;transform:none}.titulo.title-tagged .title-trigger::before,.titulo.title-tagged .title-trigger::after,.pausa-orbitas::before{transition:none}}

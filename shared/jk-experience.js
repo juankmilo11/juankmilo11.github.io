@@ -6,14 +6,17 @@
   const dot=document.querySelector('.cursor-dot');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   if(intro){
-    const monogram='M32 14H114V112C114 152 86 169 54 166L22 162V132L47 135C65 138 77 129 77 109V48H32ZM137 14H173V76L223 14H268L206 87L274 166H225L173 102V166H137Z';
-    const silhouette=`<svg viewBox="0 0 296 180" aria-hidden="true"><path d="${monogram}"/></svg>`;
+    // Original stepped ink paths stay on an eight-unit grid, including the
+    // spray tail. Reusing the silhouette gives each pixel real extruded sides.
+    const monogram='M40 24H152V48H136V80H128V112H120V136H104V152H80V160H48V152H32V144H24V128H16V104H48V120H56V128H80V120H88V104H96V80H104V48H40ZM176 24H208V64H216V56H224V48H232V40H240V32H248V24H288V40H272V56H256V72H240V80H232V88H240V96H248V104H256V112H264V120H272V136H288V152H248V144H240V136H232V128H224V120H216V112H208V104H200V96H192V120H184V152H152V120H160V88H168V56ZM24 176H64V168H112V160H144V152H152V160H208V152H280V160H304V168H240V176H152V184H72V192H24Z';
+    const silhouette=`<svg viewBox="0 0 320 208" aria-hidden="true" shape-rendering="crispEdges"><path d="${monogram}"/></svg>`;
     const slices=Array.from({length:20},(_,i)=>`<span class="cinema-slice" style="--slice:${i}">${silhouette}</span>`).join('');
-    intro.classList.add('intro-cinematic');
+    intro.classList.add('intro-cinematic','intro-pixel-graffiti');
     intro.classList.toggle('intro-paused',document.hidden);
     const winds=Array.from({length:18},(_,i)=>`<i class="cinema-wind" style="--wind:${i}"></i>`).join('');
     const glints=Array.from({length:9},(_,i)=>`<i class="cinema-glint" style="--glint:${i}"></i>`).join('');
-    intro.innerHTML=`<div class="cinema-pixel-landscape" aria-hidden="true"></div><div class="cinema-winds" aria-hidden="true">${winds}${glints}</div><div class="cinema-atmosphere" aria-hidden="true"></div><div class="cinema-letterbox letterbox-top" aria-hidden="true"></div><div class="cinema-letterbox letterbox-bottom" aria-hidden="true"></div><div class="cinema-camera" aria-hidden="true"><div class="cinema-stage"><div class="cinema-monogram">${slices}<span class="cinema-face"><svg viewBox="0 0 296 180"><defs><linearGradient id="cinema-steel" x1=".12" y1="0" x2=".8" y2="1"><stop stop-color="#222b31"/><stop offset=".18" stop-color="#aab5bd"/><stop offset=".29" stop-color="#e4ebef"/><stop offset=".32" stop-color="#88969f"/><stop offset=".51" stop-color="#303d47"/><stop offset=".72" stop-color="#abb7bf"/><stop offset=".84" stop-color="#e2e8ec"/><stop offset="1" stop-color="#46545f"/></linearGradient></defs><path class="cinema-metal" d="${monogram}" fill="url(#cinema-steel)"/><path class="cinema-scan" d="${monogram}" fill="#edf5fa"/></svg></span></div><div class="cinema-reflection">${silhouette}</div><div class="cinema-ground-light"></div></div></div><div class="cinema-lens-line" aria-hidden="true"></div>`;
+    const pixels=Array.from({length:14},(_,i)=>`<i class="cinema-depth-pixel" style="--pixel:${i};--pixel-y:${12+i*17%73}%;--pixel-size:${3+i%3*2}px"></i>`).join('');
+    intro.innerHTML=`<div class="cinema-pixel-landscape" aria-hidden="true"></div><div class="cinema-depth-field" aria-hidden="true">${pixels}</div><div class="cinema-winds" aria-hidden="true">${winds}${glints}</div><div class="cinema-atmosphere" aria-hidden="true"></div><div class="cinema-letterbox letterbox-top" aria-hidden="true"></div><div class="cinema-letterbox letterbox-bottom" aria-hidden="true"></div><div class="cinema-camera" aria-hidden="true"><div class="cinema-stage"><div class="cinema-monogram">${slices}<span class="cinema-face"><svg viewBox="0 0 320 208" shape-rendering="crispEdges"><defs><linearGradient id="cinema-pixel-ink" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#ecffff"/><stop offset=".27" stop-color="#76faff"/><stop offset=".28" stop-color="#12cedf"/><stop offset=".52" stop-color="#37eaf7"/><stop offset=".53" stop-color="#e766fa"/><stop offset=".76" stop-color="#fa7eb8"/><stop offset=".77" stop-color="#a52fe5"/><stop offset="1" stop-color="#55deff"/></linearGradient></defs><path class="cinema-metal" d="${monogram}" fill="url(#cinema-pixel-ink)"/><path class="cinema-pixel-caps" d="M48 24H144V32H48ZM176 24H200V32H176ZM248 24H280V32H248ZM32 112H40V128H48V136H64V144H48V136H40V128H32ZM176 80H184V112H176ZM240 112H248V120H240Z" fill="#efffff" opacity=".8"/><path class="cinema-scan" d="${monogram}" fill="#edf5fa"/></svg></span></div><div class="cinema-reflection">${silhouette}</div><div class="cinema-ground-light"></div></div></div><div class="cinema-lens-line" aria-hidden="true"></div>`;
   }
   let enteredAt=null;
   let ready=false,fontsReady=!document.fonts,done=false,poll=0,closed=false;
@@ -58,5 +61,5 @@
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();});
   window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);hide();});
   window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();}});
-  window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'pixel-xp-3d',closingMilliseconds:300,totalMilliseconds:3000,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
+  window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'pixel-xp-3d',lettering:'8-bit-graffiti',closingMilliseconds:300,totalMilliseconds:3000,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
 })();

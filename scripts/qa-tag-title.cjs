@@ -19,15 +19,15 @@ async function block(context){await context.route(/\/shared\/(orb-surfaces|depth
   await p.waitForFunction(()=>!document.querySelector('.titulo').classList.contains('titulo-glitch'));
   await p.screenshot({path:'/tmp/jk-final-tag-layout.png'});
   const tag=p.getByRole('button',{name:/^JUANKA/});
-  await tag.click();assert.equal(await speed(p),7);assert.equal((await state(p)).motion,'braking');await rest(p);
-  await p.locator('.boton_color').click();assert.equal(await p.locator('.boton_color').getAttribute('aria-pressed'),'true');
-  await tag.click();assert.equal(await speed(p),2);assert.equal(await p.locator('.boton_color').getAttribute('aria-pressed'),'false');await rest(p);
-  await tag.dblclick({delay:70});assert.equal(await speed(p),.5,'the second tap recalls without a second speed advance');
-  assert.equal((await state(p)).motion,'returning');await rest(p);
+  await tag.click();assert.equal(await speed(p),7);assert.equal((await state(p)).marchLevel,1);await p.waitForTimeout(430);
+  await p.locator('.boton_color').focus();await p.keyboard.press('Enter');assert.equal(await p.locator('.boton_color').getAttribute('aria-pressed'),'true');
+  await tag.click();assert.equal(await speed(p),2);assert.equal(await p.locator('.boton_color').getAttribute('aria-pressed'),'false');assert.equal((await state(p)).marchLevel,2);await p.waitForTimeout(430);
+  await tag.click();assert.equal(await speed(p),.5);
+  assert.equal((await state(p)).motion,'braking');await rest(p);
   assert.equal(await p.evaluate(()=>JKClockShip.snapshot().armed),true);
-  await tag.focus();await p.keyboard.press('Enter');assert.equal(await speed(p),30);await rest(p);
-  await p.keyboard.press('Space');assert.equal(await speed(p),7);await rest(p);
-  console.log('PASS tag mouse click, double-click, Enter and Space share the complete Yin Yang action');
+  await tag.focus();await p.keyboard.press('Enter');assert.equal(await speed(p),30);await p.waitForTimeout(430);
+  await p.keyboard.press('Space');assert.equal(await speed(p),7);await p.waitForTimeout(430);
+  console.log('PASS tag mouse click, three-stage cycle, Enter and Space share the complete Yin Yang action');
   await p.keyboard.press('Tab');
   for(const selector of ['.enlace-paca','.boton_color','.red-instagram','.escenario']){
     await p.locator(selector).focus();
@@ -42,10 +42,10 @@ async function block(context){await context.route(/\/shared\/(orb-surfaces|depth
   await mobile.waitForFunction(()=>!document.querySelector('.titulo').classList.contains('titulo-glitch'));
   await mobile.screenshot({path:'/tmp/jk-final-tag-mobile.png'});
   const mobileTag=mobile.locator('.title-trigger');await mobileTag.tap();await mobile.waitForTimeout(70);await mobileTag.tap();
-  assert.equal(await speed(mobile),7);await rest(mobile);
+  assert.equal(await speed(mobile),2);await rest(mobile);
   assert.ok((await mobile.locator('.pausa-orbitas').boundingBox()).width<=40.1);
   assert.equal(await mobile.locator('.cursor-dot').isVisible(),false);
-  console.log('PASS native touch tag recall and smaller mobile control');
+  console.log('PASS native touch tag cycling and smaller mobile control');
 
   const failedContext=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});await block(failedContext);
   await failedContext.route(/\/shared\/assets\/juanka-tag\.png/,r=>r.abort());

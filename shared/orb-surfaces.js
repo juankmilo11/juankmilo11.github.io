@@ -190,6 +190,12 @@
 
   function buildModels() {
     const sphere = geometry(new THREE.SphereGeometry(1,32,24));
+    const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=96;
+    const glowContext=glowCanvas.getContext('2d');
+    const glow=glowContext.createRadialGradient(48,48,0,48,48,48);
+    for(const [offset,alpha] of [[0,.13],[.42,.18],[.6,.55],[.72,.23],[1,0]])glow.addColorStop(offset,`rgba(255,255,255,${alpha})`);
+    glowContext.fillStyle=glow;glowContext.fillRect(0,0,96,96);
+    const auraTexture=texture(new THREE.CanvasTexture(glowCanvas));
     const ink = material(new THREE.MeshStandardMaterial({color: '#102037', metalness: .45, roughness: .38, envMapIntensity: .35}));
     models = nodes.map((node,index) => {
       const root = new THREE.Group(), sculpture = new THREE.Group();
@@ -197,6 +203,8 @@
       const platinum = material(new THREE.MeshStandardMaterial({color: '#f1f7ff', metalness: .12, roughness: .3, envMapIntensity:.2}));
       const core = new THREE.Mesh(sphere,coreMaterial);
       sculpture.add(core);
+      const auraMaterial=material(new THREE.SpriteMaterial({map:auraTexture,color:'#72dbff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+      const aura=new THREE.Sprite(auraMaterial);aura.position.z=-1.1;aura.scale.set(3.5,3.5,1);root.add(aura);
       if (index >= 1 && index <= 4) {
         const label=index===1
           ? mergeParts([graffitiGeometry('LBD',1.02,.45,.22),graffitiGeometry('SEGUROS',1.51,.32,-.27)],true)
@@ -235,7 +243,7 @@
       ],.008,.02), material(new THREE.MeshBasicMaterial({color:'#d8ffff',transparent:true,opacity:.82,depthWrite:false,toneMapped:false})));
       cracks.visible=false;sculpture.add(cracks);
       scene.add(root);
-      return {root,sculpture,coreMaterial,baseOpacity:coreMaterial.opacity,letterMaterial:platinum,halos,cracks,neon:new THREE.Color(),white:new THREE.Color(0xffffff),node,hue: null,hover:0,hoverTarget:node.classList.contains('orb-lit')?1:0,flash:0,impact:0,impactX:0,impactY:0};
+      return {root,sculpture,coreMaterial,aura,baseOpacity:coreMaterial.opacity,letterMaterial:platinum,halos,cracks,neon:new THREE.Color(),white:new THREE.Color(0xffffff),node,hue: null,hover:0,hoverTarget:node.classList.contains('orb-lit')?1:0,flash:0,impact:0,impactX:0,impactY:0};
     });
   }
 
@@ -263,12 +271,15 @@
       const beat = reduced.matches ? .65 : Math.max(0, (((1 + Math.cos(elapsed * Math.PI * 2 / Math.max(.7, rotationSeconds * .58) + index * 2.399963)) / 2) ** 3 - .15) / .85);
       const focused=model.node.matches(':focus-visible:not(.orb-pointer)');
       model.letterMaterial.color.copy(neon).multiplyScalar(.16+beat*.2);
-      model.letterMaterial.emissive.copy(neon); model.letterMaterial.emissiveIntensity = .16+beat*3.8+(focused?.6:0)+model.hover*1.1;
-      for(const halo of model.halos){halo.material.color.copy(neon);halo.material.opacity=(beat+(focused?.25:0)+model.hover*.5)*halo.userData.glow;}
+      model.letterMaterial.emissive.copy(neon); model.letterMaterial.emissiveIntensity = .16+beat*3.8+(focused?.6:0)+model.hover*4.5;
+      for(const halo of model.halos){halo.material.color.copy(neon);halo.material.opacity=Math.min(1,(beat+(focused?.25:0)+model.hover*1.2)*halo.userData.glow);}
+      model.aura.material.color.copy(neon);
+      model.aura.material.opacity=model.hover*(.65+Math.sin(elapsed*2.4+index)*.08);
+      model.aura.scale.setScalar(3.5+model.hover*.25+Math.sin(elapsed*1.7+index)*.07);
       model.flash = Math.max(0,model.flash-dt*2);
       model.coreMaterial.emissive.setHSL((body.hue??200)/360,.95,.32);
-      model.coreMaterial.opacity=model.baseOpacity+model.hover*.12;
-      model.coreMaterial.emissiveIntensity = (index < 5 ? .12 : 0) + model.flash*.55+model.hover*1.25;
+      model.coreMaterial.opacity=model.baseOpacity+model.hover*.2;
+      model.coreMaterial.emissiveIntensity = (index < 5 ? .12 : 0) + model.flash*.55+model.hover*3.2;
     });
     scene.environmentRotation.y = Math.sin(elapsed*.09)*.17+pointerX*.07;
   }
@@ -401,6 +412,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&models.find(m=>m.displayedBody?.id===id);return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible,cracked:model.cracks.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&models.find(m=>m.displayedBody?.id===id);return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible,cracked:model.cracks.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{failed=true;dispose();}});
   void initialize();
 })();
