@@ -18,6 +18,7 @@
   const WATER_SOURCES = 4, WATER_LIFE = 1.65, WATER_PIXELS = 30;
   const viewport = { width: Math.max(1, innerWidth), height: Math.max(1, innerHeight) };
   const latestPointer = { x: .5, y: .5, active: false, sequence: 0 };
+  let pendingTap = null, tapRipples = 0;
   const waterPointer = { x: .5, y: .5, tracking: false, sequence: 0 };
   const ripples = Array.from({ length: WATER_SOURCES }, () => ({ x: .5, y: .5, age: WATER_LIFE + 1, strength: 0 }));
   let waterPreviousTime = 0, waterClock = 0, nextRipple = 0, lastRippleTime = -1;
@@ -36,10 +37,19 @@
     if (!event.relatedTarget) { latestPointer.active = false; latestPointer.sequence++; }
   }, { passive: true });
   window.addEventListener('pointercancel', () => { latestPointer.active = false; latestPointer.sequence++; }, { passive: true });
+  window.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || introOpen || colorMode || appOpen || document.hidden || pageSuspended || motionPreference.matches || event.target.closest('button,a,input,textarea,select,iframe,.ventana,.titulo,[role=dialog]')) return;
+    latestPointer.x = Math.max(0, Math.min(1, event.clientX / viewport.width));
+    latestPointer.y = Math.max(0, Math.min(1, event.clientY / viewport.height));
+    latestPointer.active = true; latestPointer.sequence++;
+    pendingTap = { x: latestPointer.x, y: latestPointer.y };
+    if (!renderer && fallbackLayer && !frame) frame = requestAnimationFrame(tick);
+  }, { passive: true });
 
   function resetWater(preservePointer = false) {
     for (const ripple of ripples) { ripple.age = WATER_LIFE + 1; ripple.strength = 0; }
     waterPreviousTime = 0;
+    pendingTap = null;
     lastRippleTime = -1;
     waterPointer.tracking = false;
     waterPointer.sequence = latestPointer.sequence;
@@ -64,10 +74,12 @@
         waterPointer.y += (latestPointer.y - waterPointer.y) * follow;
       }
       const distance = Math.hypot((waterPointer.x - lastRippleX) * viewport.width, (waterPointer.y - lastRippleY) * viewport.height);
-      if ((!waterPointer.tracking || distance >= 9) && waterClock - lastRippleTime >= .075) {
+      if (pendingTap || ((!waterPointer.tracking || distance >= 9) && waterClock - lastRippleTime >= .075)) {
         const ripple = ripples[nextRipple];
-        ripple.x = waterPointer.x; ripple.y = waterPointer.y; ripple.age = 0;
-        ripple.strength = Math.max(.55, Math.min(1, distance / 30));
+        ripple.x = pendingTap?.x ?? waterPointer.x; ripple.y = pendingTap?.y ?? waterPointer.y; ripple.age = 0;
+        ripple.strength = pendingTap ? 1 : Math.max(.55, Math.min(1, distance / 30));
+        if (pendingTap) tapRipples++;
+        pendingTap = null;
         nextRipple = (nextRipple + 1) % WATER_SOURCES;
         lastRippleTime = waterClock; lastRippleX = ripple.x; lastRippleY = ripple.y;
       }
@@ -620,7 +632,7 @@
       enabled: !colorMode && !document.hidden && !appOpen && !pageSuspended && !motionPreference.matches,
       backend: renderer && renderTarget ? 'webgl' : fallbackLayer && !colorMode ? 'svg' : 'none',
       activeRipples: ripples.filter(source => source.age < WATER_LIFE && source.strength > 0).length,
-      maxSources: WATER_SOURCES, maxAmplitude: WATER_PIXELS, renderCount: waterRenderCount,
+      maxSources: WATER_SOURCES, maxAmplitude: WATER_PIXELS, renderCount: waterRenderCount, tapRipples,
       targetSize: renderTarget ? { width: renderTarget.width, height: renderTarget.height } : null,
       pointer: { x: waterPointer.x, y: waterPointer.y, active: latestPointer.active },
       sources: ripples.map(source => ({ ...source })),

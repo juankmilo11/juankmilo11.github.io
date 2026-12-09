@@ -101,29 +101,9 @@ async function clickCore(page) {
   await page.mouse.click(point.x, point.y);
 }
 
-async function doubleCore(page, touch = false) {
-  const initialSpeed = await page.evaluate(() => {
-    window.__qaCoreTaps = [];
-    window.__qaCoreTapListener = event => {
-      if (event.target.closest?.('.escenario')) window.__qaCoreTaps.push(event.timeStamp);
-    };
-    window.addEventListener('click', window.__qaCoreTapListener, true);
-    return document.documentElement.style.getPropertyValue('--rotation-speed');
-  });
-  const point = await center(page, '.escenario');
-  const tap = () => touch ? page.touchscreen.tap(point.x, point.y) : page.mouse.click(point.x, point.y);
-  await tap();
-  await page.waitForTimeout(65);
-  await tap();
-  const result = await page.evaluate(() => {
-    window.removeEventListener('click', window.__qaCoreTapListener, true);
-    return { taps: window.__qaCoreTaps, speed: document.documentElement.style.getPropertyValue('--rotation-speed') };
-  });
-  assert.equal(result.taps.length, 2, 'both native taps should target the Yin Yang');
-  const gap = result.taps[1] - result.taps[0];
-  assert.ok(gap > 0 && gap <= 360, `the native double-tap test must arrive within 360 ms (actual gap ${gap.toFixed(1)} ms)`);
-  const nextSpeed = { '': '7s', '30s': '7s', '7s': '2s', '2s': '0.5s', '0.5s': '30s' }[initialSpeed];
-  assert.equal(result.speed, nextSpeed, 'the second Yin Yang tap must not advance rotation speed again');
+async function organizeSpheres(page,touch=false) {
+  const button=page.locator('.pausa-orbitas');
+  if(touch)await button.tap();else await button.click();
 }
 
 function assertHome(state, except) {
@@ -186,6 +166,10 @@ async function motionChecks(page) {
   await page.locator('.escenario').focus();
   for (let index = 0; index < 5; index++) await page.keyboard.press('Shift+ArrowRight');
   await drag(page, '.enlace-paca', -200, -25);
+  await clickCore(page);
+  assert.equal((await snapshot(page)).marchLevel,1);await page.waitForTimeout(430);
+  await clickCore(page);
+  assert.equal((await snapshot(page)).marchLevel,2);await page.waitForTimeout(430);
   const beforeBrake = await snapshot(page);
   const initialEnergy = energy(beforeBrake);
   const coreSpeed = Math.hypot(byClass(beforeBrake, 'escenario').vx, byClass(beforeBrake, 'escenario').vy);
@@ -193,15 +177,15 @@ async function motionChecks(page) {
   assert.equal((await snapshot(page)).motion, 'braking');
   await page.waitForTimeout(160);
   const braking = await snapshot(page);
-  assert.ok(energy(braking) > 0 && energy(braking) < initialEnergy * .99, 'single click should slow the moving spheres progressively');
+  assert.ok(energy(braking) > 0 && energy(braking) < initialEnergy * .99, 'the third click should slow the moving spheres progressively');
   const brakingCore = Math.hypot(byClass(braking, 'escenario').vx, byClass(braking, 'escenario').vy);
   assert.ok(brakingCore > 0 && brakingCore < coreSpeed * .99, 'a stationary core tap should brake its own translation progressively too');
   const rested = await waitRest(page);
   near(energy(rested), 0, .01);
   assert.equal(await page.locator('.ventana').count(), 0);
-  console.log('PASS single Yin Yang click progressively brakes all seven spheres to rest');
+  console.log('PASS Yin Yang marches gently, accelerates, then progressively brakes all seven spheres');
 
-  await doubleCore(page);
+  await organizeSpheres(page);
   assert.equal((await snapshot(page)).motion, 'returning');
   await page.waitForTimeout(120);
   assert.equal((await snapshot(page)).motion, 'returning', 'normal return should animate rather than snap');
@@ -213,7 +197,7 @@ async function motionChecks(page) {
   assertHome(await waitRest(page));
   await assertBounds(page);
   assert.equal(await page.locator('.ventana').count(), 0);
-  console.log('PASS native mouse double-click returns to exact responsive homes after resize');
+  console.log('PASS native organize button returns to exact responsive homes after resize');
 
   await drag(page, '.enlace-paca', -70, -15);
   const free = await snapshot(page);
@@ -237,7 +221,7 @@ async function motionChecks(page) {
 
   await page.locator('.enlace-paca').focus();
   for (let index = 0; index < 4; index++) await page.keyboard.press('Shift+ArrowLeft');
-  await doubleCore(page);
+  await organizeSpheres(page);
   await page.waitForTimeout(100);
   assert.equal((await snapshot(page)).motion, 'returning');
   // A controlled Page Visibility transition avoids depending on headless
@@ -258,7 +242,7 @@ async function motionChecks(page) {
 
   await page.locator('.enlace-paca').focus();
   for (let index = 0; index < 4; index++) await page.keyboard.press('Shift+ArrowLeft');
-  await doubleCore(page);
+  await organizeSpheres(page);
   await page.waitForTimeout(100);
   await page.locator('.enlace-paca').focus();
   await page.keyboard.press('Enter');
@@ -274,7 +258,7 @@ async function motionChecks(page) {
     await page.locator(selector).focus();
     for (let index = 0; index < 4; index++) await page.keyboard.press('Shift+ArrowLeft');
   }
-  await doubleCore(page);
+  await organizeSpheres(page);
   await page.waitForTimeout(100);
   const heldPoint = await center(page, '.boton_color');
   await page.mouse.move(heldPoint.x, heldPoint.y);
@@ -380,7 +364,7 @@ async function viewportChecks(browser) {
 
 async function surfaceChecks(browser) {
   // A separate reduced-motion page renders real WebGL once, without making
-  // software-rendering latency part of native throw/double-tap assertions.
+  // software-rendering latency part of native throw/organization assertions.
   const context = await browser.newContext({ viewport: { width: 375, height: 667 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = [];
@@ -607,10 +591,10 @@ async function surfaceChecks(browser) {
     await mobile.reload();
     await ready(mobile);
     await drag(mobile, '.enlace-paca', -60, -15);
-    await doubleCore(mobile, true);
+    await organizeSpheres(mobile, true);
     assertHome(await waitRest(mobile));
     assert.equal(await mobile.locator('.ventana').count(), 0);
-    console.log('PASS native phone double-tap returns all controls without opening apps');
+    console.log('PASS native phone organize button returns all controls without opening apps');
     await mobileContext.close();
 
     const reducedContext = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
@@ -628,14 +612,14 @@ async function surfaceChecks(browser) {
     assertHome(organizedReduced);
     await reduced.locator('.enlace-paca').focus();
     await reduced.keyboard.press('Shift+ArrowLeft');
-    await doubleCore(reduced, true);
+    await organizeSpheres(reduced, true);
     const reducedStart = Date.now();
     const reducedRest = await waitRest(reduced);
     assert.ok(Date.now() - reducedStart < 1200, 'reduced-motion return should complete promptly');
     assert.equal(reducedRest.paused, true);
     assertHome(reducedRest);
     assert.deepEqual(errors, []);
-    console.log('PASS reduced-motion organization and double-tap use short returns without another UI mode');
+    console.log('PASS reduced-motion organization and touch use short returns without another UI mode');
     await reducedContext.close();
     await viewportChecks(browser);
     if (mode !== '--native') await surfaceChecks(browser);

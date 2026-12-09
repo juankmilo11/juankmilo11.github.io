@@ -111,3 +111,15 @@
 .cinema-monogram { filter:none !important; }
 .cinema-slice { transform:translateZ(calc(var(--slice) * -3px - 2px)); }
 .cinema-slice { transform:translate3d(calc(var(--slice) * .7px),calc(var(--slice) * .4px),calc(var(--slice) * -3px - 2px)); }
+
+/* Pixel-cut enamel on deep indigo ink; foreground pixels give the fly-in parallax. */
+.intro-pixel-graffiti .cinema-stage {aspect-ratio:320/208;}
+.intro-pixel-graffiti .cinema-metal {stroke:#132441;stroke-width:5;stroke-linejoin:miter;paint-order:stroke fill;}
+.intro-pixel-graffiti .cinema-slice path {fill:#183778;stroke:#0e163b;stroke-width:3;stroke-linejoin:miter;}
+.intro-pixel-graffiti .cinema-slice:nth-child(3n) path {fill:#743aad;}
+.intro-pixel-graffiti .cinema-slice:nth-child(5n) path {fill:#347da9;}
+.cinema-depth-field {position:absolute;inset:0;overflow:hidden;perspective:700px;pointer-events:none;}
+.cinema-depth-pixel {position:absolute;left:calc(4% + var(--pixel) * 7%);top:var(--pixel-y);width:var(--pixel-size);height:var(--pixel-size);background:hsl(calc(var(--pixel) * 41) 100% 80%);box-shadow:4px 4px 0 #09195677;opacity:0;animation:pixel-depth-flight 2.7s cubic-bezier(.2,.6,.2,1) both;animation-delay:calc(var(--pixel) * -13ms);}
+@keyframes pixel-depth-flight {0%,26%{opacity:0;transform:translateZ(-680px) scale(.25)}42%{opacity:.65}67%{opacity:.9;transform:translateZ(320px) translateY(8vh) scale(1.6)}100%{opacity:0;transform:translateZ(600px) translateY(20vh) scale(2)}}
+.intro-paused .cinema-depth-pixel {animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce){.cinema-depth-field{display:none}}

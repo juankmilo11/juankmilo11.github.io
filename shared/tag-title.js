@@ -15,6 +15,13 @@
     if(core.disabled||!document.body.classList.contains('jk-entered'))return;
     core.click();
   });
+  trigger.addEventListener('pointermove',event=>{
+    if(event.pointerType==='touch')return;
+    const box=trigger.getBoundingClientRect(),x=(event.clientX-box.left)/box.width,y=(event.clientY-box.top)/box.height;
+    trigger.style.setProperty('--aura-x',`${x*100}%`);trigger.style.setProperty('--aura-y',`${y*100}%`);
+    trigger.style.setProperty('--ink-tilt-y',`${(x-.5)*12}deg`);trigger.style.setProperty('--ink-tilt-x',`${(.5-y)*10}deg`);
+  },{passive:true});
+  trigger.addEventListener('pointerleave',()=>{trigger.style.setProperty('--ink-tilt-x','0deg');trigger.style.setProperty('--ink-tilt-y','0deg');});
   const drips=document.createElement('span');drips.className='title-drips';drips.setAttribute('aria-hidden','true');
   [[22,88,17,8,-2],[48,91,24,11,-6],[79,89,15,9,-4]].forEach(([x,top,length,time,delay])=>{const drop=document.createElement('i');drop.className='paint-drip';drop.style.cssText=`--drip-x:${x}%;--drip-top:${top}%;--drip-length:${length}px;--drip-time:${time}s;--drip-delay:${delay}s`;drips.append(drop);});trigger.append(drips);
   let flash=null;

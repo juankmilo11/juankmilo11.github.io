@@ -15,7 +15,8 @@
   const contactAnimations = new Map();
   const contactTimes = new Map();
   let paused = reduced.matches;
-  let motion = 'resting', brakeElapsed = 0, lastCoreTap = -Infinity;
+  let motion = 'resting', brakeElapsed = 0;
+  let marchLevel = 0, marchStep = 0;
   const damageQueue = new Map(), collisionTimes = new Map();
   const BRAKE_SECONDS = 2.1;
   const THROW_GAIN = .62;
@@ -179,6 +180,7 @@
     return { x: body.x, y: body.y, elapsed: 0, duration: reduced.matches ? .16 : duration, delay: reduced.matches ? 0 : index * .035, bend: reduced.matches ? 0 : (index % 2 ? -1 : 1) * Math.min(75, Math.hypot(body.homeX - body.x, body.homeY - body.y) * .18) };
   }
   function brake() {
+    marchLevel = 0;
     cancelGrabs();
     bodies.forEach(body => { body.flight = null; });
     brakeElapsed = 0;
@@ -191,6 +193,7 @@
     sync();
   }
   function returnHome() {
+    marchLevel = marchStep = 0;
     cancelGrabs();
     for (const body of bodies) {
       if (body.damage) {
@@ -214,9 +217,20 @@
   }
   function wake(body) {
     if (body.broken) return;
+    body.marching = false;
     body.flight = null;
     if (motion !== 'returning') setMotion('free');
     if (!frame && active()) frame = requestAnimationFrame(tick);
+  }
+  function march() {
+    marchStep = (marchStep + 1) % 3;
+    if (!marchStep) { brake(); return; }
+    cancelGrabs();
+    marchLevel = marchStep;
+    for (const body of liveBodies()) { body.flight = null; body.marching = true; }
+    if (!paused) setMotion('free');
+    window.dispatchEvent(new CustomEvent('jk:orb-command', { detail: { action: 'march', level: marchLevel } }));
+    sync();
   }
   function advanceMotion(dt) {
     if (motion === 'braking') {
@@ -259,9 +273,21 @@
     last = now;
     fieldTime += dt;
     if (motion === 'free' && !paused) for (const body of bodies) {
-      if (body.held || body.flight || body.broken || Math.hypot(body.vx,body.vy) < .5) continue;
+      if (body.held || body.flight || body.broken) continue;
       const weight = 1 / Math.sqrt(body.mass);
       const flow = life.field(world,body.x,body.y,bounds.width,bounds.height,fieldTime);
+      if (marchLevel && body.marching) {
+        const speed = Math.hypot(body.vx,body.vy);
+        // The road releases a shared current; the galaxy releases an orbit.
+        // Afterwards collisions retain their heading instead of fighting a wall.
+        const seed = world === 'galaxy' && Math.hypot(flow.x,flow.y) > .1 ? flow : { x: .18, y: 1 };
+        const length = speed > .1 ? speed : Math.hypot(seed.x,seed.y) || 1;
+        const direction = speed > .1 ? { x:body.vx, y:body.vy } : seed;
+        const cruise = marchLevel === 1 ? 25 : 62;
+        const follow = 1 - Math.exp(-dt * (body.mass > 1 ? .9 : 1.8));
+        body.vx += (direction.x / length * cruise - body.vx) * follow;
+        body.vy += (direction.y / length * cruise - body.vy) * follow;
+      } else if (Math.hypot(body.vx,body.vy) < .5) continue;
       body.vx += flow.x * weight * dt; body.vy += flow.y * weight * dt;
     }
     for (const [body, grab] of grabs) moveHeld(body, grab, now);
@@ -276,7 +302,7 @@
       bodies.forEach(body=>{body.reform=1;});
       setMotion(bodies.some(body => body.held || Math.hypot(body.vx, body.vy) > .1) ? 'free' : 'resting');
     }
-    if (motion === 'free' && !liveBodies().some(body=>body.held||body.reform<1||Math.hypot(body.vx,body.vy)>.1)) setMotion('resting');
+    if (motion === 'free' && !liveBodies().some(body=>(marchLevel&&body.marching)||body.held||body.reform<1||Math.hypot(body.vx,body.vy)>.1)) setMotion('resting');
     paint();
     if (active() && motion !== 'resting') frame = requestAnimationFrame(tick);
   }
@@ -340,7 +366,6 @@
       node.classList.add('orb-pointer');
       blockedClicks.delete(node);
       const now = performance.now();
-      if (!node.classList.contains('escenario')) lastCoreTap = -Infinity;
       wake(body);
       grabs.set(body, { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, offsetX: body.x - event.clientX, offsetY: body.y - event.clientY, x: body.x, y: body.y, vx: body.vx, vy: body.vy, startedAt: event.timeStamp, lastFrame: now, moved: false, samples: [{x: event.clientX, y: event.clientY, t: event.timeStamp}] });
       body.held = true; body.vx = body.vy = 0;
@@ -358,7 +383,6 @@
         const distance = Math.hypot(dx, dy);
         grab.offsetX -= dx / distance * 5; grab.offsetY -= dy / distance * 5;
       }
-      if (grab.moved) lastCoreTap = -Infinity;
       grab.x = event.clientX + grab.offsetX; grab.y = event.clientY + grab.offsetY;
       const now = performance.now();
       // Native timestamps and coalesced samples retain the user's actual gesture
@@ -379,16 +403,7 @@
     }, true);
     if (node.classList.contains('escenario')) node.addEventListener('click', event => {
       if (!ready || event.defaultPrevented) return;
-      const now = event.timeStamp || performance.now();
-      if (now - lastCoreTap <= 360) {
-        lastCoreTap = -Infinity;
-        returnHome();
-        // The second tap belongs to recall, not another rotation-speed change.
-        event.stopImmediatePropagation();
-      } else {
-        lastCoreTap = now;
-        brake();
-      }
+      march();
     }, true);
     node.addEventListener('keydown', event => {
       node.classList.remove('orb-pointer');
@@ -396,14 +411,13 @@
       if (!ready || body.broken || !vector) return;
       if (window.JKClockShip?.available && !event.shiftKey) return;
       event.preventDefault();
-      lastCoreTap = -Infinity;
       wake(body);
       if (paused) { body.x += vector[0] * 12; body.y += vector[1] * 12; physics.projectBody(body, physicalOptions()); paint(); }
       else { body.vx += vector[0] * 100 / Math.sqrt(body.mass); body.vy += vector[1] * 100 / Math.sqrt(body.mass); }
     });
   }
   function cancelGrabs() { for (const body of [...grabs.keys()]) release(body, null, true); }
-  organizeButton?.addEventListener('click', () => { if (ready) { lastCoreTap = -Infinity; returnHome(); } });
+  organizeButton?.addEventListener('click', () => { if (ready) { returnHome(); } });
   document.addEventListener('keydown', event => { if (event.key === 'Tab') nodes.forEach(node => node.classList.remove('orb-pointer')); });
   reduced.addEventListener('change', () => {
     paused = reduced.matches; cancelGrabs();
@@ -448,5 +462,5 @@
   }
   document.fonts?.ready.then(() => resize());
   // Read-only diagnostics also help validate mobile layouts and elastic motion.
-  window.JKZeroGravity = { snapshot: () => ({ paused, motion, world, fractureChance:life.fractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius}) => ({id,x,y,width,height,radius})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform})) }) };
+  window.JKZeroGravity = { snapshot: () => ({ paused, motion, marchLevel, marchStep, world, fractureChance:life.fractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius}) => ({id,x,y,width,height,radius})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform})) }) };
 }());
