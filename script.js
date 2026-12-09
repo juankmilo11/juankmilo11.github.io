@@ -20,7 +20,7 @@ const arrastres = new WeakMap();
 const enlacesOrigen = new WeakMap();
 const TIEMPOS_FONDO = { oscurecer: 1000, aclarar: 1000, mostrar: 5000, carga: 20000 };
 const DURACION_GLITCH = 2400;
-const DURACION_INICIO = 5000;
+const DURACION_INICIO = 2700;
 let inicioEnCurso = true;
 let colaFondos = [];
 let ultimoGifElegido = -1;
@@ -374,7 +374,7 @@ function activarYinYang() {
   }
 }
 
-window.addEventListener('jk:launch', () => animarTitulo(velocidadMaxima ? Infinity : DURACION_GLITCH));
+
 
 
 document.addEventListener("keydown", (evento) => {
@@ -402,7 +402,7 @@ enlaces.forEach((enlace) => {
   enlace.setAttribute("aria-disabled", "true");
   enlace.setAttribute("tabindex", "-1");
 });
-animarTitulo(DURACION_INICIO);
+titulo.classList.remove("titulo-glitch");
 setTimeout(() => {
   inicioEnCurso = false;
   navegacion.removeAttribute("inert");

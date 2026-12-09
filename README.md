@@ -93,7 +93,8 @@ El acabado elimina aros rígidos y usa la fuente local Permanent Marker para
 letras sólidas de graffiti; su licencia se conserva en `shared/assets/`.
 JUANKA es un tag original entrelazado, con remates largos y gesto de tinta,
 creado a partir de la referencia gráfica del propietario. Una máscara PNG local
-se divide en seis celdas para conservar el color vivo y los flashes por contacto.
+se dibuja de una sola pieza, sin uniones entre letras durante el glitch. Las seis
+celdas invisibles conservan las colisiones; los contactos iluminan la tinta.
 El botón del título reenvía su clic al Yin Yang: frenado/cambio de velocidad,
 doble toque para reunir y acceso por Enter/Espacio. Si falla la imagen, queda el
 lettering de aerosol anterior como reserva funcional. Su fuente Rubik Spray Paint
@@ -101,19 +102,20 @@ y licencia SIL OFL siguen en `shared/assets/`.
 La inclinación amplia del frontal y los reflejos muestran el volumen de cada esfera.
 Los colores son intensos y las letras tienen neón de alto contraste, con tres
 capas de resplandor ligadas a la velocidad del Yin Yang y con fases distintas
-por esfera. El hover enciende el cristal y despliega tres planos orbitales inclinados: sus
+por esfera. El hover enciende el cristal y despliega tres planos orbitales inclinados RGB: sus
 electrones y estelas se ocultan detrás de la esfera y responden a su movimiento
-y color. El cambio de burbuja funde como máximo dos conjuntos (seis electrones
+y color. Siguen la posición realmente dibujada por WebGL, se mantienen durante
+el arrastre y acompañan brevemente el lanzamiento. El cambio de burbuja funde como máximo dos conjuntos (seis electrones
 transitorios); los destellos conservan el pool acotado. El vidrio deja ver más fondo. 光 usa seis
 trazos pequeños con presión y remates de pincel, en relieve.
 Instagram conserva su degradado de marca incluso al rebotar.
 
-La portada presenta un monograma JK metálico con extrusión SVG, cámara 3D,
-reflejo de suelo y luz rasante sobre negro. La entrada y salida cinematográficas
-son finitas; no añaden otro contexto WebGL. El estado de carga interno pasa a
-preparación y salida al estar disponibles los controles, el tag y sus recursos
-o reservas. Conserva cinco segundos mínimos de arranque y evita bloquearse
-indefinidamente si falla un recurso. La presentación no contiene textos inferiores
+La portada presenta JK con veinte capas de extrusión SVG, cámara 3D y un
+acercamiento rápido desde lejos. El paisaje pixelado inspirado en Windows XP
+sustituye al negro; ráfagas de aire neón RGB y destellos completan una secuencia
+de tres segundos (2,7 s de entrada y 0,3 s de salida). Los recursos lentos
+continúan cargando sobre sus reservas funcionales sin prolongar la intro. No se
+añade otro contexto WebGL. La presentación no contiene textos inferiores
 ni semáforo visible, y la nave conserva ese mismo criterio. Un punto rojo sigue al ratón con un leve
 retraso, sin interceptar pulsaciones ni aparecer al usar gestos táctiles.
 
@@ -141,6 +143,9 @@ organiza y reconstruye las esferas; conserva nombre accesible y uso por teclado.
 Un toque conserva la acción original y un arrastre no abre ventanas. Las flechas
 con Shift ajustan la esfera enfocada. La nave cambia de color al tocar bordes,
 orienta el escape con su avance y conserva el glitch de dígitos a máxima velocidad.
+Las aletas recorren colores RGB; los tooltips nativos se eliminan conservando
+los nombres accesibles. El tag gotea sutilmente y no hace glitch al cargar: este
+se activa únicamente al usar el Yin Yang o el propio tag.
 Los lanzamientos se atenúan y tienen un tope de
 850 píxeles/s, también al recibir impulsos de otras esferas.
 La preferencia de movimiento reducido inicia la física en pausa.
@@ -262,3 +267,6 @@ compara las webs públicas con los archivos de la revisión local y comprueba
 la API existente. Requiere ejecutar antes `npm run validate:paca` para generar
 la salida esperada de PACA. La publicación del servidor en Sites es independiente
 y solo se necesita cuando cambie su código o configuración.
+
+`node scripts/qa-rgb-opening.cjs` y `--visual` comprueban el plazo de entrada,
+la tinta continua, la ausencia de etiquetas, el seguimiento de órbitas y RGB.
