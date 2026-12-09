@@ -63,3 +63,8 @@
   .clock-case-joint {top:13px;height:15px;}
   .reloj .ship-thruster {transform:translate(-50%,-50%) rotate(var(--thrust-angle,0rad)) translateX(calc(-50px - var(--deploy-hull) * 20px));}
 }
+
+.cruiser-fin path:nth-child(2) { animation:fin-rgb 1.8s linear infinite; }
+@keyframes fin-rgb { 0%,100%{fill:#ff2369;filter:drop-shadow(0 0 2px #ff2369);opacity:1} 16%{opacity:.65} 33%{fill:#16ff82;filter:drop-shadow(0 0 2px #16ff82);opacity:1} 49%{opacity:.65} 66%{fill:#316fff;filter:drop-shadow(0 0 2px #316fff);opacity:1} 82%{opacity:.65} }
+.reloj[data-mode=clock] .cruiser-fin path:nth-child(2) { animation-play-state:paused; }
+@media(prefers-reduced-motion:reduce){.cruiser-fin path:nth-child(2){animation-duration:6s}}

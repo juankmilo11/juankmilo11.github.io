@@ -15,5 +15,14 @@
     if(core.disabled||!document.body.classList.contains('jk-entered'))return;
     core.click();
   });
+  const drips=document.createElement('span');drips.className='title-drips';drips.setAttribute('aria-hidden','true');
+  [[22,88,17,8,-2],[48,91,24,11,-6],[79,89,15,9,-4]].forEach(([x,top,length,time,delay])=>{const drop=document.createElement('i');drop.className='paint-drip';drop.style.cssText=`--drip-x:${x}%;--drip-top:${top}%;--drip-length:${length}px;--drip-time:${time}s;--drip-delay:${delay}s`;drips.append(drop);});trigger.append(drips);
+  let flash=null;
+  window.addEventListener('jk:orb-impact',event=>{if(!event.detail?.obstacleId?.startsWith('title-'))return;flash?.cancel();const base=getComputedStyle(trigger).color;flash=trigger.animate([{color:base},{color:`hsl(${event.detail.hue} 100% 78%)`,offset:.25},{color:base}],{duration:650,easing:'ease-out'});});
+  // Native title tooltips are removed, while accessible names remain available.
+  function strip(root){for(const node of [root,...root.querySelectorAll?.('[title]')||[]]){if(!(node instanceof Element)||node.tagName==='IFRAME'||!node.hasAttribute('title'))continue;const label=node.getAttribute('title');if(label&&!node.hasAttribute('aria-label'))node.setAttribute('aria-label',label);node.removeAttribute('title');}}
+  strip(document.documentElement);
+  const labels=new MutationObserver(records=>{for(const record of records){if(record.type==='attributes')strip(record.target);else for(const node of record.addedNodes)if(node.nodeType===1)strip(node);}});
+  labels.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['title']});
   window.JKTagTitle=Object.freeze({get status(){return status;},snapshot:()=>({status,width:image.naturalWidth,height:image.naturalHeight,action:'yin-yang'})});
 })();

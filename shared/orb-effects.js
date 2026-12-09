@@ -51,11 +51,14 @@
   function electronGlint(point,assembly,index){
     if(sparks.length>=MAX_SPARKS)sparks.shift();
     const a=time+index*2.1;
-    sparks.push({x:point.x,y:point.y,vx:Math.cos(a)*12,vy:Math.sin(a)*12,age:0,life:reduced.matches?.18:.36,hue:(assembly.hue+index*55)%360});
+    sparks.push({x:point.x,y:point.y,vx:Math.cos(a)*12,vy:Math.sin(a)*12,age:0,life:reduced.matches?.18:.36,hue:(time*100+index*120)%360});
   }
   function drawAssembly(assembly,dt){
-    const body=targets.get(assembly.id)||assembly.fallback;
-    if(body.broken){assembly.target=0;assembly.fade=0;if(hover?.id===assembly.id)hover=null;return;}
+    const physical=targets.get(assembly.id)||assembly.fallback;
+    const body=window.JKOrbSurfaces?.getDisplayedBody?.(assembly.id)||physical;
+    if(physical.held){assembly.target=1;assembly.linger=1.4;}else if(!hover||hover.id!==assembly.id){assembly.linger=Math.max(0,(assembly.linger||0)-dt);assembly.target=assembly.linger>0?1:0;}
+    if(physical.broken){assembly.target=0;assembly.fade=0;if(hover?.id===assembly.id)hover=null;return;}
+    if(!Number.isFinite(body.r)||body.r<2){assembly.fade=0;return;}
     const speed=Math.hypot(body.x-assembly.lastX,body.y-assembly.lastY)/Math.max(.008,dt);
     const dx=body.x-assembly.lastX,dy=body.y-assembly.lastY;
     const follow=1-Math.exp(-dt*8);
@@ -85,7 +88,7 @@
           if(drawing)context.lineTo(point.x,point.y);else{context.moveTo(point.x,point.y);drawing=true;}
         }
         context.globalAlpha=assembly.fade*(section==='front'?.28:.12);
-        context.strokeStyle=`hsl(${(assembly.hue+index*18)%360} 65% 84%)`;
+        context.strokeStyle=`hsl(${(time*75+index*120)%360} 100% 78%)`;
         context.lineWidth=section==='front'?.8:.6;context.shadowBlur=0;context.stroke();
       }
       const phase=assembly.phase*(index===1?-.94:1+index*.045)+plane.phase;
@@ -94,8 +97,8 @@
       orbitalStats.visibleElectrons++;
       const alpha=assembly.fade*(point.z>=0?.95:.5);
       const goldDelta=((52-assembly.hue+540)%360)-180;
-      const particleHue=(assembly.hue+goldDelta*.65+index*27+360)%360;
-      context.globalAlpha=alpha;context.strokeStyle=`hsl(${particleHue} 100% 80%)`;context.lineWidth=1.15;
+      const particleHue=(time*100+index*120)%360;
+      context.globalAlpha=alpha*(reduced.matches?1:.7+.3*Math.sin(time*7+index)**2);context.strokeStyle=`hsl(${particleHue} 100% 80%)`;context.lineWidth=1.15;
       context.shadowColor=`hsl(${particleHue} 100% 65%)`;context.shadowBlur=reduced.matches?4:8;
       context.beginPath();let drawing=false;
       for(let trail=0;trail<=8;trail++){
@@ -128,7 +131,7 @@
     for (let i = sparks.length - 1; i >= 0; i--) {
       const p = sparks[i]; p.age += dt;
       if (p.age >= p.life) {sparks.splice(i,1); continue;}
-      p.x += p.vx*dt; p.y += p.vy*dt;
+      p.x += p.vx*dt; p.y += p.vy*dt;p.hue=(p.hue+dt*90)%360;
       context.globalAlpha = (1-p.age/p.life)**2;
       context.strokeStyle = `hsl(${p.hue} 100% 72%)`; context.lineWidth = 2;
       context.shadowColor = `hsl(${p.hue} 100% 55%)`; context.shadowBlur = 8;
@@ -164,12 +167,12 @@
       let assembly=assemblies.find(item=>item.id===detail.id);
       if(!assembly){
         if(assemblies.length>=MAX_ASSEMBLIES){assemblies.sort((a,b)=>a.fade-b.fade);assemblies.shift();}
-        assembly={id:detail.id,fallback:detail,x:detail.x,y:detail.y,r:detail.r,hue:detail.hue,lastX:detail.x,lastY:detail.y,tiltX:0,tiltY:0,energy:0,phase:0,fade:0,target:1,lastEmission:-1,samples:ORBIT_PLANES.map(()=>Array.from({length:ORBIT_SAMPLES+1},()=>({})))};
+        assembly={id:detail.id,fallback:detail,x:detail.x,y:detail.y,r:detail.r,hue:detail.hue,lastX:detail.x,lastY:detail.y,tiltX:0,tiltY:0,energy:0,phase:0,fade:0,target:1,linger:1.4,lastEmission:-1,samples:ORBIT_PLANES.map(()=>Array.from({length:ORBIT_SAMPLES+1},()=>({})))};
         assemblies.push(assembly);
-      }else assembly.target=1;
+      }else{assembly.target=1;assembly.linger=1.4;}
     }else{
       if(hover?.id===detail.id)hover=null;
-      const assembly=assemblies.find(item=>item.id===detail.id);if(assembly)assembly.target=0;
+      const assembly=assemblies.find(item=>item.id===detail.id);if(assembly){const body=targets.get(assembly.id);assembly.target=1;assembly.linger=1.1;}
     }
     wake();
   });
@@ -186,14 +189,14 @@
   window.addEventListener('jk:orb-command',event=>{if(event.detail.action==='home'){shards.forEach(p=>{p.recall=0;p.startX=p.x;p.startY=p.y;});wake();}});
   window.addEventListener('jk:wallpaper',event=>{world=['road','galaxy'][event.detail.index]||'road';});
   window.addEventListener('jk:wallpaper-color',()=>{world='road';});
-  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail.open);if(appOpen){hover=null;assemblies.forEach(a=>a.target=0);stop();}else wake();});
-  document.addEventListener('visibilitychange',()=>document.hidden?stop():wake());
+  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail.open);if(appOpen){hover=null;assemblies.forEach(a=>{a.target=0;a.linger=0;});stop();}else wake();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){hover=null;assemblies.forEach(a=>{a.target=0;a.linger=0;});stop();}else wake();});
   window.addEventListener('pagehide',()=>{suspended=true;stop();});
   window.addEventListener('pageshow',()=>{suspended=false;wake();});
   window.addEventListener('resize',resize);
   resize();
   window.JKOrbEffects={snapshot:()=>{
     const current=assemblies.find(a=>a.target)||assemblies[0];
-    return {sparks:sparks.length,shards:shards.length,landed:shards.filter(p=>p.landed).length,recalling:shards.filter(p=>p.recall!=null).length,maxSparks:MAX_SPARKS,maxShards:SHARDS_PER_ORB*7,collisions,hovering:hover?.id||null,orbitParticles:assemblies.filter(a=>a.fade>.01).length*3,orbitalPlanes:3,maxOrbitParticles:MAX_ASSEMBLIES*3,orbitOcclusion:true,...orbitalStats,orbitEnergy:current?.energy||0,orbitCenter:current?{x:current.x,y:current.y,r:current.r,hue:current.hue}:null,orbitAssemblies:assemblies.length,maxOrbitAssemblies:MAX_ASSEMBLIES,active:Boolean(frame)};
+    return {sparks:sparks.length,shards:shards.length,landed:shards.filter(p=>p.landed).length,recalling:shards.filter(p=>p.recall!=null).length,maxSparks:MAX_SPARKS,maxShards:SHARDS_PER_ORB*7,collisions,hovering:hover?.id||null,orbitParticles:assemblies.filter(a=>a.fade>.01).length*3,orbitalPlanes:3,maxOrbitParticles:MAX_ASSEMBLIES*3,orbitOcclusion:true,orbitRgbHue:(time*100)%360,...orbitalStats,orbitEnergy:current?.energy||0,orbitCenter:current?{x:current.x,y:current.y,r:current.r,hue:current.hue}:null,orbitAssemblies:assemblies.length,maxOrbitAssemblies:MAX_ASSEMBLIES,active:Boolean(frame)};
   }};
 })();

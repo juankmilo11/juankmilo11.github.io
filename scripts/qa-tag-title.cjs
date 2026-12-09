@@ -15,7 +15,7 @@ async function block(context){await context.route(/\/shared\/(orb-surfaces|depth
   await ready(p);assert.equal(await p.evaluate(()=>JKTagTitle.status),'ready');
   assert.equal(await p.locator('h1.title-tagged').count(),1);assert.equal(await p.locator('.title-letter').count(),6);
   assert.equal((await p.locator('h1').textContent()).replace(/\s+/g,''),'JUANKA');
-  const mask=await p.locator('.title-letter').first().evaluate(n=>getComputedStyle(n,'::before').maskImage);assert.ok(mask.includes('juanka-tag.png'));
+  const mask=await p.locator('.title-trigger').evaluate(n=>getComputedStyle(n,'::before').maskImage);assert.ok(mask.includes('juanka-tag.png'));
   await p.waitForFunction(()=>!document.querySelector('.titulo').classList.contains('titulo-glitch'));
   await p.screenshot({path:'/tmp/jk-final-tag-layout.png'});
   const tag=p.getByRole('button',{name:/^JUANKA/});

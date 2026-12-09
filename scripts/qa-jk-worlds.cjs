@@ -31,16 +31,8 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       assert.equal(await page.locator('.intro-traffic,.intro-mark').count(),0);
       console.log('PASS opaque cinematic JK arrival and resource launch gate');
 
-      const colors=new Set(),fonts=new Set();
-      for(let sample=0;sample<7;sample++){
-        const style=await page.locator('.titulo').evaluate(node=>({color:getComputedStyle(node).color,font:getComputedStyle(node).fontFamily}));
-        colors.add(style.color);fonts.add(style.font);await page.waitForTimeout(190);
-      }
-      assert.ok(colors.size>=3,'the tag must retain a colorful glitch');
-      const tag=await page.evaluate(()=>({status:window.JKTagTitle?.status,tagged:document.querySelector('.titulo').classList.contains('title-tagged')}));
-      if(tag.status==='ready')assert.equal(tag.tagged,true,'glitch should preserve the tag artwork');
-      else assert.ok(fonts.size>=3,'fallback lettering should retain font variation');
-      console.log('PASS colorful glitch with stable tag artwork or local font fallback');
+      assert.equal(await page.locator('.titulo').evaluate(n=>n.classList.contains('titulo-glitch')),false);
+      console.log('PASS calm tag on initial arrival');
 
       await page.mouse.move(300,250);await page.waitForTimeout(200);await page.mouse.move(650,350);
       await page.waitForTimeout(30);const trailing=(await state(page)).experience.cursor;

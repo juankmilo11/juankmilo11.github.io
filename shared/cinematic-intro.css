@@ -79,3 +79,35 @@
   .intro-leaving .cinema-camera { transform:none;filter:none;transition:none; }
   .intro-leaving .cinema-letterbox { transform:none;transition:none; }
 }
+
+/* Three-second XP pixel fly-in; finite neon wind layers over a thick 3D monogram. */
+.jk-intro.intro-cinematic { background:#2160b8;transition-duration:300ms; }
+.intro-cinematic::before { background:radial-gradient(ellipse at 50% 48%,transparent 20%,#09192b22 80%,#020b1c55); }
+.cinema-pixel-landscape { position:absolute;inset:0;background:url("assets/xp-pixel-landscape.png") center/cover no-repeat;image-rendering:pixelated;animation:xp-landscape-depth 2.7s ease-out both; }
+.cinema-letterbox { height:3vh;opacity:.7; }
+.cinema-atmosphere { display:none; }
+.cinema-stage { width:min(67vw,470px); }
+.cinema-monogram { animation:xp-monogram-flight 2.7s cubic-bezier(.18,.7,.2,1) both; }
+.cinema-slice { transform:translateZ(calc(var(--slice) * -2.2px - 2px)); }
+.cinema-slice path { fill:#263c55;stroke:#0b1d30;stroke-width:.7; }
+.cinema-slice:nth-child(2n) path { fill:#455d70; }
+.cinema-face { transform:translateZ(2px); }
+.cinema-scan { animation-duration:2.3s;animation-delay:.15s; }
+.cinema-reflection { animation-duration:2.7s;opacity:.18; }
+.cinema-ground-light { animation-duration:2.7s; }
+.cinema-lens-line { animation-duration:2.7s; }
+.intro-leaving .cinema-camera { transform:scale(1.14);transition-duration:300ms; }
+.intro-leaving .cinema-letterbox { transition-duration:300ms; }
+.cinema-winds { position:absolute;inset:0;perspective:800px;overflow:hidden;pointer-events:none;z-index:2; }
+.cinema-wind { position:absolute;left:-40%;top:calc(6% + var(--wind) * 5%);width:45%;height:2px;border-radius:50%;background:linear-gradient(90deg,transparent,hsl(calc(var(--wind) * 37) 100% 65%),#f2ffff,transparent);box-shadow:0 0 7px hsl(calc(var(--wind) * 37) 100% 60%);opacity:0;transform:rotate(calc(-18deg + var(--wind) * 2deg));animation:neon-air 1.15s ease-out infinite;animation-delay:calc(var(--wind) * -87ms); }
+.cinema-glint { position:absolute;left:calc(9% + var(--glint) * 10%);top:calc(18% + var(--glint) * 7%);width:3px;height:3px;background:#fff;border-radius:50%;box-shadow:0 0 8px 2px #ceffff;opacity:0;animation:xp-glint 1.5s ease-in-out infinite;animation-delay:calc(var(--glint) * -190ms); }
+@keyframes xp-monogram-flight { 0%,20%{opacity:0;transform:translateZ(-700px) rotateX(16deg) rotateY(-40deg) scale(.18);filter:blur(3px)} 35%{opacity:.9;transform:translateZ(-480px) rotateX(14deg) rotateY(-36deg) scale(.3);filter:blur(1px)} 58%{opacity:1;transform:translateZ(30px) rotateX(9deg) rotateY(-25deg) scale(1.12);filter:blur(0)} 100%{opacity:1;transform:translateZ(0) rotateX(7deg) rotateY(-22deg) scale(1);filter:blur(0)} }
+@keyframes xp-landscape-depth { 0%{transform:scale(1.01)} 58%,100%{transform:scale(1.09)} }
+@keyframes neon-air { 0%{opacity:0;translate:-15vw 2vh;filter:hue-rotate(0deg)} 24%{opacity:.9} 54%{opacity:.25} 72%{opacity:1} 100%{opacity:0;translate:150vw -8vh;filter:hue-rotate(180deg)} }
+@keyframes xp-glint { 0%,35%,100%{opacity:0;scale:.2} 50%{opacity:.9;scale:1.8} 65%{opacity:.15;scale:.5} }
+.intro-paused :is(.cinema-pixel-landscape,.cinema-wind,.cinema-glint) { animation-play-state:paused; }
+@media(prefers-reduced-motion:reduce){.cinema-monogram{animation:none;opacity:1;transform:rotateX(7deg) rotateY(-22deg);filter:none}.cinema-pixel-landscape{animation:none}.cinema-winds{display:none}.intro-leaving .cinema-camera{transform:none;filter:none;transition:none}}
+/* A filter would flatten the layer stack; keep actual depth through the approach. */
+.cinema-monogram { filter:none !important; }
+.cinema-slice { transform:translateZ(calc(var(--slice) * -3px - 2px)); }
+.cinema-slice { transform:translate3d(calc(var(--slice) * .7px),calc(var(--slice) * .4px),calc(var(--slice) * -3px - 2px)); }

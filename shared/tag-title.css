@@ -1,6 +1,6 @@
-/* A single connected handstyle is sliced only to keep local collision colour. */
+/* Continuous ink silhouette; invisible letter cells remain physical obstacles. */
 .title-trigger { display:inline-flex;align-items:stretch;position:relative;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;text-shadow:inherit;cursor:pointer;pointer-events:auto;touch-action:manipulation; }
-.title-trigger:focus-visible { outline:1px dashed #a6d1df88;outline-offset:5px; }
+.title-trigger:is(:focus,:focus-visible) { outline:none !important;box-shadow:none !important; }
 .title-trigger:active { transform:translateY(1px) scale(.99); }
 .titulo.title-tagged { width:clamp(204px,29vw,360px);height:clamp(68px,9.6667vw,120px);line-height:0;letter-spacing:0;color:#e9e5d9;isolation:isolate; }
 .titulo.title-tagged::before { display:none; }
@@ -15,3 +15,12 @@
 :is(.enlace,.escenario,.red-instagram,.boton_color):focus-visible:not(.orb-pointer) { box-shadow:inset 0 0 18px #b9f2ff80; }
 .pausa-orbitas { width:44px;height:44px;min-height:44px;padding:5px; }
 @media (max-width:600px) { .titulo.title-tagged { width:clamp(170px,48vw,210px);height:clamp(56.6667px,16vw,70px); } .pausa-orbitas { width:40px;height:40px;min-height:40px;padding:4px; } }
+
+.titulo.title-tagged .title-letter::before { content:none;display:none; }
+.titulo.title-tagged .title-trigger::before { content:"";position:absolute;inset:0;background:currentColor;mask:url("assets/juanka-tag.png") center/100% 100% no-repeat;pointer-events:none; }
+.title-trigger:focus-visible::before { filter:drop-shadow(0 0 4px #d7f7ff55); }
+.title-drips { position:absolute;inset:0;pointer-events:none;color:inherit; }
+.paint-drip { position:absolute;top:var(--drip-top);left:var(--drip-x);height:var(--drip-length);width:2px;border-radius:0 0 3px 3px;background:currentColor;transform-origin:top;animation:fresh-ink var(--drip-time) ease-in infinite;animation-delay:var(--drip-delay); }
+.paint-drip::after { content:"";position:absolute;left:-1px;bottom:-2px;width:4px;height:5px;border-radius:50%;background:currentColor; }
+@keyframes fresh-ink { 0%,10%{transform:scaleY(.06);opacity:.2} 65%,82%{transform:scaleY(1);opacity:.9} 100%{transform:translateY(5px) scaleY(.15);opacity:0} }
+@media(prefers-reduced-motion:reduce){.paint-drip{animation:none;height:5px;opacity:.5}}
