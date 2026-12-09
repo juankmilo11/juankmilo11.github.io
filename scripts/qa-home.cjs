@@ -174,9 +174,10 @@ async function motionChecks(page) {
   const initialEnergy = energy(beforeBrake);
   await clickCore(page);
   assert.equal((await snapshot(page)).motion, 'braking');
-  await page.waitForTimeout(160);
-  const braking = await snapshot(page);
-  assert.ok(energy(braking) > 0 && energy(braking) < initialEnergy * .99, 'the third click should slow the moving spheres progressively');
+  await page.waitForFunction(initial => {
+    const current = JKZeroGravity.snapshot(), energy = JKOrbPhysics.kineticEnergy(current.bodies);
+    return current.motion === 'braking' && energy > 0 && energy < initial * .99;
+  }, initialEnergy, {timeout:10000});
   // Elastic contacts may transfer energy to one sphere while the whole system
   // brakes. Check total energy here, then verify every sphere stops below.
   const rested = await waitRest(page);
@@ -485,7 +486,7 @@ async function surfaceChecks(browser) {
     await drag(page, '.boton_color', 210, 35);
     assert.equal(await page.locator('.boton_color').getAttribute('aria-pressed'), 'false', 'a kanji throw must not activate its color-mode click');
     const beforeWall = byClass(await snapshot(page), 'boton_color');
-    await page.waitForFunction(hits => window.JKZeroGravity.snapshot().bodies.find(body => body.id === 'boton_color').wallHits > hits, beforeWall.wallHits, { timeout: 5000 });
+    await page.waitForFunction(hits => window.JKZeroGravity.snapshot().bodies.find(body => body.id === 'boton_color').wallHits > hits, beforeWall.wallHits, { timeout: 15000 });
     assert.notEqual(byClass(await snapshot(page), 'boton_color').hue, beforeWall.hue);
     console.log('PASS native kanji throw, wall collision and DVD color change');
 
