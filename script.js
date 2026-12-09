@@ -9,8 +9,7 @@ const navegacion = document.querySelector(".enlaces");
 
 const fondosGif = [
   "img/fondos/gif6.gif",
-  "img/fondos/gif4.gif",
-  "img/fondos/gif7.gif"
+  "img/fondos/gif4.gif"
 ];
 const velocidades = ["7s", "2s", "0.5s", "30s"];
 let velocidadActual = 0;
@@ -345,7 +344,7 @@ function cambiarVelocidad() {
 function animarTitulo(duracion = DURACION_GLITCH) {
   clearInterval(temporizadorGlitch);
   clearTimeout(finGlitch);
-  const fuentes = ['"JK Marker", cursive', '"Cinzel", Georgia, serif', 'Impact, "Arial Black", sans-serif', '"Courier New", monospace', '"Crimson Pro", Georgia, serif', 'Verdana, sans-serif'];
+  const fuentes = ['"JK Spray", Impact, sans-serif', '"JK Marker", cursive', 'Impact, "Arial Black", sans-serif', '"JK Spray", Impact, sans-serif', '"JK Spray", Impact, sans-serif', '"JK Spray", Impact, sans-serif'];
   const colores = ["#ff3cbf", "#28f4ff", "#ffe245", "#87ff56", "#b48bff", "#ff824d"];
   const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let paso = 0;

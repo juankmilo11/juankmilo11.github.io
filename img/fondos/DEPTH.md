@@ -1,6 +1,6 @@
 # Fondos JK en profundidad
 
-`shared/depth-wallpaper.js` recrea los tres GIF activos con geometría WebGL
+`shared/depth-wallpaper.js` recrea los dos GIF activos con geometría WebGL
 procedural, sin descargar imágenes ni modelos. Los GIF se conservan y siguen
 siendo el fondo de reserva si WebGL falla o se pierde el contexto.
 
@@ -8,9 +8,8 @@ siendo el fondo de reserva si WebGL falla o se pierde el contexto.
 | --- | --- | --- |
 | 0 | gif6.gif | Carretera nocturna, reflejos y perspectiva de avance |
 | 1 | gif4.gif | Galaxia espiral con estrellas en varios planos |
-| 2 | gif7.gif | Cromo líquido morado con relieve y normales analíticas |
 
-La portada envía `jk:wallpaper` con `{index: 0..2}` tras seleccionar un GIF y
+La portada envía `jk:wallpaper` con `{index: 0..1}` tras seleccionar un GIF y
 `jk:wallpaper-color` al seleccionar un color sólido. `jk:app-focus` con
 `{open: true}` pausa el fondo mientras una aplicación está abierta. El módulo
 debe cargarse con `defer` antes de `script.js` para escuchar la primera selección.
@@ -33,8 +32,7 @@ ondas. Las aplicaciones abiertas y las pestañas ocultas pausan su actualizació
 El efecto comparte el contexto WebGL existente. Cada escena se dibuja en un
 único render target de hasta 640.000 píxeles y pasa por un triángulo de pantalla
 completa; la salida se limita a 1.200.000 píxeles y DPR 1,25. No hay un segundo
-contexto, copia de píxeles en CPU ni historial de texturas. El cromo líquido usa
-normales analíticas de su superficie en lugar de reconstruirlas por triángulos.
+contexto, copia de píxeles en CPU ni historial de texturas.
 
 Si WebGL falla, un hijo `.depth-gif-water` muestra el GIF original. Un filtro SVG
 localizado produce una versión ligera de las ondas sobre ese hijo, sin filtrar

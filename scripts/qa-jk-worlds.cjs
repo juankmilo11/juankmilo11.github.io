@@ -4,6 +4,7 @@ const base = process.env.JK_QA_URL || 'http://127.0.0.1:3000';
 const mode = process.argv.includes('--visual') ? 'visual' : 'native';
 const state = page => page.evaluate(()=>({ship:JKClockShip.snapshot(),experience:JKExperience.snapshot(),orbs:JKZeroGravity.snapshot()}));
 async function ready(page){await page.waitForFunction(()=>window.JKExperience?.snapshot().entered,null,{timeout:20000});await page.evaluate(()=>{JKOrbLife.damageAfterBounce=damage=>damage;});}
+async function unlock(page,touch=false){for(let i=0;i<3;i++){if(touch)await page.locator('.escenario').tap();else{await page.locator('.escenario').focus();await page.keyboard.press('Enter');}await page.waitForTimeout(430);}}
 async function drive(page,key,duration){await page.keyboard.down(key);await page.waitForTimeout(duration);await page.keyboard.up(key);}
 async function drag(page,selector,x,y){const box=await page.locator(selector).boundingBox();const start={x:box.x+box.width/2,y:box.y+box.height/2};await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(x,y,{steps:12});await page.waitForTimeout(30);await page.mouse.up();}
 (async()=>{
@@ -43,8 +44,10 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       assert.equal(await page.locator('.cursor-dot').evaluate(node=>getComputedStyle(node).pointerEvents),'none');
       console.log('PASS visible red pointer marker with eased tracking');
 
+      const locked=(await state(page)).ship;await drive(page,'a',120);assert.equal((await state(page)).ship.x,locked.x);
+      await unlock(page);
       const origin=(await state(page)).ship;
-      await drive(page,'a',430);await page.waitForTimeout(200);
+      await drive(page,'a',1100);await page.waitForTimeout(200);
       assert.ok((await state(page)).ship.x<origin.x-45);
       await drive(page,'ArrowDown',350);assert.ok((await state(page)).ship.y>origin.y+20);
       await drive(page,'w',1400);await page.waitForTimeout(100);
@@ -57,7 +60,7 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       console.log('PASS WASD/arrows, inertia, wall recoloring and application suspension');
 
       await page.emulateMedia({reducedMotion:'reduce'});
-      await page.reload();await ready(page);
+      await page.reload();await ready(page);await unlock(page);
       await drag(page,'.boton_color',1040,50);
       const before=await state(page);const orbBefore=before.orbs.bodies.find(body=>body.id==='boton_color');
       await drive(page,'d',300);await drive(page,'a',1100);
@@ -74,25 +77,30 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       const ig=(await state(page)).orbs.bodies.find(body=>body.id==='red-instagram');
       await page.waitForFunction(hits=>JKZeroGravity.snapshot().bodies.find(body=>body.id==='red-instagram').wallHits>hits,ig.wallHits,{timeout:7000});
       assert.equal((await state(page)).orbs.bodies.find(body=>body.id==='red-instagram').hue,309);
-      for(const [index,name] of [[1,'galaxy'],[2,'liquid'],[0,'road']]){
+      for(const [index,name] of [[1,'galaxy'],[0,'road']]){
         await page.evaluate(index=>dispatchEvent(new CustomEvent('jk:wallpaper',{detail:{index}})),index);
         assert.equal((await state(page)).orbs.world,name);
       }
-      console.log('PASS fixed Instagram identity and three distinct physical worlds');
+      console.log('PASS fixed Instagram identity and two distinct physical worlds');
 
       const mobileContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
       await mobileContext.route(/\/shared\/(?:orb-surfaces|depth-wallpaper)\.js/,route=>route.abort());
       await mobileContext.route(/\/img\/fondos\/gif\d+\.gif/,route=>route.abort());
       const mobile=await mobileContext.newPage();mobile.on('pageerror',error=>errors.push(error.message));await mobile.goto(base);await ready(mobile);
-      assert.equal(await mobile.locator('.ship-pad').isVisible(),true);
+      assert.equal(await mobile.locator('.ship-joystick').isVisible(),false);
+      await unlock(mobile,true);await mobile.locator('#reloj').tap();
+      await mobile.waitForFunction(()=>JKClockShip.snapshot().deploy===1);
+      assert.equal(await mobile.locator('.ship-joystick').isVisible(),true);
       const start=await mobile.evaluate(()=>JKClockShip.snapshot());
-      const button=mobile.locator('[data-ship-key="ArrowLeft"]'),box=await button.boundingBox();
+      const box=await mobile.locator('.ship-joystick').boundingBox();
       const touch=await mobileContext.newCDPSession(mobile);
-      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:box.x+box.width/2,y:box.y+box.height/2,radiusX:4,radiusY:4,force:1}]});
-      await mobile.waitForTimeout(400);await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      const x=box.x+box.width/2,y=box.y+box.height/2;
+      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x,y,radiusX:4,radiusY:4,force:1}]});
+      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:x-35,y,radiusX:4,radiusY:4,force:1}]});
+      await mobile.waitForTimeout(450);await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       assert.ok((await mobile.evaluate(()=>JKClockShip.snapshot())).x<start.x-20);
       assert.equal(await mobile.locator('.cursor-dot').isVisible(),false);
-      console.log('PASS mobile directional controls and no stray touch cursor');
+      console.log('PASS mobile floating joystick and no stray touch cursor');
     }else{
       await ready(page);await page.waitForFunction(()=>JKOrbSurfaces.status==='ready'&&JKDepthWallpaper.status==='ready',null,{timeout:30000});
       const initial=await page.evaluate(()=>JKOrbSurfaces.snapshot());
@@ -100,7 +108,7 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       await page.waitForFunction(()=>JKOrbSurfaces.snapshot().rotationSeconds===7);
       const faster=await page.evaluate(()=>JKOrbSurfaces.snapshot());assert.ok(faster.neonPeriod<initial.neonPeriod);
       const level=faster.neonLevels[1];await page.waitForFunction(level=>Math.abs(JKOrbSurfaces.snapshot().neonLevels[1]-level)>.02,level,{timeout:12000});
-      for(const [index,name] of [[0,'night-drive'],[1,'spiral-galaxy'],[2,'liquid-chrome']]){
+      for(const [index,name] of [[0,'night-drive'],[1,'spiral-galaxy']]){
         await page.evaluate(index=>dispatchEvent(new CustomEvent('jk:wallpaper',{detail:{index}})),index);
         await page.waitForFunction(name=>JKDepthWallpaper.sceneName===name,name);
         assert.equal(await page.locator('.depth-wallpaper,.orb-surfaces-canvas').count(),2);
@@ -112,7 +120,7 @@ async function drag(page,selector,x,y){const box=await page.locator(selector).bo
       assert.equal(await page.evaluate(()=>JKDepthWallpaper.water.pointer.active),true,'changing the background must keep the current pointer interaction');
       await page.waitForFunction(()=>JKDepthWallpaper.water.activeRipples>0,null,{timeout:10000});
       await page.screenshot({path:'/tmp/jk-neon-worlds.png'});
-      console.log('PASS three real 3D scenes, stronger water and speed-synchronized neon');
+      console.log('PASS two real 3D scenes, stronger water and speed-synchronized neon');
     }
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}

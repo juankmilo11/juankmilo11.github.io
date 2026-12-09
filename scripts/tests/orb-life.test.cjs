@@ -17,16 +17,15 @@ test('two successful rolls crack then break, while ordinary bounces preserve dam
   damage=life.damageAfterBounce(damage,()=>0); assert.equal(damage,2);
   assert.equal(life.damageAfterBounce(damage,()=>0),2);
 });
-test('scene fields remain gentle and liquid uses one coherent current',()=>{
+test('the two scene fields remain gentle',()=>{
   assert.deepEqual(life.field('road',0,0,800,600,3),{x:0,y:0});
-  assert.deepEqual(life.field('liquid',100,200,800,600,3),life.field('liquid',700,400,800,600,3));
-  for(const world of ['galaxy','liquid'])for(let i=0;i<100;i++){
+  for(const world of ['galaxy'])for(let i=0;i<100;i++){
     const field=life.field(world,i*8,i*6,800,600,i*.2);
     assert.ok(Math.hypot(field.x,field.y)<7);
   }
 });
 test('fragments fall and remain on the floor in every scene, including after resize',()=>{
-  for(const world of ['road','galaxy','liquid']){
+  for(const world of ['road','galaxy']){
     const p={x:400,y:100,vx:30,vy:0,size:20,angle:0,spin:2,landed:false};
     for(let i=0;i<600;i++)life.stepShard(p,1/60,world,800,600,i/60);
     assert.equal(p.landed,true); assert.equal(p.y,591); assert.equal(p.vy,0);
