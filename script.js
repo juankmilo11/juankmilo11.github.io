@@ -278,7 +278,7 @@ function crearVentana(enlace) {
   const abrirPestana = ventana.querySelector('.abrir-pestana');
   const esPaca = ruta === 'pages/paula/index.html';
   const esFct = ruta === '/FCT/';
-  abrirPestana.href = esPaca ? 'https://paca-paula-daniela.pages.dev/' : esFct ? 'https://paca-paula-daniela.pages.dev/FCT/' : urlVentana.href;
+  abrirPestana.href = esPaca ? 'https://paca-paula-daniela.pages.dev/' : esFct ? 'https://fct-juankmilo.pages.dev/FCT/' : urlVentana.href;
   abrirPestana.setAttribute('aria-label', `Abrir ${nombreVentana} en una pestaña nueva`);
   abrirPestana.addEventListener('click', () => {
     if (esPaca || esFct) return;

@@ -1,4 +1,4 @@
-// Read-only verification: compare the intended frontend with both public deployments.
+// Read-only verification: compare frontend files with their public deployments.
 import { readFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const home = 'https://juankmilo11.github.io/';
 const paca = 'https://paca-paula-daniela.pages.dev/';
+const fct = 'https://fct-juankmilo.pages.dev/';
 const api = 'https://juankmilo-apps-api.camilo200181.chatgpt.site';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const fctBundles = (await readdir(new URL('FCT/assets/', root)))
@@ -16,7 +17,7 @@ const files = [
     'shared/assets/PermanentMarker-Regular.woff2', 'shared/assets/JK-Spray.woff', 'shared/assets/juanka-overspray.svg', 'shared/assets/juanka-tag.png', 'shared/assets/xp-pixel-landscape.png', 'shared/assets/permanent-marker-outlines.json',
     'shared/orb-feedback.js', 'shared/depth-wallpaper.js', 'pages/paula/js/vendor/three.module.js', 'pages/paula/index.html',
     'pages/paula/css/motion.css', 'FCT/index.html', 'FCT/tactics.html', ...fctBundles].map(path => [home, path, path]),
-  ...['FCT/index.html','FCT/tactics.html',...fctBundles].map(path=>[paca,path,'dist/paca/'+path]),
+  ...['FCT/index.html','FCT/tactics.html',...fctBundles].map(path=>[fct, path, path]),
   ...['index.html', 'css/motion.css', 'js/catalog-motion.js', 'js/experience.js',
     'js/locales.js', 'js/app.js', 'js/motion-runtime.js', 'js/hero-motion.js',
     'js/text-motion.js', 'js/ambient-motion.js', 'js/services-motion.js', 'js/artist-motion.js', 'js/story-motion.js',
@@ -58,4 +59,4 @@ await check('API health, public availability and PACA CORS', async () => {
 if (failures) {
   console.error(`${failures} checks failed. Do not report the intended revision as published.`);
   process.exitCode = 1;
-} else console.log(`Verified both frontends against ${fileURLToPath(root)} and the existing API. No customer data was changed.`);
+} else console.log(`Verified public frontends against ${fileURLToPath(root)} and the existing API. No customer data was changed.`);

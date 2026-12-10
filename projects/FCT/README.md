@@ -2,7 +2,7 @@
 
 This is the source for the deployed game at `/FCT/` in the `juankmilo11.github.io` site repository.
 
-Install dependencies with `npm ci`, run the local preview with `npm run dev`, and build with `npm run build`. Cloudflare serves the same maintained build at https://paca-paula-daniela.pages.dev/FCT/. The Vite build writes the production site into the repository's existing `FCT/` deployment directory. Keep `node_modules/` and generated bundles out of this source directory's Git history.
+Install dependencies with `npm ci`, run the local preview with `npm run dev`, and build with `npm run build`. Cloudflare serves the same maintained build at https://fct-juankmilo.pages.dev/FCT/. The Vite build writes the production site into the repository's existing `FCT/` deployment directory. Keep `node_modules/` and generated bundles out of this source directory's Git history.
 
 Run `npm test` to check Chess960 formations, free movement and stationary friendly-fire attacks,
 castling under attack, elimination/count results, AI privacy, terrain geometry

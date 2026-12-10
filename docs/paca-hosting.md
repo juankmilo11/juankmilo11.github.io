@@ -8,7 +8,7 @@ Proyecto Cloudflare Pages: `paca-paula-daniela` (integración Git conectada).
 
 El flujo utiliza la integración Git del proyecto para compilar y subir
 `dist/paca/` al recibir commits en `main`. La portada sigue en GitHub Pages. FCT conserva esa copia y se publica también
-en https://paca-paula-daniela.pages.dev/FCT/, desde el directorio versionado `FCT/`.
+en https://fct-juankmilo.pages.dev/FCT/, desde el directorio versionado `FCT/` en el proyecto Pages `fct-juankmilo`.
 La API mantiene su publicación independiente en Sites, con los mismos D1/R2.
 
 Estado comprobado el 17 de noviembre de 2026: Cloudflare está conectado a
@@ -32,8 +32,8 @@ La conexión utiliza únicamente `juankmilo11/juankmilo11.github.io` y estos val
 
 El comando ejecuta 24 pruebas de cliente HTTP, reservas, agenda, idiomas y tema,
 valida el catálogo y genera el paquete comprobando referencias HTML/CSS.
-Si falla, Cloudflare debe detenerse antes de publicar. Copia el juego FCT ya compilado, sus recursos y su icono a `/FCT/`. No necesita
-instalar ni compilar FCT durante este build y no publica la API, fuentes de
+Si falla, Cloudflare debe detenerse antes de publicar. Las rutas antiguas de FCT redirigen al proyecto independiente. El build de PACA
+no publica la API, fuentes de
 desarrollo ni datos privados.
 
 `.github/workflows/paca-cloudflare.yml` ejecuta la misma validación en pull

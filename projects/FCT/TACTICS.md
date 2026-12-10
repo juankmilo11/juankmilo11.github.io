@@ -54,4 +54,4 @@ La revisión muestra las elecciones y permite reproducir/restaurar todas las
 víctimas de un ataque sin alterar la partida real. El tutorial del menú explica
 las acciones y el fuego aliado. El modo principal sigue siendo local contra IA.
 
-Publicación Cloudflare: https://paca-paula-daniela.pages.dev/FCT/ .
+Publicación Cloudflare: https://fct-juankmilo.pages.dev/FCT/ .
