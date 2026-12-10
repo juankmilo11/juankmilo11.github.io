@@ -11,6 +11,8 @@
     "qa:paca": "node scripts/qa-paca.cjs",
     "qa:fct": "node scripts/qa-fct-performance.cjs",
     "qa:tactics": "node scripts/qa-fct-tactics.cjs",
-    "verify:published": "node --use-env-proxy scripts/verify-published.mjs"
+    "verify:published": "node --use-env-proxy scripts/verify-published.mjs",
+    "build:lbds": "node scripts/build-lbds.mjs",
+    "test:lbds": "node --test scripts/tests/lbds.test.mjs"
   }
 }

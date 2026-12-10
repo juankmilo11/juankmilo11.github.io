@@ -1,3 +1,4 @@
+import {lbdsRoute} from './lbds.js';
 import INITIAL_ESTIMATES from './initial-estimates.json' with { type: 'json' };
 import INITIAL_TEMPLATES from './templates.json' with { type: 'json' };
 const ZONE = 'America/New_York';
@@ -205,6 +206,7 @@ async function cleanObjects(env) {
 async function route(request,env,url) {
   if(!env.DB)fail(503,'storage_unavailable');
   const path=url.pathname;
+  if(path.startsWith('/api/lbds/'))return lbdsRoute(request,env,url,{fail,response,jsonBody,hash,random,passwordHash,verifyPassword,rate,cleanText});
   if(['/', '/health', '/api/health'].includes(path)&&request.method==='GET')return response({ok:true,service:'juankmilo-apps',storage:'D1'});
   if(path==='/api/availability'&&request.method==='GET')return response((await schedule(env,true)).config);
   if(path==='/api/appointments'&&request.method==='POST')return submit(request,env);
@@ -228,6 +230,7 @@ async function route(request,env,url) {
   if(!path.startsWith('/api/admin/'))fail(404,'not_found');
   const session=await authenticate(request,env);
   await cleanObjects(env);
+  if(path==='/api/admin/lbds/users'&&request.method==='GET')return response({items:(await env.DB.prepare('SELECT id,username,alias,email,city,guardian,created_at,(SELECT count(*) FROM lbds_journeys j WHERE j.user_id=u.id) journeys FROM lbds_users u ORDER BY created_at DESC LIMIT 500').all()).results});
   if(path==='/api/admin/templates'&&request.method==='GET')return response(await readTemplates(env));
   if(path==='/api/admin/templates'&&request.method==='PUT'){
     const data=await jsonBody(request,2200000),items=validateTemplates(data);

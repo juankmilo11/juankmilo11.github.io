@@ -153,3 +153,16 @@ La compilación incorpora el JSON en el Worker y el respaldo incluye la colecci�
 La publicación del servidor es independiente del push a GitHub. La versión
 del servidor debe publicarse en el Site existente antes de usar Plantillas
 en producción; el push de GitHub Pages solo actualiza los clientes.
+
+## Ciudad Salud · LBDSeguros
+
+Migración aditiva `0003_lbds_ciudad`: cuentas, vínculos de navegador, sesiones,
+gestiones y presencia. `worker/lbds.js` se incorpora en el Worker al compilar.
+`POST /api/lbds/register` y `/login`; el resto requiere token privado de usuario:
+GET/DELETE `/me`, POST `/logout`, GET/POST `/journeys`, PATCH `/journeys/:id`,
+POST `/presence` (visibilidad voluntaria; alias/avatar/posición solamente).
+ADMIN autenticado: GET `/api/admin/lbds/users` (máximo 500 registros por consulta).
+No hay lectura pública de usuarios, emails o gestiones. Las presencias expiran;
+no se almacena ubicación real. La eliminación de cuenta borra por cascada.
+Las fechas de recordatorio son elegidas por el usuario, no vencimientos legales.
+Ver `pages/sura/README.md` en el repositorio principal para alcance e integraciones.
