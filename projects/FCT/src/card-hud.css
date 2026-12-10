@@ -68,3 +68,10 @@ body .tactics-header>.tactics-tools{order:0;grid-column:3;grid-row:1;margin-left
 @media(max-width:1049px) and (min-height:541px){.plan-slots{grid-template-columns:repeat(2,minmax(0,1fr))}#selection-name{margin-top:5px;font-size:12px}#attack-action{min-height:34px}.plan-label{font-size:10px}body .tactics-shell .command-column{max-height:40dvh}}
 .destination-ghost{position:absolute;inset:3% 6% 8%;width:88%;height:89%;object-fit:contain;image-rendering:pixelated;opacity:.42;filter:brightness(.2) drop-shadow(0 1px 2px #09180b);z-index:7;pointer-events:none}.hand-heading,.plan-heading,#selection-name,#hand-note,.plan-help{text-align:center;justify-content:center}.plan-heading{justify-content:space-between}.plan-help{display:none}#hand-note{font-size:11px;line-height:1.4}#selection-name{margin:6px 0}
 #hand-note:empty,.toolbar-status span:empty{display:none}.tactics-header .toolbar-status,#player-role,.plan-label{text-align:center!important}body .tactics-remaining{justify-content:center}
+
+.army-color{display:inline-block;width:1em;height:1em;flex:none;border-radius:50%;background:var(--army-color);border:2px solid #f6ffe8;box-shadow:0 0 0 2px #0005,0 0 12px var(--army-color);vertical-align:middle}
+.piece-focus{border:1px solid #7b9f6b66;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#30513a,#10281e);overflow:hidden;min-width:0}
+.piece-focus[hidden]{display:none}.piece-focus header{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;color:#e1edcf}.piece-focus #focus-model{height:155px;touch-action:none}.piece-focus canvas{display:block;width:100%;height:100%}
+@media(max-width:760px){.piece-focus #focus-model{height:110px}.piece-focus{max-width:100%}}
+
+.piece-focus{flex:none}
