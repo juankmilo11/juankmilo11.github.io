@@ -3,9 +3,12 @@ import {orderedCaptures} from './capture-rack.js';
 import {navigateApp} from './app-navigation.js';
 import './tactics.css';
 import './retro-hud.css';
+import './fct-green.css';
+import './card-hud.css';
+import {installFctTutorial} from './fct-tutorial.js';
 import { createMatch, autoDeploy, confirmDeployment, beginBattle, roundRules, submitPlan, resolveNext, getLegalMoves, unitAt, validatePlan, previewPlan, publicView, UNIT_NAMES, getCastleOptions, movementPath } from './tactics-engine.js';
 import { planAI } from './tactics-ai.js';
-import { describeBattleEvent } from './tactics-presentation.js';
+import { describeBattleEvent, describePlannedOrder } from './tactics-presentation.js';
 import { appearanceFor, thumbnailUrl, setLoadout } from './appearance.js';
 import { actionDuration, reverseBattleEvent } from './tactics-animation.js';
 import { createAudioSystem } from './audio-system.js';
@@ -14,6 +17,7 @@ try { const saved=sessionStorage.getItem('fct:tactics:loadout');if(saved)setLoad
 const $=selector=>document.querySelector(selector);
 const board=$('#board-2d'), host3d=$('#board-3d'), rulesDialog=$('#rules-dialog');
 const audio=createAudioSystem();
+installFctTutorial(document);
 
 let liteGraphics=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,14 +27,15 @@ const other=side=>side==='w'?'b':'w';
 const isAlive=unit=>!unit.captured&&unit.square;
 const squares=Array.from({length:64},(_,i)=>String.fromCharCode(97+i%8)+(8-Math.floor(i/8)));
 let match=null, viewer='w', selectedId=null, selectedSquare=null, inspectedId=null, draft=[], pendingTarget=null;
-let phaseToken=0, privacy=false, planning=false, resolving=false, roundPrepared=0, secondsLeft=0, totalSeconds=20, lastTick=0;
+let phaseToken=0, privacy=false, planning=false, resolving=false, roundPrepared=0, lastTick=0;
 let view='3d', three=null, threePromise=null, lastEvent=null, toastTimer, furthestOrder=0;
 let history=[],reviewIndex=null,aiWorker=null,aiJob=0,aiPending=null;
 let presenting=false,reviewPlaying=false,playbackState=null,playbackEvent=null,playbackExchange=null,currentExchange=null,currentEvent=null;
+let hoverCardId=null;
 let forecastMemo=null,checkMemo=new Map(),checkMatch=null,checkRevision=-1;
 const sound=(name='menu2')=>audio.playSound(name);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function sideName(side){const who=side==='w'?'Tú':'IA';return match?.round?`${side===match.firstSide?'Atacantes':'Defensores'} · ${who}`:who;}
+function sideName(side){const who=side==='w'?'Tú':'IA';return who;}
 function look(unit){return appearanceFor(unit.type,unit.color);}
 function toast(message){clearTimeout(toastTimer);$('#board-toast').textContent=message;$('#board-toast').hidden=false;toastTimer=setTimeout(()=>$('#board-toast').hidden=true,3200);}
 function unitFrom(state,id=selectedId){return state?.units.find(unit=>unit.id===id);}
@@ -46,18 +51,19 @@ function visibleState(){return forecast();}
 function clearIntent(){pendingTarget=null;}
 function checkPlan(orders){
   if(checkMatch!==match||checkRevision!==match.revision){checkMemo.clear();checkMatch=match;checkRevision=match.revision;}
-  const key=JSON.stringify(orders);if(!checkMemo.has(key)){const result=validatePlan(match,viewer,orders);checkMemo.set(key,{ok:result.ok,error:result.error});}return checkMemo.get(key);
+  const key=JSON.stringify(orders);if(!checkMemo.has(key)){const result=validatePlan(match,viewer,orders);checkMemo.set(key,{ok:result.ok,error:result.error,orders:result.orders});}return checkMemo.get(key);
 }
 
+function handCards(){return match?.hands?.[viewer]??[];}
+function cardIdentity(card){return card.cardId??card.id;}
+function unusedCards(){const used=new Set(draft.filter(o=>o.kind==='move').map(cardIdentity));return handCards().filter(c=>!used.has(cardIdentity(c)));}
 function targetSquares(state,unit){
-  if(!unit?.square||unit.color!==viewer||!planning||resolving||reviewIndex!==null)return [];
-  const moves=getLegalMoves(state,unit).filter(target=>checkPlan([...draft,{unitId:unit.id,kind:'move',target}]).ok);
-  const castles=unit.type==='k'?getCastleOptions(state,unit).flatMap(c=>[c.inputTarget,c.target]).filter(target=>checkPlan([...draft,{unitId:unit.id,kind:'move',target}]).ok):[];
-  return [...new Set([...moves,...castles])];
+  if(!unit?.square||unit.color!==viewer||!planning||resolving||reviewIndex!==null||draft.length>=3)return [];
+  return [...new Set(unusedCards().filter(card=>card.unitId===unit.id&&checkPlan([...draft,card]).ok).flatMap(card=>[card.target,...(card.castle?[card.castle.inputTarget]:[])]).filter(Boolean))];
 }
 function renderBoard(){
   const state=visibleState();if(!state)return;
-  const selected=unitFrom(state),targets=new Set(targetSquares(state,selected)),castles=new Set(selected?.type==='k'?getCastleOptions(state,selected).flatMap(c=>[c.inputTarget,c.target]):[]);
+  const selected=unitFrom(state),targets=new Set(targetSquares(state,selected)),castles=new Set(selected?.type==='k'?unusedCards().filter(c=>c.unitId===selected.id&&c.castle&&checkPlan([...draft,c]).ok).flatMap(c=>[c.castle.inputTarget,c.target]):[]);
   if(!board.children.length)board.innerHTML=squares.map(square=>`<button type="button" class="tactical-cell" data-square="${square}" role="gridcell"></button>`).join('');
   const occupants=new Map(state.units.filter(isAlive).map(u=>[u.square,u]));
   for(const [index,cell]of [...board.children].entries()){
@@ -76,22 +82,83 @@ function renderBoard(){
 }
 
 function renderRemaining(state){
- const glyphs={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}},values={k:0,q:9,r:5,b:3,n:3,p:1};
- const material=side=>state.units.filter(u=>u.color===side&&!u.captured).reduce((n,u)=>n+values[u.type],0);
- for(const side of ['w','b']){const strip=$('#remaining-'+(side==='w'?'white':'black')),live=state.units.filter(u=>u.color===side&&!u.captured).sort((a,b)=>'kqrbnp'.indexOf(a.type)-'kqrbnp'.indexOf(b.type)),dead=orderedCaptures(state.units,side),advantage=material(side)-material(other(side)),key=JSON.stringify([live.map(u=>u.type),dead.map(u=>u.id),advantage]);if(strip.dataset.content===key)continue;strip.dataset.content=key;strip.setAttribute('aria-label',`${side==='w'?'Tu ejército':'IA'}: ${live.length} piezas restantes, balance material ${advantage}`);strip.innerHTML=`<span class="army-piece-count">${live.length}</span><span class="remaining-icons">${live.map(u=>`<span title="${UNIT_NAMES[u.type]} en juego">${armyPieceIcon(u.type,side)}</span>`).join('')}</span><span class="material-balance">${advantage>0?'+':''}${advantage}</span><span class="captured-icons">${dead.map(u=>`<span title="${UNIT_NAMES[u.type]} capturada">${armyPieceIcon(u.type,side)}</span>`).join('')}</span>`;}
+ for(const side of ['w','b']){
+  const strip=$('#remaining-'+(side==='w'?'white':'black')),live=state.units.filter(u=>u.color===side&&!u.captured),dead=orderedCaptures(state.units,side),key=JSON.stringify([live.map(u=>[u.id,u.type]),dead.map(u=>u.id)]);
+  if(strip.dataset.content===key)continue;strip.dataset.content=key;
+  strip.setAttribute('aria-label',`${side==='w'?'Tu ejército':'IA'}: ${live.length} piezas restantes`);
+  strip.innerHTML=`<strong>${side==='w'?'Tú':'IA'} <span class="army-piece-count">${live.length}</span><small> / 16</small></strong><span class="remaining-icons" aria-hidden="true">${live.map(u=>armyPieceIcon(u.type,side)).join('')}</span><span class="captured-icons" aria-label="${dead.length} capturadas">${dead.map(u=>`<span>${armyPieceIcon(u.type,side)}</span>`).join('')}</span>`;
+ }
 }
-
 function renderPhase(){
-  if(!match)return;const reviewing=reviewIndex!==null,round=reviewing?(history[reviewIndex].event?.round??history[reviewIndex].state.round):resolving?currentEvent?.round??match.round:match.round;
+  if(!match)return;
+  const reviewing=reviewIndex!==null,round=reviewing?(history[reviewIndex].event?.round??history[reviewIndex].state.round):resolving?currentEvent?.round??match.round:match.round;
   document.body.classList.toggle('is-planning',planning&&!reviewing);document.body.classList.toggle('is-reviewing',reviewing);document.body.classList.toggle('is-resolving',resolving);document.body.classList.toggle('is-presenting',presenting);
-  $('#player-role').textContent=presenting?'Presentando el campo…':reviewing?'Revisión':resolving?'En combate':planning?(match.firstSide==='w'?'Tú juegas primero':'IA juega primero'):match.phase==='finished'?'Partida terminada':'IA pensando…';
-  $('#toolbar-round').textContent=round?`Ronda ${round}`:'';$('#toolbar-clock').textContent='';
-  $('#wait-action').disabled=!planning||resolving||presenting||reviewing;$('#review-open').disabled=resolving||presenting||reviewPlaying||history.length<2;$('#rules-open').disabled=resolving||reviewPlaying;
-  $('#review-controls').hidden=!reviewing;if(reviewing)renderReview();else if(planning)updateTimer();
+  $('#player-role').textContent=presenting?'Preparando el campo':reviewing?'Revisión pausada':resolving?'Intercambio de acciones':planning?`Elige tu plan · ${match.firstSide==='w'?'tú':'IA'} inicia`:match.phase==='finished'?'Partida terminada':'Preparando rival…';
+  $('#toolbar-round').textContent=round?`Ronda ${round} / 20`:'';$('#toolbar-clock').textContent='Sin reloj';
+  const canPlan=planning&&!resolving&&!presenting&&!reviewing;
+  $('#wait-action').disabled=!canPlan||draft.length>=3;$('#plan-confirm').disabled=!canPlan||draft.length!==3;
+  $('#plan-clear').disabled=!canPlan||!draft.length;
+  $('#planning-panel').hidden=!canPlan;$('#review-open').disabled=resolving||presenting||reviewPlaying||history.length<2;
+  $('#rules-open').disabled=resolving||reviewPlaying;
+  $('#review-controls').hidden=!reviewing;if(reviewing)renderReview();
 }
-function revealRound(){} // All resolved events remain in history; the battlefield has no exchange panels.
-function renderControls(){renderFieldActions();}
+function revealRound(){
+ currentExchange={round:match.round,firstSide:match.firstSide,plans:structuredClone(match.plans),units:structuredClone(match.units),completed:0};
+ renderExchange();
+}
+function renderControls(){renderFieldActions();renderCards();renderExchange();}
 function renderInspector(){}
+function renderCards(){
+ if(!match)return;
+ const hand=$('#card-hand'),slots=$('#plan-slots'),active=document.activeElement,focusCard=hand.contains(active)?active.dataset.cardId:null;
+ $('#plan-count').textContent=`Tu plan · ${draft.length} de 3`;
+ const used=new Set(draft.filter(o=>o.kind==='move').map(cardIdentity));
+ hand.innerHTML=handCards().map(card=>{
+  const id=cardIdentity(card),unit=unitFrom(match,card.unitId),chosen=used.has(id),check=checkPlan([...draft,card]),blocked=chosen||draft.length>=3||!check.ok;
+  const displayed=draft.find(order=>cardIdentity(order)===id)??check.orders?.at(-1)??card;
+  const enPassant=unit?.type==='p'&&card.from?.[0]!==card.target[0]&&!unitAt(match,card.target);
+  const category=card.castle?'Enroque':card.promotion?`Promoción · ${UNIT_NAMES[card.promotion]}`:enPassant?'Al paso · primera acción':unitAt(match,card.target)?.color===other(viewer)?'Captura posible':'Movimiento';
+  return `<button type="button" class="move-card ${chosen?'is-used':''}" data-card-id="${escape(id)}" ${blocked?'disabled':''} aria-label="${escape(describePlannedOrder(displayed,match))}${enPassant?', captura al paso: usar como primera acción':''}${chosen?', en tu plan':!check.ok?', no compatible con este orden':''}"><span class="card-piece" aria-hidden="true">${armyPieceIcon(unit?.type??'p',viewer)}</span><span class="card-role">${escape(UNIT_NAMES[unit?.type]??'Pieza')}</span><strong>${escape(displayed.from)} <i>→</i> ${escape(card.target)}</strong><small>${chosen?'En tu plan':!check.ok&&draft.length<3?'Cambia el orden para usarla':category}</small></button>`;
+ }).join('');
+ $('#hand-note').textContent=handCards().length<5?`Quedan ${handCards().length} movimientos disponibles. Puedes completar el plan con Esperar.`:'Elige cartas en orden. Puedes cambiarlas antes de confirmar.';
+ slots.innerHTML=Array.from({length:3},(_,i)=>{
+  const order=draft[i];return `<li class="plan-row ${order?'is-filled':''}" data-slot="${i}"><span class="plan-step">${i+1}</span><span class="plan-label">${order?escape(describePlannedOrder(order,match)):'Elige una carta o espera'}</span>${order?`<span class="plan-edit"><button type="button" data-plan-up="${i}" aria-label="Subir acción ${i+1}" ${i===0?'disabled':''}>↑</button><button type="button" data-plan-down="${i}" aria-label="Bajar acción ${i+1}" ${i===draft.length-1?'disabled':''}>↓</button><button type="button" data-plan-remove="${i}" aria-label="Quitar acción ${i+1}">×</button></span>`:''}</li>`;
+ }).join('');
+ if(focusCard){const next=[...hand.querySelectorAll('button:not(:disabled)')].find(b=>b.dataset.cardId===focusCard)??hand.querySelector('button:not(:disabled)');(next??$('#plan-confirm')).focus({preventScroll:true});}
+}
+function editPlan(index,command){
+ if(!planning||resolving||reviewIndex!==null)return;
+ const proposed=[...draft];
+ if(command==='remove'){
+  proposed.splice(index,1);const retained=[];let discarded=0;
+  for(const order of proposed){const next=validatePlan(match,viewer,[...retained,order]);if(next.ok)retained.splice(0,retained.length,...next.orders);else discarded++;}
+  draft=retained;if(discarded)toast('Se quitó también una acción que dependía de la anterior.');
+ }else{
+  const to=index+(command==='up'?-1:1);if(to<0||to>=proposed.length)return;
+  [proposed[index],proposed[to]]=[proposed[to],proposed[index]];
+  const checked=validatePlan(match,viewer,proposed);if(!checked.ok){toast('Ese orden no es compatible. '+checked.error);return;}draft=checked.orders;
+ }
+ hoverCardId=null;clearIntent();selectedId=null;selectCell(null);sound('menu2');render();
+ const button=$('#plan-slots').querySelector(`[data-plan-${command}="${Math.min(index,draft.length-1)}"]`);(button??$('#wait-action')).focus({preventScroll:true});
+}
+function renderExchange(){
+ const reviewing=reviewIndex!==null,exchange=reviewing?(playbackExchange??history[reviewIndex]?.exchange):currentExchange,panel=$('#exchange-panel');
+ panel.hidden=!exchange||presenting;
+ if(!exchange)return;
+ const mode=resolving?'live':reviewing?'review':'last',key=`${exchange.round}:${mode}`;
+ if(panel.dataset.mode!==key){panel.dataset.mode=key;panel.open=mode!=='last';}
+ $('#exchange-title').textContent=`${mode==='last'?'Último intercambio':'Elecciones reveladas'} · ronda ${exchange.round}`;
+ const event=reviewing?(playbackEvent??history[reviewIndex]?.event):currentEvent;
+ for(const side of ['w','b']){
+  const list=$('#exchange-'+(side==='w'?'white':'black'));
+  list.innerHTML=exchange.plans[side].map((order,i)=>{
+   const actionIndex=i*2+(side===exchange.firstSide?0:1),current=event?.round===exchange.round&&event.exchangeIndex===actionIndex;
+   const done=event?.round===exchange.round&&event.exchangeIndex>actionIndex||mode==='last';
+   return `<li class="${current?'is-current':done?'is-done':''}"><b>${i+1}</b><span>${escape(describePlannedOrder(order,{units:exchange.units}))}</span>${current?'<i aria-label="Acción actual">●</i>':''}</li>`;
+  }).join('');
+ }
+ $('#exchange-event').textContent=event?.round===exchange.round?`${event.side==='w'?'Tú':'IA'} · ${describeBattleEvent(event,{units:exchange.units})}`:'Las seis acciones se ejecutan alternando ambos bandos.';
+}
 function inspectableAt(state,square){return unitAt(state,square)??state.units.find(u=>u.square===square&&u.type==='k'&&state.phase==='finished');}
 function inspectSquare(square){const unit=match&&square&&inspectableAt(forecast(),square);if(unit)inspectedId=unit.id;}
 function renderFieldActions(){
@@ -99,7 +166,7 @@ function renderFieldActions(){
   if(!planning||resolving||presenting||reviewIndex!==null||!unit||unit.color!==viewer||view==='3d'&&!three)return;
   if(!pendingTarget)return;
   const normalized=validatePlan(match,viewer,[...draft,pendingTarget]).orders?.at(-1)??pendingTarget;
-  const promotion=unit.type==='p'&&pendingTarget.target[1]===(viewer==='w'?'8':'1');
+  const promotion=false;
   menu.dataset.target=normalized.target;
   menu.innerHTML=`${promotion?`<div class="promotion-choices">${['q','r','b','n'].map(type=>`<button type="button" data-promote="${type}" aria-pressed="${(pendingTarget.promotion??'q')===type}">${UNIT_NAMES[type]}</button>`).join('')}</div>`:''}<div class="move-confirmation"><button type="button" class="confirm-move" data-confirm-move aria-label="Confirmar movimiento" title="Confirmar movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" data-cancel-move aria-label="Cambiar movimiento" title="Cambiar movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`;
   menu.hidden=false;positionFieldActions();
@@ -114,7 +181,7 @@ function selectCell(square){
   selectedSquare=/^[a-h][1-8]$/.test(square??'')?square:null;for(const cell of board.children){const selected=cell.dataset.square===selectedSquare;cell.classList.toggle('is-selected',selected);cell.setAttribute('aria-selected',String(selected));}three?.setSelection(selectedSquare);
 }
 function commitOrder(order){const result=validatePlan(match,viewer,[...draft,order]);if(!result.ok){toast(result.error);return;}draft=result.orders;clearIntent();selectedId=null;selectCell(null);sound('menu4');advanceOrder();}
-function confirmMove(order){const unit=unitFrom(forecast(),order.unitId);pendingTarget={...order,...(unit?.type==='p'&&['1','8'].includes(order.target[1])?{promotion:'q'}:{})};sound('menu2');renderBoard();renderFieldActions();}
+function confirmMove(order){pendingTarget={...order};sound('menu2');renderBoard();renderFieldActions();}
 
 
 function render(){renderPhase();renderBoard();renderControls();}
@@ -123,7 +190,7 @@ function handleSquare(square){
   if(!match)return;inspectSquare(square);
   if(!planning||resolving||presenting||reviewIndex!==null){selectCell(square);if(!inspectableAt(forecast(),square)){inspectedId=null;renderInspector();}return;}
   const state=forecast(),unit=unitFrom(state),clicked=unitAt(state,square);
-  if(unit&&square!==unit.square&&targetSquares(state,unit).includes(square)){confirmMove({unitId:unit.id,kind:'move',target:square});return;}
+  if(unit&&square!==unit.square&&targetSquares(state,unit).includes(square)){const card=unusedCards().find(c=>c.unitId===unit.id&&(c.target===square||c.castle?.inputTarget===square)&&checkPlan([...draft,c]).ok);if(card)confirmMove(card);return;}
   if(clicked?.color===viewer)selectUnit(clicked.id);else{selectedId=null;clearIntent();selectedSquare=square;if(!clicked)inspectedId=null;render();}
 }
 function beginBoardDrag(square){if(!planning||resolving||presenting||reviewIndex!==null)return;const unit=unitAt(forecast(),square);if(!unit||unit.color!==viewer)return;selectedId=unit.id;selectedSquare=unit.square;inspectedId=unit.id;clearIntent();render();}
@@ -132,25 +199,16 @@ function handleBoardDrag(from,to){
   const unit=unitAt(forecast(),from);if(!unit||unit.color!==viewer)return;
   selectedId=unit.id;clearIntent();handleSquare(to);
 }
-function advanceOrder(){
-  if(draft.length>=roundRules(match,viewer).actions){void sealPlan();return;}
-  if(draft.length>furthestOrder){furthestOrder=draft.length;secondsLeft=totalSeconds;lastTick=performance.now();}
-  render();
-}
-function expireOrder(){
-  if(pendingTarget)toast('Tiempo agotado: el movimiento no se confirmó.');
-  while(draft.length<=furthestOrder&&draft.length<roundRules(match,viewer).actions)draft.push({kind:'pass'});
-  clearIntent();advanceOrder();
-}
+function advanceOrder(){hoverCardId=null;render();}
 function setAction(kind){if(!planning||reviewIndex!==null)return;const unit=unitFrom(forecast());if(!unit)return;commitOrder({unitId:unit.id,kind});}
 async function newMatch(){
-  const token=++phaseToken;three?.cancelIntro();three?.cancelPlayback();planning=false;resolving=false;reviewPlaying=false;playbackState=null;playbackEvent=null;playbackExchange=null;currentExchange=null;currentEvent=null;privacy=false;roundPrepared=0;reviewIndex=null;history=[];forecastMemo=null;aiWorker?.terminate();aiWorker=null;aiPending=null;presenting=true;
+  const token=++phaseToken;three?.cancelIntro();three?.cancelPlayback();planning=false;resolving=false;reviewPlaying=false;playbackState=null;playbackEvent=null;playbackExchange=null;currentExchange=null;currentEvent=null;hoverCardId=null;privacy=false;roundPrepared=0;reviewIndex=null;history=[];forecastMemo=null;aiWorker?.terminate();aiWorker=null;aiPending=null;presenting=true;
   match=createMatch({seed:crypto.getRandomValues(new Uint32Array(1))[0]});viewer='w';draft=[];lastEvent=null;selectedId=null;selectedSquare=null;inspectedId=null;clearIntent();for(const side of ['w','b']){autoDeploy(match,side);confirmDeployment(match,side);}render();
   await setView('3d');if(token!==phaseToken)return;if(three&&view==='3d')await three.playIntro();if(token!==phaseToken)return;presenting=false;beginBattle(match);prepareRound();
 }
 function prepareRound(){
   if(match.phase!=='planning')return;
-  currentEvent=null;currentExchange=null;
+  hoverCardId=null;
   if(roundPrepared!==match.round){roundPrepared=match.round;draft=[];lastEvent=null;aiPending=requestAI();}
   if(!history.length)recordPosition(null);
   viewer='w';selectedId=null;selectedSquare=null;clearIntent();beginPlanning();
@@ -183,12 +241,11 @@ async function seekReview(target,replay=false){
   await playEvent(event,history[target].state);if(token!==phaseToken)return;playbackState=null;playbackEvent=null;playbackExchange=null;reviewPlaying=false;lastTick=performance.now();render();
 }
 function leaveReview(){if(reviewPlaying)return;reviewIndex=null;selectedId=null;selectedSquare=null;lastTick=performance.now();render();if(match.phase==='finished')$('#result-dialog').showModal();}
-function beginPlanning(){planning=true;draft=[];furthestOrder=0;selectedId=null;selectedSquare=null;clearIntent();totalSeconds=roundRules(match,viewer).seconds;secondsLeft=totalSeconds;lastTick=performance.now();render();}
-function updateTimer(){if(planning&&reviewIndex===null)$('#toolbar-clock').textContent=`${Math.max(0,Math.ceil(secondsLeft))}s · ${draft.length}/${roundRules(match,viewer).actions}`;}
+function beginPlanning(){planning=true;draft=[];furthestOrder=0;selectedId=null;selectedSquare=null;clearIntent();render();}
 async function sealPlan(){
-  if(!planning||match.phase!=='planning')return;const token=phaseToken,result=submitPlan(match,'w',draft);if(!result.ok){toast(result.error);return;}
+  if(!planning||match.phase!=='planning'||draft.length!==3)return;const token=phaseToken,result=submitPlan(match,'w',draft);if(!result.ok){toast(result.error);return;}
   planning=false;clearIntent();selectedId=null;render();const orders=await aiPending;if(token!==phaseToken)return;
-  const aiResult=submitPlan(match,'b',orders??[]);if(!aiResult.ok){console.error('AI plan rejected:',aiResult.error);submitPlan(match,'b',[]);}
+  const aiResult=submitPlan(match,'b',orders??[]);if(!aiResult.ok){console.error('AI plan rejected:',aiResult.error);submitPlan(match,'b',Array.from({length:3},()=>({kind:'pass'})));}
   revealRound();draft=[];await runResolution();
 }
 async function animate2D(event,after){
@@ -212,14 +269,14 @@ async function runResolution(){
   const token=phaseToken;resolving=true;planning=false;viewer='w';render();
   while(match.phase==='resolution'&&token===phaseToken){
     while($('#exit-dialog').open&&token===phaseToken)await delay(50);if(token!==phaseToken)return;
-    const before=publicView(match,viewer),result=resolveNext(match);if(!result.ok){toast(result.error);break;}const event=result.event;lastEvent=event;currentEvent=event;recordPosition(event);playbackState=before;renderPhase();renderIntentOverlay();
+    const before=publicView(match,viewer),result=resolveNext(match);if(!result.ok){toast(result.error);break;}const event=result.event;event.exchangeIndex=currentExchange?.completed??0;if(currentExchange)currentExchange.completed++;lastEvent=event;currentEvent=event;recordPosition(event);playbackState=before;renderPhase();renderExchange();renderIntentOverlay();
     await delay(reduced?30:100);if(token!==phaseToken)return;await playEvent(event,publicView(match,viewer));if(token!==phaseToken)return;playbackState=null;renderBoard();renderInspector();await delay(reduced?60:120);
   }
   resolving=false;if(token!==phaseToken)return;
-  if(match.phase==='finished'){render();await delay(300);if(token!==phaseToken)return;$('#result-title').textContent=winnerText();$('#result-description').textContent=match.winReason==='checkmate'?`Jaque mate al rey de ${sideName(other(match.winner)).toLowerCase()} en la ronda ${match.round}.`:`El rey rival fue capturado en la ronda ${match.round}.`;$('#result-dialog').showModal();audio.playSound('checkmate');}
+  if(match.phase==='finished'){render();await delay(300);if(token!==phaseToken)return;$('#result-title').textContent=winnerText();const counts=['w','b'].map(side=>match.units.filter(u=>u.color===side&&!u.captured).length);$('#result-description').textContent=`${match.winReason==='elimination'?'Un ejército se quedó sin piezas.':'Se completaron las 20 rondas.'} Tú: ${counts[0]} piezas · IA: ${counts[1]} piezas. ${match.winner==='draw'?'Igual cantidad: empate.':'Gana quien conserva más piezas.'}`;$('#result-dialog').showModal();audio.playSound('checkmate');}
   else prepareRound();
 }
-function winnerText(){return match.winner==='draw'?'Ambas coronas han caído':match.winner==='w'?'Tu ejército vence':'El estratega vence';}
+function winnerText(){return match.winner==='draw'?'Empate':match.winner==='w'?'Tu ejército vence':'El estratega vence';}
 async function setView(next){
   if(next!=='3d'){three?.cancelIntro();presenting=false;}
   if(next==='3d'){
@@ -262,10 +319,16 @@ $('#review-controls').addEventListener('click',e=>{const command=e.target.closes
 $('.tactical-board-wrap').addEventListener('click',e=>{if(e.target===$('.tactical-board-wrap'))handleSquare(null);});
 
 document.addEventListener('visibilitychange',()=>lastTick=performance.now());window.addEventListener('resize',()=>{three?.resize();positionFieldActions();measureHud();});
-setInterval(()=>{const now=performance.now(),elapsed=(now-lastTick)/1000;lastTick=now;if(!planning||document.hidden||rulesDialog.open||$('#exit-dialog').open||resolving||presenting||reviewIndex!==null||reviewPlaying)return;secondsLeft=Math.max(0,secondsLeft-elapsed);updateTimer();if(secondsLeft<=0)expireOrder();},100);
+
 function measureHud(){document.documentElement.style.setProperty('--toolbar-height',$('.tactics-header').offsetHeight+'px');positionFieldActions();}
 new ResizeObserver(measureHud).observe($('.tactics-header'));
-$('#wait-action').addEventListener('click',()=>{if(planning&&!resolving&&reviewIndex===null)commitOrder({kind:'pass'});});
+$('#plan-confirm').addEventListener('click',()=>void sealPlan());
+$('#plan-clear').addEventListener('click',()=>{if(planning&&!resolving){draft=[];hoverCardId=null;clearIntent();selectedId=null;selectCell(null);render();}});
+$('#plan-slots').addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;for(const command of ['up','down','remove'])if(button.hasAttribute(`data-plan-${command}`)){editPlan(Number(button.getAttribute(`data-plan-${command}`)),command);return;}});
+$('#card-hand').addEventListener('click',event=>{const button=event.target.closest('[data-card-id]');if(!button||button.disabled||!planning||resolving)return;const card=handCards().find(c=>cardIdentity(c)===button.dataset.cardId);if(card)commitOrder(card);});
+for(const type of ['pointerover','focusin'])$('#card-hand').addEventListener(type,event=>{const button=event.target.closest('[data-card-id]');hoverCardId=button&&!button.disabled?button.dataset.cardId:null;renderIntentOverlay();});
+for(const type of ['pointerleave','focusout'])$('#card-hand').addEventListener(type,()=>{hoverCardId=null;renderIntentOverlay();});
+$('#wait-action').addEventListener('click',()=>{if(planning&&!resolving&&reviewIndex===null&&draft.length<3)commitOrder({kind:'pass'});});
 newMatch();
 
 function confirmExit(destination='./'){
@@ -285,6 +348,11 @@ function renderIntentOverlay(){
  const point=square=>{if(!/^[a-h][1-8]$/.test(square??''))return null;if(view==='3d')return three?.projectSquare(square);const cell=board.querySelector(`[data-square="${square}"]`);if(!cell)return null;const r=cell.getBoundingClientRect();return {x:r.x-box.x+r.width/2,y:r.y-box.y+r.height/2};};
  let events=[],label='';
  if(reviewIndex!==null){const event=playbackEvent??history[reviewIndex].event;if(event){events=[event];label=`${event.side==='w'?'Tú':'IA'} · ${describeBattleEvent(event,forecast())}`;}}
+ if(reviewIndex===null&&resolving&&currentEvent)events=[currentEvent];
+ if(reviewIndex===null&&planning){
+  events=draft.filter(o=>o.kind==='move').map(o=>({...o,intendedTo:o.target,to:o.target,side:viewer,queued:true}));
+  const hover=handCards().find(c=>cardIdentity(c)===hoverCardId);if(hover){const normalized=validatePlan(match,viewer,[...draft,hover]).orders?.at(-1);if(normalized)events.push({...normalized,intendedTo:normalized.target,to:normalized.target,side:viewer,pending:true});}
+ }
  caption.textContent=label;caption.hidden=!label;three?.setIntents(view==='3d'?events:[]);svg.toggleAttribute('hidden',view==='3d'||!events.length);
  if(view==='3d'||!events.length){svg.innerHTML='';return;}
  svg.setAttribute('viewBox',`0 0 ${box.width} ${box.height}`);

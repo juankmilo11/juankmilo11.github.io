@@ -1,0 +1,43 @@
+name: FCT · Validation
+
+on:
+  push:
+    branches: [main]
+    paths: &fct_paths
+      - 'projects/FCT/**'
+      - 'FCT/**'
+      - 'scripts/qa-fct-cards.cjs'
+      - '.github/workflows/fct-validation.yml'
+      - '.node-version'
+  pull_request:
+    branches: [main]
+    paths: *fct_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fct-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fct:
+    name: Test and build FCT
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.node-version'
+      - name: Install locked dependencies
+        run: npm --prefix projects/FCT ci
+      - name: Check game rules and AI
+        run: npm --prefix projects/FCT test
+      - name: Build published game
+        run: npm run build:fct
+      - name: Verify committed build and references
+        run: |
+          git diff --exit-code -- FCT/
+          node scripts/check-site.mjs

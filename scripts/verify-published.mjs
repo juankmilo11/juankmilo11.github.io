@@ -1,5 +1,5 @@
 // Read-only verification: compare the intended frontend with both public deployments.
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -8,12 +8,14 @@ const home = 'https://juankmilo11.github.io/';
 const paca = 'https://paca-paula-daniela.pages.dev/';
 const api = 'https://juankmilo-apps-api.camilo200181.chatgpt.site';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const fctBundles = (await readdir(new URL('FCT/assets/', root)))
+  .filter(name => /\.(?:js|css)$/.test(name)).sort().map(name => 'FCT/assets/' + name);
 const files = [
   ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/zero-gravity.js',
     'shared/zero-gravity.css', 'shared/desktop-depth.css', 'shared/tag-title.css', 'shared/clock-cinema.css', 'shared/cinematic-intro.css', 'shared/tag-title.js', 'shared/orb-life.js', 'shared/orb-effects.js', 'shared/clock-ship.js', 'shared/ship-controls.js', 'shared/pixel-visitors.js', 'shared/jk-experience.js', 'shared/orb-surfaces.js', 'shared/orb-surfaces.css',
     'shared/assets/PermanentMarker-Regular.woff2', 'shared/assets/JK-Spray.woff', 'shared/assets/juanka-overspray.svg', 'shared/assets/juanka-tag.png', 'shared/assets/xp-pixel-landscape.png', 'shared/assets/permanent-marker-outlines.json',
     'shared/orb-feedback.js', 'shared/depth-wallpaper.js', 'pages/paula/js/vendor/three.module.js', 'pages/paula/index.html',
-    'pages/paula/css/motion.css', 'FCT/index.html'].map(path => [home, path, path]),
+    'pages/paula/css/motion.css', 'FCT/index.html', 'FCT/tactics.html', ...fctBundles].map(path => [home, path, path]),
   ...['index.html', 'css/motion.css', 'js/catalog-motion.js', 'js/experience.js',
     'js/locales.js', 'js/app.js', 'js/motion-runtime.js', 'js/hero-motion.js',
     'js/text-motion.js', 'js/ambient-motion.js', 'js/services-motion.js', 'js/artist-motion.js', 'js/story-motion.js',

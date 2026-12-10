@@ -1,122 +1,171 @@
-# FCT principal · predicción, capturas y mate
+# FCT · Balance de Cartas 960
 
-## Reglas evaluadas
+## Contrato de la variante
 
-El usuario inicia las rondas impares y la IA las pares. Quien inicia dispone de
-dos acciones y quien responde de una: A1, B1, A2. En la siguiente ronda B inicia
-con dos acciones. Cada orden dispone de 20 segundos. Se pueden preparar dos
-movimientos de una misma pieza cuando el bando dispone de ambos huecos.
-Las secuencias se preparan en secreto. La resolución intercala los bandos y
-termina inmediatamente por captura del rey o mate. Un obstáculo puede acortar
-un desplazamiento o producir una captura anterior al destino declarado.
+La configuración del modo principal es idéntica para ambos bandos: formación
+Chess960 reflejada, hasta cinco cartas distintas de movimientos posibles,
+tres acciones ordenadas y Esperar repetible fuera de la mano. Las cartas se
+reparten una vez por ronda; editar un plan no permite volver a tirar el azar.
+La iniciativa alterna durante veinte rondas completas de seis acciones.
+La captura al paso conserva una oportunidad independiente para cada bando
+hasta su primera acción en la siguiente ronda; así puede entrar en el nuevo
+reparto sin añadir cartas extra durante el intercambio.
 
-## Modelo de la IA
+La victoria inmediata exige eliminar el ejército entero. Al completar la ronda
+20 gana la mayor cantidad de piezas supervivientes; cantidades iguales empatan.
+Todas cuentan una, incluido el rey. El jaque no fuerza una respuesta ni produce
+victoria. El rey puede ser capturado y el enroque ignora amenazas, manteniendo
+los requisitos de piezas sin mover y recorridos libres de otras piezas.
 
-La búsqueda compara parejas de planes mediante el motor real. El Worker recibe
-una copia pública del tablero antes de que el usuario termine de preparar sus
-órdenes. El plan contrario, el generador de azar de la partida, la preparación
-del rival y sus registros privados no participan en la elección.
+Estas son decisiones de diseño de una variante, no reglas de competición de
+ajedrez convencional. El modo clásico opcional permanece separado.
 
-El planificador combina:
+## Equidad del reparto
 
-- Un haz inicial de secuencias, con diversidad de primeras jugadas.
-- Permutaciones para explorar el orden de capturas y desplazamientos, incluidas
-  dos jugadas consecutivas de la misma pieza entre las acciones rivales.
-- Respuestas adversarias iterativas que sustituyen una orden de la secuencia y
-  se prueban contra planes contrarios completos.
-- Planes explícitos de presión al rey, recapturas en casillas actualmente
-  aliadas y alternativas defensivas con el rey al principio o al final.
-- Resolución real de intercepciones, promociones, captura al paso y enroque.
-- Prioridad terminal para captura del rey y jaque mate, y rechazo de posiciones
-  que entregan el rey al primer movimiento rival de la siguiente ronda.
-- Control del centro, desarrollo de piezas menores, avance de peones, piezas
-  expuestas, cobertura de peones y casillas amenazadas alrededor del rey.
+El muestreo es uniforme **entre movimientos completos distintos**, sin reemplazo,
+no entre tipos de pieza ni entre piezas. Una torre con catorce destinos tiene
+más oportunidades de aparecer que un peón con un avance. Las cuatro elecciones
+de una promoción cuentan como cuatro movimientos; pueden aparecer varias cartas
+de promoción con el mismo destino y distinto tipo. No se añade una garantía
+oculta de captura, movimiento de rey ni diversidad de piezas.
 
-Los valores materiales compartidos son peón 1, caballo 3,1, alfil 3,35, torre 5,
-reina 9,5 y rey 1000. El rey es un objetivo terminal, no una pieza intercambiable
-por ese material. Son prioridades heurísticas de esta variante; no una tabla
-de balance demostrada ni cambios en el valor de la partida clásica.
+La formación inicial es común a ambos ejércitos, con alfiles de colores opuestos
+y rey entre torres. Esto limita una asimetría inicial innecesaria sin borrar la
+variedad de Chess960. Cada bando recibe una mano propia; no se garantiza que las
+dos manos sean equivalentes. Alternar la iniciativa da diez aperturas de ronda
+a cada lado y los mismos sesenta huecos máximos.
 
-Una caché evita repetir simulaciones y el presupuesto normal limita la búsqueda
-a 2400 parejas del intercambio actual y 180 simulaciones adicionales de la
-siguiente ronda. La semilla del Worker solo desempata planes con puntuación y
-peor resultado casi iguales. La media se acota para que una captura especulativa
-del rey no compense un mal resultado contra una defensa sensata. No accede a
-decisiones secretas ni altera reglas. El cálculo ocurre fuera del hilo de
-dibujo; su coste depende del dispositivo y
-de la complejidad del tablero. No es Stockfish ni una búsqueda exhaustiva.
+Esperar evita bloqueos de interfaz por una mano pequeña o por cartas que no se
+puedan encadenar. No regenera la mano, no recupera una carta ya usada y no evita
+que el rival ejecute su acción. El jugador puede encadenar cartas de la misma
+pieza cuando sus destinos siguen siendo válidos en la previsión del plan.
+Al reordenar se vuelven a validar las dependencias. Durante el intercambio el
+rival puede invalidar esa previsión y el intento consume su hueco.
 
-## Investigación e inferencias
+## Incentivos y compromisos
 
-Los movimientos y el mate se contrastan con las [reglas de FIDE](https://handbook.fide.com/chapter/E012023).
-El motor también se compara con chess.js en posiciones de mate, escapes y
-ahogado. La muestra reproducible de 80 partidas legales generadas recorrió
-13.535 posiciones, 710 con jaque y 10 con mate, sin diferencias:
-`node projects/FCT/scripts/check-mate-oracle.mjs`.
-La comprobación de mate ignora los presupuestos de órdenes: agotar las
-acciones de una ronda no convierte por sí solo un jaque en mate.
+- Conservar peones tiene valor real: dos piezas supervivientes ganan a una
+  reina, aunque la reina tenga mucha más movilidad. La interfaz debe mostrar
+  cantidades y no confundir el resultado con una suma de puntos materiales.
+- Capturar una reina puede mejorar la capacidad futura de captura, pero no
+  compensa automáticamente perder dos piezas. El rey cuenta una y no recibe
+  una prioridad terminal artificial.
+- Esperar puede ser una buena defensa cuando el plan rival se cruza con un
+  destino. También existe el incentivo de proteger una ventaja al acercarse
+  la ronda 20. El límite de rondas evita partidas infinitas, pero no garantiza
+  que una estrategia pasiva pierda contra toda formación y mano.
+- La iniciativa importa en capturas recíprocas e intercepciones. Su alternancia
+  corrige una ventaja persistente por color; no prueba que cada ronda o cada
+  partida aislada esté equilibrada.
+- La captura al paso clásica caducaría antes de poder repartirse una carta.
+  Su ventana se traslada a la primera acción del bando habilitado en la siguiente
+  ronda. Esperar o elegir otra carta en ese hueco la consume; el peón vulnerable
+  debe seguir en su casilla. Se conservan dos oportunidades independientes para
+  que el avance doble de un color no borre el derecho del otro.
+- El reparto completo, en vez de renovar tras cada selección, permite planear
+  y limita la pesca de cartas. La mano fija también exige aceptar Esperar
+  cuando las alternativas de una misma pieza no son compatibles.
 
-La investigación sobre juegos simultáneos motiva las mejores respuestas sobre
-un conjunto restringido de estrategias: [Using Double-Oracle Method and
-Serialized Alpha-Beta Search for Pruning in Simultaneous Move Games, IJCAI
-2013](https://ijcai.org/proceedings/2013/19). La inferencia aplicada
-es incorporar respuestas concretas que refuten un candidato. FCT no implementa
-literalmente ese algoritmo ni sus garantías de equilibrio.
+No se modifican probabilidades según quién va perdiendo ni se entregan cartas
+especiales de recuperación. Los resultados de una muestra de semillas deben
+interpretarse como pruebas de ingeniería, no como una garantía de balance humano.
 
-La selección final sigue siendo conservadora. La aleatoriedad solo varía entre
-planes casi equivalentes; no se promete impredecibilidad completa, fuerza Elo
-ni equilibrio perfecto en este juego de órdenes secretas.
+## Decisión de la IA
 
-## Comparación y mediciones históricas
+`src/tactics-ai.js` enumera las secuencias válidas de la mano propia. Con cinco
+cartas distintas y tres huecos, el máximo combinatorio es 136: una secuencia de
+solo esperas, quince de un movimiento, sesenta de dos y sesenta de tres. Las
+dependencias del tablero pueden reducir ese conjunto.
 
-```sh
-node projects/FCT/scripts/benchmark-tactics.mjs --previous --seeds=2141,3137 --rounds=30
-```
+La búsqueda conserva veinte candidatos diversos y los prueba con el motor real
+contra respuestas de tres manos rivales hipotéticas, muestreadas de movimientos
+públicos, y una respuesta de esperas. El presupuesto normal limita el trabajo
+a 320 parejas (la configuración habitual usa como máximo 260). La ponderación
+combina la media de resultados con el peor resultado de ese conjunto restringido.
+Esto reduce ciertas capturas especulativas sin suponer que el adversario posee
+siempre todas las cartas más peligrosas.
 
-La referencia congelada en scripts/reference-tactics-ai.mjs es el planificador
-de la publicación anterior, ejecutado con las reglas actuales de captura,
-intercepción y mate. Nunca se importa en producción. Las semillas varían los
-desempates de planes, no la formación inicial, que siempre es clásica. Cada
-semilla intercambia los dos bandos para separar fuerza e iniciativa.
+La diferencia de cantidades pesa 1000 por pieza. El conjunto de ajustes de
+material, amenazas y espacio se limita a ±300; no puede superar una diferencia
+entera de conteo dentro de una evaluación estática. El rey tiene una prioridad
+de movilidad ordinaria. El resultado terminal por eliminación o por conteo de
+la ronda 20 prevalece sobre esos ajustes. La valoración de futuros escenarios
+es una heurística con información incompleta, no una búsqueda exhaustiva ni
+un equilibrio demostrado.
 
-Las mediciones de la publicación anterior correspondían a 1/2/3 acciones y al
-usuario empezando siempre. No se presentan como resultados de estas reglas:
-la iniciativa alterna y el presupuesto 2/1 y la posibilidad de mover dos veces una pieza cambian
-las respuestas válidas y la estrategia. La IA genera ahora esas continuaciones
-y evalúa la seguridad del rey según quién empieza realmente la siguiente ronda.
+El Worker deriva sus desempates del tablero público y de su mano. La mano del
+adversario, sus órdenes, preparación y registros privados no participan.
+`publicView` oculta tanto la mano contraria como el RNG privado antes de la
+revelación. El cálculo no altera una elección después de verla ejecutarse.
 
-En aquella muestra pequeña, la versión previa ganó 2/4, ambas como primer bando;
-las derrotas como segundo llegaron en las rondas 19 y 20, frente a la ronda 6
-antes de corregir las retiradas del rey. No establecía superioridad general ni
-Elo. El coste medio orientativo fue de 3430 ms por plan en escritorio. Las
-mediciones actuales requieren volver a ejecutar el comando con estas reglas.
+## Reproducibilidad y mediciones
 
-Las pruebas cubren privacidad de órdenes, presupuestos, planes legales, mate
-durante un intercambio, escapes, intercepciones, enroque, promoción y captura
-al paso. La interfaz se comprueba en escritorio y móvil emulado; el balance
-humano y el rendimiento en teléfonos físicos requieren partidas reales.
+El motor usa semillas para reproducir formaciones y repartos. El script
+`node projects/FCT/scripts/simulate-card-balance.mjs` examina manos iniciales
+y planes compatibles; con `--games=4` también ejecuta autojuego de presupuesto
+reducido. La salida incluye las semillas, parámetros, rondas completadas,
+resultados, esperas e intentos fallidos. Los presupuestos reducidos aceleran la
+comprobación y no representan la fuerza del Worker de producción.
 
-## Revisión de predicción de esta publicación
+Ejecución de esta versión, con el en passant de próxima ronda y oportunidades
+independientes por bando:
 
-Se amplía el haz a 10 secuencias, 32 propuestas iniciales y 24 continuaciones.
-Los planes de presión incluyen acercarse y volver a mover la misma pieza para
-capturar al rey. Los cinco candidatos finales se contrastan con sus tres
-respuestas más peligrosas y se prolongan hasta el siguiente intercambio usando
-un haz de tres planes por bando. Así se evalúa también el cambio de iniciativa.
-Todo se calcula en el Worker, desde el tablero público. No se leen órdenes del
-usuario ni se cambia una decisión después de revelarlas.
+- Se enumeraron los 960 índices: 960 formaciones distintas, todas con alfiles
+  de colores opuestos y rey entre torres.
+- Se repartieron 400 manos iniciales en 200 semillas, que visitaron 184
+  formaciones distintas. No hubo cartas inválidas ni duplicadas. La mano
+  incluyó una media de 4,52 piezas distintas.
+- Cada mano permitió tres movimientos compatibles sin Esperar: 400 de 400.
+  Hubo una media de 123 planes completos compatibles, con mínimo 76 y máximo
+  136. Esto mide aperturas; no promete tres movimientos compatibles en todo
+  final de partida.
 
-Comparación contra el planificador de la publicación anterior, congelado en
-reference-tactics-ai.mjs, con las mismas reglas actuales:
+Autojuego de presupuesto reducido: `pairBudget=52`, dos manos hipotéticas y tres
+respuestas por mano; se evaluaron como máximo 49 parejas por decisión. Ambos
+bandos usaron la misma búsqueda y solo su información permitida.
 
-- Semillas 2141 y 3137, ambos bandos: 2/4 para el nuevo, las dos como negras.
-- Validación adicional sin retocar parámetros, semillas 2663 y 4211, como negras:
-  2/2 para el nuevo. Se corresponde con el rol real de la IA del juego.
-- Total 4/6; como rival negro, 4/4. Sin planes inválidos ni límites de ronda.
-  Coste medio aproximado del nuevo: 1,1–1,2 segundos por plan en escritorio,
-  frente a 0,7 segundos de la referencia; no es una medición de teléfono físico.
+| Semilla | Resultado por conteo | Piezas blancas/negras | Esperas | Intentos fallidos | Reyes capturados |
+| --- | --- | --- | --- | --- | --- |
+| 2141 | Blancas | 4 / 2 | 23 | 3 | 1 |
+| 3137 | Blancas | 7 / 6 | 37 | 3 | 1 |
+| 2663 | Blancas | 7 / 6 | 22 | 3 | 1 |
+| 4211 | Negras | 5 / 9 | 29 | 5 | 0 |
 
-La muestra es pequeña y no establece fuerza Elo ni superioridad general.
-Reproducir la validación adicional con --previous --seeds=2663,4211 --side=b
---rounds=20. Las pruebas verifican además el uso real del horizonte adicional
-sin acceso a órdenes privadas.
+Las cuatro partidas completaron veinte rondas y 120 acciones cada una. No se
+rechazó ningún plan. En las 480 acciones hubo 82 capturas, 111 esperas (23,1 %)
+y 14 intentos fallidos (2,9 %). Tres reyes fueron capturados sin terminar la
+batalla antes del límite. El coste en Node fue de unos 311 ms de media por plan
+y 602 ms en el percentil 95; no es una medición del Worker con presupuesto
+normal ni de teléfonos físicos.
+
+Tres victorias blancas y una negra no demuestran una ventaja estable por color,
+ni la ausencia de ella. La muestra detecta errores de reglas, bloqueos y planes
+inválidos, pero requiere más semillas reservadas y partidas humanas para juzgar
+la estrategia pasiva, el valor práctico de la iniciativa y la diversión.
+
+Los benchmarks anteriores de captura del rey, mate y presupuestos 2/1 no son
+comparables y no se presentan como evidencia del sistema de cartas. Los scripts
+históricos `benchmark-tactics.mjs`, `reference-tactics-ai.mjs` y
+`check-mate-oracle.mjs` describen reglas anteriores; no son el comando de balance
+ni una validación del objetivo actual.
+
+## Antes de una futura versión en línea
+
+El juego actual es local. El estado JavaScript del navegador no es una frontera
+de confianza, aunque la IA use vistas filtradas. Una versión en línea debe:
+
+- Mantener formación, manos y planes en un servidor autoritativo, con azar
+  criptográfico y estado de reparto privado. El PRNG reproducible local no debe
+  convertirse en el secreto de seguridad de un servidor.
+- Enviar a cada participante solo el tablero público y su propia mano; no
+  publicar una semilla con la que se reconstruya la mano rival.
+- Validar identidad de carta, uso único, orden de tres acciones y estado de
+  ronda en el servidor, con mensajes numerados e idempotentes.
+- Bloquear ambos planes antes de revelar cualquiera. La iniciativa publicada
+  determina el orden real, independientemente de la latencia de red.
+- Reproducir capturas y resultados desde un registro común, y definir política
+  de reconexión/abandono sin introducir un reloj local oculto.
+
+No se implementan salas, cuentas, emparejamiento ni decisiones de servidor en
+esta publicación. Para balance competitivo harán falta partidas humanas,
+semillas nuevas reservadas para validación y mediciones en móviles físicos.

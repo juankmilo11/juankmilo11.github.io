@@ -1,0 +1,62 @@
+/* The tutorial is one quiet panel: a short rule, a visual, then an action. */
+.fct-tutorial{color-scheme:dark;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;color:#ecf2df;background:#0f231c;border:1px solid #739c7466;border-radius:20px;box-shadow:0 24px 90px #0009;overflow:hidden;font:15px/1.5 system-ui,sans-serif}
+.fct-tutorial[open]{display:flex;flex-direction:column}
+.fct-tutorial::backdrop{background:#030f0bd9;backdrop-filter:blur(5px)}
+.tutorial-header{display:flex;flex:none;align-items:flex-start;justify-content:space-between;gap:14px;padding:25px 28px 17px;background:linear-gradient(125deg,#1b3a2d,#10271e)}
+.tutorial-eyebrow{margin:0 0 6px;color:#a5c5a3;font-size:10px;font-weight:700;letter-spacing:.18em}
+.fct-tutorial .tutorial-header h2{margin:0;color:#f0f4e3;font:700 clamp(21px,3vw,28px)/1.2 system-ui,sans-serif;letter-spacing:-.03em;outline:0}
+.fct-tutorial .tutorial-close{width:36px;height:36px;min-height:36px;padding:0;flex:none;font:25px/1 system-ui,sans-serif}
+.tutorial-progress{display:flex;flex:none;gap:5px;padding:0 28px;background:#10271e}
+.tutorial-progress span{height:3px;flex:1;background:#294839;border-radius:2px}
+.tutorial-progress span.is-complete{background:#bbcf85}
+.tutorial-body{min-height:0;overflow-y:auto;padding:23px 28px 16px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#527757 #10271e}
+.tutorial-body>p:first-child{margin:0 0 21px;color:#d3e0cb;font-size:15px;line-height:1.6}
+.tutorial-footer{display:flex;flex:none;justify-content:space-between;align-items:center;gap:12px;padding:16px 28px;border-top:1px solid #7f9e722e;background:#0d2119}
+.tutorial-step-count{color:#a1b79c;font-size:12px;font-variant-numeric:tabular-nums}
+.fct-tutorial button{border:1px solid #63876766;border-radius:9px;background:#203f30;color:#e5ecd9;min-height:40px;padding:9px 14px;cursor:pointer;font:600 13px/1.3 system-ui,sans-serif;box-shadow:0 2px 0 #030e0b;transition:background .15s,transform .15s,border-color .15s}
+.fct-tutorial button:hover:not(:disabled){background:#31583e;border-color:#a6c797;transform:translateY(-1px)}
+.fct-tutorial button:active:not(:disabled){transform:translateY(1px)}
+.fct-tutorial button:disabled{opacity:.4;cursor:default;transform:none}
+.fct-tutorial button:focus-visible{outline:2px solid #d2e3a3;outline-offset:3px}
+.fct-tutorial .tutorial-next,.fct-tutorial .tutorial-reveal-button{background:#bbd28c;color:#15291d;border-color:#d4e7af;box-shadow:0 2px 0 #62804b;text-shadow:none}
+.fct-tutorial .tutorial-next:hover:not(:disabled),.fct-tutorial .tutorial-reveal-button:hover{background:#cee1aa}
+.tutorial-live{margin:12px 0 0;min-height:1.5em;font-size:12px;color:#c9dfa0}
+.tutorial-formation{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:5px solid #1e3d2d;border-radius:10px;overflow:hidden;margin:20px auto 22px;max-width:540px;box-shadow:0 6px 0 #06150f}
+.tutorial-formation span{display:grid;place-items:center;aspect-ratio:1;background:#72896a;color:#f2f0d6;font:clamp(22px,5vw,43px)/1 'Segoe UI Symbol',serif;text-shadow:0 2px 2px #0a2418}
+.tutorial-formation span.is-dark{background:#3e5d43}
+.tutorial-facts{margin:0 0 19px;padding-left:20px;color:#c6d6bc;line-height:1.85;font-size:14px}
+.tutorial-callout{padding:14px 16px;margin:18px 0 0;border-left:3px solid #a6c17c;border-radius:0 9px 9px 0;background:#23412c66;color:#cddaac;font-size:13px;line-height:1.6}
+.tutorial-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fct-tutorial .tutorial-move-card{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;gap:7px;min-height:120px;padding:12px 5px;border-color:#729568;background:linear-gradient(145deg,#2b4c36,#173323);border-radius:12px 12px 7px 7px;box-shadow:inset 0 1px #c3d9972b,0 3px 0 #06180f;color:#edf0d2}
+.tutorial-card-piece{display:block;font:34px/1.2 'Segoe UI Symbol',serif;color:#dbe6b9;text-shadow:0 2px 4px #0008}
+.tutorial-move-card strong{font-size:11px}.tutorial-move-card>span:last-child{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#c1d5af}.tutorial-move-card b{color:#a8bd80}
+.fct-tutorial .tutorial-move-card[aria-pressed=true]{border-color:#bdd28d;background:#3a5a37;opacity:.55}
+.tutorial-wait-row{display:flex;align-items:center;gap:12px;margin:17px 0;color:#9fb396;font-size:11px}
+.tutorial-wait-row button{flex:none}.tutorial-wait-row button>span{font-size:17px;vertical-align:-1px;margin-right:6px}
+.tutorial-plan-label{display:flex;justify-content:space-between;align-items:center;margin:19px 0 8px;color:#d9e4c7;font-size:13px}
+.tutorial-plan-label span{color:#a8c18f;font-size:11px}
+.tutorial-plan{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px}
+.tutorial-slot{display:flex;align-items:center;gap:9px;min-height:48px;padding:6px 8px;border:1px solid #64845955;border-radius:9px;background:#183024;font-size:12px}
+.tutorial-slot.is-empty{border-style:dashed;color:#8fa287;background:#0a1c14}
+.tutorial-slot-number{display:grid;place-items:center;flex:none;width:24px;height:24px;background:#3d5d38;color:#e1eaba;border-radius:50%;font-size:11px;font-weight:800}
+.tutorial-slot-copy{flex:1;min-width:0}.tutorial-slot-controls{display:flex;gap:4px;margin-left:auto}
+.fct-tutorial .tutorial-slot-controls button{min-height:30px;min-width:30px;padding:3px;border-radius:6px;font-size:15px}
+.tutorial-hint{font-size:12px;line-height:1.55;color:#a1b89a;margin:15px 0 0}
+.tutorial-reveal{padding:17px;border:1px solid #65895944;border-radius:13px;background:#0b1d15}
+.tutorial-reveal-header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:18px;font-size:12px;color:#99b18d}.tutorial-reveal-header strong{color:#cddfa4;font-size:12px}
+.tutorial-exchange-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.tutorial-exchange-columns h3{font:600 13px/1.4 system-ui,sans-serif;color:#d4e1bf;margin:0 0 9px}
+.tutorial-exchange-columns ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.tutorial-exchange-columns li{display:flex;align-items:center;gap:8px;min-height:47px;border:1px solid #57744a66;border-radius:8px;padding:8px 9px;background:#1b3324;font-size:12px;color:#c9d6b9;transition:background .2s,border-color .2s}
+.tutorial-exchange-columns li>span{font-size:10px;color:#8eaa7c}.tutorial-exchange-columns li.is-current{background:#476335;border-color:#d0df95;color:#f1f6d7;box-shadow:0 0 13px #a7ca5a22}.tutorial-exchange-columns li.is-hidden{color:#789270;border-style:dashed;background:#102218}.tutorial-exchange-columns li.is-done{color:#97ae88}
+.tutorial-score-example{display:flex;align-items:center;justify-content:center;gap:clamp(15px,4vw,45px);margin:22px 0 15px;text-align:center}
+.tutorial-score-example section{display:flex;flex-direction:column;gap:4px;padding:19px 12px;width:150px;border:1px solid #6c8a5b66;border-radius:15px;background:linear-gradient(#29472d,#152e20)}
+.tutorial-score-example section>span{font-size:10px;letter-spacing:.18em;color:#b4ca9a}.tutorial-score-example section strong{font:600 56px/1.1 system-ui,sans-serif;color:#e0e9bf}.tutorial-score-example section small{font-size:11px;color:#a7bd99}.tutorial-score-vs{font-size:10px;color:#8da57d;line-height:1.9}.tutorial-score-vs b{font-size:15px;color:#c5d79d}
+.tutorial-example-result{margin:10px 0 24px;color:#d1e2a4;text-align:center;font-size:15px;font-weight:700}
+.tutorial-king-rule{display:flex;align-items:center;justify-content:center;gap:19px;padding:15px;border:1px solid #6d895f66;border-radius:13px;background:#1b3424}.tutorial-king-rule>span{font:70px/1.2 'Segoe UI Symbol',serif;color:#e1e7b9}.tutorial-king-rule strong{font-size:15px;color:#d4e2bd}.tutorial-king-rule p{margin:8px 0 0;font-size:13px;color:#a7bc9a}
+.tutorial-castle-path{display:flex;gap:1px;justify-content:center;align-items:center;margin:25px auto 0}.tutorial-castle-path span{display:grid;place-items:center;width:55px;height:55px;background:#3c5d40;font:34px/1 'Segoe UI Symbol',serif;color:#e2e8bd}.tutorial-castle-path .attacked{color:#e9b6a4;font:22px/1 system-ui;background:#65493b}
+.tutorial-recap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tutorial-recap>span{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #57764a66;border-radius:12px;background:#193323;color:#b6cba4;font-size:13px}.tutorial-recap b{font:600 28px/1 system-ui;color:#deebbd}
+.tutorial-question{border:0;padding:22px 0 0;margin:17px 0 0}.tutorial-question legend{padding:0;margin-bottom:12px;font-size:14px;font-weight:700;color:#d1dfba}.tutorial-question button{margin:0 7px 9px 0}.tutorial-answer-feedback{font-size:13px;color:#c8dd9b;min-height:2.8em;margin:8px 0 0}
+@media(max-width:600px){.fct-tutorial{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:14px}.tutorial-header{padding:20px 17px 14px}.tutorial-progress{padding:0 17px}.tutorial-body{padding:19px 17px 10px}.tutorial-footer{padding:13px 17px;gap:8px}.tutorial-footer button{padding:9px 11px}.tutorial-hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.fct-tutorial .tutorial-move-card{min-height:100px;padding:9px 5px;gap:4px}.tutorial-card-piece{font-size:29px}.tutorial-wait-row{gap:9px}.tutorial-exchange-columns{gap:8px}.tutorial-exchange-columns li{font-size:11px;padding:7px 6px;gap:5px;overflow-wrap:anywhere}.tutorial-reveal{padding:12px}.tutorial-recap>span{padding:12px 9px;gap:8px;font-size:11px}.tutorial-recap b{font-size:25px}.tutorial-king-rule{gap:12px;padding:11px}.tutorial-king-rule strong{font-size:13px}.tutorial-king-rule p{font-size:12px}.tutorial-score-example{gap:12px}.tutorial-score-example section{padding:16px 8px}.tutorial-score-example section strong{font-size:46px}.tutorial-score-example section small{font-size:10px}}
+@media(max-height:550px) and (orientation:landscape){.tutorial-header{padding:13px 20px 10px}.tutorial-body{padding:14px 20px 10px}.tutorial-footer{padding:10px 20px}.tutorial-hand{grid-template-columns:repeat(5,minmax(0,1fr))}.tutorial-move-card{min-height:90px!important}.tutorial-card-piece{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.fct-tutorial button,.tutorial-exchange-columns li{transition:none}}

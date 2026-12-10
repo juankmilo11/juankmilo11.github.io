@@ -4,50 +4,63 @@ This is the source for the deployed game at `/FCT/` in the `juankmilo11.github.i
 
 Install dependencies with `npm ci`, run the local preview with `npm run dev`, and build with `npm run build`. The Vite build writes the production site into the repository's existing `FCT/` deployment directory. Keep `node_modules/` and generated bundles out of this source directory's Git history.
 
-Run `npm test` to check terrain geometry, the four central summit squares, and
-move/capture audio for both sides (including en passant).
+Run `npm test` to check Chess960 formations, card membership and ordering,
+castling under attack, elimination/count results, AI privacy, terrain geometry
+and move/capture audio for both sides (including en passant).
 
-## Fantasy Chess Tactics
+GitHub Actions (`FCT · Validation`) runs those tests and rebuilds the game on
+pull requests and `main`. It also verifies that the committed `FCT/` output
+matches the sources and that local published references exist.
 
-The main **JUGAR** button plays a sound and fades into a fullscreen 3D battle.
-Both sides use the standard chess formation. The human starts odd rounds and
-the AI even rounds. The first side gets two secret actions and the second one,
-one; each order has 20 seconds. A piece may move twice when its side has two
-slots. The checkmark above a destination confirms; X cancels its preview.
-Routes and attempt explanations appear only in review. Music pauses while the
-page is hidden, unfocused, or covered by another JK application window. A shared retro-console
-theme with raised controls, luminous cyan trims and violet panels covers menus,
-the appearance selector, both game modes and review, with text selection and touch callouts disabled.
-An unconfirmed order expires as a pass when the clock runs out.
+## FCT · Cartas 960
 
-Captures work by moving onto the enemy and removing it. King capture or checkmate
-ends the match immediately, even halfway through an exchange. There is no HP,
-shield, ranged attack, Focus, ultimate or dice. Ordinary pawn movement,
-all four promotions, immediate en passant and standard castling are supported.
-Occupied allied destinations and empty pawn diagonals can be declared as
-predictions. Sliding pieces capture the first enemy encountered or stop before
-an ally. Forward-moving pawns stop before any blocker and never capture straight
-ahead. Knights jump over intermediate pieces but cannot land on allies. Empty
-pawn diagonal captures fail unless en passant applies. Attempts consume their
-slot, including failures, and never capture allies.
+**JUGAR** abre una batalla 3D con una formación Chess960 nueva y reflejada para
+ambos bandos. Cada ronda reparte hasta cinco cartas distintas de movimientos
+posibles a cada jugador. Se preparan tres acciones ordenadas; **Esperar** está
+siempre disponible fuera de la mano y se puede repetir. Una carta de movimiento
+se usa una sola vez y editar el plan no cambia el reparto. Los destinos de una
+misma pieza pueden encadenarse si siguen siendo válidos en la previsión.
 
-The board draws attempted routes and actual endpoints, explains stopped or
-cancelled moves, and marks available castling destinations in violet. Initial
-loading shows 3D directly, with a 2.3-second half-turn introduction. Move/capture animations last roughly 420–600 ms, with
-reduced-motion support and smooth raised dragging/shadows; failures remain
-visible briefly. Review replays and reverses captures, mate, promotion and
-castling without changing the live match.
+No hay cuenta regresiva. **Confirmar 3 acciones** cierra el plan y, cuando ambos
+bandos han confirmado, se revelan sus tres elecciones. Se ejecutan seis acciones
+intercaladas; empiezas las rondas impares y la IA las pares. Las elecciones y
+resultados del último intercambio permanecen consultables, también en revisión.
 
-The AI compares complete action sequences against plausible enemy responses
-using actual interleaved engine resolution. It runs in a bounded Worker search,
-uses only public information, and considers king safety, material, promotions,
-en passant, interceptions, checkmate and explicit king-retreat alternatives. See
-[BALANCE.md](BALANCE.md) for research, measurements and limitations, and
-[TACTICS.md](TACTICS.md) for the current Spanish rules.
+La batalla termina al eliminar todas las piezas rivales o al completar veinte
+rondas. En ese límite gana quien conserve más piezas; todas cuentan una, incluido
+el rey, y cantidades iguales empatan. Capturar al rey o producir jaque mate no
+termina el modo principal. El rey puede enrocar estando, pasando y terminando
+bajo ataque; siguen siendo necesarios rey y torre sin mover y recorridos libres.
+La opción de partida clásica conserva sus reglas independientes.
 
-The homepage window/bubble/Yin Yang are green. All application windows offer
-a new-tab button in their own color. Browser QA is isolated: its test hooks
-never ship in the production FCT directory.
+La mano solo contiene movimientos posibles al repartir; no ofrece destinos
+aliados, diagonales vacías de peón ni recorridos bloqueados como predicciones.
+El rival puede modificar el tablero antes de ejecutar una carta: una pieza
+capturada pierde su acción y un bloqueo puede acortar o cancelar el intento.
+Los peones no capturan de frente ni existe fuego aliado. Las cuatro promociones
+son elecciones distintas. La captura al paso puede entrar en el reparto de la
+siguiente ronda y debe usarse como primera acción de su bando; mover o capturar
+al peón vulnerable la cancela. Ambos colores conservan ventanas independientes,
+sin añadir una carta extra durante el intercambio; ver [TACTICS.md](TACTICS.md).
+
+El menú incluye **Tutorial** con una práctica de elección y orden de cartas.
+El HUD muestra ronda de veinte, iniciativa, cantidades y preparación del plan.
+Menús, selector y batalla comparten verde bosque, texto claro y controles de
+teclado y tacto. La presentación 3D, las animaciones de movimiento/captura y la
+preferencia de movimiento reducido se conservan. La música pausa al ocultar o
+cubrir la aplicación y mantiene canción y preferencias al volver al menú.
+
+La IA enumera planes válidos de su propia mano y los compara con respuestas de
+manos rivales hipotéticas mediante el motor real. No consulta la mano ni las
+órdenes del jugador. El conteo de supervivientes tiene prioridad sobre material
+y movilidad; la búsqueda está acotada en un Worker. El reparto y los desempates
+son reproducibles con semillas. Esto no equivale a una garantía de equilibrio
+competitivo ni a seguridad de un futuro servidor.
+
+Reglas completas: [TACTICS.md](TACTICS.md). Diseño, mediciones y límites:
+[BALANCE.md](BALANCE.md). El juego actual es local contra la IA; esta publicación
+no incluye multijugador en línea. Los hooks de pruebas de navegador no se
+incluyen en el directorio de producción `FCT/`.
 
 ## Character appearances
 
@@ -86,16 +99,16 @@ button rotates the preview. Labels omit gender suffixes throughout the game.
 The centered 2D sprite, drag follower and drop preview all use the selected PNG.
 Promotion uses the selected appearance of the promoted role.
 
-A cyan border identifies the selected square in both views, including empty
+A bright green border identifies the selected square in both views, including empty
 squares. Clicking outside the board clears it. Last-move, legal-move and capture
-indicators use translucent fills. Kings crouch in check and lie on the ground
-after checkmate: 2D uses dedicated transparent pose sprites, while 3D articulates
-the character rig and fits the pose to the floor. Reviewing moves restores the
-correct posture for that position. Reduced motion keeps the static posture.
+indicators use translucent fills. The classic mode retains its check/checkmate poses: 2D uses dedicated transparent
+pose sprites, while 3D articulates the character rig and fits the pose to the
+floor. The card mode does not treat checkmate as a terminal state. Reviewing
+moves restores the posture for that position; reduced motion keeps it static.
 The 2D board omits decorative stone/mud/moss dots; functional move markers stay
 visible. Piece shadows use a soft warm earth tone.
 
-3D dragging lifts the figure just 0.14 world units above the terrace under the
+In classic play, 3D dragging lifts the figure just 0.14 world units above the terrace under the
 pointer. On release it settles from its actual position over 190 ms; invalid or
 cancelled drops return to the original square. Reduced motion skips the fall.
 Hovering a movable figure shows an open hand; holding/dragging shows a closed
@@ -168,9 +181,10 @@ These decorations do not participate in raycasting or chess rules.
 
 Pawns are slightly smaller: 0.84 world units versus 0.92 for ordinary pieces,
 with the same reduction in 2D. Queens and kings keep their larger sizes.
-`src/piece-values.js` defines the material points used by both the HUD and AI:
-pawn 1, rook 5, knight/bishop 3, queen 9 (the king has no material score).
-The AI retains its small positional/minor-piece adjustments.
+`src/piece-values.js` retains the material values for classic chess. Cartas 960
+shows surviving piece counts and awards one per piece for its result. Its AI
+uses count-first evaluation and bounded mobility/material adjustments; see
+[BALANCE.md](BALANCE.md).
 
 ## Music and effects
 
@@ -178,7 +192,7 @@ The AI retains its small positional/minor-piece adjustments.
 accessible action labels. Music uses a fixed 15% level and effects 35%; there
 are no volume sliders or panels. Selecting/dragging uses the move cue at 34%
 of the FX level. The buttons live in the game toolbar during play and return to
-the menu dock when leaving combat. The turn/check/thinking notice now floats
+the menu dock when leaving combat. The planning/thinking notice floats
 near the board in the previous sound-dock position. The camera reset uses an eye SVG.
 
 Five user-provided MP3 files are preserved in `public/assets/music/` and copied
@@ -205,7 +219,19 @@ Entering review and returning to play use a gentle dimming transition without
 blur. The board stays slightly dimmed during review; reduced-motion preferences
 disable the transition.
 
-Optional headless browser QA (requires Playwright and Microsoft Edge):
+Current card-rule checks from the repository root:
+
+```sh
+npm --prefix projects/FCT test
+node projects/FCT/scripts/simulate-card-balance.mjs --samples=200 --games=4
+node scripts/qa-fct-cards.cjs
+```
+
+The older browser QA scripts below remain useful for graphics, character
+appearances, audio and classic interaction. Scripts that assert 2/1 actions,
+arbitrary moves or king/checkmate victory describe the preceding tactical rules;
+they are not current card-mode acceptance tests. Headless browser checks require
+Playwright and a configured Chromium executable:
 
 ```powershell
 node scripts/qa-fct.cjs
@@ -227,7 +253,7 @@ save/cancel and reload reset, PNG drag previews, keyboard focus, the four exclus
 selector sounds and camera orbit. It checks all five playlist entries, non-repeating playlist, independent effect mute, intentional pause and mobile
 button bounds. Real AI games cover the normal
 flow. Scripted opponent replies exercise the app's castling, en passant,
-promotion, captures, mate, review/replay and new-game flows in both mobile
+promotion, captures and review/replay in their historical tactical fixtures, and classic new-game flows in both mobile
 orientations. These browser tests emulate mobile; they do not replace testing
 on physical iOS/Android hardware. `FCT_QA_VIEWER_ONLY=1` runs just the preview checks.
 The performance check inspects the real 3D scene at a mobile viewport with
@@ -250,20 +276,18 @@ build, then verifies the selector, selection, paused review and 3D in Edge.
 `src/audio-cues.js` preserves the actual previous sound assignments: the human
 move used the historical `AI_piece_move.wav` file and the AI used
 `user_piece_move.wav`. Normal moves now share the former; all captures use
-the latter, regardless of side. Check and checkmate cues remain additional.
+the latter, regardless of side. Classic check and checkmate cues remain additional.
 
 Visual reference: the raised terrain, stonework and vegetation of the
 [Orbonne opening battle](https://shrines.rpgclassics.com/psx/fft/battles/introbattle.shtml)
 in Final Fantasy Tactics for PS1. Landscape meshes and textures here are procedural.
 
-The main battlefield now has no status/inspector/queue/exchange panels. View and
-camera controls share the top banner with the timer. Review contains only its
-navigation and slider. Exit opens a confirmation dialog and pauses planning.
-Menu button sizes prioritize JUGAR, then appearances, then classic match.
-The planner now performs iterative adversarial best responses, explicit protected
-king-pressure and double-recapture portfolios, and fresh safe tie-breaking in its
-Worker. Frozen previous planning logic is retained solely for reproducible
-benchmarks under the same current rules.
+The main battlefield now uses a fixed hand, an editable three-action queue and a
+revealed exchange summary. View/camera controls share the top banner with round
+and initiative; there is no planning timer. Review retains its navigation and
+slider. Exit opens a confirmation dialog. The menu prioritizes JUGAR, Tutorial,
+appearances and classic play. Frozen earlier AI/benchmark scripts describe
+previous royal-terminal rules and do not benchmark this card variant.
 
 Music restores the same track, playback position, remaining shuffle queue and
 mute preferences across menu/main-mode navigation using session storage.
@@ -271,4 +295,4 @@ The final result offers only another battle, review or exit to the main menu.
 
 Normal menu/main-mode transitions now use isolated views inside a persistent
 audio owner: the same media element keeps playing on entry and exit. Reloads
-retain the session-position fallback. Choosing a promotion commits the order.
+retain the session-position fallback. A promotion is already encoded in its dealt movement card.
