@@ -68,6 +68,8 @@ function renderBoard(){
     if(square===selectedSquare)classes.push('is-selected');
     if(pendingTarget?.kind==='attack'&&selected&&getCaptureSquares(state,selected).includes(square))classes.push('is-attack-zone');
     if(targets.has(square))classes.push('is-target');if(castles.has(square))classes.push('is-castle');if(pendingTarget?.target===square)classes.push('is-pending');
+    cell.querySelector('.destination-ghost')?.remove();
+    if(pendingTarget?.kind==='move'){const order=checkPlan([...draft,pendingTarget]).orders?.at(-1);if(order?.target===square&&selected){const ghost=document.createElement('img');ghost.className='destination-ghost';ghost.src=thumbnailUrl(look(selected));ghost.alt='';ghost.draggable=false;cell.append(ghost);}}
     if(state.tiles[square])classes.push('terrain-'+state.tiles[square].kind);
     cell.querySelectorAll('.combat-number').forEach(n=>n.remove());const oldToken=cell.querySelector('.tactical-token');if(oldToken){oldToken.getAnimations().forEach(a=>a.cancel());oldToken.classList.remove('is-focusing','is-striking','is-falling');}
     cell.className=classes.join(' ');cell.setAttribute('aria-selected',String(square===selectedSquare));
@@ -76,7 +78,8 @@ function renderBoard(){
     if(cell.dataset.piece!==signature){cell.querySelectorAll('.tactical-token').forEach(n=>n.remove());cell.dataset.piece=signature;if(unit){const token=document.createElement('span');token.className='tactical-token';token.dataset.unit=unit.id;const img=document.createElement('img');img.src=thumbnailUrl(look(unit),unit.captured||state.matedSide===unit.color&&unit.type==='k'?'defeated':'standing');img.alt='';img.draggable=false;token.append(img);cell.append(token);}}
   }
   const actual=planning&&reviewIndex===null&&!playbackState?match:state;renderRemaining(actual);
-  if(three&&view==='3d')three.render(state,{capturedUnits:orderedCaptures(actual.units),selectedSquare,targets:[...targets],castleTargets:[...castles],lastEvent:reviewIndex!==null?history[reviewIndex].event:lastEvent,interactive:planning&&!resolving&&!presenting&&reviewIndex===null&&draft.length<roundRules(match,viewer).actions});renderIntentOverlay();
+  const previewMove=pendingTarget?.kind==='move'?checkPlan([...draft,pendingTarget]).orders?.at(-1):null;
+  if(three&&view==='3d')three.render(state,{pendingMove:previewMove,capturedUnits:orderedCaptures(actual.units),selectedSquare,targets:[...targets],castleTargets:[...castles],lastEvent:reviewIndex!==null?history[reviewIndex].event:lastEvent,interactive:planning&&!resolving&&!presenting&&reviewIndex===null&&draft.length<roundRules(match,viewer).actions});renderIntentOverlay();
 }
 
 function renderRemaining(state){
@@ -91,8 +94,8 @@ function renderPhase(){
   if(!match)return;
   const reviewing=reviewIndex!==null,round=reviewing?(history[reviewIndex].event?.round??history[reviewIndex].state.round):resolving?currentEvent?.round??match.round:match.round;
   document.body.classList.toggle('is-planning',planning&&!reviewing);document.body.classList.toggle('is-reviewing',reviewing);document.body.classList.toggle('is-resolving',resolving);document.body.classList.toggle('is-presenting',presenting);
-  $('#player-role').textContent=presenting?'Preparando el campo':reviewing?'Revisión pausada':resolving?'Intercambio de acciones':planning?`Elige tu plan · ${match.firstSide==='w'?'tú':'IA'} inicia`:match.phase==='finished'?'Partida terminada':'Preparando rival…';
-  $('#toolbar-round').textContent=round?`Ronda ${round} / 20`:'';$('#toolbar-clock').textContent='Sin reloj';
+  $('#player-role').textContent=presenting?'Preparando el campo':reviewing?'Revisión pausada':resolving?'Intercambio de acciones':planning?`Primero: ${match.firstSide==='w'?'tú':'IA'}`:match.phase==='finished'?'Partida terminada':'Preparando rival…';
+  $('#toolbar-round').textContent=round?`Ronda ${round} / 20`:'';$('#toolbar-clock').textContent='';
   const canPlan=planning&&!resolving&&!presenting&&!reviewing;
   $('#wait-action').disabled=!canPlan||draft.length>=2;$('#plan-confirm').disabled=!canPlan||draft.length!==2;
   $('#plan-clear').disabled=!canPlan||!draft.length;
@@ -110,10 +113,12 @@ function renderCards(){
  if(!match)return;
  const unit=unitFrom(forecast()),canSelect=planning&&!resolving&&reviewIndex===null&&draft.length<2;
  $('#plan-count').textContent=`Tu plan · ${draft.length} de 2`;
- $('#attack-action').disabled=!canSelect||!unit||unit.color!==viewer||draft.some(o=>o.kind==='attack');
+ $('#attack-action').disabled=!canSelect||!unit||unit.color!==viewer||draft.some(o=>o.kind==='attack')||Boolean(unit&&unit.type!=='p'&&unit.attackUsed);
+ $('#attack-action').textContent=unit&&unit.type!=='p'&&unit.attackUsed?'Ataque agotado':'Atacar';
  $('#selection-name').textContent=unit?.color===viewer?`${UNIT_NAMES[unit.type]} · ${unit.square}`:'Selecciona una pieza en el tablero';
  const victims=pendingTarget?.kind==='attack'&&unit?getCaptureSquares(forecast(),unit).map(s=>unitAt(forecast(),s)).filter(Boolean):[];
- $('#hand-note').textContent=pendingTarget?.kind==='attack'?`Ataque sin moverse: ${victims.filter(u=>u.color!==viewer).length} rivales y ${victims.filter(u=>u.color===viewer).length} aliados. Confirma ✓ o cancela ×.`:'Mueve una pieza o prepara su ataque. Máximo un ataque por ronda; los aliados también mueren.';
+ const foes=victims.filter(u=>u.color!==viewer).length,friends=victims.filter(u=>u.color===viewer).length;
+ $('#hand-note').textContent=pendingTarget?.kind==='attack'?`${foes} rival${foes===1?'':'es'} · ${friends} aliado${friends===1?'':'s'} · ✓ para añadir`:unit?.color===viewer?'Elige destino o pulsa Atacar.':'';
  $('#plan-slots').innerHTML=Array.from({length:2},(_,i)=>{
   const order=draft[i];return `<li class="plan-row ${order?'is-filled':''}" data-slot="${i}"><span class="plan-step">${i+1}</span><span class="plan-label">${order?escape(describePlannedOrder(order,match)):'Mover, atacar o esperar'}</span>${order?`<span class="plan-edit"><button type="button" data-plan-up="${i}" aria-label="Subir acción ${i+1}" ${i===0?'disabled':''}>↑</button><button type="button" data-plan-down="${i}" aria-label="Bajar acción ${i+1}" ${i===draft.length-1?'disabled':''}>↓</button><button type="button" data-plan-remove="${i}" aria-label="Quitar acción ${i+1}">×</button></span>`:''}</li>`;
  }).join('');

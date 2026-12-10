@@ -59,7 +59,7 @@ export function createMatch({seed=Date.now(),chess960Index}={}){
   const index=chess960Index??randomInt(state,960),rank=chess960BackRank(index);state.chess960Index=index;
   for(const color of ['w','b']){
     const types=[...Array(8).fill('p'),...rank],counts={};
-    types.forEach((type,i)=>{const count=counts[type]=(counts[type]??0)+1;state.units.push({id:`${color}-${type}${type==='p'||count>1?count:''}`,color,type,homeSquare:sq(i%8,(color==='w'?(i<8?2:1):(i<8?7:8))-1),square:null,captured:false,hasMoved:false});});
+    types.forEach((type,i)=>{const count=counts[type]=(counts[type]??0)+1;state.units.push({id:`${color}-${type}${type==='p'||count>1?count:''}`,color,type,homeSquare:sq(i%8,(color==='w'?(i<8?2:1):(i<8?7:8))-1),square:null,captured:false,hasMoved:false,attackUsed:false});});
   }return state;
 }
 export function autoDeploy(state,side){
@@ -112,7 +112,7 @@ export function getLegalMoves(state,input){
     const dy=unit.color==='w'?1:-1,front=sq(x,y+dy),result=[];
     for(const target of getCaptureSquares(state,unit)){
       const occupant=unitAt(state,target),ep=eligibleEnPassant(state,unit.color),victim=ep&&findUnit(state,ep.victimId);
-      if(occupant&&occupant.color!==unit.color||!occupant&&ep?.availableTo===unit.color&&ep.square===target&&alive(victim)&&victim.type==='p'&&victim.color!==unit.color)result.push(target);
+      if(!occupant||occupant.color!==unit.color)result.push(target);
     }
     if(front&&!solid(state,front)&&!unitAt(state,front)){
       result.push(front);const twice=sq(x,y+2*dy);
@@ -142,7 +142,7 @@ export function validateOrder(state,side,raw,{executing=false}={}){
  if(raw.kind==='pass')return good({order:{kind:'pass'}});
  const unit=findUnit(state,raw.unitId);if(!alive(unit)||unit.color!==side)return bad('La pieza ya fue capturada o no está disponible.');
  if(executing&&raw.from&&raw.from!==unit.square)return bad('La pieza no llegó a la casilla prevista para esta acción.');
- if(raw.kind==='attack')return good({order:{unitId:unit.id,kind:'attack',from:unit.square}});
+ if(raw.kind==='attack'){if(unit.type!=='p'&&unit.attackUsed)return bad('Esta pieza ya utilizó su ataque en la partida.');return good({order:{unitId:unit.id,kind:'attack',from:unit.square}});}
  if(!validSquare(raw.target))return bad('Elige una casilla del tablero.');
  const options=unit.type==='k'?getCastleOptions(state,unit):[];
  const castle=raw.castle?options.find(c=>c.rookId===raw.castle.rookId):options.find(c=>c.inputTarget===raw.target)??options.find(c=>c.target===raw.target&&!unitAt(state,c.target)&&Math.abs(c.target.charCodeAt(0)-unit.square.charCodeAt(0))>1);
@@ -157,7 +157,7 @@ export function getAvailableOrders(state,side){
  if(!['w','b'].includes(side))return [];
  const candidates=[];
  for(const unit of livingUnits(state,side)){
-  candidates.push({kind:'attack',unitId:unit.id,from:unit.square});
+  if(unit.type==='p'||!unit.attackUsed)candidates.push({kind:'attack',unitId:unit.id,from:unit.square});
   for(const target of getLegalMoves(state,unit))for(const promotion of unit.type==='p'&&target[1]===(side==='w'?'8':'1')?['q','r','b','n']:[null]){
    const check=validateOrder(state,side,{kind:'move',unitId:unit.id,target,...(promotion?{promotion}:{})});if(check.ok)candidates.push(check.order);
   }
@@ -175,6 +175,7 @@ function applyOrder(state,side,raw){
  const order=check.order;if(order.kind==='pass'){event.message='Espera: no se declaró movimiento.';return event;}
  const unit=actor,originalType=unit.type;
  if(order.kind==='attack'){
+  if(unit.type!=='p')unit.attackUsed=true;
   // Freeze all rays before removing anyone: a blast never pierces a victim.
   event.attackSquares=getCaptureSquares(state,unit);
   const victims=event.attackSquares.map(square=>unitAt(state,square)).filter(Boolean);

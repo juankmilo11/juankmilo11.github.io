@@ -80,18 +80,18 @@ function intersects(a,b){return a&&b&&a.x<b.x+b.width-1&&a.x+a.width>b.x+1&&a.y<
    assertInside(await p.locator('#board-3d canvas').boundingBox(),width,height,'3D canvas');
    await p.screenshot({path:path.join(output,`${label}-${width}x${height}.png`),timeout:20000});await view(p);
   }
-  for(const [width,height]of[[1280,900],[390,844],[844,390]]){
+  for(const [width,height]of[[1280,900],[390,844],[844,390]].filter(([w])=>!process.env.FCT_QA_WIDTH||Number(process.env.FCT_QA_WIDTH)===w)){
    const c=await browser.newContext({viewport:{width,height},isMobile:width<900,hasTouch:width<900,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(25000);
-   await p.goto(origin,{waitUntil:'domcontentloaded'});await p.locator('#tutorial-open').click();await p.locator('[data-next]').click();await p.locator('[data-demo="move"]').click();await p.locator('[data-demo="attack"]').click();assert.equal(await p.locator('[data-next]').isEnabled(),true);await p.keyboard.press('Escape');
+   await p.goto(origin,{waitUntil:'domcontentloaded'});await p.locator('#tutorial-open').click();assert.match(await p.locator('#fct-tutorial').textContent(),/una vez por partida/);await p.keyboard.press('Escape');
    await p.goto(origin+'tactics.html',{waitUntil:'domcontentloaded'});await ready(p);await view(p);
    assert.equal(await p.locator('#card-hand').count(),0);
    const s=fixture({'w-k':'a1','w-r':'d4','w-p1':'f4','b-k':'h8','b-p1':'e6','b-r':'e7'});await load(p,s);
-   await p.locator('[data-square="d4"]').click();await p.locator('[data-square="e4"]').click();await p.locator('[data-confirm-move]').click();assert.equal((await state(p)).draft.length,1);
-   await p.locator('[data-square="e4"]').click();await p.locator('#attack-action').click();assert.match(await p.locator('#hand-note').textContent(),/1 rivales y 1 aliados/);assert.ok(await p.locator('.is-attack-zone').count()>0);
+   await p.locator('[data-square="d4"]').click();await p.locator('[data-square="e4"]').click();assert.equal(await p.locator('[data-square="e4"] .destination-ghost').count(),1);if(width===1280){await view(p,'3d');assert.equal(await p.evaluate(()=>qaCardScene.scene.getObjectByName('drag-contact-shadow').visible),true);await view(p);}await p.locator('[data-confirm-move]').click();assert.equal((await state(p)).draft.length,1);
+   await p.locator('[data-square="e4"]').click();await p.locator('#attack-action').click();assert.match(await p.locator('#hand-note').textContent(),/1 rival · 1 aliado/);assert.ok(await p.locator('.is-attack-zone').count()>0);
    await p.locator('[data-confirm-move]').click();assert.equal((await state(p)).draft.length,2);assert.equal(await p.locator('#plan-confirm').isEnabled(),true);
    assertInside(await p.locator('.command-column').boundingBox(),width,height,'Commands');assert.equal(await overflow(p),false);
    await p.screenshot({path:path.join(output,`actions-${width}.png`),timeout:20000});await confirmAndFinish(p,2);
-   const live=await state(p);for(const id of['w-p1','b-p1'])assert.equal(live.match.units.find(u=>u.id===id).captured,true);assert.equal(live.match.units.find(u=>u.id==='b-r').captured,false);assert.equal(live.match.units.find(u=>u.id==='w-r').square,'e4');assert.equal(live.match.log.length,4);assert.equal(await p.locator('#exchange-white li').count(),2);assert.equal(await p.locator('#exchange-black li').count(),2);
+   const live=await state(p);for(const id of['w-p1','b-p1'])assert.equal(live.match.units.find(u=>u.id===id).captured,true);assert.equal(live.match.units.find(u=>u.id==='b-r').captured,false);assert.equal(live.match.units.find(u=>u.id==='w-r').square,'e4');assert.equal(live.match.units.find(u=>u.id==='w-r').attackUsed,true);assert.equal(live.match.log.length,4);assert.equal(await p.locator('#exchange-white li').count(),2);assert.equal(await p.locator('#exchange-black li').count(),2);
    await control(p,'#review-open');await p.locator('[data-review="first"]').click();await p.waitForFunction(()=>!qaCards.get().reviewPlaying);assert.equal(await p.locator('[data-square="f4"] .tactical-token').count(),1);await p.locator('#review-return').click();
    if(width===1280){await check3d(p,width,height,'attack-replay');p.once('dialog',d=>d.accept());await control(p,'#new-match');await ready(p);await fillWait(p,2);await confirmAndFinish(p,2);assert.equal((await state(p)).match.log.length,4);}
    assert.deepEqual(errors,[]);console.log(`PASS ${width}x${height}: free move + stationary friendly-fire attack, 4-action reveal, replay, tutorial and bounds`);await c.close();

@@ -22,6 +22,9 @@ await rm(path.join(output, 'assets/availability.json'));
 await copy('shared/api.js');
 await copy('shared/api-config.js');
 await copy('img/bubble-paca.png');
+// FCT shares the existing Git-connected Cloudflare deployment at /FCT/.
+await copy('FCT');
+await copy('img/bubble-fct.png');
 for (const font of ['Cinzel.ttf', 'CrimsonPro.ttf', 'Cinzel-OFL.txt', 'CrimsonPro-OFL.txt']) {
   await copy('projects/FCT/public/fonts/' + font, 'fonts/' + font);
 }

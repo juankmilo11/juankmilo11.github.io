@@ -6,7 +6,7 @@ function score(state,side){
  const own=livingUnits(state,side),foes=livingUnits(state,other(side));
  if(!own.length||!foes.length)return own.length?100000:foes.length?-100000:0;
  const threats=new Set(foes.flatMap(u=>getCaptureSquares(state,u)));
- let position=0;for(const u of own){const x=u.square.charCodeAt(0)-97,y=Number(u.square[1])-1;position+=7-Math.abs(x-3.5)-Math.abs(y-3.5);if(threats.has(u.square))position-=15;}
+ let position=0;for(const u of own){const x=u.square.charCodeAt(0)-97,y=Number(u.square[1])-1;position+=7-Math.abs(x-3.5)-Math.abs(y-3.5);if(u.type!=='p'&&!u.attackUsed)position+=3;if(threats.has(u.square))position-=15;}
  return (own.length-foes.length)*1000+Math.max(-250,Math.min(250,position));
 }
 function candidates(state,side,orders=[],limit=12){

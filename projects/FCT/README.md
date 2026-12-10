@@ -2,7 +2,7 @@
 
 This is the source for the deployed game at `/FCT/` in the `juankmilo11.github.io` site repository.
 
-Install dependencies with `npm ci`, run the local preview with `npm run dev`, and build with `npm run build`. The Vite build writes the production site into the repository's existing `FCT/` deployment directory. Keep `node_modules/` and generated bundles out of this source directory's Git history.
+Install dependencies with `npm ci`, run the local preview with `npm run dev`, and build with `npm run build`. Cloudflare serves the same maintained build at https://paca-paula-daniela.pages.dev/FCT/. The Vite build writes the production site into the repository's existing `FCT/` deployment directory. Keep `node_modules/` and generated bundles out of this source directory's Git history.
 
 Run `npm test` to check Chess960 formations, free movement and stationary friendly-fire attacks,
 castling under attack, elimination/count results, AI privacy, terrain geometry
@@ -16,7 +16,8 @@ matches the sources and that local published references exist.
 
 El modo principal utiliza formación Chess960 y **dos acciones libres** por bando,
 sin reloj ni cartas. Se puede mover dos veces o combinar movimiento y ataque,
-con máximo un ataque por ronda. El ataque no desplaza la pieza y elimina todas
+con máximo un ataque por ronda. Cada pieza especial dispara una vez por partida;
+los peones pueden repetir y declarar intentos diagonales. El ataque no desplaza la pieza y elimina todas
 las víctimas de su alcance normal, incluidas aliadas; los rayos se detienen en
 la primera pieza. Los planes se revelan juntos y alternan cuatro acciones.
 
