@@ -2,17 +2,17 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="theme-color" content="#0c231c" />
-  <link rel="icon" type="image/png" href="/FCT/assets/bubble-fct-WznzNepr.png" /><title>FCT · Cartas y estrategia</title>
-  <script type="module" crossorigin src="/FCT/assets/tactics-C9Ccr1fe.js"></script>
-  <link rel="modulepreload" crossorigin href="/FCT/assets/audio-system-BMa-6STn.js">
+  <link rel="icon" type="image/png" href="/FCT/assets/bubble-fct-WznzNepr.png" /><title>FCT · Movimiento y ataque</title>
+  <script type="module" crossorigin src="/FCT/assets/tactics-CbZUsf5g.js"></script>
+  <link rel="modulepreload" crossorigin href="/FCT/assets/audio-system-C18izVLz.js">
   <link rel="modulepreload" crossorigin href="/FCT/assets/capture-rack-qigeBcsv.js">
-  <link rel="stylesheet" crossorigin href="/FCT/assets/audio-system-I01usWSQ.css">
-  <link rel="stylesheet" crossorigin href="/FCT/assets/tactics-CPsbUM7C.css">
+  <link rel="stylesheet" crossorigin href="/FCT/assets/audio-system-Bmcw0xe_.css">
+  <link rel="stylesheet" crossorigin href="/FCT/assets/tactics-DN3zGhC_.css">
 </head>
 <body>
   <audio id="background-music" preload="metadata" playsinline></audio>
   <header class="tactics-header">
-    <a class="tactics-brand" href="./" aria-label="FCT · volver al menú"><h1><img class="tactics-potion" src="/FCT/fct-potion.png" alt="" />FCT <small>Cartas y estrategia</small></h1></a>
+    <a class="tactics-brand" href="./" aria-label="FCT · volver al menú"><h1><img class="tactics-potion" src="/FCT/fct-potion.png" alt="" />FCT <small>Movimiento y ataque</small></h1></a>
     <div class="toolbar-status" role="status"><strong id="toolbar-round"></strong><span id="player-role"></span><span id="toolbar-clock"></span></div>
     <div class="tactics-tools">
       <div class="view-controls" role="group" aria-label="Vista del tablero"><button type="button" data-view="2d" aria-pressed="false">2D</button><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" id="camera-reset" aria-label="Restablecer cámara" title="Restablecer cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
@@ -31,15 +31,16 @@
         <div class="board-toast" id="board-toast" aria-live="polite" hidden></div>
       </div>
     </section>
-    <aside class="command-column" aria-label="Cartas y plan de la ronda">
+    <aside class="command-column" aria-label="Acciones de la ronda">
       <section id="planning-panel" class="card-planning" aria-labelledby="hand-title" hidden>
-        <div class="hand-heading"><h2 id="hand-title">Tus 5 cartas</h2><span>MANO DE LA RONDA</span></div>
-        <p id="hand-note">Elige tres acciones en el orden que quieras.</p>
-        <div id="card-hand" class="card-hand" role="group" aria-label="Movimientos de tu mano"></div>
-        <div class="plan-heading"><h3 id="plan-count">Tu plan · 0 de 3</h3><button id="plan-clear" type="button" disabled>Limpiar</button></div>
-        <ol id="plan-slots" class="plan-slots" aria-label="Orden de tus tres acciones"></ol>
-        <div class="plan-buttons"><button id="wait-action" type="button" disabled>＋ Esperar</button><button id="plan-confirm" type="button" class="primary-button" disabled>Confirmar 3 acciones</button></div>
-        <p class="plan-help">Espera no consume cartas. El rival puede cambiar el camino al ejecutar.</p>
+        <div class="hand-heading"><h2 id="hand-title">Dos acciones libres</h2></div>
+        <p id="selection-name">Selecciona una pieza en el tablero</p>
+        <p id="hand-note">Mueve cualquier pieza o prepara su ataque.</p>
+        <button id="attack-action" type="button" disabled>Preparar ataque · fuego aliado</button>
+        <div class="plan-heading"><h3 id="plan-count">Tu plan · 0 de 2</h3><button id="plan-clear" type="button" disabled>Limpiar</button></div>
+        <ol id="plan-slots" class="plan-slots" aria-label="Orden de tus dos acciones"></ol>
+        <div class="plan-buttons"><button id="wait-action" type="button" disabled>＋ Esperar</button><button id="plan-confirm" type="button" class="primary-button" disabled>Confirmar 2 acciones</button></div>
+        <p class="plan-help">Puedes mover dos veces o mover y atacar. El rival puede cambiar el camino.</p>
       </section>
       <details id="exchange-panel" class="exchange-panel" hidden><summary id="exchange-title">Elecciones reveladas</summary><div class="exchange-sides"><section><h3>Tú</h3><ol id="exchange-white"></ol></section><section><h3>IA</h3><ol id="exchange-black"></ol></section></div><p id="exchange-event" role="status"></p></details>
       <button id="review-open" type="button" disabled>Revisar partida</button>
@@ -49,14 +50,14 @@
       </nav>
     </aside>
   </main>
-  <dialog id="rules-dialog" class="tactics-dialog" aria-labelledby="rules-title"><div class="dialog-top"><p class="eyebrow">GUÍA RÁPIDA</p><button type="button" id="rules-close" aria-label="Cerrar reglas">×</button></div><h2 id="rules-title">Cinco cartas. Tres decisiones.</h2><div class="rules-grid">
-    <section><h3>1 · Una formación nueva</h3><p>Chess960 coloca los alfiles en colores distintos y el rey entre las torres. Ambos ejércitos comparten la misma formación. Los peones empiezan como siempre.</p></section>
-    <section><h3>2 · Planea sin reloj</h3><p>Cada ronda recibes hasta cinco movimientos posibles al azar. Elige tres acciones y ordena tu cola antes de confirmar. Puedes usar Esperar varias veces, además de las cinco cartas. Cada carta de movimiento se usa una sola vez en la ronda.</p></section>
-    <section><h3>3 · Revelar y alternar</h3><p>Los planes permanecen ocultos hasta que ambos estén listos. Entonces verás las seis elecciones. Se ejecutan alternando una acción de cada bando; tú inicias las rondas impares y la IA las pares.</p></section>
-    <section><h3>4 · El campo puede cambiar</h3><p>Una captura, un bloqueo o una pieza que ya no está en su origen puede impedir una acción y gastar su hueco. Las piezas largas capturan al primer enemigo del recorrido y se detienen antes de un aliado. Los peones no capturan de frente. Revisa el intercambio para ver qué ocurrió.</p></section>
-    <section><h3>5 · Todos cuentan</h3><p>Capturar un rey o dar jaque no termina la partida. Ganas al dejar al rival sin piezas o al conservar más piezas tras 20 rondas completas. Cada pieza cuenta igual; si quedan la misma cantidad, hay empate. El enroque puede hacerse estando, pasando o terminando en jaque, con rey y torre sin mover y camino libre.</p></section>
-    <section><h3>6 · Combina tus cartas</h3><p>Puedes usar una misma pieza varias veces si el destino de cada carta sigue siendo válido después de las anteriores. Las cartas incompatibles se desactivan: cambia el orden o usa Esperar. La promoción indicada en una carta forma parte de ese movimiento. Si recibes una captura al paso, debe ocupar tu primera acción de la ronda siguiente al avance doble rival.</p></section>
-  </div><button type="button" data-fct-tutorial>Practicar con el tutorial</button><button id="rules-done" type="button" class="primary-button">Entendido</button></dialog>
+  <dialog id="rules-dialog" class="tactics-dialog" aria-labelledby="rules-title"><div class="dialog-top"><p class="eyebrow">GUÍA RÁPIDA</p><button type="button" id="rules-close" aria-label="Cerrar reglas">×</button></div><h2 id="rules-title">Mueve y ataca</h2><div class="rules-grid">
+<section><h3>Dos acciones, sin reloj</h3><p>Elige libremente cualquier pieza. Puedes mover dos piezas, mover la misma dos veces o combinar un movimiento y un ataque, en cualquier orden. Esperar también ocupa una acción. Máximo un ataque por bando y ronda.</p></section>
+<section><h3>Atacar sin desplazarse</h3><p>Selecciona una pieza y pulsa Preparar ataque. Ataca todas sus casillas habituales sin moverse: caballos saltan, reyes atacan alrededor y peones solo sus dos diagonales. Torres, alfiles y reinas alcanzan hasta la primera pieza de cada dirección, sin atravesarla.</p></section>
+<section><h3>Fuego aliado</h3><p>Todas las piezas alcanzadas mueren, incluidas tus aliadas. La zona se muestra antes de confirmar. Los objetivos se calculan al ejecutar y se eliminan a la vez; quitar una pieza no permite atravesarla con ese mismo ataque.</p></section>
+<section><h3>Movimiento y peones</h3><p>Mover conserva las capturas normales de ajedrez. No puedes aterrizar sobre aliados. Un peón avanza de frente y solo se mueve en diagonal si puede capturar, incluida una captura al paso válida. Elige la promoción al llegar al extremo.</p></section>
+<section><h3>Planes y resultado</h3><p>Los dos planes se revelan juntos y alternan cuatro acciones. La iniciativa cambia cada ronda. Ganas eliminando todo el ejército rival o conservando más piezas tras 20 rondas completas; cantidades iguales empatan. Capturar al rey no termina la partida.</p></section>
+<section><h3>Chess960 y enroque</h3><p>La formación aleatoria es compartida. El rey puede enrocar estando, pasando o terminando en jaque si él y la torre no se han movido y el camino está libre.</p></section>
+</div><button type="button" data-fct-tutorial>Practicar con el tutorial</button><button id="rules-done" type="button" class="primary-button">Entendido</button></dialog>
   <dialog id="result-dialog" class="tactics-dialog result-dialog" aria-labelledby="result-title"><p class="eyebrow">RESULTADO</p><h2 id="result-title"></h2><p id="result-description"></p><button type="button" id="result-again" class="primary-button">Jugar otra batalla</button><button type="button" id="result-review">Revisar partida</button><button type="button" id="result-exit">Volver al menú</button></dialog>
   <dialog id="exit-dialog" class="tactics-dialog exit-dialog" aria-labelledby="exit-title"><h2 id="exit-title">¿Volver al menú?</h2><p>La partida actual no se guardará.</p><div class="exit-actions"><button id="exit-cancel" type="button" autofocus>Seguir jugando</button><button id="exit-confirm" type="button">Volver al menú</button></div></dialog>
 </body>

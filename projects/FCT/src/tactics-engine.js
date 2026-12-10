@@ -1,7 +1,7 @@
-// Seeded Chess960, sealed five-card hands and interleaved three-action exchanges.
+// Seeded Chess960 with two sealed actions and stationary friendly-fire attacks.
 export const UNIT_NAMES={p:'Peón',n:'Caballo',b:'Alfil',r:'Torre',q:'Reina',k:'Rey'};
 export const DIRECTIONS={N:[0,1],NE:[1,1],E:[1,0],SE:[1,-1],S:[0,-1],SW:[-1,-1],W:[-1,0],NW:[-1,1]};
-export const MAX_ROUNDS=20,HAND_SIZE=5,ACTIONS_PER_ROUND=3;
+export const MAX_ROUNDS=20,ACTIONS_PER_ROUND=2;
 const DIAGONALS=['NE','SE','SW','NW'],ORTHOGONALS=['N','E','S','W'],ALL=Object.keys(DIRECTIONS);
 const KNIGHT=[[-2,1],[-1,2],[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1]];
 const other=color=>color==='w'?'b':'w';
@@ -36,7 +36,7 @@ function writeEnPassantRights(state,rights,preferred=state.enPassant){
 }
 
 export function firstSideForRound(round){return Number(round)%2===0?'b':'w';}
-export function roundRules(){return {seconds:null,actions:ACTIONS_PER_ROUND,maxMoves:ACTIONS_PER_ROUND,maxOther:0,handSize:HAND_SIZE,maxRounds:MAX_ROUNDS};}
+export function roundRules(){return {seconds:null,actions:ACTIONS_PER_ROUND,maxMoves:ACTIONS_PER_ROUND,maxOther:1,maxRounds:MAX_ROUNDS};}
 function randomInt(state,limit){
   // Rejection removes modulo bias. A private full-period 32-bit stream is
   // replayable for tests; a future server must keep this state private.
@@ -55,7 +55,7 @@ export function chess960BackRank(index){
 }
 export function createMatch({seed=Date.now(),chess960Index}={}){
   const normalized=typeof seed==='number'?seed:[...String(seed)].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),7);
-  const state={version:10,ruleset:'cards960',opponent:'ai',rng:normalized>>>0,units:[],tiles:{},phase:'deployment',round:0,firstSide:'w',lastSide:null,actionNumber:0,activePlanner:'w',ready:{w:false,b:false},deployed:{w:false,b:false},hands:{w:[],b:[]},plans:{w:[],b:[]},winner:null,log:[],enPassant:null,enPassantRights:{w:null,b:null},resolution:[],resolutionIndex:0,lastExchange:null,revision:0};
+  const state={version:11,ruleset:'free-attacks960',opponent:'ai',rng:normalized>>>0,units:[],tiles:{},phase:'deployment',round:0,firstSide:'w',lastSide:null,actionNumber:0,activePlanner:'w',ready:{w:false,b:false},deployed:{w:false,b:false},plans:{w:[],b:[]},winner:null,log:[],enPassant:null,enPassantRights:{w:null,b:null},resolution:[],resolutionIndex:0,lastExchange:null,revision:0};
   const index=chess960Index??randomInt(state,960),rank=chess960BackRank(index);state.chess960Index=index;
   for(const color of ['w','b']){
     const types=[...Array(8).fill('p'),...rank],counts={};
@@ -80,7 +80,7 @@ export function startRound(state){
   if(!(state.phase==='ready'||state.phase==='resolution'&&state.resolutionIndex>=state.resolution.length))return bad('La siguiente ronda todavía no puede empezar.');
   if(state.round>=MAX_ROUNDS)return bad('Ya se jugaron las veinte rondas.');
   state.round++;state.firstSide=firstSideForRound(state.round);state.phase='planning';state.ready={w:false,b:false};state.plans={w:[],b:[]};state.activePlanner='w';state.resolution=[];state.resolutionIndex=0;
-  dealHand(state,'w');dealHand(state,'b');state.revision++;return good({rules:roundRules(state)});
+  state.revision++;return good({rules:roundRules(state)});
 }
 function ray(state,unit,direction,max=7,ignoreBodies=false){
   if(!alive(unit))return [];const [x,y]=xy(unit.square),[dx,dy]=DIRECTIONS[direction],result=[];
@@ -138,39 +138,30 @@ function geometricMove(unit,target){
  const forward=unit.color==='w'?1:-1,d=v-y;return dx<=1&&d===forward||dx===0&&d===2*forward&&!unit.hasMoved&&y===(unit.color==='w'?1:6);
 }
 export function validateOrder(state,side,raw,{executing=false}={}){
- if(!raw||!['move','pass'].includes(raw.kind))return bad('Acción desconocida.');
+ if(!raw||!['move','attack','pass'].includes(raw.kind))return bad('Acción desconocida.');
  if(raw.kind==='pass')return good({order:{kind:'pass'}});
  const unit=findUnit(state,raw.unitId);if(!alive(unit)||unit.color!==side)return bad('La pieza ya fue capturada o no está disponible.');
- if(executing&&raw.from&&raw.from!==unit.square)return bad('La pieza no llegó a la casilla prevista para esta carta.');
+ if(executing&&raw.from&&raw.from!==unit.square)return bad('La pieza no llegó a la casilla prevista para esta acción.');
+ if(raw.kind==='attack')return good({order:{unitId:unit.id,kind:'attack',from:unit.square}});
  if(!validSquare(raw.target))return bad('Elige una casilla del tablero.');
  const options=unit.type==='k'?getCastleOptions(state,unit):[];
  const castle=raw.castle?options.find(c=>c.rookId===raw.castle.rookId):options.find(c=>c.inputTarget===raw.target)??options.find(c=>c.target===raw.target&&!unitAt(state,c.target)&&Math.abs(c.target.charCodeAt(0)-unit.square.charCodeAt(0))>1);
  if(raw.castle&&(!castle||![castle.target,castle.inputTarget].includes(raw.target)))return bad('Enroque cancelado: cambió el camino o alguna de las piezas.');
  const order={unitId:unit.id,kind:'move',from:unit.square,target:castle?.target??raw.target};
- if(raw.cardId)order.cardId=raw.cardId;
  if(castle)order.castle=castle;
- else if(executing?!geometricMove(unit,order.target):!getLegalMoves(state,unit).includes(order.target))return bad('La carta ya no tiene un movimiento posible en este orden.');
+ else if(executing?!geometricMove(unit,order.target):!getLegalMoves(state,unit).includes(order.target))return bad('El movimiento ya no es posible en este orden.');
  if(unit.type==='p'&&order.target[1]===(side==='w'?'8':'1')){const promotion=raw.promotion??'q';if(!['q','r','b','n'].includes(promotion))return bad('Elige reina, torre, alfil o caballo.');order.promotion=promotion;}
  return good({order});
 }
-export function cardKey(order){return [order.kind??'move',order.unitId??'',order.from??'',order.target??'',order.promotion??'',order.castle?.rookId??''].join(':');}
 export function getAvailableOrders(state,side){
  if(!['w','b'].includes(side))return [];
- const candidates=[],seen=new Set();
- for(const unit of livingUnits(state,side))for(const target of getLegalMoves(state,unit)){
-  const promotions=unit.type==='p'&&target[1]===(side==='w'?'8':'1')?['q','r','b','n']:[null];
-  for(const promotion of promotions){const check=validateOrder(state,side,{kind:'move',unitId:unit.id,target,...(promotion?{promotion}:{})});
-   if(check.ok&&!seen.has(cardKey(check.order))){seen.add(cardKey(check.order));candidates.push(check.order);}
+ const candidates=[];
+ for(const unit of livingUnits(state,side)){
+  candidates.push({kind:'attack',unitId:unit.id,from:unit.square});
+  for(const target of getLegalMoves(state,unit))for(const promotion of unit.type==='p'&&target[1]===(side==='w'?'8':'1')?['q','r','b','n']:[null]){
+   const check=validateOrder(state,side,{kind:'move',unitId:unit.id,target,...(promotion?{promotion}:{})});if(check.ok)candidates.push(check.order);
   }
  }return candidates;
-}
-export function dealHand(state,side){
- const candidates=getAvailableOrders(state,side),hand=[];
- for(let i=0,count=Math.min(HAND_SIZE,candidates.length);i<count;i++){
-  const picked=i+randomInt(state,candidates.length-i);[candidates[i],candidates[picked]]=[candidates[picked],candidates[i]];
-  const id=`${state.round}-${side}-${i}`;hand.push({...candidates[i],id,cardId:id});
- }
- state.hands??={w:[],b:[]};state.hands[side]=hand;return hand;
 }
 function applyOrder(state,side,raw){
  const check=validateOrder(state,side,raw,{executing:true});
@@ -182,7 +173,18 @@ function applyOrder(state,side,raw){
  if(ep)rights[side]=null;writeEnPassantRights(state,rights);
  if(!check.ok){event.kind='fizzle';event.message=check.error;return event;}
  const order=check.order;if(order.kind==='pass'){event.message='Espera: no se declaró movimiento.';return event;}
- const unit=actor,originalType=unit.type;let target=order.target,victim=null;
+ const unit=actor,originalType=unit.type;
+ if(order.kind==='attack'){
+  // Freeze all rays before removing anyone: a blast never pierces a victim.
+  event.attackSquares=getCaptureSquares(state,unit);
+  const victims=event.attackSquares.map(square=>unitAt(state,square)).filter(Boolean);
+  for(const victim of victims){victim.captured=true;victim.captureOrder=state.actionNumber+1;event.targets.push({id:victim.id,square:victim.square,captured:true,friendly:victim.color===side});}
+  if(event.targets.length)event.capture={...event.targets[0]};
+  writeEnPassantRights(state,readEnPassantRights(state));
+  event.message=`${UNIT_NAMES[unit.type]} ataca sin moverse: ${victims.filter(v=>v.color!==side).length} rivales y ${victims.filter(v=>v.color===side).length} aliados eliminados.`;
+  return event;
+ }
+ let target=order.target,victim=null;
  if(order.castle){event.castle={...order.castle};}
  else if(unit.type==='n'){
   const occupant=unitAt(state,target);if(occupant?.color===side){event.kind='fizzle';event.message='El caballo no puede aterrizar sobre un aliado.';return event;}victim=occupant;
@@ -243,31 +245,13 @@ function applyForecastOrder(state,side,order){
  if(state.winner){state.predictedWinner??=state.winner;state.predictedReason??=state.winReason;state.winner=null;state.winReason=null;state.phase=phase;}
  return event;
 }
-function findCard(state,side,raw){
- const hand=state.hands?.[side]??[],id=raw.cardId??raw.id;
- const matches=card=>(raw.unitId==null||raw.unitId===card.unitId)&&(raw.target==null||raw.target===card.target||raw.target===card.castle?.inputTarget)&&(raw.promotion==null||raw.promotion===card.promotion)&&(!raw.castle||raw.castle.rookId===card.castle?.rookId);
- if(id)return hand.find(card=>(card.cardId??card.id)===id&&matches(card));
- // Exact explicit moves are convenient for replay/test clients; membership is
- // still checked against the fixed dealt hand, never against the full board.
- return hand.find(card=>raw.unitId===card.unitId&&[card.target,card.castle?.inputTarget].includes(raw.target)&&matches(card));
-}
 function projectOrders(state,side,orders,{tolerateErrors=false}={}){
  const projected=publicView(state,side);projected.log=[];projected.plans={w:[],b:[]};projected.resolution=[];projected.forecastErrors=[];projected.forecastEvents=[];
- const normalized=[],used=new Set();
+ const normalized=[];let attacks=0;
  for(const raw of orders){
-  let result;
-  if(!raw||raw.kind&&raw.kind!=='move'&&raw.kind!=='pass')result=bad('Acción desconocida.');
-  else if(raw.kind==='pass')result=good({order:{kind:'pass'}});
-  else{
-   const card=findCard(state,side,raw);
-   if(!card)result=bad('Elige una carta de tu mano o Esperar.');
-   else if(used.has(card.cardId??card.id))result=bad('Cada carta de movimiento solo puede usarse una vez por ronda.');
-   else{
-    result=validateOrder(projected,side,{...card,from:undefined});
-    if(result.ok)used.add(card.cardId??card.id);
-   }
-  }
+  const result=raw?.kind==='attack'&&attacks>=1?bad('Solo puedes activar un ataque por ronda.'):validateOrder(projected,side,{...raw,from:undefined});
   if(!result.ok){projected.forecastErrors.push(result.error);if(!tolerateErrors)return result;continue;}
+  if(result.order.kind==='attack')attacks++;
   normalized.push(result.order);projected.forecastEvents.push(applyForecastOrder(projected,side,result.order));
  }
  return good({orders:normalized,forecast:projected});
@@ -280,12 +264,12 @@ export function validatePlan(state,side,orders=[]){
 }
 export function submitPlan(state,side,orders=[]){
  if(!['w','b'].includes(side)||state.phase!=='planning'||state.ready[side])return bad('Este plan ya está cerrado.');
- if(!Array.isArray(orders)||orders.length!==ACTIONS_PER_ROUND)return bad('Elige tres acciones; puedes repetir Esperar.');
+ if(!Array.isArray(orders)||orders.length!==ACTIONS_PER_ROUND)return bad('Elige dos acciones; puedes repetir Esperar.');
  const validation=validatePlan(state,side,orders);if(!validation.ok)return validation;
  state.plans[side]=clone(validation.orders);state.ready[side]=true;state.activePlanner=other(side);
  if(state.ready.w&&state.ready.b){
   state.phase='resolution';state.activePlanner=null;state.resolution=[];state.resolutionIndex=0;
-  state.lastExchange={round:state.round,firstSide:state.firstSide,plans:clone(state.plans),hands:clone(state.hands)};
+  state.lastExchange={round:state.round,firstSide:state.firstSide,plans:clone(state.plans)};
   for(let i=0;i<ACTIONS_PER_ROUND;i++)for(const color of [state.firstSide,other(state.firstSide)])state.resolution.push({side:color,order:clone(state.plans[color][i])});
  }
  state.revision++;return good();

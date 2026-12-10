@@ -6,7 +6,7 @@ import './retro-hud.css';
 import './fct-green.css';
 import './card-hud.css';
 import {installFctTutorial} from './fct-tutorial.js';
-import { createMatch, autoDeploy, confirmDeployment, beginBattle, roundRules, submitPlan, resolveNext, getLegalMoves, unitAt, validatePlan, previewPlan, publicView, UNIT_NAMES, getCastleOptions, movementPath } from './tactics-engine.js';
+import { createMatch, autoDeploy, confirmDeployment, beginBattle, roundRules, submitPlan, resolveNext, getLegalMoves, getCaptureSquares, unitAt, validatePlan, previewPlan, publicView, UNIT_NAMES, getCastleOptions, movementPath } from './tactics-engine.js';
 import { planAI } from './tactics-ai.js';
 import { describeBattleEvent, describePlannedOrder } from './tactics-presentation.js';
 import { appearanceFor, thumbnailUrl, setLoadout } from './appearance.js';
@@ -54,21 +54,19 @@ function checkPlan(orders){
   const key=JSON.stringify(orders);if(!checkMemo.has(key)){const result=validatePlan(match,viewer,orders);checkMemo.set(key,{ok:result.ok,error:result.error,orders:result.orders});}return checkMemo.get(key);
 }
 
-function handCards(){return match?.hands?.[viewer]??[];}
-function cardIdentity(card){return card.cardId??card.id;}
-function unusedCards(){const used=new Set(draft.filter(o=>o.kind==='move').map(cardIdentity));return handCards().filter(c=>!used.has(cardIdentity(c)));}
 function targetSquares(state,unit){
-  if(!unit?.square||unit.color!==viewer||!planning||resolving||reviewIndex!==null||draft.length>=3)return [];
-  return [...new Set(unusedCards().filter(card=>card.unitId===unit.id&&checkPlan([...draft,card]).ok).flatMap(card=>[card.target,...(card.castle?[card.castle.inputTarget]:[])]).filter(Boolean))];
+ if(!unit?.square||unit.color!==viewer||!planning||resolving||reviewIndex!==null||draft.length>=2)return [];
+ return getLegalMoves(state,unit).filter(target=>checkPlan([...draft,{kind:'move',unitId:unit.id,target}]).ok);
 }
 function renderBoard(){
   const state=visibleState();if(!state)return;
-  const selected=unitFrom(state),targets=new Set(targetSquares(state,selected)),castles=new Set(selected?.type==='k'?unusedCards().filter(c=>c.unitId===selected.id&&c.castle&&checkPlan([...draft,c]).ok).flatMap(c=>[c.castle.inputTarget,c.target]):[]);
+  const selected=unitFrom(state),targets=new Set(targetSquares(state,selected)),castles=new Set(selected?.type==='k'?getCastleOptions(state,selected).filter(c=>checkPlan([...draft,{kind:'move',unitId:selected.id,target:c.inputTarget}]).ok).flatMap(c=>[c.inputTarget,c.target]):[]);
   if(!board.children.length)board.innerHTML=squares.map(square=>`<button type="button" class="tactical-cell" data-square="${square}" role="gridcell"></button>`).join('');
   const occupants=new Map(state.units.filter(isAlive).map(u=>[u.square,u]));
   for(const [index,cell]of [...board.children].entries()){
     const square=squares[index],unit=occupants.get(square),classes=['tactical-cell',(Math.floor(index/8)+index%8)%2?'dark':'light'];
     if(square===selectedSquare)classes.push('is-selected');
+    if(pendingTarget?.kind==='attack'&&selected&&getCaptureSquares(state,selected).includes(square))classes.push('is-attack-zone');
     if(targets.has(square))classes.push('is-target');if(castles.has(square))classes.push('is-castle');if(pendingTarget?.target===square)classes.push('is-pending');
     if(state.tiles[square])classes.push('terrain-'+state.tiles[square].kind);
     cell.querySelectorAll('.combat-number').forEach(n=>n.remove());const oldToken=cell.querySelector('.tactical-token');if(oldToken){oldToken.getAnimations().forEach(a=>a.cancel());oldToken.classList.remove('is-focusing','is-striking','is-falling');}
@@ -96,7 +94,7 @@ function renderPhase(){
   $('#player-role').textContent=presenting?'Preparando el campo':reviewing?'Revisión pausada':resolving?'Intercambio de acciones':planning?`Elige tu plan · ${match.firstSide==='w'?'tú':'IA'} inicia`:match.phase==='finished'?'Partida terminada':'Preparando rival…';
   $('#toolbar-round').textContent=round?`Ronda ${round} / 20`:'';$('#toolbar-clock').textContent='Sin reloj';
   const canPlan=planning&&!resolving&&!presenting&&!reviewing;
-  $('#wait-action').disabled=!canPlan||draft.length>=3;$('#plan-confirm').disabled=!canPlan||draft.length!==3;
+  $('#wait-action').disabled=!canPlan||draft.length>=2;$('#plan-confirm').disabled=!canPlan||draft.length!==2;
   $('#plan-clear').disabled=!canPlan||!draft.length;
   $('#planning-panel').hidden=!canPlan;$('#review-open').disabled=resolving||presenting||reviewPlaying||history.length<2;
   $('#rules-open').disabled=resolving||reviewPlaying;
@@ -110,21 +108,15 @@ function renderControls(){renderFieldActions();renderCards();renderExchange();}
 function renderInspector(){}
 function renderCards(){
  if(!match)return;
- const hand=$('#card-hand'),slots=$('#plan-slots'),active=document.activeElement,focusCard=hand.contains(active)?active.dataset.cardId:null;
- $('#plan-count').textContent=`Tu plan · ${draft.length} de 3`;
- const used=new Set(draft.filter(o=>o.kind==='move').map(cardIdentity));
- hand.innerHTML=handCards().map(card=>{
-  const id=cardIdentity(card),unit=unitFrom(match,card.unitId),chosen=used.has(id),check=checkPlan([...draft,card]),blocked=chosen||draft.length>=3||!check.ok;
-  const displayed=draft.find(order=>cardIdentity(order)===id)??check.orders?.at(-1)??card;
-  const enPassant=unit?.type==='p'&&card.from?.[0]!==card.target[0]&&!unitAt(match,card.target);
-  const category=card.castle?'Enroque':card.promotion?`Promoción · ${UNIT_NAMES[card.promotion]}`:enPassant?'Al paso · primera acción':unitAt(match,card.target)?.color===other(viewer)?'Captura posible':'Movimiento';
-  return `<button type="button" class="move-card ${chosen?'is-used':''}" data-card-id="${escape(id)}" ${blocked?'disabled':''} aria-label="${escape(describePlannedOrder(displayed,match))}${enPassant?', captura al paso: usar como primera acción':''}${chosen?', en tu plan':!check.ok?', no compatible con este orden':''}"><span class="card-piece" aria-hidden="true">${armyPieceIcon(unit?.type??'p',viewer)}</span><span class="card-role">${escape(UNIT_NAMES[unit?.type]??'Pieza')}</span><strong>${escape(displayed.from)} <i>→</i> ${escape(card.target)}</strong><small>${chosen?'En tu plan':!check.ok&&draft.length<3?'Cambia el orden para usarla':category}</small></button>`;
+ const unit=unitFrom(forecast()),canSelect=planning&&!resolving&&reviewIndex===null&&draft.length<2;
+ $('#plan-count').textContent=`Tu plan · ${draft.length} de 2`;
+ $('#attack-action').disabled=!canSelect||!unit||unit.color!==viewer||draft.some(o=>o.kind==='attack');
+ $('#selection-name').textContent=unit?.color===viewer?`${UNIT_NAMES[unit.type]} · ${unit.square}`:'Selecciona una pieza en el tablero';
+ const victims=pendingTarget?.kind==='attack'&&unit?getCaptureSquares(forecast(),unit).map(s=>unitAt(forecast(),s)).filter(Boolean):[];
+ $('#hand-note').textContent=pendingTarget?.kind==='attack'?`Ataque sin moverse: ${victims.filter(u=>u.color!==viewer).length} rivales y ${victims.filter(u=>u.color===viewer).length} aliados. Confirma ✓ o cancela ×.`:'Mueve una pieza o prepara su ataque. Máximo un ataque por ronda; los aliados también mueren.';
+ $('#plan-slots').innerHTML=Array.from({length:2},(_,i)=>{
+  const order=draft[i];return `<li class="plan-row ${order?'is-filled':''}" data-slot="${i}"><span class="plan-step">${i+1}</span><span class="plan-label">${order?escape(describePlannedOrder(order,match)):'Mover, atacar o esperar'}</span>${order?`<span class="plan-edit"><button type="button" data-plan-up="${i}" aria-label="Subir acción ${i+1}" ${i===0?'disabled':''}>↑</button><button type="button" data-plan-down="${i}" aria-label="Bajar acción ${i+1}" ${i===draft.length-1?'disabled':''}>↓</button><button type="button" data-plan-remove="${i}" aria-label="Quitar acción ${i+1}">×</button></span>`:''}</li>`;
  }).join('');
- $('#hand-note').textContent=handCards().length<5?`Quedan ${handCards().length} movimientos disponibles. Puedes completar el plan con Esperar.`:'Elige cartas en orden. Puedes cambiarlas antes de confirmar.';
- slots.innerHTML=Array.from({length:3},(_,i)=>{
-  const order=draft[i];return `<li class="plan-row ${order?'is-filled':''}" data-slot="${i}"><span class="plan-step">${i+1}</span><span class="plan-label">${order?escape(describePlannedOrder(order,match)):'Elige una carta o espera'}</span>${order?`<span class="plan-edit"><button type="button" data-plan-up="${i}" aria-label="Subir acción ${i+1}" ${i===0?'disabled':''}>↑</button><button type="button" data-plan-down="${i}" aria-label="Bajar acción ${i+1}" ${i===draft.length-1?'disabled':''}>↓</button><button type="button" data-plan-remove="${i}" aria-label="Quitar acción ${i+1}">×</button></span>`:''}</li>`;
- }).join('');
- if(focusCard){const next=[...hand.querySelectorAll('button:not(:disabled)')].find(b=>b.dataset.cardId===focusCard)??hand.querySelector('button:not(:disabled)');(next??$('#plan-confirm')).focus({preventScroll:true});}
 }
 function editPlan(index,command){
  if(!planning||resolving||reviewIndex!==null)return;
@@ -157,7 +149,7 @@ function renderExchange(){
    return `<li class="${current?'is-current':done?'is-done':''}"><b>${i+1}</b><span>${escape(describePlannedOrder(order,{units:exchange.units}))}</span>${current?'<i aria-label="Acción actual">●</i>':''}</li>`;
   }).join('');
  }
- $('#exchange-event').textContent=event?.round===exchange.round?`${event.side==='w'?'Tú':'IA'} · ${describeBattleEvent(event,{units:exchange.units})}`:'Las seis acciones se ejecutan alternando ambos bandos.';
+ $('#exchange-event').textContent=event?.round===exchange.round?`${event.side==='w'?'Tú':'IA'} · ${describeBattleEvent(event,{units:exchange.units})}`:'Las cuatro acciones se ejecutan alternando ambos bandos.';
 }
 function inspectableAt(state,square){return unitAt(state,square)??state.units.find(u=>u.square===square&&u.type==='k'&&state.phase==='finished');}
 function inspectSquare(square){const unit=match&&square&&inspectableAt(forecast(),square);if(unit)inspectedId=unit.id;}
@@ -166,9 +158,9 @@ function renderFieldActions(){
   if(!planning||resolving||presenting||reviewIndex!==null||!unit||unit.color!==viewer||view==='3d'&&!three)return;
   if(!pendingTarget)return;
   const normalized=validatePlan(match,viewer,[...draft,pendingTarget]).orders?.at(-1)??pendingTarget;
-  const promotion=false;
-  menu.dataset.target=normalized.target;
-  menu.innerHTML=`${promotion?`<div class="promotion-choices">${['q','r','b','n'].map(type=>`<button type="button" data-promote="${type}" aria-pressed="${(pendingTarget.promotion??'q')===type}">${UNIT_NAMES[type]}</button>`).join('')}</div>`:''}<div class="move-confirmation"><button type="button" class="confirm-move" data-confirm-move aria-label="Confirmar movimiento" title="Confirmar movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" data-cancel-move aria-label="Cambiar movimiento" title="Cambiar movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`;
+  const promotion=pendingTarget.kind==='move'&&unit.type==='p'&&['1','8'].includes(pendingTarget.target[1]);
+  menu.dataset.target=normalized.target??unit.square;
+  menu.innerHTML=`${promotion?`<div class="promotion-choices">${['q','r','b','n'].map(type=>`<button type="button" data-promote="${type}" aria-pressed="${(pendingTarget.promotion??'q')===type}">${UNIT_NAMES[type]}</button>`).join('')}</div>`:''}<div class="move-confirmation"><button type="button" class="confirm-move" data-confirm-move aria-label="${pendingTarget.kind==='attack'?'Confirmar ataque':'Confirmar movimiento'}" title="Confirmar acción"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" data-cancel-move aria-label="Cambiar movimiento" title="Cambiar movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`;
   menu.hidden=false;positionFieldActions();
 }
 function positionFieldActions(){
@@ -190,7 +182,7 @@ function handleSquare(square){
   if(!match)return;inspectSquare(square);
   if(!planning||resolving||presenting||reviewIndex!==null){selectCell(square);if(!inspectableAt(forecast(),square)){inspectedId=null;renderInspector();}return;}
   const state=forecast(),unit=unitFrom(state),clicked=unitAt(state,square);
-  if(unit&&square!==unit.square&&targetSquares(state,unit).includes(square)){const card=unusedCards().find(c=>c.unitId===unit.id&&(c.target===square||c.castle?.inputTarget===square)&&checkPlan([...draft,c]).ok);if(card)confirmMove(card);return;}
+  if(unit&&square!==unit.square&&targetSquares(state,unit).includes(square)){confirmMove({kind:'move',unitId:unit.id,target:square});return;}
   if(clicked?.color===viewer)selectUnit(clicked.id);else{selectedId=null;clearIntent();selectedSquare=square;if(!clicked)inspectedId=null;render();}
 }
 function beginBoardDrag(square){if(!planning||resolving||presenting||reviewIndex!==null)return;const unit=unitAt(forecast(),square);if(!unit||unit.color!==viewer)return;selectedId=unit.id;selectedSquare=unit.square;inspectedId=unit.id;clearIntent();render();}
@@ -243,9 +235,9 @@ async function seekReview(target,replay=false){
 function leaveReview(){if(reviewPlaying)return;reviewIndex=null;selectedId=null;selectedSquare=null;lastTick=performance.now();render();if(match.phase==='finished')$('#result-dialog').showModal();}
 function beginPlanning(){planning=true;draft=[];furthestOrder=0;selectedId=null;selectedSquare=null;clearIntent();render();}
 async function sealPlan(){
-  if(!planning||match.phase!=='planning'||draft.length!==3)return;const token=phaseToken,result=submitPlan(match,'w',draft);if(!result.ok){toast(result.error);return;}
+  if(!planning||match.phase!=='planning'||draft.length!==2)return;const token=phaseToken,result=submitPlan(match,'w',draft);if(!result.ok){toast(result.error);return;}
   planning=false;clearIntent();selectedId=null;render();const orders=await aiPending;if(token!==phaseToken)return;
-  const aiResult=submitPlan(match,'b',orders??[]);if(!aiResult.ok){console.error('AI plan rejected:',aiResult.error);submitPlan(match,'b',Array.from({length:3},()=>({kind:'pass'})));}
+  const aiResult=submitPlan(match,'b',orders??[]);if(!aiResult.ok){console.error('AI plan rejected:',aiResult.error);submitPlan(match,'b',Array.from({length:2},()=>({kind:'pass'})));}
   revealRound();draft=[];await runResolution();
 }
 async function animate2D(event,after){
@@ -325,10 +317,8 @@ new ResizeObserver(measureHud).observe($('.tactics-header'));
 $('#plan-confirm').addEventListener('click',()=>void sealPlan());
 $('#plan-clear').addEventListener('click',()=>{if(planning&&!resolving){draft=[];hoverCardId=null;clearIntent();selectedId=null;selectCell(null);render();}});
 $('#plan-slots').addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;for(const command of ['up','down','remove'])if(button.hasAttribute(`data-plan-${command}`)){editPlan(Number(button.getAttribute(`data-plan-${command}`)),command);return;}});
-$('#card-hand').addEventListener('click',event=>{const button=event.target.closest('[data-card-id]');if(!button||button.disabled||!planning||resolving)return;const card=handCards().find(c=>cardIdentity(c)===button.dataset.cardId);if(card)commitOrder(card);});
-for(const type of ['pointerover','focusin'])$('#card-hand').addEventListener(type,event=>{const button=event.target.closest('[data-card-id]');hoverCardId=button&&!button.disabled?button.dataset.cardId:null;renderIntentOverlay();});
-for(const type of ['pointerleave','focusout'])$('#card-hand').addEventListener(type,()=>{hoverCardId=null;renderIntentOverlay();});
-$('#wait-action').addEventListener('click',()=>{if(planning&&!resolving&&reviewIndex===null&&draft.length<3)commitOrder({kind:'pass'});});
+$('#attack-action').addEventListener('click',()=>{if(planning&&selectedId&&!draft.some(o=>o.kind==='attack')&&draft.length<2){pendingTarget={kind:'attack',unitId:selectedId};render();}});
+$('#wait-action').addEventListener('click',()=>{if(planning&&!resolving&&reviewIndex===null&&draft.length<2)commitOrder({kind:'pass'});});
 newMatch();
 
 function confirmExit(destination='./'){
@@ -351,12 +341,14 @@ function renderIntentOverlay(){
  if(reviewIndex===null&&resolving&&currentEvent)events=[currentEvent];
  if(reviewIndex===null&&planning){
   events=draft.filter(o=>o.kind==='move').map(o=>({...o,intendedTo:o.target,to:o.target,side:viewer,queued:true}));
-  const hover=handCards().find(c=>cardIdentity(c)===hoverCardId);if(hover){const normalized=validatePlan(match,viewer,[...draft,hover]).orders?.at(-1);if(normalized)events.push({...normalized,intendedTo:normalized.target,to:normalized.target,side:viewer,pending:true});}
+  if(pendingTarget?.kind==='attack'){const actor=unitFrom(forecast(),pendingTarget.unitId);if(actor)events.push({kind:'attack',from:actor.square,side:viewer,attackSquares:getCaptureSquares(forecast(),actor),pending:true});}
+
  }
  caption.textContent=label;caption.hidden=!label;three?.setIntents(view==='3d'?events:[]);svg.toggleAttribute('hidden',view==='3d'||!events.length);
  if(view==='3d'||!events.length){svg.innerHTML='';return;}
  svg.setAttribute('viewBox',`0 0 ${box.width} ${box.height}`);
  svg.innerHTML='<defs><marker id="intent-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>'+events.map((e,i)=>{
+  if(e.kind==='attack')return(e.attackSquares??[]).map(square=>{const p=point(square);return p?`<circle cx="${p.x}" cy="${p.y}" r="16" fill="#ef8e5055" stroke="#ffc18c" stroke-width="2"/>`:'';}).join('');
   const a=point(e.from),b=point(e.intendedTo??e.to);if(!a||!b)return '';const color=e.pending?'#a5f1d1':e.side==='w'?'#71deff':'#ffc199',opacity=e.queued?.35:.9,failed=e.kind==='fizzle';
   const stop=point(e.to),dots=movementPath(e.from,e.intendedTo??e.to).map(point).filter(Boolean).map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="${color}"/>`).join(''),line=`<path d="M${a.x} ${a.y} L${b.x} ${b.y}" stroke="${color}" stroke-width="${e.pending?4:3}" stroke-dasharray="9 7" marker-end="url(#intent-arrow)" fill="none"/><circle cx="${a.x}" cy="${a.y}" r="8" stroke="${color}" stroke-width="2" fill="none"/>`;
   return `<g opacity="${opacity}">${line}${dots}<circle cx="${b.x}" cy="${b.y}" r="15" stroke="${color}" stroke-width="3" fill="${color}25"/>${e.queued?`<text x="${b.x}" y="${b.y+5}" text-anchor="middle" fill="white" font-size="15">${i+1}</text>`:''}${failed?`<path d="M${b.x-8} ${b.y-8}l16 16m0-16l-16 16" stroke="#ffd183" stroke-width="4"/>`:stop&&e.to!==(e.intendedTo??e.to)?`<circle cx="${stop.x}" cy="${stop.y}" r="12" fill="#ffd18370" stroke="#fff2bf" stroke-width="3"/>`:''}</g>`;

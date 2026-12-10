@@ -54,8 +54,11 @@ export async function createTacticsBoard3D(host,onSquare,{onDrag,onDragStart,onI
   function removeUnit(id){const e=units.get(id);if(!e)return;world.remove(e.group);releaseCharacter(e.visual);units.delete(id);}
   function clearGroup(group){for(const child of [...group.children]){child.traverse(m=>{m.geometry?.dispose();if(m.material)for(const mat of Array.isArray(m.material)?m.material:[m.material])mat.dispose();});group.remove(child);}}
   function setIntents(events=[]){
-    const key=JSON.stringify(events.map(e=>[e.from,e.intendedTo,e.to,e.side,e.kind,e.pending,e.queued]));if(key===intentKey)return;intentKey=key;clearGroup(intents);
+    const key=JSON.stringify(events.map(e=>[e.from,e.intendedTo,e.to,e.side,e.kind,e.pending,e.queued,e.attackSquares]));if(key===intentKey)return;intentKey=key;clearGroup(intents);
     for(const event of events){
+      if(event.kind==='attack'){
+        for(const square of event.attackSquares??[]){const mark=new THREE.Mesh(new THREE.RingGeometry(.23,.42,24),new THREE.MeshBasicMaterial({color:0xffa16c,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));mark.rotation.x=-Math.PI/2;mark.position.copy(location(square));mark.position.y+=.035;intents.add(mark);}continue;
+      }
       const target=event.intendedTo??event.to,patches=groundArrowPatches(event.from,target);if(!patches.length)continue;
       const color=event.pending?0xb9f2d2:event.side==='w'?0x9de6bc:0xe6ce91,opacity=event.queued?.42:.9;
       const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,toneMapped:false});

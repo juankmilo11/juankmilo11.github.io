@@ -6,7 +6,7 @@ on:
     paths: &fct_paths
       - 'projects/FCT/**'
       - 'FCT/**'
-      - 'scripts/qa-fct-cards.cjs'
+      - 'scripts/qa-fct-actions.cjs'
       - '.github/workflows/fct-validation.yml'
       - '.node-version'
   pull_request:
