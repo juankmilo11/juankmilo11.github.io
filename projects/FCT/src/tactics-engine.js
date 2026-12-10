@@ -112,14 +112,14 @@ export function getLegalMoves(state,input){
     const dy=unit.color==='w'?1:-1,front=sq(x,y+dy),result=[];
     for(const target of getCaptureSquares(state,unit)){
       const occupant=unitAt(state,target),ep=eligibleEnPassant(state,unit.color),victim=ep&&findUnit(state,ep.victimId);
-      if(!occupant||occupant.color!==unit.color)result.push(target);
+      result.push(target);
     }
     if(front&&!solid(state,front)&&!unitAt(state,front)){
       result.push(front);const twice=sq(x,y+2*dy);
       if(!unit.hasMoved&&y===(unit.color==='w'?1:6)&&twice&&!solid(state,twice)&&!unitAt(state,twice))result.push(twice);
     }return result;
   }
-  const area=getCaptureSquares(state,unit).filter(target=>unitAt(state,target)?.color!==unit.color);
+  const area=getCaptureSquares(state,unit);
   return [...new Set([...area,...(unit.type==='k'?getCastleOptions(state,unit).map(c=>c.inputTarget):[])])];
 }
 export function movementPath(from,to){
@@ -188,9 +188,9 @@ function applyOrder(state,side,raw){
  let target=order.target,victim=null;
  if(order.castle){event.castle={...order.castle};}
  else if(unit.type==='n'){
-  const occupant=unitAt(state,target);if(occupant?.color===side){event.kind='fizzle';event.message='El caballo no puede aterrizar sobre un aliado.';return event;}victim=occupant;
+  victim=unitAt(state,target);
  }else if(unit.type==='p'&&unit.square[0]!==target[0]){
-  victim=unitAt(state,target);if(victim?.color===side){event.kind='fizzle';event.message='Diagonal ocupada por un aliado.';return event;}
+  victim=unitAt(state,target);
   if(!victim){victim=ep?.availableTo===side&&ep.square===target?findUnit(state,ep.victimId):null;if(!alive(victim)||victim.type!=='p'||victim.color===side){event.kind='fizzle';event.message='No apareció un enemigo en la diagonal ni existe captura al paso.';return event;}event.enPassant=true;}
  }else{
   let previous=unit.square;
@@ -198,14 +198,14 @@ function applyOrder(state,side,raw){
    const occupant=unitAt(state,cell);
    if(solid(state,cell)||occupant){
     event.intercepted={square:cell,id:occupant?.id??null,color:occupant?.color??null};
-    if(occupant&&occupant.color!==side&&unit.type!=='p'){victim=occupant;target=cell;}
+    if(occupant&&unit.type!=='p'){victim=occupant;target=cell;}
     else{target=previous;event.stoppedShort=true;}
     break;
    }previous=cell;
   }
  }
  if(target===unit.square&&!order.castle){event.kind='fizzle';event.message=unit.type==='p'?'El peón no pudo avanzar: la primera casilla está ocupada.':'No hay espacio antes de la pieza que bloquea el recorrido.';return event;}
- if(victim){victim.captured=true;victim.captureOrder=state.actionNumber+1;event.capture={id:victim.id,square:victim.square,...(event.enPassant?{enPassant:true}:{})};event.targets.push({id:victim.id,square:victim.square,captured:true});}
+ if(victim){victim.captured=true;victim.captureOrder=state.actionNumber+1;event.capture={id:victim.id,square:victim.square,friendly:victim.color===side,...(event.enPassant?{enPassant:true}:{})};event.targets.push({id:victim.id,square:victim.square,captured:true,friendly:victim.color===side});}
  unit.square=target;unit.hasMoved=true;event.to=target;
  if(order.castle){const rook=findUnit(state,order.castle.rookId);rook.square=order.castle.rookTo;rook.hasMoved=true;}
  if(order.promotion&&target[1]===(side==='w'?'8':'1')){unit.type=order.promotion;event.promotion={from:'p',to:order.promotion};}

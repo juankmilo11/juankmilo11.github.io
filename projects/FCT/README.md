@@ -265,3 +265,7 @@ The final result offers only another battle, review or exit to the main menu.
 Normal menu/main-mode transitions now use isolated views inside a persistent
 audio owner: the same media element keeps playing on entry and exit. Reloads
 retain the session-position fallback. A promotion is already encoded in its dealt movement card.
+
+El desplazamiento permite capturar aliados, incluida la diagonal del peón. Sirve para planear recapturas sobre casillas ocupadas antes de la resolución.
+
+Paquete Cloudflare independiente: `npm run build:fct && node scripts/build-fct-cloudflare.mjs`; salida `dist/fct-cloudflare`. Conserva `/FCT/` y redirige la raíz al juego. La creación y conexión del proyecto Cloudflare requiere una sesión del propietario.
