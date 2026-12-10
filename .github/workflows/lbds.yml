@@ -2,9 +2,9 @@ name: LBDSeguros · Ciudad Salud
 on:
   push:
     branches: [main]
-    paths: ['pages/sura/**', 'pages/admin/**', 'projects/services-api/**', 'scripts/build-lbds.mjs', 'scripts/tests/lbds.test.mjs', '.github/workflows/lbds.yml']
+    paths: ['pages/sura/**', 'pages/admin/**', 'projects/services-api/**', 'scripts/build-lbds.mjs', 'scripts/tests/lbds*.test.mjs', '.github/workflows/lbds.yml']
   pull_request:
-    paths: ['pages/sura/**', 'pages/admin/**', 'projects/services-api/**', 'scripts/build-lbds.mjs', 'scripts/tests/lbds.test.mjs', '.github/workflows/lbds.yml']
+    paths: ['pages/sura/**', 'pages/admin/**', 'projects/services-api/**', 'scripts/build-lbds.mjs', 'scripts/tests/lbds*.test.mjs', '.github/workflows/lbds.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.node-version'
-      - run: node --test scripts/tests/lbds.test.mjs
+      - run: node --test scripts/tests/lbds*.test.mjs
       - run: npm --prefix projects/services-api test
       - run: npm --prefix projects/services-api run build
       - run: node scripts/build-lbds.mjs

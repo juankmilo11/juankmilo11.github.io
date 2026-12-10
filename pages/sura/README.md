@@ -65,3 +65,19 @@ API en Site existente `appgprj_6afaacd174788191809f7822eb5adaf6` y migración
 `0003_lbds_ciudad.sql`, sin reemplazar DB/BUCKET ni citas PACA.
 Pruebas: `npm --prefix projects/services-api test`, `node scripts/qa-lbds.cjs`.
 QA usa Worker local y SQLite sintético; no crea usuarios en producción.
+
+## Aventura a pantalla completa
+
+El mapa ocupa toda la pantalla, con cámara, colisiones y A* para recorridos por
+clic. Entrar en una puerta cambia a un interior de 640×480 con mostrador y
+personaje propio. Hablar con el encargado abre el servicio correspondiente.
+WASD/flechas, E/Enter y palanca táctil con zona muerta; atlas, alforja, bitácora
+y misiones accesibles también mediante botones. Los diez sellos solo reconocen
+exploración, no salud ni cumplimiento de tratamientos. Ningún trámite queda
+bloqueado por progreso de juego. El atlas ofrece servicios directos.
+
+Arte, sprites, interiores, emblema y música son originales. La referencia es la
+exploración cenital y los menús de aventuras de 16 bits; no se distribuyen ROM,
+sprites, pistas de audio ni marcas de Nintendo. Música adaptada a interiores,
+efectos opcionales y pausa al ocultar la página. La presencia pública se oculta
+automáticamente dentro de un edificio; solo representa el mapa exterior.
