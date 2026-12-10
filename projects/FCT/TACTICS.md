@@ -1,117 +1,126 @@
-# Fantasy Chess Tactics · modo principal
+# FCT · Cartas 960
 
-Tablero 8×8, con las 16 piezas de cada bando en la posición inicial del ajedrez
-normal. La iniciativa cambia en cada ronda. La partida termina inmediatamente
-al capturar al rey rival o producir una posición de jaque mate, incluso en mitad
-de un intercambio. Las órdenes restantes no se ejecutan. No hay escudos, vida,
-ataques a distancia, definitivas ni dados.
+El modo principal combina un tablero Chess960 con planes secretos de tres
+acciones. La partida clásica del menú conserva sus reglas propias.
 
-## Preparar y confirmar
+## Objetivo y duración
 
-El usuario inicia las rondas impares y la IA las pares. Quien inicia dispone de
-dos acciones y quien responde de una: A1, B1, A2. En la siguiente ronda B inicia
-con dos acciones. Cada orden dispone de 20 segundos. Se pueden preparar dos
-movimientos de una misma pieza cuando el bando dispone de ambos huecos.
-Esperar, agotar el reloj o un intento fallido también consume su hueco.
+Gana quien elimina todas las piezas rivales. Si ambos ejércitos siguen en juego,
+la batalla termina después de **20 rondas completas** y gana quien conserve más
+piezas. Cada pieza cuenta como una, incluido el rey; una reina no vale más que
+un peón para decidir el resultado. Un empate en cantidad termina en tablas.
 
-Seleccionar o arrastrar una pieza muestra sus destinos posibles. Elegir una
-casilla muestra un **chulo** para
-confirmar y una **X** para cambiar, justo encima de la casilla destino. Soltar
-la pieza no confirma por sí solo. La promoción se elige antes de confirmar. Si vence el reloj sin confirmación, esa orden se convierte en
-espera; no se ejecuta un movimiento pendiente.
+Una ronda contiene tres acciones por bando: seis acciones intercaladas. Empiezas
+las rondas impares y la IA las pares. De este modo cada bando tiene diez rondas
+con iniciativa y hasta sesenta acciones en toda la batalla. Eliminar un ejército
+termina la partida inmediatamente; alcanzar la ronda 20 se evalúa al completar
+las seis acciones de esa ronda.
 
-Una pieza puede realizar ambos movimientos de la ronda. El segundo se declara
-desde su posición prevista tras el primero; se revalida desde su posición real
-al ejecutarse. Después de enrocar también se puede volver a mover rey o torre.
-Los destinos normales comparten color; el enroque disponible usa violeta y la casilla seleccionada conserva su propio contorno.
+No hay reloj por acción ni límite para preparar tu plan. Capturar al rey,
+producir jaque o dejar un rey sin salida no termina la batalla. Puedes seguir
+jugando después de perderlo.
 
-## Predicción y obstáculos
+## Formación Chess960
 
-Las declaraciones siguen la geometría de cada pieza. Se permite apuntar más
-allá de piezas ocupantes, a una casilla aliada o a una diagonal vacía de peón:
-el rival podría cambiar la posición antes de ejecutar la orden. La previsión de
-tus órdenes no garantiza su resultado real. Cada intento se resuelve de nuevo
-con la posición que encuentra en ese instante:
+Cada batalla reparte de nuevo la primera fila entre las 960 formaciones válidas:
+los alfiles están en casillas de distinto color y el rey queda entre las dos
+torres. Ambos bandos reciben la misma formación reflejada en su propia fila;
+los ocho peones permanecen en su fila habitual. La altura del campo es visual
+y no modifica alcances ni capturas.
 
-- Torres, alfiles, reinas y reyes capturan al primer enemigo de su recorrido y
-  terminan en esa casilla, aunque el destino declarado estuviera más lejos.
-- Ante un aliado, terminan en la casilla inmediatamente anterior. Si no queda
-  espacio para avanzar, permanecen en el origen y consumen la acción.
-- Los peones nunca capturan avanzando recto. Ante cualquier ocupante se detienen
-  una casilla antes; solo capturan en sus diagonales delanteras.
-- Los caballos saltan las piezas intermedias. Si al aterrizar encuentran un
-  enemigo, lo capturan; si encuentran un aliado, permanecen en el origen.
+## Elegir y ordenar cartas
 
-No existe fuego aliado. Una diagonal vacía de peón falla si al ejecutarse no
-contiene enemigo ni permite captura al paso. Solo en revisión se muestran las flechas del intento, el punto de llegada y
-el motivo de detención o cancelación.
-Las acciones sin desplazamiento conservan una pausa breve para poder leerlas.
+Al comenzar cada ronda recibes **cinco cartas de movimiento distintas**, tomadas
+al azar de los movimientos que tu ejército puede hacer en ese momento. Si quedan
+menos de cinco movimientos disponibles recibes todos los que existan. Las cartas
+no son una selección uniforme de piezas: una pieza con más movimientos posibles
+puede aparecer más veces. Las cuatro elecciones de promoción son movimientos
+distintos.
 
-## Jaque mate y movimientos especiales
+1. En **Tus 5 cartas**, toca una carta para ver su pieza, origen y destino.
+2. Añade acciones hasta completar **Tu plan · 3 de 3**. **Esperar** siempre está
+   disponible aparte de la mano y puede ocupar varios huecos.
+3. Usa **Subir acción**, **Bajar acción** o quitar para cambiar el orden. El
+   tablero muestra la previsión de tus propias acciones.
+4. Pulsa **Confirmar 3 acciones**. Cuando ambos planes están cerrados se revelan
+   sus tres elecciones y comienza el intercambio.
 
-El motor busca jaque mate después de cada acción. Se comprueba si el rey está
-amenazado y existe alguna respuesta legal de ajedrez que quite la amenaza,
-independientemente de los huecos o piezas ya usados en esa ronda. Un rey sin
-amenaza y sin salida no constituye mate. En esta variante se sigue permitiendo
-declarar movimientos que dejan el rey amenazado; capturarlo también gana.
+Cada carta de movimiento se usa una sola vez en esa ronda. Esperar se puede
+repetir. No se renuevan las cartas al seleccionar, quitar o reordenar acciones.
+No puedes inventar un movimiento arrastrando una pieza fuera de tu mano.
+
+Una misma pieza puede usar varias cartas si los destinos siguen siendo posibles
+en el orden elegido. Por ejemplo, dos destinos de torre en la misma columna
+pueden encadenarse; dos saltos alternativos de caballo quizá dejen de ser
+compatibles después del primero. Una acción incompatible debe quitarse o
+reordenarse antes de confirmar. Esperar permite completar el plan incluso
+cuando no hay tres movimientos compatibles.
+
+## Intercambio y cambios del tablero
+
+Las cartas se reparten sobre la posición inicial de la ronda. Tu previsión no
+incluye las decisiones secretas del rival. Si A tiene iniciativa, el orden real
+es **A1 → B1 → A2 → B2 → A3 → B3**. Verás ambos planes durante su ejecución y
+podrás volver a consultar el último intercambio.
+
+Una pieza capturada antes de actuar pierde su acción. Si su posición prevista
+cambió o el rival bloqueó un recorrido, el intento puede cancelarse o terminar
+antes del destino. El hueco se consume aunque no haya desplazamiento:
+
+- Torres, alfiles, reinas y reyes capturan al primer enemigo del recorrido.
+- Ante un aliado se detienen antes de él; no existe fuego aliado.
+- Los peones no capturan avanzando recto y solo capturan en diagonal.
+- Los caballos saltan piezas intermedias, pero no pueden caer sobre un aliado.
+- Una captura diagonal de peón falla si el enemigo ya no está y no existe una
+  captura al paso válida.
+
+Las cartas que se ofrecen al repartir sí deben ser movimientos posibles sobre
+el tablero actual: no se reparten diagonales vacías de peón ni movimientos a
+través de bloqueos como predicciones. La incertidumbre aparece cuando el rival
+actúa entre tus cartas.
+
+## Movimientos especiales
 
 Los peones avanzan una casilla, o dos desde su fila inicial si todavía no se han
-movido. Capturan en diagonal y promocionan a reina, torre, alfil o caballo. La
-captura al paso solo está disponible en la acción inmediatamente posterior al
-avance doble enemigo, incluso al cruzar una ronda; una espera o intento fallido
-también consume esa oportunidad.
+movido y el camino está libre. Promocionan a reina, torre, alfil o caballo.
+La captura al paso se adapta a la mano fija: un avance doble enemigo puede
+generar una carta válida en el reparto de la siguiente ronda. Si la recibes,
+debes colocarla en tu **primera acción** de esa nueva ronda; al resolver esa
+acción caduca la oportunidad, aunque hayas elegido Esperar o el intento falle.
+Las acciones del otro bando no consumen tu ventana. Mover o capturar al peón
+vulnerable la cancela. Cada bando conserva su propia oportunidad, de modo que
+un avance doble tuyo no borra la del rival. No se añade una carta extra durante
+el intercambio ni se garantiza que esa captura aparezca entre las cinco.
 
-El enroque usa la formación normal: rey y torre sin mover, camino libre y rey
-sin amenaza al inicio, durante el trayecto ni al llegar. Se selecciona el rey y
-su torre o el destino c/g. Si el recorrido cambia y deja de ser válido, se
-cancela: no se transforma en captura. Los movimientos y la definición de mate
-se contrastan con las [reglas de FIDE](https://handbook.fide.com/chapter/E012023),
-adaptadas aquí a órdenes secretas intercaladas y captura del rey.
+El enroque requiere que el rey y la torre sigan en sus posiciones iniciales y no
+se hayan movido, y que sus recorridos estén libres de otras piezas. En Chess960
+el rey termina en c/g y la torre en d/f, incluso cuando inicialmente ya ocupan
+alguna de esas casillas o deben intercambiar sus lugares. **Se permite enrocar
+estando en jaque, pasando por jaque y terminando bajo ataque.** Una amenaza no
+anula este movimiento. Perder el rey o moverlo elimina su posibilidad de enrocar.
 
-## Presentación y revisión
+## Ayuda, revisión y controles
 
-JUGAR usa el mismo sonido que Partida clásica y abre directamente el campo 3D,
-sin mostrar antes el tablero 2D. El modo principal conserva el anochecer y la
-presentación de media vuelta, reducida de 4,6 a 2,3 segundos. El banner reúne reloj, progreso y controles de vista.
-Confirmación, promoción e intentos se muestran sobre el propio tablero.
+El menú principal incluye **Tutorial**, con pasos y una práctica de ordenar
+cartas. Durante la partida puedes consultar las reglas y alternar las vistas
+2D/3D. El HUD prioriza ronda de 20, iniciativa, piezas restantes y preparación
+del plan; no presenta una cuenta regresiva.
 
-Las piezas se elevan ligeramente al arrastrarlas, siguen el puntero y aterrizan
-con una sombra cálida. Movimientos, capturas, enroques y promociones duran unos
-420–600 ms; las esperas e intentos fallidos, 550–700 ms. Se respetan movimiento
-reducido y perfil Ligero. El rey abatido también se representa al recibir mate.
+La revisión conserva cada posición, las elecciones de ambos bandos y los
+resultados reales de sus intentos. Reproduce o revierte capturas, enroques y
+promociones sin cambiar la partida en curso. Salir pide confirmación.
+La música y sus preferencias se conservan al volver al menú. Los controles
+respetan teclado, tacto y la preferencia de movimiento reducido.
 
-Revisar conserva cada posición y reproduce o revierte movimientos, capturas,
-enroques, promociones y mate sin modificar la partida real. Las flechas y el
-detalle de cada intento también aparecen en revisión. El reloj se pausa.
-Salir pide confirmación y cancelar conserva el tiempo restante.
+## IA, azar y comprobaciones
 
-## IA y comprobación
+La IA dispone de su propia mano y del tablero público. Estudia planes posibles
+con respuestas rivales hipotéticas; no consulta tu mano ni el plan que hayas
+preparado. Su prioridad es conservar más piezas y reducir las del adversario.
+Movilidad, amenazas y material ayudan a escoger entre posiciones con cantidades
+parecidas; no cambian el resultado por conteo.
 
-La IA calcula en un Worker desde la posición pública previa al intercambio.
-Compara secuencias con respuestas enemigas plausibles usando el mismo motor,
-incluidas intercepciones, cancelaciones, captura al paso, enroque y mate. No
-consulta las órdenes secretas del usuario. La búsqueda conserva alternativas
-defensivas para que una amenaza ofensiva no excluya todas las salidas del rey.
-Valores, mediciones y límites están en [BALANCE.md](BALANCE.md).
-
-Se prueban reglas, planes legales, táctica, privacidad, revisión y renderizado
-en escritorio y móvil emulado. Reproducir desde la raíz:
-
-```sh
-npm --prefix projects/FCT test
-node projects/FCT/scripts/check-mate-oracle.mjs
-node scripts/qa-fct-tactics.cjs
-node projects/FCT/scripts/benchmark-tactics.mjs --previous --seeds=2141,3137 --rounds=30
-```
-
-El HUD comparte un diseño retrofuturista en ambos modos, menús y selector.
-Al cambiar de pantalla se conservan canción, segundo y preferencias de audio.
-El resultado ofrece Jugar otra batalla, Revisar partida y Salir al menú.
-
-La elección de una pieza de promoción confirma directamente esa orden.
-La navegación entre menú y modo principal conserva el mismo reproductor activo,
-sin recargar el documento que reproduce la música.
-
-Las barras de ambos bandos muestran piezas restantes, balance material y capturas.
-Las piezas capturadas ocupan las gradas en orden cronológico, con orientaciones
-simétricas. La revisión restaura las barras y las gradas de cada posición.
+Las decisiones de diseño, mediciones reproducibles y límites de la muestra se
+describen en [BALANCE.md](BALANCE.md). El juego actual es local contra la IA.
+Una futura versión en línea necesitará repartir y validar las cartas en un
+servidor; no se incluye multijugador ni se envían tus elecciones a otros usuarios.

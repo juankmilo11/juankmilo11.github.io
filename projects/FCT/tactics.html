@@ -1,36 +1,59 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="theme-color" content="#192b2a" />
-  <link rel="icon" type="image/png" href="../../img/bubble-fct.png" /><title>Fantasy Chess Tactics</title>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="theme-color" content="#0c231c" />
+  <link rel="icon" type="image/png" href="../../img/bubble-fct.png" /><title>FCT · Cartas y estrategia</title>
 </head>
 <body>
   <audio id="background-music" preload="metadata" playsinline></audio>
   <header class="tactics-header">
-    <a class="tactics-brand" href="./"><h1><img class="tactics-potion" src="/FCT/fct-potion.png" alt="" aria-hidden="true" />Fantasy Chess Tactics</h1></a><div class="toolbar-status" role="status"><span id="player-role"></span><span id="toolbar-round"></span><span id="toolbar-clock" aria-live="off"></span></div>
-    <div class="tactics-tools"><div class="audio-dock"><button id="audio-reopen" type="button" aria-label="Música" aria-pressed="true" title="Música">♫</button><button id="effects-open" type="button" aria-label="Efectos" aria-pressed="true" title="Efectos">♪</button></div><button id="graphics-mode" type="button" aria-pressed="false" title="Activar gráficos ligeros">Auto</button><div class="view-controls" role="group" aria-label="Vista"><button type="button" data-view="2d" aria-pressed="false">2D</button><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" id="camera-reset" aria-label="Restablecer cámara" title="Restablecer cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button id="wait-action" type="button" disabled>Esperar</button><button id="review-open" type="button" disabled>Revisar</button><button id="new-match" type="button" aria-label="Reiniciar partida" title="Reiniciar partida">↻</button><button id="rules-open" type="button">Reglas</button><button id="exit-game" type="button">Salir</button></div>
+    <a class="tactics-brand" href="./" aria-label="FCT · volver al menú"><h1><img class="tactics-potion" src="/FCT/fct-potion.png" alt="" />FCT <small>Cartas y estrategia</small></h1></a>
+    <div class="toolbar-status" role="status"><strong id="toolbar-round"></strong><span id="player-role"></span><span id="toolbar-clock"></span></div>
+    <div class="tactics-tools">
+      <div class="view-controls" role="group" aria-label="Vista del tablero"><button type="button" data-view="2d" aria-pressed="false">2D</button><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" id="camera-reset" aria-label="Restablecer cámara" title="Restablecer cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <button id="rules-open" type="button">Reglas</button>
+      <details class="game-options"><summary>Opciones</summary><div class="options-popover"><div class="audio-dock"><button id="audio-reopen" type="button" aria-label="Música" aria-pressed="true" title="Música">♫</button><button id="effects-open" type="button" aria-label="Efectos" aria-pressed="true" title="Efectos">♪</button></div><button id="graphics-mode" type="button" aria-pressed="false" title="Activar gráficos ligeros">Auto</button><button id="new-match" type="button">Nueva partida</button><button type="button" data-fct-tutorial>Tutorial</button></div></details>
+      <button id="exit-game" type="button">Salir</button>
+    </div>
   </header>
   <main class="tactics-shell">
     <section class="battle-column" aria-label="Campo de batalla">
+      <div class="army-scoreboard"><div id="remaining-white" class="tactics-remaining ally-strip" aria-label="Tus piezas restantes"></div><span class="score-separator" aria-hidden="true">VS</span><div id="remaining-black" class="tactics-remaining enemy-strip" aria-label="Piezas restantes de la IA"></div></div>
       <div class="tactical-board-wrap">
         <div id="board-2d" hidden class="tactical-board" role="grid" aria-label="Tablero de ocho por ocho"></div><div id="board-3d" class="tactical-board-3d" aria-busy="true"></div>
-        <div id="remaining-black" class="tactics-remaining enemy-strip" aria-label="Piezas restantes de la IA"></div>
         <svg id="intent-overlay" class="intent-overlay" aria-hidden="true"></svg>
         <div id="board-actions" class="board-actions" aria-label="Acciones en el tablero"><div id="unit-actions" class="field-actions" hidden></div></div>
         <div class="board-toast" id="board-toast" aria-live="polite" hidden></div>
       </div>
     </section>
-    <div class="command-column">
-      <div id="remaining-white" class="tactics-remaining ally-strip" aria-label="Tus piezas restantes"></div>
-    <nav id="review-controls" class="review-controls command-card" aria-label="Revisión de partida" hidden>
-      <p id="intent-caption" class="intent-note" aria-live="polite" hidden></p>
-      <div class="review-buttons"><button type="button" data-review="first" aria-label="Inicio de partida">|‹</button><button type="button" data-review="prev" aria-label="Acción anterior">‹</button><strong id="review-position"></strong><button type="button" data-review="next" aria-label="Acción siguiente">›</button><button type="button" data-review="last" aria-label="Última posición">›|</button><button type="button" id="review-return">Volver</button></div><input id="review-range" type="range" min="0" max="0" value="0" aria-label="Posición de la partida" /></nav>
-    </div>
-
+    <aside class="command-column" aria-label="Cartas y plan de la ronda">
+      <section id="planning-panel" class="card-planning" aria-labelledby="hand-title" hidden>
+        <div class="hand-heading"><h2 id="hand-title">Tus 5 cartas</h2><span>MANO DE LA RONDA</span></div>
+        <p id="hand-note">Elige tres acciones en el orden que quieras.</p>
+        <div id="card-hand" class="card-hand" role="group" aria-label="Movimientos de tu mano"></div>
+        <div class="plan-heading"><h3 id="plan-count">Tu plan · 0 de 3</h3><button id="plan-clear" type="button" disabled>Limpiar</button></div>
+        <ol id="plan-slots" class="plan-slots" aria-label="Orden de tus tres acciones"></ol>
+        <div class="plan-buttons"><button id="wait-action" type="button" disabled>＋ Esperar</button><button id="plan-confirm" type="button" class="primary-button" disabled>Confirmar 3 acciones</button></div>
+        <p class="plan-help">Espera no consume cartas. El rival puede cambiar el camino al ejecutar.</p>
+      </section>
+      <details id="exchange-panel" class="exchange-panel" hidden><summary id="exchange-title">Elecciones reveladas</summary><div class="exchange-sides"><section><h3>Tú</h3><ol id="exchange-white"></ol></section><section><h3>IA</h3><ol id="exchange-black"></ol></section></div><p id="exchange-event" role="status"></p></details>
+      <button id="review-open" type="button" disabled>Revisar partida</button>
+      <nav id="review-controls" class="review-controls command-card" aria-label="Revisión de partida" hidden>
+        <p id="intent-caption" class="intent-note" aria-live="polite" hidden></p>
+        <div class="review-buttons"><button type="button" data-review="first" aria-label="Inicio de partida">|‹</button><button type="button" data-review="prev" aria-label="Acción anterior">‹</button><strong id="review-position"></strong><button type="button" data-review="next" aria-label="Acción siguiente">›</button><button type="button" data-review="last" aria-label="Última posición">›|</button><button type="button" id="review-return">Volver</button></div><input id="review-range" type="range" min="0" max="0" value="0" aria-label="Posición de la partida" />
+      </nav>
+    </aside>
   </main>
-  <dialog id="rules-dialog" class="tactics-dialog" aria-labelledby="rules-title"><div class="dialog-top"><p class="eyebrow">MANUAL DE CAMPO</p><button type="button" id="rules-close" aria-label="Cerrar reglas">×</button></div><h2 id="rules-title">Fantasy Chess Tactics</h2><div class="rules-grid"><section><h3>Captura o jaque mate</h3><p>Formación normal de ajedrez. Capturar al rey o darle jaque mate termina la partida inmediatamente, aunque queden órdenes. El mate exige que no exista una respuesta legal para salvar al rey; agotar las acciones no basta. No hay vida, escudos ni ataques a distancia.</p></section><section><h3>Iniciativa y acciones</h3><p>Quien inicia tiene dos acciones; quien juega segundo, una. La misma pieza puede moverse dos veces. Tú empiezas las rondas impares y la IA las pares. Preparan en secreto y ejecutan intercaladamente dentro de cada ronda.</p></section><section><h3>Revisa y confirma</h3><p>Selecciona o arrastra, elige el destino y pulsa el chulo sobre el destino para confirmar o la X para cambiarlo. Las flechas y los detalles de intentos solo aparecen al revisar la partida. Tienes 20 segundos por orden; un movimiento sin confirmar se convierte en espera. El enroque disponible aparece en violeta.</p></section><section><h3>El camino puede cambiar</h3><p>Una pieza captura al primer enemigo de su recorrido y termina allí. Ante un aliado, se detiene una casilla antes. Los peones no capturan de frente: se detienen ante cualquier ocupante. Los caballos saltan obstáculos, pero no aterrizan sobre aliados. Si no hay espacio para avanzar, se pierde la acción. Puedes revisar el intento y su resultado en la revisión.</p></section><section><h3>Peones y promoción</h3><p>Avanzan una casilla; dos desde su fila inicial y sin movimiento previo. Capturan en diagonal. Puedes predecir una diagonal vacía: si al ejecutarse no hay rival ni captura al paso, falla. En la última fila elige reina, torre, alfil o caballo antes de confirmar.</p></section><section><h3>Movimientos especiales</h3><p>Captura al paso solo en la acción inmediatamente posterior al avance doble rival. Enroque con rey y torre sin mover, camino libre y rey sin amenazas al inicio, al pasar ni al llegar. Selecciona el rey y su torre o el destino c/g; si las condiciones cambian al ejecutar, se cancela.</p></section></div><button id="rules-done" type="button" class="primary-button">Entendido</button></dialog>
-  <dialog id="result-dialog" class="tactics-dialog result-dialog" aria-labelledby="result-title"><p class="eyebrow">EL COMBATE HA TERMINADO</p><h2 id="result-title"></h2><p id="result-description"></p><button type="button" id="result-again" class="primary-button">Jugar otra batalla</button><button type="button" id="result-review">Revisar partida</button><button type="button" id="result-exit">Salir</button></dialog>
-  <dialog id="exit-dialog" class="tactics-dialog exit-dialog" aria-labelledby="exit-title"><h2 id="exit-title">¿Salir de la partida?</h2><p>La partida actual no se guardará.</p><div class="exit-actions"><button id="exit-cancel" type="button" autofocus>Seguir jugando</button><button id="exit-confirm" type="button">Salir</button></div></dialog>
+  <dialog id="rules-dialog" class="tactics-dialog" aria-labelledby="rules-title"><div class="dialog-top"><p class="eyebrow">GUÍA RÁPIDA</p><button type="button" id="rules-close" aria-label="Cerrar reglas">×</button></div><h2 id="rules-title">Cinco cartas. Tres decisiones.</h2><div class="rules-grid">
+    <section><h3>1 · Una formación nueva</h3><p>Chess960 coloca los alfiles en colores distintos y el rey entre las torres. Ambos ejércitos comparten la misma formación. Los peones empiezan como siempre.</p></section>
+    <section><h3>2 · Planea sin reloj</h3><p>Cada ronda recibes hasta cinco movimientos posibles al azar. Elige tres acciones y ordena tu cola antes de confirmar. Puedes usar Esperar varias veces, además de las cinco cartas. Cada carta de movimiento se usa una sola vez en la ronda.</p></section>
+    <section><h3>3 · Revelar y alternar</h3><p>Los planes permanecen ocultos hasta que ambos estén listos. Entonces verás las seis elecciones. Se ejecutan alternando una acción de cada bando; tú inicias las rondas impares y la IA las pares.</p></section>
+    <section><h3>4 · El campo puede cambiar</h3><p>Una captura, un bloqueo o una pieza que ya no está en su origen puede impedir una acción y gastar su hueco. Las piezas largas capturan al primer enemigo del recorrido y se detienen antes de un aliado. Los peones no capturan de frente. Revisa el intercambio para ver qué ocurrió.</p></section>
+    <section><h3>5 · Todos cuentan</h3><p>Capturar un rey o dar jaque no termina la partida. Ganas al dejar al rival sin piezas o al conservar más piezas tras 20 rondas completas. Cada pieza cuenta igual; si quedan la misma cantidad, hay empate. El enroque puede hacerse estando, pasando o terminando en jaque, con rey y torre sin mover y camino libre.</p></section>
+    <section><h3>6 · Combina tus cartas</h3><p>Puedes usar una misma pieza varias veces si el destino de cada carta sigue siendo válido después de las anteriores. Las cartas incompatibles se desactivan: cambia el orden o usa Esperar. La promoción indicada en una carta forma parte de ese movimiento. Si recibes una captura al paso, debe ocupar tu primera acción de la ronda siguiente al avance doble rival.</p></section>
+  </div><button type="button" data-fct-tutorial>Practicar con el tutorial</button><button id="rules-done" type="button" class="primary-button">Entendido</button></dialog>
+  <dialog id="result-dialog" class="tactics-dialog result-dialog" aria-labelledby="result-title"><p class="eyebrow">RESULTADO</p><h2 id="result-title"></h2><p id="result-description"></p><button type="button" id="result-again" class="primary-button">Jugar otra batalla</button><button type="button" id="result-review">Revisar partida</button><button type="button" id="result-exit">Volver al menú</button></dialog>
+  <dialog id="exit-dialog" class="tactics-dialog exit-dialog" aria-labelledby="exit-title"><h2 id="exit-title">¿Volver al menú?</h2><p>La partida actual no se guardará.</p><div class="exit-actions"><button id="exit-cancel" type="button" autofocus>Seguir jugando</button><button id="exit-confirm" type="button">Volver al menú</button></div></dialog>
   <script type="module" src="/src/tactics-ui.js"></script>
 </body>
 </html>

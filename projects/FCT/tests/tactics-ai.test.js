@@ -1,60 +1,110 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createMatch,autoDeploy,confirmDeployment,beginBattle,roundRules,firstSideForRound,previewPlan,validatePlan,publicView,submitPlan,resolveNext,isSquareAttacked} from '../src/tactics-engine.js';
-import {tacticalValues} from '../src/tactics-values.js';
-import {planAI} from '../src/tactics-ai.js';
+import { performance } from 'node:perf_hooks';
+import { createMatch,autoDeploy,confirmDeployment,beginBattle,firstSideForRound,validatePlan,publicView,submitPlan,resolveNext,getAvailableOrders,dealHand,livingUnits } from '../src/tactics-engine.js';
+import { planAI } from '../src/tactics-ai.js';
 
-function battlefield(seed=17,round=3){const s=createMatch({seed});for(const side of ['w','b']){autoDeploy(s,side);confirmDeployment(s,side);}beginBattle(s);s.round=round;s.firstSide=firstSideForRound(round);return s;}
-function fixture(positions,round=1){const s=battlefield(17,round);s.units=s.units.filter(u=>positions[u.id]);for(const u of s.units)Object.assign(u,{square:positions[u.id].square,homeSquare:positions[u.id].square,captured:false,hasMoved:true},positions[u.id]);return s;}
-function resolve(s,b,w=[]){s=structuredClone(s);assert.equal(submitPlan(s,'w',w).ok,true);assert.equal(submitPlan(s,'b',b).ok,true);while(s.phase==='resolution')assert.equal(resolveNext(s).ok,true);return s;}
-const unit=(s,id)=>s.units.find(u=>u.id===id);
+function battlefield(seed=17,round=1){
+ const state=createMatch({seed});for(const side of ['w','b']){autoDeploy(state,side);confirmDeployment(state,side);}beginBattle(state);
+ state.round=round;state.firstSide=firstSideForRound(round);return state;
+}
+function fixture(positions,round=1){
+ const state=battlefield(17,round);state.units=state.units.filter(unit=>positions[unit.id]);
+ for(const unit of state.units)Object.assign(unit,{square:positions[unit.id].square,homeSquare:positions[unit.id].square,captured:false,hasMoved:true},positions[unit.id]);
+ state.hands={w:[],b:[]};for(const side of ['w','b'])dealHand(state,side);return state;
+}
+function hand(state,side,moves){
+ const available=getAvailableOrders(state,side);
+ state.hands[side]=moves.map((wanted,index)=>{
+  const order=available.find(order=>order.unitId===wanted.unitId&&order.target===wanted.target&&(!wanted.promotion||order.promotion===wanted.promotion));
+  assert.ok(order,`Fixture move must be available: ${JSON.stringify(wanted)}`);
+  return {...order,id:`fixture-${side}-${index}`,cardId:`fixture-${side}-${index}`};
+ });
+}
+function resolve(state,side,orders){
+ const result=structuredClone(state),opponent=side==='w'?'b':'w';
+ assert.equal(submitPlan(result,side,orders).ok,true);assert.equal(submitPlan(result,opponent,Array.from({length:3},()=>({kind:'pass'}))).ok,true);
+ while(result.phase==='resolution')assert.equal(resolveNext(result).ok,true);return result;
+}
+function assertCards(state,side,orders){
+ assert.equal(orders.length,3);assert.equal(validatePlan(state,side,orders).ok,true);
+ const moves=orders.filter(order=>order.kind!=='pass'),ids=moves.map(order=>order.cardId);
+ assert.equal(new Set(ids).size,ids.length);assert.ok(ids.every(id=>state.hands[side].some(card=>(card.cardId??card.id)===id)));
+}
 
-test('AI obeys 1/2-action budgets and alternating initiative without mutating its observation',()=>{
- for(const round of [1,2,3]){const s=battlefield(41,round),before=structuredClone(s),debug={},orders=planAI(s,'b',{debug});if(round===2){assert.ok(debug.horizonNodes>0);assert.ok(debug.horizonNodes<=180);}assert.deepEqual(s,before);assert.ok(orders.length&&orders.length<=roundRules(s,'b').actions);assert.equal(validatePlan(s,'b',orders).ok,true);assert.ok(orders.every(o=>['move','pass'].includes(o.kind)));}
-});
-test('sealed enemy orders, readiness, RNG and private logs cannot influence AI',()=>{
- const s=fixture({'w-k':{square:'a1'},'b-k':{square:'h8'},'b-r':{square:'d4'}},2),expected=planAI(s,'b'),altered=structuredClone(s);altered.plans.w=[{unitId:'w-k',kind:'move',target:'b2'}];altered.ready.w=true;altered.log=[{secret:'not observable'}];altered.rng=12345;assert.deepEqual(planAI(altered,'b'),expected);assert.deepEqual(planAI(publicView(s,'b'),'b'),expected);assert.deepEqual(planAI(createMatch(),'b'),[]);
-});
-test('AI captures the king with a moving piece, without ranged attacks or health',()=>{
- // The first mover can guarantee this capture. A second mover must account
- // for the opposing king escaping before its declared capture executes.
- const s=fixture({'b-k':{square:'a8'},'w-k':{square:'h1'},'w-r':{square:'a1'}}),orders=planAI(s,'w');assert.equal(orders[0].kind,'move');assert.equal(orders[0].target,'a8');const result=resolve(s,[],orders);assert.equal(result.winner,'w');assert.equal(unit(result,'b-k').captured,true);assert.equal(unit(result,'w-r').square,'a8');
-});
-
-test('AI can use the same queen twice to force a king capture or mate',()=>{
- const s=fixture({'w-k':{square:'a1'},'w-q':{square:'d4'},'b-k':{square:'g8'},'b-q':{square:'d8'}},1),orders=planAI(s,'w');
- assert.equal(orders.length,2);assert.ok(orders.every(o=>o.unitId==='w-q'&&o.kind==='move'));const result=resolve(s,[],orders);assert.equal(result.winner,'w');assert.ok(unit(result,'b-k').captured||result.winReason==='checkmate');
-});
-test('AI prefers a favorable queen trade over speculative king threats',()=>{
- const s=fixture({'b-k':{square:'h2'},'b-q':{square:'g1'},'w-k':{square:'h8'},'w-b':{square:'d4'}});const orders=planAI(s,'w');assert.equal(orders[0].kind,'move');assert.equal(orders[0].target,'g1');assert.equal(unit(resolve(s,[],orders),'b-q').captured,true);
-});
-test('opponent counterplay rejects a queen grab that abandons the king',()=>{
- const s=fixture({'w-k':{square:'a1'},'w-r':{square:'d4'},'b-q':{square:'d8'},'b-r':{square:'a8'},'b-k':{square:'h8'}}),orders=planAI(s,'w');assert.equal(validatePlan(s,'w',orders).ok,true);assert.notEqual(orders[0].target,'d8');const result=resolve(s,[{unitId:'b-r',kind:'move',target:'a1'}],orders);assert.equal(unit(result,'w-k').captured,false);assert.notEqual(result.winner,'b');
-});
-test('AI secures a promotion even when the opponent can vacate a capture target',()=>{
- const s=fixture({'w-k':{square:'a1'},'w-n':{square:'h1'},'b-k':{square:'a8'},'b-p1':{square:'g2',hasMoved:true}});const orders=planAI(s,'b'),promote=orders.find(o=>o.unitId==='b-p1');assert.ok(promote);assert.equal(promote.promotion,'q');const next=resolve(s,orders);assert.equal(unit(next,'b-p1').type,'q');assert.ok(['g1','h1'].includes(unit(next,'b-p1').square));
-});
-
-test('AI recognizes immediate en-passant captures before the opportunity expires',()=>{
- const s=fixture({'w-k':{square:'h1'},'w-p1':{square:'e5',hasMoved:true},'b-k':{square:'a8'},'b-p1':{square:'d5'}});s.enPassant={square:'d6',victimId:'b-p1',availableTo:'w'};const orders=planAI(s,'w');assert.equal(orders[0].unitId,'w-p1');assert.equal(orders[0].target,'d6');
-});
-test('capture-chess values are shared material priors with terminal king priority',()=>{assert.equal(tacticalValues.p,1);assert.equal(tacticalValues.r,5);assert.equal(tacticalValues.q,9.5);assert.ok(tacticalValues.b>tacticalValues.n);assert.ok(tacticalValues.k>100*tacticalValues.q);});
-
-test('black does not end an exchange with its king exposed to the next white action',()=>{
- const s=fixture({'w-k':{square:'a1'},'w-r':{square:'h1'},'w-q':{square:'d1'},'b-k':{square:'h8'},'b-b':{square:'h5'}}),orders=planAI(s,'b'),result=resolve(s,orders,[{unitId:'w-r',kind:'move',target:'h2'}]);assert.equal(unit(result,'b-k').captured,false);const king=unit(result,'b-k');assert.notEqual(king.square,'h8');
+test('AI selects three ordered card/wait actions under alternating initiative without mutating state',()=>{
+ for(const [seed,round] of [[41,1],[22,2],[17,3]]){
+  const state=battlefield(seed,round),before=structuredClone(state),debug={};
+  const orders=planAI(state,'b',{debug,pairBudget:130,replyHands:2});
+  assertCards(state,'b',orders);assert.deepEqual(state,before);
+  assert.ok(debug.enumerated>=1&&debug.enumerated<=136);assert.ok(debug.evaluations>0&&debug.evaluations<=130);assert.equal(debug.horizonNodes,0);
+ }
 });
 
-test('AI recognizes a checkmate that wins before the opposing next order',()=>{
- const s=fixture({'w-k':{square:'h1'},'b-k':{square:'f3'},'b-q':{square:'f2'}}),orders=planAI(s,'b'),result=resolve(s,orders);assert.equal(result.winner,'b');assert.ok(['capture','checkmate'].includes(result.winReason));
+test('sealed enemy cards, orders, readiness, private RNG and logs cannot influence the AI',()=>{
+ const state=battlefield(1514,2),options={seed:12345,pairBudget:65,replyHands:2},expected=planAI(state,'b',options),changed=structuredClone(state);
+ changed.hands.w=[{id:'secret-queen',unitId:'w-q',target:'h8',kind:'move'}];changed.plans.w=[{secret:'sealed'}];changed.ready.w=true;changed.log=[{secret:'not-observable'}];changed.rng=54321;changed.deckSeed=888;
+ assert.deepEqual(planAI(changed,'b',options),expected);assert.deepEqual(planAI(publicView(state,'b'),'b',options),expected);
+ const unseeded=planAI(state,'b',{pairBudget:65,replyHands:2});assert.deepEqual(planAI(changed,'b',{pairBudget:65,replyHands:2}),unseeded);
 });
 
-test('defensive king retreats survive a tempting attack being captured before it acts',()=>{
- const s=battlefield(17,5),placements={'w-p1':'a4','w-p2':'b3','w-p4':'d4','w-p5':'e3','w-p8':'h4','w-n':'c3','w-b':'f4','w-b2':'g6','b-p3':'c6','b-p4':'d5','b-p5':'e6','b-p6':'f6','b-n':'d3','b-b':'g4','b-k':'d7'};
- for(const [id,square]of Object.entries(placements))Object.assign(unit(s,id),{square,hasMoved:true});
- const orders=planAI(s,'b',{seed:214105}),reply=[{kind:'move',unitId:'w-q',target:'d3'}],result=resolve(s,orders,reply),king=unit(result,'b-k');
- assert.equal(validatePlan(s,'b',orders).ok,true);assert.notEqual(result.winner,'w');assert.equal(king.captured,false);assert.equal(isSquareAttacked(result,king.square,'w'),false);
+test('a king capture is worth one surviving piece and does not pretend to end the match',()=>{
+ const state=fixture({'w-k':{square:'h1'},'w-r':{square:'a1'},'b-k':{square:'a8'},'b-p1':{square:'h7'}});
+ hand(state,'w',[{unitId:'w-r',target:'a8'}]);
+ const orders=planAI(state,'w',{pairBudget:65,replyHands:2});assertCards(state,'w',orders);assert.equal(orders[0].cardId,'fixture-w-0');
+ const after=resolve(state,'w',orders);assert.equal(after.units.find(u=>u.id==='b-k').captured,true);assert.equal(livingUnits(after,'b').length,1);assert.equal(after.winner,null);assert.equal(after.phase,'planning');
 });
 
-test('seeded near-equivalent choices stay legal and never read an opponents sealed orders',()=>{
- const s=battlefield(1514,2);for(const seed of [0,1,123456789]){const orders=planAI(s,'b',{seed}),hidden=structuredClone(s);hidden.plans.w=[{secret:'unavailable'}];assert.deepEqual(planAI(hidden,'b',{seed}),orders);assert.equal(validatePlan(s,'b',orders).ok,true);}
+test('the AI ends the last complete round by survivor count without a king privilege',()=>{
+ const state=fixture({'w-k':{square:'h1'},'w-r':{square:'a1'},'b-k':{square:'a8'},'b-p1':{square:'h7'}},20);
+ state.firstSide='w';hand(state,'w',[{unitId:'w-r',target:'a8'}]);
+ const orders=planAI(state,'w',{pairBudget:65,replyHands:2}),after=resolve(state,'w',orders);
+ assertCards(state,'w',orders);assert.equal(after.winner,'w');assert.equal(after.winReason,'pieces');assert.equal(after.round,20);
+});
+
+test('promotion choices are dealt cards and the AI cannot invent a promotion or reuse the pawn',()=>{
+ const state=fixture({'w-k':{square:'a1'},'w-p1':{square:'g7'},'b-k':{square:'a8'}});
+ hand(state,'w',[{unitId:'w-p1',target:'g8',promotion:'n'},{unitId:'w-p1',target:'g8',promotion:'q'}]);
+ const orders=planAI(state,'w',{pairBudget:65,replyHands:2});assertCards(state,'w',orders);
+ const move=orders.find(order=>order.kind==='move');assert.ok(move);assert.equal(move.promotion,'q');assert.equal(orders.filter(order=>order.kind==='move').length,1);
+ assert.equal(resolve(state,'w',orders).units.find(u=>u.id==='w-p1').type,'q');
+});
+
+test('en passant must be chosen before waiting consumes its immediate opportunity',()=>{
+ const state=fixture({'w-k':{square:'h1'},'w-p1':{square:'e5'},'b-k':{square:'a8'},'b-p1':{square:'d5'}});
+ state.enPassant={square:'d6',victimId:'b-p1',availableTo:'w'};hand(state,'w',[{unitId:'w-p1',target:'d6'}]);
+ const orders=planAI(state,'w',{pairBudget:65,replyHands:2});assertCards(state,'w',orders);assert.equal(orders[0].cardId,'fixture-w-0');
+ assert.equal(resolve(state,'w',orders).units.find(u=>u.id==='b-p1').captured,true);
+});
+
+test('the AI preserves next-deal en-passant rights and chooses their first-action slot',()=>{
+ const state=fixture({'w-k':{square:'h1'},'w-p1':{square:'e5'},'b-k':{square:'a8'},'b-p1':{square:'d5'}},7);
+ state.enPassant=null;
+ state.enPassantRights={w:{square:'d6',victimId:'b-p1',victimSquare:'d5',availableTo:'w',availableRound:7},b:null};
+ hand(state,'w',[{unitId:'w-p1',target:'d6'},{unitId:'w-p1',target:'e6'}]);
+ assert.equal(validatePlan(state,'w',[{kind:'pass'},{cardId:'fixture-w-0'}]).ok,false);
+ const orders=planAI(state,'w',{pairBudget:65,replyHands:2});assertCards(state,'w',orders);
+ assert.equal(orders[0].cardId,'fixture-w-0');assert.equal(resolve(state,'w',orders).units.find(u=>u.id==='b-p1').captured,true);
+});
+
+test('an empty hand still produces three legal waits, including with no living king',()=>{
+ const state=fixture({'w-p1':{square:'a8'},'b-k':{square:'h8'}});assert.equal(getAvailableOrders(state,'w').length,0);state.hands.w=[];
+ const orders=planAI(state,'w',{pairBudget:65,replyHands:2});assert.deepEqual(orders,[{kind:'pass'},{kind:'pass'},{kind:'pass'}]);assertCards(state,'w',orders);
+});
+
+test('seeded decisions stay deterministic and respect a fixed node budget',()=>{
+ const state=battlefield(9001),started=performance.now();
+ for(const seed of [0,1,123456789]){
+  const debug={},options={seed,pairBudget:52,replyHands:2,repliesPerHand:3,debug};
+  const orders=planAI(state,'w',options);assertCards(state,'w',orders);assert.ok(debug.evaluations<=52);
+  assert.deepEqual(planAI(state,'w',{...options,debug:undefined}),orders);
+ }
+ // A generous regression ceiling catches runaway search, not hardware variance.
+ assert.ok(performance.now()-started<15000);assert.deepEqual(planAI(createMatch(),'b'),[]);
+});
+
+test('non-finite search options cannot remove the worker search bound',()=>{
+ const state=battlefield(42),debug={};
+ const orders=planAI(state,'b',{pairBudget:NaN,replyHands:Infinity,repliesPerHand:-2,debug});
+ assertCards(state,'b',orders);assert.equal(debug.replyHands,3);assert.ok(debug.evaluations<=320);
 });
