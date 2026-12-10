@@ -7,7 +7,7 @@
 <body>
   <audio id="background-music" preload="metadata" playsinline></audio>
   <header class="tactics-header">
-    <a class="tactics-brand" href="./" aria-label="FCT · volver al menú"><h1><img class="tactics-potion" src="/FCT/fct-potion.png" alt="" />FCT <small>Movimiento y ataque</small></h1></a>
+    <a class="tactics-brand" href="./" aria-label="FCT · volver al menú"><h1><img class="tactics-potion" src="/FCT/fct-potion.png" alt="" />FCT </h1></a>
     <div class="toolbar-status" role="status"><strong id="toolbar-round"></strong><span id="player-role"></span><span id="toolbar-clock"></span></div>
     <div class="tactics-tools">
       <div class="view-controls" role="group" aria-label="Vista del tablero"><button type="button" data-view="2d" aria-pressed="false">2D</button><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" id="camera-reset" aria-label="Restablecer cámara" title="Restablecer cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
@@ -49,7 +49,7 @@
 <section><h3>Dos acciones, sin reloj</h3><p>Elige libremente cualquier pieza. Puedes mover dos piezas, mover la misma dos veces o combinar un movimiento y un ataque, en cualquier orden. Esperar también ocupa una acción. Máximo un ataque por bando y ronda. Cada pieza especial puede activarlo una sola vez por partida; los peones pueden repetir.</p></section>
 <section><h3>Atacar sin desplazarse</h3><p>Selecciona una pieza y pulsa Preparar ataque. Ataca todas sus casillas habituales sin moverse: caballos saltan, reyes atacan alrededor y peones solo sus dos diagonales. Torres, alfiles y reinas alcanzan hasta la primera pieza de cada dirección, sin atravesarla.</p></section>
 <section><h3>Fuego aliado</h3><p>Todas las piezas alcanzadas mueren, incluidas tus aliadas. La zona se muestra antes de confirmar. Los objetivos se calculan al ejecutar y se eliminan a la vez; quitar una pieza no permite atravesarla con ese mismo ataque.</p></section>
-<section><h3>Movimiento y peones</h3><p>Mover conserva las capturas normales de ajedrez. No puedes aterrizar sobre aliados. Un peón avanza de frente y puede intentar capturar en diagonal: si al ejecutar no hay rival ni captura al paso válida, falla sin desplazarse. Elige la promoción al llegar al extremo.</p></section>
+<section><h3>Movimiento y peones</h3><p>Mover conserva las capturas normales de ajedrez. Puedes capturar aliados al desplazarte. Un peón avanza de frente y puede intentar capturar en diagonal: si al ejecutar no hay pieza ni captura al paso válida, falla sin desplazarse. Elige la promoción al llegar al extremo.</p></section>
 <section><h3>Planes y resultado</h3><p>Los dos planes se revelan juntos y alternan cuatro acciones. La iniciativa cambia cada ronda. Ganas eliminando todo el ejército rival o conservando más piezas tras 20 rondas completas; cantidades iguales empatan. Capturar al rey no termina la partida.</p></section>
 <section><h3>Chess960 y enroque</h3><p>La formación aleatoria es compartida. El rey puede enrocar estando, pasando o terminando en jaque si él y la torre no se han movido y el camino está libre.</p></section>
 </div><button type="button" data-fct-tutorial>Practicar con el tutorial</button><button id="rules-done" type="button" class="primary-button">Entendido</button></dialog>

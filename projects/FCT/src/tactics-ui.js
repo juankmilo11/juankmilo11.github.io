@@ -87,7 +87,7 @@ function renderRemaining(state){
   const strip=$('#remaining-'+(side==='w'?'white':'black')),live=state.units.filter(u=>u.color===side&&!u.captured),dead=orderedCaptures(state.units,side),key=JSON.stringify([live.map(u=>[u.id,u.type]),dead.map(u=>u.id)]);
   if(strip.dataset.content===key)continue;strip.dataset.content=key;
   strip.setAttribute('aria-label',`${side==='w'?'Tu ejército':'IA'}: ${live.length} piezas restantes`);
-  strip.innerHTML=`<strong>${side==='w'?'Tú':'IA'} <span class="army-piece-count">${live.length}</span><small> / 16</small></strong><span class="remaining-icons" aria-hidden="true">${live.map(u=>armyPieceIcon(u.type,side)).join('')}</span><span class="captured-icons" aria-label="${dead.length} capturadas">${dead.map(u=>`<span>${armyPieceIcon(u.type,side)}</span>`).join('')}</span>`;
+  strip.innerHTML=`<strong>${side==='w'?'Blancas':'Negras'} <span class="army-piece-count">${live.length}</span><small> / 16</small></strong><span class="remaining-icons" aria-hidden="true">${live.map(u=>armyPieceIcon(u.type,side)).join('')}</span><span class="captured-icons" aria-label="${dead.length} capturadas">${dead.map(u=>`<span>${armyPieceIcon(u.type,side)}</span>`).join('')}</span>`;
  }
 }
 function renderPhase(){
