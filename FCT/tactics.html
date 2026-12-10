@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="theme-color" content="#0c231c" />
   <link rel="icon" type="image/png" href="/FCT/assets/bubble-fct-WznzNepr.png" /><title>FCT · Movimiento y ataque</title>
-  <script type="module" crossorigin src="/FCT/assets/tactics-CbZUsf5g.js"></script>
-  <link rel="modulepreload" crossorigin href="/FCT/assets/audio-system-C18izVLz.js">
+  <script type="module" crossorigin src="/FCT/assets/tactics-4D8ZIcnz.js"></script>
+  <link rel="modulepreload" crossorigin href="/FCT/assets/audio-system-kkJ9tHrV.js">
   <link rel="modulepreload" crossorigin href="/FCT/assets/capture-rack-qigeBcsv.js">
-  <link rel="stylesheet" crossorigin href="/FCT/assets/audio-system-Bmcw0xe_.css">
-  <link rel="stylesheet" crossorigin href="/FCT/assets/tactics-DN3zGhC_.css">
+  <link rel="stylesheet" crossorigin href="/FCT/assets/audio-system-iho6-ZT5.css">
+  <link rel="stylesheet" crossorigin href="/FCT/assets/tactics-DAlLcEyp.css">
 </head>
 <body>
   <audio id="background-music" preload="metadata" playsinline></audio>
@@ -33,13 +33,13 @@
     </section>
     <aside class="command-column" aria-label="Acciones de la ronda">
       <section id="planning-panel" class="card-planning" aria-labelledby="hand-title" hidden>
-        <div class="hand-heading"><h2 id="hand-title">Dos acciones libres</h2></div>
+        <div class="hand-heading"><h2 id="hand-title">Tu plan</h2></div>
         <p id="selection-name">Selecciona una pieza en el tablero</p>
         <p id="hand-note">Mueve cualquier pieza o prepara su ataque.</p>
         <button id="attack-action" type="button" disabled>Preparar ataque · fuego aliado</button>
         <div class="plan-heading"><h3 id="plan-count">Tu plan · 0 de 2</h3><button id="plan-clear" type="button" disabled>Limpiar</button></div>
         <ol id="plan-slots" class="plan-slots" aria-label="Orden de tus dos acciones"></ol>
-        <div class="plan-buttons"><button id="wait-action" type="button" disabled>＋ Esperar</button><button id="plan-confirm" type="button" class="primary-button" disabled>Confirmar 2 acciones</button></div>
+        <div class="plan-buttons"><button id="wait-action" type="button" disabled>＋ Esperar</button><button id="plan-confirm" type="button" class="primary-button" disabled>Confirmar plan</button></div>
         <p class="plan-help">Puedes mover dos veces o mover y atacar. El rival puede cambiar el camino.</p>
       </section>
       <details id="exchange-panel" class="exchange-panel" hidden><summary id="exchange-title">Elecciones reveladas</summary><div class="exchange-sides"><section><h3>Tú</h3><ol id="exchange-white"></ol></section><section><h3>IA</h3><ol id="exchange-black"></ol></section></div><p id="exchange-event" role="status"></p></details>
@@ -51,10 +51,10 @@
     </aside>
   </main>
   <dialog id="rules-dialog" class="tactics-dialog" aria-labelledby="rules-title"><div class="dialog-top"><p class="eyebrow">GUÍA RÁPIDA</p><button type="button" id="rules-close" aria-label="Cerrar reglas">×</button></div><h2 id="rules-title">Mueve y ataca</h2><div class="rules-grid">
-<section><h3>Dos acciones, sin reloj</h3><p>Elige libremente cualquier pieza. Puedes mover dos piezas, mover la misma dos veces o combinar un movimiento y un ataque, en cualquier orden. Esperar también ocupa una acción. Máximo un ataque por bando y ronda.</p></section>
+<section><h3>Dos acciones, sin reloj</h3><p>Elige libremente cualquier pieza. Puedes mover dos piezas, mover la misma dos veces o combinar un movimiento y un ataque, en cualquier orden. Esperar también ocupa una acción. Máximo un ataque por bando y ronda. Cada pieza especial puede activarlo una sola vez por partida; los peones pueden repetir.</p></section>
 <section><h3>Atacar sin desplazarse</h3><p>Selecciona una pieza y pulsa Preparar ataque. Ataca todas sus casillas habituales sin moverse: caballos saltan, reyes atacan alrededor y peones solo sus dos diagonales. Torres, alfiles y reinas alcanzan hasta la primera pieza de cada dirección, sin atravesarla.</p></section>
 <section><h3>Fuego aliado</h3><p>Todas las piezas alcanzadas mueren, incluidas tus aliadas. La zona se muestra antes de confirmar. Los objetivos se calculan al ejecutar y se eliminan a la vez; quitar una pieza no permite atravesarla con ese mismo ataque.</p></section>
-<section><h3>Movimiento y peones</h3><p>Mover conserva las capturas normales de ajedrez. No puedes aterrizar sobre aliados. Un peón avanza de frente y solo se mueve en diagonal si puede capturar, incluida una captura al paso válida. Elige la promoción al llegar al extremo.</p></section>
+<section><h3>Movimiento y peones</h3><p>Mover conserva las capturas normales de ajedrez. No puedes aterrizar sobre aliados. Un peón avanza de frente y puede intentar capturar en diagonal: si al ejecutar no hay rival ni captura al paso válida, falla sin desplazarse. Elige la promoción al llegar al extremo.</p></section>
 <section><h3>Planes y resultado</h3><p>Los dos planes se revelan juntos y alternan cuatro acciones. La iniciativa cambia cada ronda. Ganas eliminando todo el ejército rival o conservando más piezas tras 20 rondas completas; cantidades iguales empatan. Capturar al rey no termina la partida.</p></section>
 <section><h3>Chess960 y enroque</h3><p>La formación aleatoria es compartida. El rey puede enrocar estando, pasando o terminando en jaque si él y la torre no se han movido y el camino está libre.</p></section>
 </div><button type="button" data-fct-tutorial>Practicar con el tutorial</button><button id="rules-done" type="button" class="primary-button">Entendido</button></dialog>

@@ -16,6 +16,7 @@ const files = [
     'shared/assets/PermanentMarker-Regular.woff2', 'shared/assets/JK-Spray.woff', 'shared/assets/juanka-overspray.svg', 'shared/assets/juanka-tag.png', 'shared/assets/xp-pixel-landscape.png', 'shared/assets/permanent-marker-outlines.json',
     'shared/orb-feedback.js', 'shared/depth-wallpaper.js', 'pages/paula/js/vendor/three.module.js', 'pages/paula/index.html',
     'pages/paula/css/motion.css', 'FCT/index.html', 'FCT/tactics.html', ...fctBundles].map(path => [home, path, path]),
+  ...['FCT/index.html','FCT/tactics.html',...fctBundles].map(path=>[paca,path,'dist/paca/'+path]),
   ...['index.html', 'css/motion.css', 'js/catalog-motion.js', 'js/experience.js',
     'js/locales.js', 'js/app.js', 'js/motion-runtime.js', 'js/hero-motion.js',
     'js/text-motion.js', 'js/ambient-motion.js', 'js/services-motion.js', 'js/artist-motion.js', 'js/story-motion.js',

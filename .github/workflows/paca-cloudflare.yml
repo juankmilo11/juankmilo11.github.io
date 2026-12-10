@@ -7,6 +7,7 @@ on:
       - 'pages/paula/**'
       - 'pages/admin/**'
       - 'shared/**'
+      - 'FCT/**'
       - 'img/bubble-paca.png'
       - 'projects/FCT/public/fonts/**'
       - 'scripts/build-paca.mjs'

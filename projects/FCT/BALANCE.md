@@ -2,7 +2,10 @@
 
 La variante usa dos acciones por bando y ronda, sin reloj ni cartas. Se admite
 como máximo un ataque por ronda: limita la limpieza consecutiva de líneas y
-corresponde a combinar movimiento y ataque o dos movimientos. Esperar siempre
+corresponde a combinar movimiento y ataque o dos movimientos. Además cada pieza
+especial tiene un solo disparo por partida; los peones no tienen ese límite. La
+IA conserva el disparo cuando no aporta beneficio. Los intentos diagonales de
+peón permiten anticipar el movimiento rival y gastan acción si fallan. Esperar siempre
 permite completar un plan. La iniciativa alterna; en veinte rondas cada lado
 inicia diez y dispone de cuarenta acciones.
 

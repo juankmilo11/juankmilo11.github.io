@@ -80,7 +80,7 @@ export async function createTacticsBoard3D(host,onSquare,{onDrag,onDragStart,onI
       if(mesh)terrain.add(mesh);
     }
   }
-  function render(state,{selectedSquare=null,targets=[],moveTargets=[],attackTargets=[],lastEvent=null,castleTargets=[],capturedUnits=orderedCaptures(state.units),interactive=false}={}){snapshot={...state,interactive};dirty=true;renderer.shadowMap.needsUpdate=true;drawTerrain(state);const retained=new Set();
+  function render(state,{pendingMove=null,selectedSquare=null,targets=[],moveTargets=[],attackTargets=[],lastEvent=null,castleTargets=[],capturedUnits=orderedCaptures(state.units),interactive=false}={}){snapshot={...state,interactive};dirty=true;renderer.shadowMap.needsUpdate=true;drawTerrain(state);if(pendingMove){const actor=state.units.find(u=>u.id===pendingMove.unitId);if(actor){dragShadow({unit:actor},pendingMove.target);shadowMaterial.opacity=.4;}}else if(!down?.dragging){dropShadow.visible=dropMarker.visible=false;}const retained=new Set();
     for(const unit of state.units||[]){if(!unit.square||unit.captured)continue;retained.add(unit.id);let e=units.get(unit.id);const key=unit.type+':'+appearanceKey(pieceLook(unit));if(e&&e.key!==key){removeUnit(unit.id);e=null;}e??=addUnit(unit);e.unit={...unit};if(!busy&&!e.drop){e.group.position.copy(location(unit.square));e.group.scale.setScalar(1);e.group.rotation.set(0,0,0);}e.visual.rotation.y=unit.color==='w'?Math.PI:0;}
     for(const id of units.keys())if(!retained.has(id)&&!busy)removeUnit(id);
     const retainedRack=new Set();
