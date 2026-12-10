@@ -9,7 +9,7 @@ import {installFctTutorial} from './fct-tutorial.js';
 import { createMatch, autoDeploy, confirmDeployment, beginBattle, roundRules, submitPlan, resolveNext, getLegalMoves, getCaptureSquares, unitAt, validatePlan, previewPlan, publicView, UNIT_NAMES, getCastleOptions, movementPath } from './tactics-engine.js';
 import { planAI } from './tactics-ai.js';
 import { describeBattleEvent, describePlannedOrder } from './tactics-presentation.js';
-import { appearanceFor, thumbnailUrl, setLoadout } from './appearance.js';
+import { appearanceFor, thumbnailUrl, setLoadout, armyPalettes } from './appearance.js';
 import { actionDuration, reverseBattleEvent } from './tactics-animation.js';
 import { createAudioSystem } from './audio-system.js';
 
@@ -87,7 +87,7 @@ function renderRemaining(state){
   const strip=$('#remaining-'+(side==='w'?'white':'black')),live=state.units.filter(u=>u.color===side&&!u.captured),dead=orderedCaptures(state.units,side),key=JSON.stringify([live.map(u=>[u.id,u.type]),dead.map(u=>u.id)]);
   if(strip.dataset.content===key)continue;strip.dataset.content=key;
   strip.setAttribute('aria-label',`${side==='w'?'Tu ejército':'IA'}: ${live.length} piezas restantes`);
-  strip.innerHTML=`<strong>${side==='w'?'Blancas':'Negras'} <span class="army-piece-count">${live.length}</span><small> / 16</small></strong><span class="remaining-icons" aria-hidden="true">${live.map(u=>armyPieceIcon(u.type,side)).join('')}</span><span class="captured-icons" aria-label="${dead.length} capturadas">${dead.map(u=>`<span>${armyPieceIcon(u.type,side)}</span>`).join('')}</span>`;
+  strip.innerHTML=`<strong>${sideBadge(side)} <span class="army-piece-count">${live.length}</span><small> / 16</small></strong><span class="remaining-icons" aria-hidden="true">${live.map(u=>armyPieceIcon(u.type,side)).join('')}</span><span class="captured-icons" aria-label="${dead.length} capturadas">${dead.map(u=>`<span>${armyPieceIcon(u.type,side)}</span>`).join('')}</span>`;
  }
 }
 function renderPhase(){
@@ -108,7 +108,16 @@ function revealRound(){
  renderExchange();
 }
 function renderControls(){renderFieldActions();renderCards();renderExchange();}
-function renderInspector(){}
+function sideBadge(side){const palette=armyPalettes.find(p=>p.id===appearanceFor('p',side).palette);return `<span class="army-color" style="--army-color:${palette.swatch}" role="img" aria-label="Bando ${palette.label}"></span>`;}
+let focusPreview=null,focusLoading=null,focusKey='',focusRequest=0;
+function renderInspector(){
+ const panel=$('#piece-focus'),unit=match&&unitFrom(forecast(),inspectedId),visible=Boolean(unit&&!unit.captured&&!presenting);
+ panel.hidden=!visible;if(!visible){focusRequest++;focusKey='';focusPreview?.setActive(false);return;}
+ $('#focus-name').textContent=UNIT_NAMES[unit.type];$('#focus-side').outerHTML=sideBadge(unit.color).replace('class="army-color"','id="focus-side" class="army-color"');
+ const appearance=look(unit),key=JSON.stringify([appearance,unit.type]);if(key===focusKey){focusPreview?.setActive(!document.hidden);return;}focusKey=key;const request=++focusRequest;
+ focusLoading??=import('./piece-preview.js').then(({createPiecePreview})=>focusPreview=createPiecePreview($('#focus-model')));
+ focusLoading.then(async preview=>{if(request!==focusRequest)return;await preview.setLooks(appearance,unit.type);if(request===focusRequest)preview.setActive(!document.hidden);}).catch(()=>{focusKey='';});
+}
 function renderCards(){
  if(!match)return;
  const unit=unitFrom(forecast()),canSelect=planning&&!resolving&&reviewIndex===null&&draft.length<2;
@@ -157,7 +166,7 @@ function renderExchange(){
  $('#exchange-event').textContent=event?.round===exchange.round?`${event.side==='w'?'Tú':'IA'} · ${describeBattleEvent(event,{units:exchange.units})}`:'Las cuatro acciones se ejecutan alternando ambos bandos.';
 }
 function inspectableAt(state,square){return unitAt(state,square)??state.units.find(u=>u.square===square&&u.type==='k'&&state.phase==='finished');}
-function inspectSquare(square){const unit=match&&square&&inspectableAt(forecast(),square);if(unit)inspectedId=unit.id;}
+function inspectSquare(square){const unit=match&&square&&inspectableAt(forecast(),square);if(unit){inspectedId=unit.id;renderInspector();}}
 function renderFieldActions(){
   const menu=$('#unit-actions'),unit=match&&unitFrom(forecast());menu.hidden=true;document.body.classList.remove('has-field-actions');
   if(!planning||resolving||presenting||reviewIndex!==null||!unit||unit.color!==viewer||view==='3d'&&!three)return;
@@ -181,7 +190,7 @@ function commitOrder(order){const result=validatePlan(match,viewer,[...draft,ord
 function confirmMove(order){pendingTarget={...order};sound('menu2');renderBoard();renderFieldActions();}
 
 
-function render(){renderPhase();renderBoard();renderControls();}
+function render(){renderPhase();renderBoard();renderControls();renderInspector();}
 function selectUnit(id){if(!planning||resolving||presenting||reviewIndex!==null)return;const unit=unitFrom(forecast(),id);if(!unit||unit.color!==viewer||unit.captured)return;selectedId=id;selectedSquare=unit.square;inspectedId=id;clearIntent();sound();render();}
 function handleSquare(square){
   if(!match)return;inspectSquare(square);

@@ -64,6 +64,7 @@ function intersects(a,b){return a&&b&&a.x<b.x+b.width-1&&a.x+a.width>b.x+1&&a.y<
    await view(p,'3d');await p.waitForFunction(()=>window.qaCardScene?.renderer.info.render.frame>0);
    const projection=await p.evaluate(async()=>{
     const {scene,camera,units,THREE,renderer}=window.qaCardScene;
+    if(!scene.getObjectByName('tactics-air')||!scene.getObjectByName('tactics-wind')||(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!scene.getObjectByName('bird-flocks')))throw new Error('Tactical atmosphere missing');
     await Promise.all([...units.values()].map(e=>e.visual.userData.ready));
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
@@ -86,7 +87,7 @@ function intersects(a,b){return a&&b&&a.x<b.x+b.width-1&&a.x+a.width>b.x+1&&a.y<
    await p.goto(origin+'tactics.html',{waitUntil:'domcontentloaded'});await ready(p);await view(p);
    assert.equal(await p.locator('#card-hand').count(),0);
    const s=fixture({'w-k':'a1','w-r':'d4','w-p1':'f4','b-k':'h8','b-p1':'e6','b-r':'e7'});await load(p,s);
-   await p.locator('[data-square="d4"]').click();await p.locator('[data-square="e4"]').click();assert.equal(await p.locator('[data-square="e4"] .destination-ghost').count(),1);if(width===1280){await view(p,'3d');assert.equal(await p.evaluate(()=>qaCardScene.scene.getObjectByName('drag-contact-shadow').visible),true);await view(p);}await p.locator('[data-confirm-move]').click();assert.equal((await state(p)).draft.length,1);
+   await p.locator('[data-square="d4"]').click();await p.locator('[data-square="e4"]').click();assert.equal(await p.locator('#piece-focus').isVisible(),true);await p.waitForFunction(()=>document.querySelector('#focus-model canvas'));assert.equal(await p.locator('#remaining-white .army-color').count(),1);assert.ok(!/Blancas|Negras/.test(await p.locator('.army-scoreboard').textContent()));assert.equal(await p.locator('[data-square="e4"] .destination-ghost').count(),1);if(width===1280){await view(p,'3d');assert.equal(await p.evaluate(()=>qaCardScene.scene.getObjectByName('drag-contact-shadow').visible),true);await view(p);}await p.locator('[data-confirm-move]').click();assert.equal((await state(p)).draft.length,1);
    await p.locator('[data-square="e4"]').click();await p.locator('#attack-action').click();assert.match(await p.locator('#hand-note').textContent(),/1 rival · 1 aliado/);assert.ok(await p.locator('.is-attack-zone').count()>0);
    await p.locator('[data-confirm-move]').click();assert.equal((await state(p)).draft.length,2);assert.equal(await p.locator('#plan-confirm').isEnabled(),true);
    assertInside(await p.locator('.command-column').boundingBox(),width,height,'Commands');assert.equal(await overflow(p),false);

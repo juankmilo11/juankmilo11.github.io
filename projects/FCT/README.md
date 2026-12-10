@@ -269,3 +269,5 @@ retain the session-position fallback. A promotion is already encoded in its deal
 El desplazamiento permite capturar aliados, incluida la diagonal del peón. Sirve para planear recapturas sobre casillas ocupadas antes de la resolución.
 
 Paquete Cloudflare independiente: `npm run build:fct && node scripts/build-fct-cloudflare.mjs`; salida `dist/fct-cloudflare`. Conserva `/FCT/` y redirige la raíz al juego. La creación y conexión del proyecto Cloudflare requiere una sesión del propietario.
+
+El modo normal comparte aves y detalles de terreno con la partida clásica. Su escena 3D añade polvo y trazos de viento suaves; se pausa al ocultar el tablero y respeta movimiento reducido. La pieza en foco usa el visor 3D existente, cargado al inspeccionar una pieza. Los marcadores de ejército toman el color de la paleta actual (sin etiquetas Blancas/Negras).

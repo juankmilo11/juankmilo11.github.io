@@ -1,3 +1,4 @@
+import {addTacticsAtmosphere} from './tactics-atmosphere.js';
 import {captureRackPose,orderedCaptures} from './capture-rack.js';
 import * as THREE from 'three';
 import { actionDuration } from './tactics-animation.js';
@@ -34,6 +35,7 @@ export async function createTacticsBoard3D(host,onSquare,{onDrag,onDragStart,onI
     const mark=new THREE.Mesh(new THREE.PlaneGeometry(.87,.87),new THREE.MeshBasicMaterial({color:0x7ce4c0,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4}));mark.rotation.x=-Math.PI/2;mark.position.copy(location(square));mark.position.y+=.006;mark.visible=false;mark.renderOrder=4;const border=new THREE.LineSegments(new THREE.EdgesGeometry(mark.geometry),new THREE.LineBasicMaterial({color:0xf9fff4,transparent:true,opacity:.95,depthTest:false}));border.position.z=.005;border.renderOrder=5;mark.add(border);world.add(mark);highlights.set(square,mark);
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let active=true,frame=0,disposed=false,terrainKey='',snapshot=null,busy=false,selectedCell=null,visibleTargets=new Set(),castleCells=new Set(),lastSquare=null,motionToken=0,introFrame=0,introToken=0,introResolve=null,presenting=false,cameraAspect=null;
+  const atmosphere=addTacticsAtmosphere(world,reduced);
   let cameraProfile={radius:11.5,height:8.8,fov:36};
   const rack=new Map(),shadowTextures=new Map();
   const shadowMaterial=new THREE.MeshBasicMaterial({color:0x83784f,transparent:true,opacity:.24,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
@@ -186,7 +188,7 @@ export async function createTacticsBoard3D(host,onSquare,{onDrag,onDragStart,onI
     if(!busy)for(const e of units.values())if(e.drop){const motion=e.drop,p=Math.min(1,(now-motion.started)/motion.duration);e.group.position.lerpVectors(motion.from,motion.to,1-(1-p)**3);e.group.position.y=THREE.MathUtils.lerp(motion.from.y,motion.to.y,p*p);if(p>=1){e.group.position.copy(motion.to);e.drop=null;}renderer.shadowMap.needsUpdate=true;}
     if(!busy)for(const e of units.values())animateCharacter(e.visual,now/1000,{reducedMotion:reduced||!quality.idle,phase:e.group.id,selected:false,kingPose:'standing'});
     if(!busy)for(const e of rack.values()){const pose=reduced||!quality.idle?{lift:0,tilt:0,strength:0}:cheerPose(now/1000,e.cheer);e.group.position.y=e.anchor.y+pose.lift;e.group.rotation.z=pose.tilt;animateCharacter(e.visual,now/1000,{reducedMotion:reduced||!quality.idle,phase:e.group.id,cheer:pose.strength,kingPose:'standing'});}
-    renderer.render(scene,camera);dirty=false;
+    atmosphere.update(now/1000,quality.idle);renderer.render(scene,camera);dirty=false;
   }
   function schedule(){cancelAnimationFrame(frame);if(active&&!document.hidden&&!disposed)frame=requestAnimationFrame(loop);}
   document.addEventListener('visibilitychange',schedule);schedule();
