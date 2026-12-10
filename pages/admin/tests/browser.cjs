@@ -24,6 +24,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { token: fixtureToken, expiresAt: new Date(Date.now() + 3600000).toISOString() });
     }
     if (expire || req.headers.authorization !== 'Bearer ' + fixtureToken) return json(res, 401, { error: { code: 'unauthorized' } });
+    if(url.pathname==='/api/admin/lbds/users')return json(res,200,{items:[{id:'synthetic-lbds',username:'visitante',alias:'<img src=x onerror=alert(1)>',email:'synthetic@example.com',city:'Bogotá',guardian:1,created_at:'2026-12-10T00:00:00Z',journeys:2}]});
     if (url.pathname === '/api/admin/appointments') {
       reads++;
       const fail = failReads, delay = readDelay;
@@ -54,7 +55,7 @@ const server = http.createServer(async (req, res) => {
   fs.mkdirSync(output, { recursive: true });
   try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-    browser = await chromium.launch({ channel: process.env.PACA_BROWSER_CHANNEL || 'msedge', headless: true });
+    browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:process.env.PACA_BROWSER_CHANNEL||'msedge'}), headless:true });
     const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -68,6 +69,7 @@ const server = http.createServer(async (req, res) => {
     await page.locator('#login-password').fill(fixturePassword);
     await page.locator('#login-form button').click();
     await page.locator('.appointment-action').waitFor();
+    await page.locator('#app-lbds').click();await page.locator('#lbds-users article').waitFor();assert.equal(await page.locator('#lbds-users img').count(),0);assert.match(await page.locator('#lbds-users').textContent(),/synthetic@example.com/);await page.locator('#app-paca').click();
     assert.equal(await page.evaluate(() => Object.keys(localStorage).length + Object.keys(sessionStorage).length), 0);
     readDelay = 300;
     await page.locator('#refresh').click();

@@ -22,6 +22,13 @@
       "when": 1794843744811,
       "tag": "0002_submission_availability",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796900000000,
+      "tag": "0003_lbds_ciudad",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,7 @@
+// Original 32-bar chiptune, "Camino a Ciudad Salud". No game samples or melodies.
+export function createMusic(){let context=null,timer=null,step=0,enabled=false,next=0;const melody=[72,76,79,76,74,72,67,69,72,76,81,79,76,74,72,0,69,72,76,74,72,69,65,67,71,74,79,77,74,71,67,0],bass=[48,48,45,45,41,41,43,43];
+ function note(freq,start,length,wave,volume){const o=context.createOscillator(),g=context.createGain();o.type=wave;o.frequency.value=freq;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(volume,start+.012);g.gain.exponentialRampToValueAtTime(.0001,start+length);o.connect(g);g.connect(context.destination);o.start(start);o.stop(start+length+.03);}
+ function schedule(){if(!enabled||document.hidden||!context)return;while(next<context.currentTime+.2){const n=melody[step%32],root=bass[Math.floor(step/4)%8];if(n)note(440*2**((n-69)/12),next,.42,'triangle',.055);if(step%2===0)note(440*2**((root-69)/12),next,.65,'triangle',.035);if(step%4===2)note(440*2**((root+19-69)/12),next,.28,'sine',.025);step++;next+=.3;}}
+ document.addEventListener('visibilitychange',()=>{if(context){if(document.hidden)context.suspend();else if(enabled){context.resume();next=context.currentTime+.08;}}});
+ return {async toggle(){enabled=!enabled;if(enabled){context??=new AudioContext();await context.resume();next=context.currentTime+.05;timer=setInterval(schedule,100);schedule();}else{clearInterval(timer);await context?.suspend();}return enabled;}};
+}

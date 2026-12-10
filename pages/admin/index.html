@@ -12,7 +12,7 @@
   <script src="../../shared/api-config.js?v=2026-11-16-online" defer></script>
   <script src="../../shared/api.js?v=2026-11-16-final-polish" defer></script>
   <script src="../paula/js/schedule.js?v=2026-11-17-templates" defer></script>
-  <script src="admin.js?v=2026-11-17-templates" defer></script>
+  <script src="admin.js?v=2026-12-10-lbds" defer></script>
 </head>
 <body>
   <main id="access" class="access">
@@ -42,7 +42,7 @@
       <div class="top-actions"><button id="password-open" type="button">Gestionar contraseña</button><button id="logout" type="button">Cerrar</button></div>
     </header>
     <div class="workspace">
-      <nav class="app-nav" aria-label="Aplicativos"><button id="app-paca" class="is-active" type="button" aria-pressed="true"><span>PACA</span><small>Solicitudes y agenda</small></button><button id="app-lbds" type="button" aria-pressed="false"><span>LBDS</span><small>Próximamente</small></button></nav>
+      <nav class="app-nav" aria-label="Aplicativos"><button id="app-paca" class="is-active" type="button" aria-pressed="true"><span>PACA</span><small>Solicitudes y agenda</small></button><button id="app-lbds" type="button" aria-pressed="false"><span>LBDS</span><small>Ciudad Salud · usuarios</small></button></nav>
       <main class="content">
         <section id="paca-panel" aria-labelledby="paca-title">
           <div class="section-heading"><div><p class="eyebrow">PACA / PAULA DANIELA</p><h2 id="paca-title">Citas y solicitudes</h2><p class="muted">Horarios de New Jersey · New York</p></div><div class="section-actions"><button id="refresh" type="button">Actualizar</button><button id="export" type="button">Exportar respaldo</button></div></div>
@@ -69,7 +69,7 @@
             <p id="templates-status" class="status" role="status" aria-live="polite"></p><div id="templates-list" class="templates-list"></div>
           </section>
         </section>
-        <section id="lbds-panel" class="empty-state" aria-labelledby="lbds-title" hidden><p class="eyebrow">LBDS</p><h2 id="lbds-title">Sin módulo conectado</h2><p>Aquí se incorporará la gestión de LBDS cuando se defina su aplicativo y sus datos.</p></section>
+        <section id="lbds-panel" aria-labelledby="lbds-title" hidden><div class="section-heading"><div><p class="eyebrow">LBDSeguros / CIUDAD SALUD</p><h2 id="lbds-title">Habitantes registrados</h2><p class="muted">Datos privados de cuenta. No contiene historia clínica ni documentos.</p></div><div class="section-actions"><button id="lbds-refresh" type="button">Actualizar usuarios</button><button id="lbds-export" type="button">Exportar registros</button></div></div><label>Buscar por usuario, alias, ciudad o correo<input id="lbds-search" type="search" maxlength="120"></label><p id="lbds-status" role="status"></p><div id="lbds-users" class="appointments"></div><div class="card-heading"><h3>Conexiones</h3><p>NEXO / Escala: pendiente documentación y autorización de API. ADRES y prestadores: enlaces oficiales, sin extracción automática de datos. No introducir credenciales del CRM en este panel.</p></div></section>
         <p id="dashboard-status" class="status" role="status" aria-live="polite"></p>
       </main>
     </div>
