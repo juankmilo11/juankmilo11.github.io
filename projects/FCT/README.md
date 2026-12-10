@@ -4,7 +4,7 @@ This is the source for the deployed game at `/FCT/` in the `juankmilo11.github.i
 
 Install dependencies with `npm ci`, run the local preview with `npm run dev`, and build with `npm run build`. The Vite build writes the production site into the repository's existing `FCT/` deployment directory. Keep `node_modules/` and generated bundles out of this source directory's Git history.
 
-Run `npm test` to check Chess960 formations, card membership and ordering,
+Run `npm test` to check Chess960 formations, free movement and stationary friendly-fire attacks,
 castling under attack, elimination/count results, AI privacy, terrain geometry
 and move/capture audio for both sides (including en passant).
 
@@ -12,55 +12,23 @@ GitHub Actions (`FCT · Validation`) runs those tests and rebuilds the game on
 pull requests and `main`. It also verifies that the committed `FCT/` output
 matches the sources and that local published references exist.
 
-## FCT · Cartas 960
+## FCT · Movimiento y ataque
 
-**JUGAR** abre una batalla 3D con una formación Chess960 nueva y reflejada para
-ambos bandos. Cada ronda reparte hasta cinco cartas distintas de movimientos
-posibles a cada jugador. Se preparan tres acciones ordenadas; **Esperar** está
-siempre disponible fuera de la mano y se puede repetir. Una carta de movimiento
-se usa una sola vez y editar el plan no cambia el reparto. Los destinos de una
-misma pieza pueden encadenarse si siguen siendo válidos en la previsión.
+El modo principal utiliza formación Chess960 y **dos acciones libres** por bando,
+sin reloj ni cartas. Se puede mover dos veces o combinar movimiento y ataque,
+con máximo un ataque por ronda. El ataque no desplaza la pieza y elimina todas
+las víctimas de su alcance normal, incluidas aliadas; los rayos se detienen en
+la primera pieza. Los planes se revelan juntos y alternan cuatro acciones.
 
-No hay cuenta regresiva. **Confirmar 3 acciones** cierra el plan y, cuando ambos
-bandos han confirmado, se revelan sus tres elecciones. Se ejecutan seis acciones
-intercaladas; empiezas las rondas impares y la IA las pares. Las elecciones y
-resultados del último intercambio permanecen consultables, también en revisión.
+La victoria exige eliminar al ejército rival o conservar más piezas tras veinte
+rondas completas. El rey cuenta como una pieza; su captura no termina la partida.
+Se conserva el enroque bajo ataque, las promociones y el modo clásico separado.
+La IA usa búsqueda acotada con movimientos libres, daño propio y planes ocultos.
 
-La batalla termina al eliminar todas las piezas rivales o al completar veinte
-rondas. En ese límite gana quien conserve más piezas; todas cuentan una, incluido
-el rey, y cantidades iguales empatan. Capturar al rey o producir jaque mate no
-termina el modo principal. El rey puede enrocar estando, pasando y terminando
-bajo ataque; siguen siendo necesarios rey y torre sin mover y recorridos libres.
-La opción de partida clásica conserva sus reglas independientes.
-
-La mano solo contiene movimientos posibles al repartir; no ofrece destinos
-aliados, diagonales vacías de peón ni recorridos bloqueados como predicciones.
-El rival puede modificar el tablero antes de ejecutar una carta: una pieza
-capturada pierde su acción y un bloqueo puede acortar o cancelar el intento.
-Los peones no capturan de frente ni existe fuego aliado. Las cuatro promociones
-son elecciones distintas. La captura al paso puede entrar en el reparto de la
-siguiente ronda y debe usarse como primera acción de su bando; mover o capturar
-al peón vulnerable la cancela. Ambos colores conservan ventanas independientes,
-sin añadir una carta extra durante el intercambio; ver [TACTICS.md](TACTICS.md).
-
-El menú incluye **Tutorial** con una práctica de elección y orden de cartas.
-El HUD muestra ronda de veinte, iniciativa, cantidades y preparación del plan.
-Menús, selector y batalla comparten verde bosque, texto claro y controles de
-teclado y tacto. La presentación 3D, las animaciones de movimiento/captura y la
-preferencia de movimiento reducido se conservan. La música pausa al ocultar o
-cubrir la aplicación y mantiene canción y preferencias al volver al menú.
-
-La IA enumera planes válidos de su propia mano y los compara con respuestas de
-manos rivales hipotéticas mediante el motor real. No consulta la mano ni las
-órdenes del jugador. El conteo de supervivientes tiene prioridad sobre material
-y movilidad; la búsqueda está acotada en un Worker. El reparto y los desempates
-son reproducibles con semillas. Esto no equivale a una garantía de equilibrio
-competitivo ni a seguridad de un futuro servidor.
-
-Reglas completas: [TACTICS.md](TACTICS.md). Diseño, mediciones y límites:
-[BALANCE.md](BALANCE.md). El juego actual es local contra la IA; esta publicación
-no incluye multijugador en línea. Los hooks de pruebas de navegador no se
-incluyen en el directorio de producción `FCT/`.
+Ver [TACTICS.md](TACTICS.md) y [BALANCE.md](BALANCE.md). El tutorial del menú ya
+explica esta variante. QA actual: `node scripts/qa-fct-actions.cjs` desde la raíz,
+además de `npm test` y `npm run build` dentro de este proyecto. Los QA antiguos
+de cartas o de victoria por rey no describen las reglas actuales.
 
 ## Character appearances
 
@@ -224,7 +192,7 @@ Current card-rule checks from the repository root:
 ```sh
 npm --prefix projects/FCT test
 node projects/FCT/scripts/simulate-card-balance.mjs --samples=200 --games=4
-node scripts/qa-fct-cards.cjs
+node scripts/qa-fct-actions.cjs
 ```
 
 The older browser QA scripts below remain useful for graphics, character
@@ -282,12 +250,12 @@ Visual reference: the raised terrain, stonework and vegetation of the
 [Orbonne opening battle](https://shrines.rpgclassics.com/psx/fft/battles/introbattle.shtml)
 in Final Fantasy Tactics for PS1. Landscape meshes and textures here are procedural.
 
-The main battlefield now uses a fixed hand, an editable three-action queue and a
+The main battlefield now uses freely selected moves/attacks, a two-action queue and a
 revealed exchange summary. View/camera controls share the top banner with round
 and initiative; there is no planning timer. Review retains its navigation and
 slider. Exit opens a confirmation dialog. The menu prioritizes JUGAR, Tutorial,
 appearances and classic play. Frozen earlier AI/benchmark scripts describe
-previous royal-terminal rules and do not benchmark this card variant.
+previous royal-terminal rules and do not benchmark this free-action variant.
 
 Music restores the same track, playback position, remaining shuffle queue and
 mute preferences across menu/main-mode navigation using session storage.
