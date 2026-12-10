@@ -47,6 +47,7 @@ Respetar los controles de acceso y las confirmaciones obligatorias de la platafo
 | Cambio | Publicación y verificación |
 | --- | --- |
 | Portada, clientes, FCT | GitHub Pages: `https://juankmilo11.github.io/`. El push a `main` activa el despliegue existente. FCT requiere compilar y versionar `FCT/` junto con sus fuentes; el proyecto Cloudflare Pages `fct-juankmilo` ejecuta `node scripts/build-fct-cloudflare.mjs` y publica `dist/fct-cloudflare/` en `https://fct-juankmilo.pages.dev/FCT/`. |
+| LBDSeguros · Ciudad Salud | Frontend en `pages/sura/`; paquete independiente `node scripts/build-lbds.mjs`, salida `dist/lbds`. Servidor y usuarios en el Site existente de servicios. No crear otra DB para desplegar el frontend. Ver `pages/sura/README.md`. |
 | PACA y ADMIN independiente | Cloudflare Pages: `https://paca-paula-daniela.pages.dev/`. La integración Git de `main` ejecuta `npm run validate:paca` y publica `dist/paca/`. No añadir otro publicador Wrangler ni subir ZIPs como flujo habitual. |
 | Servidor, migraciones o configuración de API | Actualizar el Site existente `appgprj_6afaacd174788191809f7822eb5adaf6`, URL `https://juankmilo-apps-api.camilo200181.chatgpt.site`, siguiendo la skill de Sites y `projects/services-api/README.md`. Un push a GitHub no publica ese servidor. |
 
