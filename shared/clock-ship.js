@@ -30,9 +30,9 @@
   function available(){return surface()&&armed&&(!coarse.matches||target===1);}
   function shape(){
     const phases=sequence();
-    const length=width,breadth=height+Math.max(deploy,phases.fins)*10,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+    const length=width,breadth=height+Math.max(deploy,phases.fins)*5,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
     const w=Math.max(width*.82,length*c+breadth*s),h=Math.max(height*.65,length*s+breadth*c);
-    return {x:x+(width-w)/2,y:y+(height-h)/2,width:w,height:h,radius:13};
+    return {x:x+(width-w)/2,y:y+(height-h)/2,width:w,height:h,radius:Math.min(height/4,w/2,h/2)};
   }
   function publishJoy(){
     if(!pad)return;

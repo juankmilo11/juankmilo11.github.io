@@ -1,5 +1,5 @@
 /* The original glass taskbar is now the desktop's full-screen surface. */
-body { height: 100dvh; overflow: hidden; }
+body { height: 100dvh; overflow: hidden; touch-action:none; }
 .menu_superior { position: fixed; inset: 0; z-index: 0; padding: 0; pointer-events: none; border: 1px solid #c5e4ff50; backdrop-filter: saturate(140%); -webkit-backdrop-filter: saturate(140%); }
 .reloj { position: absolute; top: max(18px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); border-color: #b6dfff60; background: #04203666; box-shadow: inset 0 1px 4px #0007, 0 1px #d7edff55; }
 .pagina { position: fixed; inset: 0; width: 100%; margin: 0; padding: 0; pointer-events: none; }

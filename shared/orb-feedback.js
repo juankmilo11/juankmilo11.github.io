@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const selector = '.boton_color, .enlace, .red-instagram, .escenario';
+  const clock=document.querySelector('#reloj');
+  let clockImpact=[],clockImpacts=0;
   const nodes = [...document.querySelectorAll(selector)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const presses = new Map();
@@ -10,7 +12,9 @@
   const surfaceAnimations = new Map();
   const packets = [];
   const maxPackets = 16;
-  let serial = 0, lastCommand = -Infinity, suspended = false;
+  let serial = 0, lastCommand = -Infinity, suspended = false, appOpen = false;
+  const mouseLights=new Set(),touchLights=new Set(),touches=new Map();
+  let touchFrame=0,touchHitTests=0;
 
   if (!nodes.length) return;
   const layer = document.createElement('div');
@@ -27,9 +31,9 @@
   }
 
   function enabled(node) {
-    return node && node.matches(selector)&&!node.classList.contains('orb-decorative') && !node.disabled && !node.closest('[inert]') && node.getAttribute('aria-disabled') !== 'true';
+    return node && node.isConnected && node.matches(selector)&&!node.classList.contains('orb-decorative') && !node.disabled && !node.closest('[inert]') && node.getAttribute('aria-disabled') !== 'true';
   }
-  function available() { return !document.hidden && !suspended; }
+  function available() { return !document.hidden && !suspended && !appOpen; }
   function target(event) { return event.target instanceof Element ? event.target.closest(selector) : null; }
   function track(element, frames, options) {
     const animation = element.animate(frames, options);
@@ -163,17 +167,65 @@
   }
   for(const node of nodes)node.addEventListener('click',click,true);
   window.addEventListener('jk:orb-created',event=>{const node=event.detail.node;const light=node.querySelector('.orb-pressure-light');if(light)lights.set(node,light);node.addEventListener('click',click,true);});
-  for(const type of ['pointerover','pointerout'])document.addEventListener(type,event=>{
-    const node=target(event);if(!node||node.contains(event.relatedTarget)||event.pointerType!=='mouse')return;
-    const active=type==='pointerover'&&available()&&enabled(node)&&!node.classList.contains('orb-broken');
+  function updateHover(node){
+    const active=available()&&(node===clock?!node.closest('[inert]'):enabled(node)&&!node.classList.contains('orb-broken'))&&(mouseLights.has(node)||touchLights.has(node));
+    if(node===clock){clock.classList.toggle('clock-lit',active);return;}
+    if(node.classList.contains('orb-lit')===active)return;
     node.classList.toggle('orb-lit',active);
-    const bounds=node.getBoundingClientRect(),hue=Number.parseFloat(getComputedStyle(node).getPropertyValue('--orb-hue'))||200;
-    window.dispatchEvent(new CustomEvent('jk:orb-hover',{detail:{node,id:node.dataset.orbId,active,x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2,r:bounds.width/2,hue}}));
+    const detail={node,id:node.dataset.orbId,active};
+    if(active){
+      const bounds=node.getBoundingClientRect();
+      Object.assign(detail,{x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2,r:bounds.width/2,hue:Number.parseFloat(getComputedStyle(node).getPropertyValue('--orb-hue'))||200});
+    }
+    window.dispatchEvent(new CustomEvent('jk:orb-hover',{detail}));
+  }
+  for(const type of ['pointerover','pointerout'])document.addEventListener(type,event=>{
+    const node=event.target.closest('#reloj,'+selector);if(!node||node.contains(event.relatedTarget)||event.pointerType!=='mouse')return;
+    if(type==='pointerover')mouseLights.add(node);else mouseLights.delete(node);
+    updateHover(node);
   });
+
+  // Touch pointers are implicitly captured by their starting element. Hit-test
+  // the latest coordinates once per frame to provide hover across that boundary.
+  // A dragged sphere remains lit even at an off-centre grip or near an obstacle.
+  function paintTouch(){
+    touchFrame=0;
+    const next=new Set(),pointers=[];
+    if(available())for(const point of touches.values()){
+      const element=document.elementFromPoint(point.x,point.y);touchHitTests++;
+      const hit=element?.closest('.title-trigger,#reloj,'+selector);
+      const valid=hit&&!hit.closest('[inert]')&&!hit.classList.contains('orb-broken')&&!hit.classList.contains('orb-decorative');
+      const held=point.source?.classList.contains('orb-held')&&enabled(point.source)&&!point.source.classList.contains('orb-broken')?point.source:null;
+      if(valid&&(hit===clock||hit.matches(selector)&&enabled(hit)))next.add(hit);
+      if(held)next.add(held);
+      pointers.push({...point,hit:valid?hit:null});
+    }
+    const previous=[...touchLights];touchLights.clear();next.forEach(node=>touchLights.add(node));
+    for(const node of new Set([...previous,...next]))updateHover(node);
+    window.dispatchEvent(new CustomEvent('jk:touch-hover',{detail:{pointers}}));
+  }
+  function scheduleTouch(){if(!touchFrame&&touches.size&&available())touchFrame=requestAnimationFrame(paintTouch);}
+  document.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch'||!available()||!document.body.classList.contains('jk-entered')||event.target.closest('.ventana,.ship-joystick,input,textarea,select'))return;
+    touches.set(event.pointerId,{pointerId:event.pointerId,x:event.clientX,y:event.clientY,source:target(event)});
+    scheduleTouch();
+  },{capture:true,passive:true});
+  document.addEventListener('pointermove',event=>{
+    const point=touches.get(event.pointerId);if(!point)return;
+    point.x=event.clientX;point.y=event.clientY;scheduleTouch();
+  },{capture:true,passive:true});
+  function releaseTouch(event){
+    if(!touches.delete(event.pointerId))return;
+    cancelAnimationFrame(touchFrame);touchFrame=0;paintTouch();
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,releaseTouch,true);
+  window.addEventListener('jk:orbs-painted',scheduleTouch);
+
 
   function command(event) {
     const action = event.detail?.action;
     if (!available() || !['brake', 'home', 'march'].includes(action)) return;
+    for(const node of mouseLights)if(!node.isConnected)mouseLights.delete(node);
     for(const [node] of lights)if(!node.isConnected){lights.delete(node);surfaceAnimations.delete(node);}
     lastCommand = performance.now();
     const yin = nodes.find(node => node.classList.contains('escenario'));
@@ -189,8 +241,11 @@
   }
 
   function cleanup(removePackets = false) {
+    cancelAnimationFrame(touchFrame);touchFrame=0;touches.clear();touchLights.clear();mouseLights.clear();
+    window.dispatchEvent(new CustomEvent('jk:touch-hover',{detail:{pointers:[]}}));
+    clock?.classList.remove('clock-lit');clockImpact=[];
     presses.clear();
-    nodes.forEach(node => node.classList.remove('orb-feedback-pressed'));
+    document.querySelectorAll(selector).forEach(node => node.classList.remove('orb-feedback-pressed'));
     document.querySelectorAll(selector).forEach(node=>{node.classList.remove('orb-lit');window.dispatchEvent(new CustomEvent('jk:orb-hover',{detail:{node,id:node.dataset.orbId,active:false}}));});
     animations.forEach(animation => animation.cancel());
     animations.clear();
@@ -208,7 +263,23 @@
   document.addEventListener('pointerup', event => releasePointer(event.pointerId), true);
   document.addEventListener('pointercancel', event => releasePointer(event.pointerId), true);
   document.addEventListener('lostpointercapture', event => releasePointer(event.pointerId), true);
+  window.addEventListener('jk:orb-impact',event=>{
+    if(!clock||event.detail?.obstacleId!=='clock'||!available())return;
+    clockImpacts++;clockImpact.forEach(animation=>animation.cancel());
+    const hue=Number.isFinite(event.detail.hue)?event.detail.hue:195,style=getComputedStyle(clock),digits=clock.querySelector('.clock-digits');
+    const text=getComputedStyle(digits),duration=reduced.matches?240:620;
+    clockImpact=[track(clock,[
+      {scale:'1',boxShadow:style.boxShadow},
+      {scale:reduced.matches?'1':'1.05 .94',boxShadow:`0 0 8px hsl(${hue} 100% 80%),0 0 19px hsl(${hue} 100% 60% / .7)`,offset:.22},
+      {scale:'1',boxShadow:style.boxShadow}
+    ],{duration,easing:'cubic-bezier(.2,.7,.3,1)'}),track(digits,[
+      {color:text.color,textShadow:text.textShadow},
+      {color:`hsl(${hue} 100% 85%)`,textShadow:`0 0 2px white,0 0 8px hsl(${hue} 100% 60%)`,offset:.22},
+      {color:text.color,textShadow:text.textShadow}
+    ],{duration,easing:'ease-out'})];
+  });
   window.addEventListener('jk:orb-command', command);
+  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail?.open);if(appOpen)cleanup();});
   window.addEventListener('blur', () => cleanup());
   document.addEventListener('visibilitychange', () => { if (document.hidden) cleanup(); });
   window.addEventListener('pagehide', () => { suspended = true; cleanup(true); });
@@ -216,6 +287,6 @@
   reduced.addEventListener('change', () => cleanup());
 
   window.JKOrbFeedback = Object.freeze({
-    snapshot: () => ({poolSize: packets.length, activePackets: packets.filter(packet => packet.active).length, activeAnimations: animations.size, pressed: presses.size, maxPackets}),
+    snapshot: () => ({poolSize: packets.length, activePackets: packets.filter(packet => packet.active).length, activeAnimations: animations.size, pressed: presses.size, maxPackets,touchPointers:touches.size,touchLights:[...touchLights].map(node=>node.dataset.orbId||node.id),clockImpacts,touchFramePending:Boolean(touchFrame),touchHitTests}),
   });
 })();

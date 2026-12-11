@@ -5,6 +5,7 @@
   const areas=[...document.querySelectorAll('.pagina,.redes,.footer,.ship-joystick')];
   const dot=document.querySelector('.cursor-dot');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let opticalCopy=null;
   if(intro){
     // Original stepped ink paths stay on an eight-unit grid, including the
     // spray tail. Reusing the silhouette gives each pixel real extruded sides.
@@ -18,6 +19,16 @@
     const glints=Array.from({length:compact?6:9},(_,i)=>`<i class="cinema-glint" style="--glint:${i}"></i>`).join('');
     const pixels=Array.from({length:compact?8:14},(_,i)=>`<i class="cinema-depth-pixel" style="--pixel:${i};--pixel-y:${12+i*17%73}%;--pixel-size:${3+i%3*2}px"></i>`).join('');
     intro.innerHTML=`<div class="cinema-pixel-landscape" aria-hidden="true"></div><div class="cinema-depth-field" aria-hidden="true">${pixels}</div><div class="cinema-winds" aria-hidden="true">${winds}${glints}</div><div class="cinema-atmosphere" aria-hidden="true"></div><div class="cinema-letterbox letterbox-top" aria-hidden="true"></div><div class="cinema-letterbox letterbox-bottom" aria-hidden="true"></div><div class="cinema-camera" aria-hidden="true"><div class="cinema-stage"><div class="cinema-monogram">${slices}<span class="cinema-face"><svg viewBox="0 0 320 208" shape-rendering="crispEdges"><defs><linearGradient id="cinema-pixel-ink" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#a5d84b"/><stop offset=".32" stop-color="#70af35"/><stop offset=".49" stop-color="#509431"/><stop offset=".5" stop-color="#63afe4"/><stop offset=".74" stop-color="#367bce"/><stop offset="1" stop-color="#2160b8"/></linearGradient></defs><path class="cinema-metal" d="${monogram}" fill="url(#cinema-pixel-ink)"/><path class="cinema-pixel-caps" d="M48 24H144V32H48ZM176 24H200V32H176ZM248 24H280V32H248ZM32 112H40V128H48V136H64V144H48V136H40V128H32ZM176 80H184V112H176ZM240 112H248V120H240Z" fill="#efffff" opacity=".8"/><path class="cinema-scan" d="${monogram}" fill="#edf5fa"/></svg></span></div><div class="cinema-reflection">${silhouette}</div><div class="cinema-ground-light"></div></div></div><div class="cinema-lens-line" aria-hidden="true"></div>`;
+    if(!reduced.matches){
+      // A fixed, quiet blur layer can be cached. Crossfading its opacity avoids
+      // rerasterising the animated 3D SVG stack at a different blur every frame.
+      opticalCopy=document.createElement('div');opticalCopy.className='cinema-optical-copy';opticalCopy.setAttribute('aria-hidden','true');
+      const face=intro.querySelector('.cinema-face').outerHTML.replaceAll('cinema-','optical-');
+      const softSlices=Array.from({length:compact?4:6},(_,i)=>`<span class="optical-slice" style="--slice:${i*(compact?11:19)/(compact?3:5)}">${silhouette}</span>`).join('');
+      opticalCopy.innerHTML=`<div class="optical-landscape"></div><div class="optical-camera"><div class="optical-stage"><div class="optical-monogram">${softSlices}${face}</div></div></div>`;
+      intro.append(opticalCopy);
+    }
+
   }
   let enteredAt=null;
   let ready=false,fontsReady=!document.fonts,done=false,poll=0,closed=false;
@@ -25,10 +36,28 @@
   const focusMilliseconds=reduced.matches?0:2000;
   const closingMilliseconds=reduced.matches?180:2000;
   const minimumPresentation=2700+focusMilliseconds;
-  let veil=null,veilTimer=0;
+  let veil=null,veilTimer=0,closingTimer=0;
   areas.forEach(area=>{area.inert=true;});
   document.fonts?.ready.then(()=>{fontsReady=true;});
   function assetsReady(){return fontsReady&&(!window.JKTagTitle||window.JKTagTitle.status!=='loading')&&(!window.JKOrbSurfaces||['ready','fallback'].includes(window.JKOrbSurfaces.status))&&(!window.JKDepthWallpaper||['ready','fallback','color'].includes(window.JKDepthWallpaper.status));}
+  function prepareVeil(){
+    if(!focusMilliseconds||veil)return;
+    veil=document.createElement('div');veil.className='desktop-focus-veil';veil.setAttribute('aria-hidden','true');document.body.append(veil);
+  }
+  function enterDesktop(){
+    veil?.remove();veil=null;
+    areas.forEach(area=>{area.inert=false;});
+    document.body.classList.add('jk-entered');enteredAt=performance.now()-started;
+    // Keep the underlying canvases still while the fixed blur fades. Starting
+    // their animation afterwards avoids a live full-screen backdrop redraw.
+    window.dispatchEvent(new CustomEvent('jk:launch'));
+  }
+  function revealDesktop(){
+    if(closed)return;
+    if(intro)intro.hidden=true;opticalCopy?.remove();opticalCopy=null;
+    if(focusMilliseconds){prepareVeil();veil.classList.add('reveal');veilTimer=setTimeout(enterDesktop,focusMilliseconds);}
+    else enterDesktop();
+  }
   function check(){
     if(done||closed)return;
     const assets=assetsReady();
@@ -38,13 +67,8 @@
       done=true;clearTimeout(poll);document.body.dataset.launch='green';
       intro?.setAttribute('aria-label','JK listo');
       intro?.classList.add('intro-leaving');
-      setTimeout(()=>{
-        if(intro)intro.hidden=true;
-        areas.forEach(area=>{area.inert=false;});
-        document.body.classList.add('jk-entered');enteredAt=performance.now()-started;
-        if(focusMilliseconds){veil=document.createElement('div');veil.className='desktop-focus-veil';veil.setAttribute('aria-hidden','true');document.body.append(veil);veilTimer=setTimeout(()=>{veil?.remove();veil=null;},focusMilliseconds);}
-        window.dispatchEvent(new CustomEvent('jk:launch'));
-      },closingMilliseconds);
+      prepareVeil();
+      closingTimer=setTimeout(revealDesktop,closingMilliseconds);
       return;
     }
     poll=setTimeout(check,160);
@@ -70,7 +94,7 @@
   document.addEventListener('pointerout',event=>{if(!event.relatedTarget||event.relatedTarget.tagName==='IFRAME')hide();});
   window.addEventListener('blur',hide);
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();});
-  window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(veilTimer);veil?.remove();veil=null;hide();});
-  window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();}});
-  window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'pixel-xp-3d',lettering:'8-bit-graffiti',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
+  window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(veilTimer);clearTimeout(closingTimer);veil?.remove();veil=null;hide();});
+  window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();else if(!document.body.classList.contains('jk-entered'))revealDesktop();}});
+  window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'pixel-xp-3d',lettering:'8-bit-graffiti',optics:'cached-opacity-crossfade',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
 })();

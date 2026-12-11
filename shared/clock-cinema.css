@@ -72,3 +72,25 @@
 .reloj[data-mode=clock] .cruiser-fin path:nth-child(2) { animation-play-state:paused; }
 body.ship-touch-pilot {touch-action:none;}
 @media(prefers-reduced-motion:reduce){.cruiser-fin path:nth-child(2){animation-duration:6s}}
+
+/* Half-scale clock and cruiser: layout bounds match the visible body. */
+.reloj {width:56px;height:26px;padding:4.5px 6.5px;border-radius:6.5px;font-size:.575rem;letter-spacing:1px;transition:filter 260ms ease;}
+.reloj::before {border-radius:6.5px;}
+.reloj::after {inset:3px;border-radius:3.5px;}
+.clock-fastener {width:1px;height:1px;}
+.fastener-nw {left:2px;top:2.5px}.fastener-ne {right:2px;top:2.5px}.fastener-sw {left:2px;bottom:2.5px}.fastener-se {right:2px;bottom:2.5px}
+.clock-case-rail {left:6px;right:6px;height:.5px;}
+.rail-upper {top:1px;}.rail-lower {bottom:1px;}
+.clock-case-joint {top:8.5px;width:1.5px;height:9px;}
+.clock-shutter {left:2.5px;right:2.5px;height:11px;}
+.shutter-top {top:2px;border-radius:3.5px 3.5px 0 0;transform:translateY(calc(var(--deploy-case) * -6.5px)) rotateX(calc(var(--deploy-case) * 62deg)) scaleX(calc(1 - var(--deploy-case) * .15));}
+.shutter-bottom {bottom:2px;border-radius:0 0 3.5px 3.5px;transform:translateY(calc(var(--deploy-case) * 6.5px)) rotateX(calc(var(--deploy-case) * -62deg)) scaleX(calc(1 - var(--deploy-case) * .15));}
+.clock-digits {line-height:15.5px;}
+.cadillac-ship {width:56px;height:31px;}
+.reloj .ship-thruster {width:15px;height:12px;transform:translate(-50%,-50%) rotate(var(--thrust-angle,0rad)) translateX(-28px);}
+.reloj .ship-thruster::before,.reloj .ship-thruster::after {width:15px;height:3.5px;}
+.reloj.ship-turbo .ship-thruster::before,.reloj.ship-turbo .ship-thruster::after {left:-10px;width:25px;}
+.reloj.clock-lit {filter:brightness(1.2) drop-shadow(0 0 5px #72f5ffbb) drop-shadow(0 0 13px #5b91ff88);}
+.reloj.clock-lit .clock-digits {color:#eaffff;text-shadow:0 0 3px white,0 0 8px #67ebff;}
+@media(max-width:600px){.reloj{width:41px;height:22px;padding:3px 4px;font-size:.45rem;letter-spacing:.5px;}.clock-digits{line-height:15px;}.clock-case-joint{top:6.5px;height:7.5px;}.clock-shutter{height:9px;}.cadillac-ship{width:41px;height:23px;}.reloj .ship-thruster{transform:translate(-50%,-50%) rotate(var(--thrust-angle,0rad)) translateX(-21px);}}
+@media(prefers-reduced-motion:reduce){.reloj{transition:none}}

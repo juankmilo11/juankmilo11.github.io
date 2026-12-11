@@ -177,6 +177,12 @@ body.orbits-returning .launch-bezel { animation:launch-recall 1.2s ease-in-out i
 .paint-filters { position:absolute;pointer-events:none;overflow:hidden; }
 
 /* One occasional bottom-edge visitor: SVG pixels, no extra canvas or hit box. */
-.pixel-runner {position:fixed;left:0;bottom:max(5px,env(safe-area-inset-bottom));width:24px;height:24px;z-index:0;pointer-events:none;will-change:transform;filter:drop-shadow(2px 3px 1px #03091699);}
+.pixel-runner {position:fixed;left:0;bottom:max(5px,env(safe-area-inset-bottom));width:24px;height:24px;z-index:0;pointer-events:none;will-change:transform;}
 .pixel-runner svg {display:block;width:100%;height:100%;image-rendering:pixelated;}
 .pixel-runner[hidden] {display:none;}
+
+.runner-hop {display:block;width:100%;height:100%;will-change:transform;transform-origin:center;}
+.runner-shadow {position:absolute;left:0;bottom:-2px;width:100%;height:5px;border-radius:50%;background:radial-gradient(ellipse,#020919bb,transparent 70%);transform-origin:center;pointer-events:none;}
+.pixel-road-car {position:fixed;top:0;width:24px;height:42px;z-index:0;pointer-events:none;will-change:transform;}
+.pixel-road-car svg {display:block;width:100%;height:100%;image-rendering:pixelated;}
+.pixel-road-car[hidden] {display:none;}
