@@ -93,7 +93,7 @@
     renderTarget = new THREE.WebGLRenderTarget(1, 1, {
       type: renderer.extensions.has('EXT_color_buffer_float') ? THREE.HalfFloatType : THREE.UnsignedByteType,
       minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
-      depthBuffer: true, stencilBuffer: false,
+      depthBuffer: true, stencilBuffer: false, samples: 2,
     });
     renderTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
     renderTarget.texture.generateMipmaps = false;
@@ -467,13 +467,13 @@
         const source = ripples[index];
         waterMaterial.uniforms.sources.value[index].set(source.x, source.y, source.age, source.strength);
       }
-      renderer.setRenderTarget(renderTarget);
+      const waterActive=ripples.some(source=>source.age<WATER_LIFE&&source.strength>0);
+      // Preserve the full drawing resolution; skip the extra pass when water is still.
+      renderer.setRenderTarget(waterActive?renderTarget:null);
       renderer.render(scene, camera);
       sceneDrawCalls = renderer.info.render.calls;
       scenePointCount = renderer.info.render.points;
-      renderer.setRenderTarget(null);
-      renderer.render(waterScene, waterCamera);
-      waterRenderCount++;
+      if(waterActive){renderer.setRenderTarget(null);renderer.render(waterScene,waterCamera);waterRenderCount++;}
       canvas.hidden = false;
       canvas.style.display = "block";
       if (fallbackLayer) { fallbackLayer.style.display = 'none'; fallbackLayer.style.backgroundImage = 'none'; fallbackLayer.style.filter = 'none'; }
@@ -520,7 +520,7 @@
     const ratio = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1200000 / (width * height)));
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
-    const targetScale = Math.min(.85, Math.sqrt(640000 / (width * height * ratio * ratio)));
+    const targetScale = Math.min(1, Math.sqrt(1200000 / (width * height * ratio * ratio)));
     renderTarget.setSize(Math.max(1, Math.round(width * ratio * targetScale)), Math.max(1, Math.round(height * ratio * targetScale)));
     waterMaterial.uniforms.resolution.value.set(width, height);
     if (camera) {
@@ -557,7 +557,7 @@
         if (colorMode || pageSuspended || failed || appOpen || document.hidden) return;
         const host = document.querySelector(".fondo-pantalla");
         if (!host) return;
-        renderer = new THREE.WebGLRenderer({antialias: false, alpha: false, powerPreference: "low-power"});
+        renderer = new THREE.WebGLRenderer({antialias: true, alpha: false, powerPreference: "low-power"});
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.12;

@@ -1,11 +1,11 @@
 /* The original glass taskbar is now the desktop's full-screen surface. */
 body { height: 100dvh; overflow: hidden; }
-.menu_superior { position: fixed; inset: 0; z-index: 0; padding: 0; pointer-events: none; border: 1px solid #c5e4ff50; backdrop-filter: blur(2px) saturate(140%); -webkit-backdrop-filter: blur(2px) saturate(140%); }
+.menu_superior { position: fixed; inset: 0; z-index: 0; padding: 0; pointer-events: none; border: 1px solid #c5e4ff50; backdrop-filter: saturate(140%); -webkit-backdrop-filter: saturate(140%); }
 .reloj { position: absolute; top: max(18px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); border-color: #b6dfff60; background: #04203666; box-shadow: inset 0 1px 4px #0007, 0 1px #d7edff55; }
 .pagina { position: fixed; inset: 0; width: 100%; margin: 0; padding: 0; pointer-events: none; }
 .titulo { position: absolute; top: clamp(48px, 8vh, 78px); left: 0; min-height: 0; margin: 0; font-size: clamp(2.6rem, 7vw, 5.8rem); letter-spacing: .14em; font-weight: 900; }
 .enlaces, .redes { display: contents; }
-.escenario, .enlace, .redes .red-instagram, .boton_color {
+.escenario, .enlace, .red-instagram, .boton_color {
   --orb-hue: 200; --orb-size: 112px; --orb-x: 30vw; --orb-y: 40vh;
   position: fixed; top: 0; left: 0; z-index: 2; width: var(--orb-size); height: var(--orb-size); min-width: 0; min-height: 0;
   margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2px;
@@ -17,7 +17,7 @@ body { height: 100dvh; overflow: hidden; }
   transition: border-color 150ms, box-shadow 150ms; will-change: transform; isolation: isolate;
 }
 .enlace::after, .escenario::after, .red-instagram::after, .boton_color::after { content: ""; position: absolute; z-index: 3; inset: 2%; border-radius: 50%; pointer-events: none; background: radial-gradient(ellipse at 31% 17%, #ffffffc0, #ffffff20 15%, transparent 38%), radial-gradient(ellipse at 74% 82%, hsl(var(--orb-hue) 100% 85% / .48), transparent 38%); }
-.enlace:hover, .escenario:enabled:hover, .redes .red-instagram:hover, .redes .red-instagram:focus-visible, .boton_color:hover { border-color: #fff; box-shadow: inset 3px 4px 7px #ffffff90, inset -9px -12px 20px #0009, 7px 12px 22px #0007, 0 0 25px hsl(var(--orb-hue) 90% 70% / .5); scale: 1; }
+.enlace:hover, .escenario:enabled:hover, .red-instagram:hover, .red-instagram:focus-visible, .boton_color:hover { border-color: #fff; box-shadow: inset 3px 4px 7px #ffffff90, inset -9px -12px 20px #0009, 7px 12px 22px #0007, 0 0 25px hsl(var(--orb-hue) 90% 70% / .5); scale: 1; }
 .orb-held, .escenario.orb-held { cursor: grabbing; z-index: 4; }
 .enlace .icono_imagen, .enlace .icono-abstracto, .enlace:hover .icono_imagen, .enlace:focus-visible .icono_imagen { width: 57%; height: 57%; object-fit: contain; opacity: .86; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; filter: drop-shadow(0 2px 3px #0006); transition: opacity 150ms; }
 .enlace span, .enlace:hover span, .enlace:focus-visible span { max-width: 95%; padding: 0; border: 0; background: transparent; color: #fff; font: 600 clamp(8px, .9vw, 12px)/1.3 "Cinzel", Georgia, serif; letter-spacing: .02em; text-shadow: 0 1px 3px #000, 0 0 5px #000; }
@@ -27,10 +27,10 @@ body { height: 100dvh; overflow: hidden; }
 .enlace-admin { --orb-hue: 30; --orb-x: 65vw; --orb-y: 65vh; }
 .escenario { --orb-size: 210px; --orb-x: calc(50vw - 105px); --orb-y: calc(45vh - 105px); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .escenario:enabled:active { scale: 1; }
-.yin-yang { opacity: .76; inset: 5%; width: 90%; height: 90%; }
+.yin-yang { opacity: 1; inset: 5%; width: 90%; height: 90%; }
 .boton_color { --orb-hue: 49; --orb-size: 76px; --orb-x: 70vw; --orb-y: 78vh; font-size: 2rem; text-shadow: 0 1px 4px #000; }
 .boton_color:hover, .boton_color:active { background: radial-gradient(ellipse at 28% 20%, #ffffffb0, transparent 38%), radial-gradient(circle at 34% 29%, hsl(var(--orb-hue) 70% 78% / .6), hsl(var(--orb-hue) 80% 40% / .35) 48%, #020715dd); }
-.redes .red-instagram { --orb-hue: 309; --orb-size: 76px; --orb-x: 20vw; --orb-y: 78vh; }
+.red-instagram { --orb-hue: 309; --orb-size: 76px; --orb-x: 20vw; --orb-y: 78vh; }
 .red-instagram svg { width: 46%; height: 46%; filter: drop-shadow(0 1px 3px #0008); }
 .footer { position: fixed; z-index: 3; bottom: 0; left: 0; width: 100%; min-height: 0; padding: 8px 16px max(12px, env(safe-area-inset-bottom)); gap: 6px 18px; pointer-events: none; }
 .copyright { font-size: .85rem; }
@@ -57,11 +57,11 @@ body.depth-ready.fondo-gif .fondo-pantalla { background-image: none; }
 }
 
 /* Contact light and individual scale leave the physics translation untouched. */
-.escenario, .enlace, .redes .red-instagram, .boton_color {
+.escenario, .enlace, .red-instagram, .boton_color {
   transition: border-color 150ms, box-shadow 150ms, scale 150ms cubic-bezier(.2,.8,.3,1);
 }
 .enlace.orb-feedback-pressed, .escenario.orb-feedback-pressed:enabled,
-.redes .red-instagram.orb-feedback-pressed, .boton_color.orb-feedback-pressed {
+.red-instagram.orb-feedback-pressed, .boton_color.orb-feedback-pressed {
   scale: .945 .97;
   border-color: #fff;
   box-shadow: inset 4px 5px 12px #ffffff80, inset -6px -8px 18px #000b, 0 0 25px hsl(var(--orb-hue) 95% 78% / .4);
@@ -92,7 +92,12 @@ body.orbits-braking .escenario { border-color: #ffe8c9; }
 body.orbits-returning .escenario { border-color: #c2f2ff; }
 body.orbits-resting .escenario { box-shadow: inset 3px 4px 7px #ffffff70, inset -9px -12px 20px #0009, 7px 12px 22px #0007, 0 0 19px #bfe6ff29; }
 @media (prefers-reduced-motion: reduce) {
-  .escenario, .enlace, .redes .red-instagram, .boton_color { transition: border-color 120ms, box-shadow 120ms; }
+  .escenario, .enlace, .red-instagram, .boton_color { transition: border-color 120ms, box-shadow 120ms; }
   .enlace.orb-feedback-pressed, .escenario.orb-feedback-pressed:enabled,
-  .redes .red-instagram.orb-feedback-pressed, .boton_color.orb-feedback-pressed { scale: 1; }
+  .red-instagram.orb-feedback-pressed, .boton_color.orb-feedback-pressed { scale: 1; }
 }
+
+/* Split descendants retain the same spherical surface, without duplicate icons. */
+.orb-decorative {pointer-events:none !important;cursor:default;}
+.orb-decorative > * {display:none !important;}
+body:not(.orb-surfaces-ready) .escenario {background:radial-gradient(ellipse at 28% 20%,#ecf8ff 0%,#b8cfe0 24%,#536c8a 62%,#101f35 100%);}

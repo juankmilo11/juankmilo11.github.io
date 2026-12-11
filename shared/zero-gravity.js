@@ -80,11 +80,7 @@
         body.damage = 0; body.broken = false; body.reform = 1;
         node.dataset.orbId=body.id;
         node.style.setProperty('--neon-offset',String(index*.137));
-        const cracks = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        cracks.setAttribute('viewBox','-1 -1 2 2'); cracks.setAttribute('aria-hidden','true');
-        cracks.classList.add('orb-cracks');
-        cracks.innerHTML = '<path d="M-.62-.42L-.22-.18 .02.12 .34.28 .57.61M-.22-.18L-.45.15-.64.28M.02.12L.28-.2 .54-.3M.34.28L.3.56"/>';
-        node.append(cracks);
+        body.generation=0;body.functional=true;body.sourceId=body.id;
         bodies.push(body);
         node.style.setProperty('--orb-hue', body.hue);
         installInput(body);
@@ -99,11 +95,15 @@
         body.baseHomeX = homeX; body.baseHomeY = homeY;
       }
     });
+    if(!initial)for(const child of bodies.slice(nodes.length)){
+      const root=bodies.find(b=>b.id===child.sourceId);child.x*=bounds.width/previous.width;child.y*=bounds.height/previous.height;
+      child.r=root.r*.72**child.generation;child.homeX=child.x;child.homeY=child.y;
+    }
     // Resolve tight responsive layouts once, rather than letting a final
     // collision displace spheres immediately after they have arrived home.
-    const slots = bodies.map(body => physics.createBody({ x: body.homeX, y: body.homeY, r: body.r, mass: body.mass }));
+    const slots = bodies.slice(0,nodes.length).map(body => physics.createBody({ x: body.homeX, y: body.homeY, r: body.r, mass: body.mass }));
     physics.step(slots, 1 / 60, physicalOptions());
-    bodies.forEach((body, index) => {
+    bodies.slice(0,nodes.length).forEach((body, index) => {
       body.homeX = slots[index].x; body.homeY = slots[index].y;
       if (initial || body.wasAtHome) { body.x = body.homeX; body.y = body.homeY; }
       delete body.wasAtHome;
@@ -118,9 +118,10 @@
       body.node.style.setProperty('--orb-x', `${(body.x - body.r).toFixed(2)}px`);
       body.node.style.setProperty('--orb-y', `${(body.y - body.r).toFixed(2)}px`);
       body.node.style.setProperty('--reform', body.reform);
+      body.node.style.setProperty('--orb-size', `${body.r*2}px`);
     }
     window.dispatchEvent(new CustomEvent('jk:orbs-painted', { detail: {
-      bodies: bodies.map(({id,x,y,r,hue,held,damage,broken,reform}) => ({id,x,y,r,hue,held,damage,broken,reform})),
+      bodies: bodies.map(({id,x,y,r,hue,held,damage,broken,reform,generation,functional,sourceId}) => ({id,x,y,r,hue,held,damage,broken,reform,generation,functional,sourceId})),
       rotationSeconds: parseFloat(document.documentElement.style.getPropertyValue('--rotation-speed')) || 30
     } }));
   }
@@ -128,22 +129,34 @@
     if (!body.id.includes('red-instagram')) body.hue = (body.hue + 75 + Math.random() * 100) % 360;
     body.wallHits++;
     body.node.style.setProperty('--orb-hue', body.hue.toFixed(1));
-    const damage = life.damageAfterBounce(damageQueue.get(body) ?? body.damage);
+    const damage = body.generation<2 ? life.damageAfterBounce(0) : 0;
     if (damage !== body.damage) damageQueue.set(body, damage);
   }
   function flushDamage() {
-    for (const [body, damage] of damageQueue) {
-      body.damage = damage;
-      body.node.classList.toggle('orb-cracked', damage === 1);
-      window.dispatchEvent(new CustomEvent('jk:orb-damage', {detail:{id:body.id,x:body.x,y:body.y,r:body.r,vx:body.vx,vy:body.vy,hue:body.hue,damage}}));
-      if (damage === 2) {
-        body.broken = true; body.flight = null;
-        release(body, null, true); body.vx = body.vy = 0;
-        body.savedTabIndex = body.node.getAttribute('tabindex');
-        body.node.inert = true; body.node.setAttribute('aria-hidden','true');
-        body.node.setAttribute('tabindex','-1'); body.node.classList.add('orb-broken');
-        if (document.activeElement === body.node) organizeButton?.focus({preventScroll:true});
-      }
+    for (const [body] of damageQueue) {
+      if(body.broken||body.generation>=2)continue;
+      body.savedTabIndex=body.node.getAttribute('tabindex');
+      body.damage=1;body.broken=true;body.flight=null;
+      release(body,null,true);
+      body.node.inert=true;body.node.setAttribute('aria-hidden','true');body.node.setAttribute('tabindex','-1');body.node.classList.add('orb-broken');
+      const children=life.splitChildren(body);
+      children.forEach((part,index)=>{
+        const node=body.node.cloneNode(true);node.classList.remove('orb-broken','orb-cracked','orb-held','orb-pointer','orb-lit','orb-feedback-pressed');
+        node.classList.add('orb-child');node.dataset.generation=part.generation;node.removeAttribute('id');
+        node.inert=!part.functional;node.removeAttribute('aria-hidden');
+        if(!part.functional){node.classList.add('orb-decorative');node.setAttribute('aria-hidden','true');node.setAttribute('tabindex','-1');}
+        else{node.setAttribute('tabindex','0');node.setAttribute('aria-label',(body.node.getAttribute('aria-label')||body.node.textContent.trim())+' · burbuja dividida');}
+        document.body.append(node);
+        const child=physics.createBody({...part,id:body.id+'~'+index});
+        Object.assign(child,{...part,id:body.id+'~'+index,sourceId:body.sourceId,parentId:body.id,node,hue:body.hue,damage:0,broken:false,reform:reduced.matches?1:.08,wallHits:0,obstacleHits:0,marching:body.marching,
+          homeX:part.x,homeY:part.y,baseHomeX:part.x,baseHomeY:part.y});
+        node.dataset.orbId=child.id;node.style.setProperty('--orb-hue',child.hue);node.style.setProperty('--orb-size',child.r*2+'px');
+        bodies.push(child);physics.projectBody(child,physicalOptions());
+        if(part.functional){installInput(child);window.dispatchEvent(new CustomEvent('jk:orb-created',{detail:{node}}));node.addEventListener('click',event=>{if(event.defaultPrevented)return;if(!node.classList.contains('red-instagram')){event.preventDefault();window.dispatchEvent(new CustomEvent('jk:orb-activate',{detail:{sourceId:child.sourceId}}));}});}
+      });
+      window.dispatchEvent(new CustomEvent('jk:orb-damage',{detail:{id:body.id,x:body.x,y:body.y,r:body.r,hue:body.hue,damage:1,generation:body.generation,split:true}}));
+      body.vx=body.vy=0;
+      if(document.activeElement===body.node)organizeButton?.focus({preventScroll:true});
     }
     damageQueue.clear();
   }
@@ -195,6 +208,8 @@
   function returnHome() {
     marchLevel = marchStep = 0;
     cancelGrabs();
+    for(let i=bodies.length-1;i>=nodes.length;i--){bodies[i].node.remove();bodies.splice(i,1);}
+    collisionTimes.clear();
     for (const body of bodies) {
       if (body.damage) {
         body.reform = body.broken && !reduced.matches ? 0 : 1;
@@ -296,7 +311,7 @@
     const returning = advanceMotion(Math.min(elapsed, .25));
     physics.step(liveBodies(), dt, { ...physicalOptions(), onWall: wall, onObstacle: obstacleContact, onCollision: pairContact });
     flushDamage();
-    bodies.forEach(body=>{body.reform=Math.min(1,body.reform+dt/1.05);});
+    bodies.forEach(body=>{body.reform=Math.min(1,body.reform+dt/(body.generation?.35:1.05));});
     for (const body of returning) body.held = false;
     if (motion === 'returning' && !bodies.some(body => body.flight)) {
       bodies.forEach(body=>{body.reform=1;});
@@ -418,7 +433,7 @@
   }
   function cancelGrabs() { for (const body of [...grabs.keys()]) release(body, null, true); }
   organizeButton?.addEventListener('click', () => { if (ready) { returnHome(); } });
-  document.addEventListener('keydown', event => { if (event.key === 'Tab') nodes.forEach(node => node.classList.remove('orb-pointer')); });
+  document.addEventListener('keydown', event => { if (event.key === 'Tab') bodies.forEach(body => body.node.classList.remove('orb-pointer')); });
   reduced.addEventListener('change', () => {
     paused = reduced.matches; cancelGrabs();
     if (reduced.matches) {
@@ -462,5 +477,5 @@
   }
   document.fonts?.ready.then(() => resize());
   // Read-only diagnostics also help validate mobile layouts and elastic motion.
-  window.JKZeroGravity = { snapshot: () => ({ paused, motion, marchLevel, marchStep, world, fractureChance:life.fractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius}) => ({id,x,y,width,height,radius})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform})) }) };
+  window.JKZeroGravity = { snapshot: () => ({ paused, motion, marchLevel, marchStep, world, fractureChance:life.fractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius}) => ({id,x,y,width,height,radius})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,generation,functional,sourceId,parentId}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,generation,functional,sourceId,parentId})) }) };
 }());

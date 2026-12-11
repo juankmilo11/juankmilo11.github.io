@@ -18,24 +18,12 @@
     }
     return {x: 0, y: 0};
   }
-  function stepShard(piece, dt, world, width, height, time) {
-    const floor = Math.max(0, height - piece.size * .35 - 2);
-    const flow = world === 'galaxy' ? Math.sign(width / 2 - piece.x) * 16 : 12;
-    if (!piece.landed) {
-      piece.vx += (flow - piece.vx) * (1 - Math.exp(-dt * .7));
-      piece.vy += 540 * dt;
-      piece.y += piece.vy * dt;
-      piece.angle += piece.spin * dt;
-      if (piece.y >= floor) {piece.y = floor; piece.vy = 0; piece.landed = true;}
-    } else {
-      piece.y = floor;
-      piece.vx += (flow - piece.vx) * (1 - Math.exp(-dt * 3));
-      piece.angle += piece.vx * dt * .008;
-    }
-    piece.x += piece.vx * dt;
-    const margin = piece.size * .4;
-    if (piece.x < margin || piece.x > width - margin) {piece.x = Math.max(margin, Math.min(width - margin, piece.x)); piece.vx *= -.5;}
-    return piece;
+  function splitChildren(body) {
+    const generation=(body.generation||0)+1;if(generation>2)return [];
+    const angle=Math.atan2(body.vy||0,body.vx||1)+Math.PI/2;
+    return [-1,1].map(sign=>({generation,functional:generation===1,r:body.r*.72,mass:body.mass/2,
+      x:body.x+Math.cos(angle)*body.r*.75*sign,y:body.y+Math.sin(angle)*body.r*.75*sign,
+      vx:body.vx*.65+Math.cos(angle)*sign*42,vy:body.vy*.65+Math.sin(angle)*sign*42}));
   }
-  return {fractureChance, damageAfterBounce, field, stepShard};
+  return {fractureChance, damageAfterBounce, splitChildren, field};
 });
