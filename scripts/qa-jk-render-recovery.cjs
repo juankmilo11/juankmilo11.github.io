@@ -48,7 +48,8 @@ async function both(p){await p.waitForFunction(()=>JKOrbSurfaces.status==='ready
   const art=await q.locator('.enlace-paca').evaluate(n=>({image:getComputedStyle(n).backgroundImage,labelOpacity:getComputedStyle(n.querySelector('span')).opacity}));
   assert.ok(art.image.includes('/shared/assets/orb-fallback/paca.webp'));assert.equal(art.labelOpacity,'0');
   assert.equal(await q.getByRole('link',{name:'PACA',exact:true}).count(),1);
-  assert.ok(await q.locator('.depth-gif-water').evaluate(n=>getComputedStyle(n).backgroundImage.includes('gif')));
+  await q.waitForFunction(()=>JKDepthWallpaper.water.media?.format==='mp4'&&JKDepthWallpaper.water.media.readyState>=2);
+  assert.ok(await q.locator('.depth-background-video').evaluate(n=>n.src.endsWith('.mp4')));
   await q.screenshot({path:'/tmp/jk-preserved-fallback.png'});
   await q.locator('.enlace-paca').focus();await q.keyboard.press('Enter');await q.locator('.ventana-paca').waitFor();
   console.log('PASS unavailable GPU keeps matching spherical artwork, readable graffiti, original backgrounds and working controls; retries stay bounded');

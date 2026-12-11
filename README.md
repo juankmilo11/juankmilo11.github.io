@@ -178,8 +178,8 @@ en dos esferas decorativas sin controles. Son como máximo cuatro hojas por orig
 Los dos fondos activos son carretera y galaxia, recreados con
 perspectiva, reflejos y relieve WebGL. Alternan sin repetirse por ciclo,
 sin el desenfoque del cristal superior y usando toda la resolución de dibujo. El paso de ondas solo se ejecuta mientras existan ondas activas. La resolución está acotada y ambos fondos mantienen 30 Hz,
-con un segundo para oscurecer, otro para aclarar y cinco de imagen. Los GIF
-originales sirven de reserva si WebGL no está disponible; no se decodifican
+con un segundo para oscurecer, otro para aclarar y cinco de imagen. Las mismas animaciones en MP4
+sirven de reserva si WebGL no está disponible; los GIF originales quedan como último recurso si el vídeo no puede reproducirse; no se decodifican
 de nuevo mientras el renderizador 3D esté activo. Ver [fondos 3D](img/fondos/DEPTH.md).
 El movimiento del cursor genera ondas intensas de agua en el fondo, sin deformar
 esferas, textos ni controles. Se reutiliza el contexto WebGL del propio fondo
@@ -306,3 +306,16 @@ volumen, letras e iconos aunque WebGL no esté disponible. Los fondos 3D pueden
 arrancar sin esperar a que termine de descargarse un GIF.
 `node scripts/qa-jk-render-recovery.cjs` verifica red, letras, pérdida de contextos
 y el acabado con GPU no disponible.
+
+El respaldo de galaxia conserva 480 × 480 y 24 fps en un MP4 de 3.762.261 bytes
+(frente a 21.348.144 del GIF); la carretera pasa de 1.061.216 a 79.816 bytes.
+`node scripts/build-jk-background-video.mjs` reproduce la conversión con ffmpeg.
+Un único vídeo silenciado se pausa al abrir aplicaciones u ocultar la pestaña y
+se libera al volver a WebGL/color. No se descarga el GIF debajo de ese vídeo.
+Las ondas del respaldo copian una sola vez cada fotograma necesario y refractan
+solo cuatro anillos sobre un canvas de hasta 550.000 píxeles; desaparecen el
+filtro SVG de turbulencia de pantalla completa y su reconstrucción por fotograma.
+`node scripts/qa-jk-background-video.cjs` verifica esos presupuestos y el ciclo
+de vida. En una comparación local controlada, sin GPU WebGL a 1900 × 936 y con
+ondas activas, el intervalo RAF medio pasó de 120 ms a 48,4 ms; es una referencia
+de ese entorno de prueba, no una medición del PC del propietario.

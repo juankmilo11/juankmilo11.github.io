@@ -118,8 +118,9 @@ function prepararSiguienteGif() {
   const indice = elegirSiguienteGif();
   // Start the procedural scene without waiting for a GIF download. A slow or
   // blocked GIF must not prevent the independent 3D background from loading.
-  // CSS keeps its URL available immediately if WebGL needs the animated backup.
-  if (window.JKDepthWallpaper && window.JKDepthWallpaper.status !== 'fallback') return Promise.resolve({ indice });
+  // The background module owns the compact video backup; only a missing module
+  // or unsupported video playback needs the original GIF.
+  if (window.JKDepthWallpaper) return Promise.resolve({ indice });
   return new Promise((resolve) => {
     const imagen = new Image();
     let terminado = false;
