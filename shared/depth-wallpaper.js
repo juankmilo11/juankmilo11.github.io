@@ -22,7 +22,10 @@
   }
   let resourceTextures = [];
   let renderTarget, waterScene, waterCamera, waterMaterial, waterGeometry;
-  let fallbackLayer, fallbackSvg, fallbackImage, fallbackDisplacement;
+  const mediaUrls=['night-drive.mp4','spiral-galaxy.mp4'].map(name=>new URL('../img/fondos/'+name,scriptUrl).href);
+  let fallbackLayer,fallbackVideo,fallbackCanvas,fallbackContext,playingPromise=null;
+  let fallbackVideoIndex=null,videoFailed=false,fallbackRatio=1,fallbackCopies=0;
+  let fallbackSource,fallbackSourceContext,sourceFrame=-1,sourceCopies=0;
   let sceneDrawCalls = 0, scenePointCount = 0, waterRenderCount = 0;
   const WATER_SOURCES = 4, WATER_LIFE = 1.65, WATER_PIXELS = 30;
   const viewport = { width: Math.max(1, innerWidth), height: Math.max(1, innerHeight) };
@@ -63,7 +66,7 @@
     waterPointer.tracking = false;
     waterPointer.sequence = latestPointer.sequence;
     if (!preservePointer) latestPointer.active = false;
-    if (fallbackLayer) fallbackLayer.style.filter = 'none';
+    clearFallbackWater();
   }
 
   function updateWater(time) {
@@ -156,61 +159,85 @@
     renderTarget = waterMaterial = waterGeometry = waterScene = waterCamera = null;
   }
 
-  function ensureFallbackLayer() {
-    if (fallbackLayer) return;
-    const host = document.querySelector('.fondo-pantalla');
-    if (!host) return;
-    fallbackLayer = document.createElement('div');
-    fallbackLayer.className = 'depth-gif-water';
-    fallbackLayer.setAttribute('aria-hidden', 'true');
-    Object.assign(fallbackLayer.style, { position: 'absolute', inset: '-8px', pointerEvents: 'none', display: 'none', backgroundImage: 'none', backgroundPosition: 'center', backgroundSize: 'cover' });
-    host.prepend(fallbackLayer);
-    const ns = 'http://www.w3.org/2000/svg';
-    const node = (tag, attributes) => {
-      const element = document.createElementNS(ns, tag);
-      for (const [key, value] of Object.entries(attributes || {})) element.setAttribute(key, value);
-      return element;
-    };
-    fallbackSvg = node('svg', { width: '0', height: '0', 'aria-hidden': 'true' });
-    Object.assign(fallbackSvg.style, { position: 'absolute', pointerEvents: 'none', overflow: 'hidden' });
-    const defs = node('defs');
-    const filter = node('filter', { id: 'jk-background-water', x: '-2%', y: '-2%', width: '104%', height: '104%', 'color-interpolation-filters': 'sRGB' });
-    filter.append(node('feTurbulence', { type: 'fractalNoise', baseFrequency: '.012', numOctaves: '1', seed: '17', result: 'noise' }));
-    fallbackImage = node('feImage', { preserveAspectRatio: 'none', result: 'mask' });
-    filter.append(fallbackImage);
-    filter.append(node('feComposite', { in: 'noise', in2: 'mask', operator: 'in', result: 'localNoise' }));
-    filter.append(node('feFlood', { 'flood-color': '#808080', result: 'neutral' }));
-    filter.append(node('feComposite', { in: 'localNoise', in2: 'neutral', operator: 'over', result: 'water' }));
-    fallbackDisplacement = node('feDisplacementMap', { in: 'SourceGraphic', in2: 'water', scale: String(WATER_PIXELS * 2), xChannelSelector: 'R', yChannelSelector: 'G' });
-    filter.append(fallbackDisplacement); defs.append(filter); fallbackSvg.append(defs); host.prepend(fallbackSvg);
+  function resizeFallbackWater(){
+    if(!fallbackCanvas)return;
+    fallbackRatio=Math.min(1,Math.sqrt(550000/(viewport.width*viewport.height)));
+    fallbackCanvas.width=Math.max(1,Math.floor(viewport.width*fallbackRatio));
+    fallbackCanvas.height=Math.max(1,Math.floor(viewport.height*fallbackRatio));
+    fallbackContext?.setTransform(fallbackRatio,0,0,fallbackRatio,0,0);
   }
-
+  function clearFallbackWater(){fallbackContext?.clearRect(0,0,viewport.width,viewport.height);fallbackCopies=sourceCopies=0;}
+  function releaseFallbackMedia(){
+    if(!fallbackVideo)return;
+    fallbackVideo.pause();playingPromise=null;
+    if(fallbackVideo.getAttribute('src')){fallbackVideo.removeAttribute('src');fallbackVideo.load();}
+    fallbackVideoIndex=null;fallbackSource=fallbackSourceContext=null;sourceFrame=-1;clearFallbackWater();
+  }
+  function ensureFallbackLayer() {
+    if(fallbackLayer)return;
+    const host=document.querySelector('.fondo-pantalla');if(!host)return;
+    fallbackLayer=document.createElement('div');fallbackLayer.className='depth-gif-water';fallbackLayer.setAttribute('aria-hidden','true');
+    Object.assign(fallbackLayer.style,{position:'absolute',inset:'0',pointerEvents:'none',display:'none',backgroundPosition:'center',backgroundSize:'cover'});
+    fallbackVideo=document.createElement('video');fallbackVideo.className='depth-background-video';
+    fallbackVideo.muted=true;fallbackVideo.defaultMuted=true;fallbackVideo.loop=true;fallbackVideo.playsInline=true;fallbackVideo.preload='auto';
+    fallbackVideo.setAttribute('playsinline','');fallbackVideo.setAttribute('disablepictureinpicture','');fallbackVideo.setAttribute('aria-hidden','true');
+    Object.assign(fallbackVideo.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover'});
+    fallbackCanvas=document.createElement('canvas');fallbackCanvas.className='depth-water-canvas';fallbackCanvas.setAttribute('aria-hidden','true');
+    Object.assign(fallbackCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});
+    fallbackContext=fallbackCanvas.getContext('2d',{alpha:true});resizeFallbackWater();
+    const shade=document.createElement('div');Object.assign(shade.style,{position:'absolute',inset:'0',background:'linear-gradient(#05122545,#02081670)',pointerEvents:'none'});
+    const media=fallbackVideo;
+    fallbackVideo.addEventListener('error',()=>{
+      if(fallbackVideo!==media||!media.getAttribute('src'))return;
+      videoFailed=true;fallbackVideo.style.display='none';shade.style.display='none';
+      fallbackLayer.style.backgroundImage='linear-gradient(#05122545,#02081670), var(--gif-fondo)';clearFallbackWater();
+    });
+    fallbackLayer.append(fallbackVideo,fallbackCanvas,shade);host.prepend(fallbackLayer);
+    document.body.classList.add('depth-managed');
+  }
   function showFallback() {
-    ensureFallbackLayer();
-    if (fallbackLayer) {
-      const visible = !colorMode && !renderer;
-      fallbackLayer.style.display = visible ? 'block' : 'none';
-      fallbackLayer.style.backgroundImage = visible ? 'linear-gradient(#05122545, #02081670), var(--gif-fondo)' : 'none';
-      if (!visible) fallbackLayer.style.filter = 'none';
+    ensureFallbackLayer();if(!fallbackLayer)return;
+    const visible=!colorMode&&!renderer;
+    fallbackLayer.style.display=visible?'block':'none';
+    if(!visible){releaseFallbackMedia();fallbackLayer.style.backgroundImage='none';return;}
+    if(requestedIndex===null||appOpen||document.hidden||pageSuspended)return;
+    if(fallbackVideoIndex!==requestedIndex){
+      fallbackVideoIndex=requestedIndex;videoFailed=false;playingPromise=null;sourceFrame=-1;fallbackVideo.style.display='block';
+      fallbackLayer.lastElementChild.style.display='block';
+      fallbackLayer.style.backgroundImage='none';fallbackVideo.src=mediaUrls[requestedIndex];fallbackVideo.load();
+    }
+    if(introOpen||motionPreference.matches){fallbackVideo.pause();return;}
+    if(!videoFailed&&fallbackVideo.paused&&!playingPromise){
+      const pending=fallbackVideo.play();playingPromise=pending;
+      pending?.then(()=>{if(playingPromise===pending)playingPromise=null;},()=>{if(playingPromise===pending)playingPromise=null;});
     }
   }
-
   function renderFallbackWater() {
-    if (!fallbackLayer || !fallbackImage) return;
-    const active = ripples.filter(ripple => ripple.age < WATER_LIFE && ripple.strength > 0);
-    if (!active.length || motionPreference.matches) { fallbackLayer.style.filter = 'none'; return; }
-    let definitions = '', circles = '';
-    active.forEach((ripple, index) => {
-      const radius = 18 + ripple.age * 155, extent = radius + 24;
-      const fade = (1 - ripple.age / WATER_LIFE) ** 2 * ripple.strength;
-      const stop = value => Math.max(0, Math.min(1, value / extent)).toFixed(3);
-      definitions += `<radialGradient id="r${index}"><stop offset="${stop(radius - 24)}" stop-color="white" stop-opacity="0"/><stop offset="${stop(radius)}" stop-color="white" stop-opacity="${fade.toFixed(3)}"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>`;
-      circles += `<circle cx="${(ripple.x * viewport.width).toFixed(1)}" cy="${(ripple.y * viewport.height).toFixed(1)}" r="${extent.toFixed(1)}" fill="url(#r${index})"/>`;
-    });
-    const image = `<svg xmlns="http://www.w3.org/2000/svg" width="${viewport.width}" height="${viewport.height}" viewBox="0 0 ${viewport.width} ${viewport.height}"><defs>${definitions}</defs>${circles}</svg>`;
-    fallbackImage.setAttribute('href', `data:image/svg+xml,${encodeURIComponent(image)}`);
-    fallbackLayer.style.filter = 'url(#jk-background-water)';
-    waterRenderCount++;
+    if(!fallbackContext)return;
+    clearFallbackWater();
+    if(motionPreference.matches)return;
+    const active=ripples.filter(r=>r.age<WATER_LIFE&&r.strength>0);if(!active.length)return;
+    const ctx=fallbackContext,videoReady=!videoFailed&&fallbackVideo.readyState>=2;
+    const scale=videoReady?Math.max(viewport.width/fallbackVideo.videoWidth,viewport.height/fallbackVideo.videoHeight):1;
+    const w=videoReady?fallbackVideo.videoWidth*scale:0,h=videoReady?fallbackVideo.videoHeight*scale:0;
+    if(videoReady){
+      if(!fallbackSource||fallbackSource.width!==fallbackVideo.videoWidth||fallbackSource.height!==fallbackVideo.videoHeight){fallbackSource=document.createElement('canvas');fallbackSource.width=fallbackVideo.videoWidth;fallbackSource.height=fallbackVideo.videoHeight;fallbackSourceContext=fallbackSource.getContext('2d',{alpha:false});}
+      const nextFrame=fallbackVideo.getVideoPlaybackQuality?.().totalVideoFrames??Math.floor(fallbackVideo.currentTime*24);
+      if(nextFrame!==sourceFrame){fallbackSourceContext.drawImage(fallbackVideo,0,0);sourceFrame=nextFrame;sourceCopies=1;}
+    }
+    for(const ripple of active){
+      const x=ripple.x*viewport.width,y=ripple.y*viewport.height,radius=18+ripple.age*155;
+      const fade=(1-ripple.age/WATER_LIFE)**2*ripple.strength;
+      if(videoReady){
+        // Refract only a narrow annulus; no full-screen turbulence or SVG reparsing.
+        ctx.save();ctx.beginPath();ctx.arc(x,y,radius+9,0,Math.PI*2);ctx.arc(x,y,Math.max(0,radius-9),0,Math.PI*2,true);ctx.clip('evenodd');
+        ctx.globalAlpha=fade*.65;ctx.translate(x,y);ctx.scale(1.06,1.06);ctx.translate(-x,-y);
+        ctx.drawImage(fallbackSource,(viewport.width-w)/2,(viewport.height-h)/2,w,h);ctx.restore();fallbackCopies++;
+      }
+      ctx.globalAlpha=fade*.2;ctx.strokeStyle='#a5e1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=fade*.09;ctx.strokeStyle='#6f9fff';ctx.beginPath();ctx.arc(x,y,radius+12,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.globalAlpha=1;waterRenderCount++;
   }
 
   // A deterministic seed keeps a wallpaper recognizable when selected again.
@@ -244,7 +271,7 @@
     frame = 0;
     previousTime = 0;
     waterPreviousTime = 0;
-    if (fallbackLayer) fallbackLayer.style.filter = 'none';
+    fallbackVideo?.pause();playingPromise=null;clearFallbackWater();
   }
 
   function disposeRenderer() {
@@ -485,7 +512,7 @@
       if(waterActive){renderer.setRenderTarget(null);renderer.render(waterScene,waterCamera);waterRenderCount++;}
       canvas.hidden = false;
       canvas.style.display = "block";
-      if (fallbackLayer) { fallbackLayer.style.display = 'none'; fallbackLayer.style.backgroundImage = 'none'; fallbackLayer.style.filter = 'none'; }
+      if(fallbackLayer&&fallbackLayer.style.display!=='none'){fallbackLayer.style.display='none';fallbackLayer.style.backgroundImage='none';releaseFallbackMedia();}
       document.body.classList.add("depth-ready");
     } catch (error) { fallback(error); }
   }
@@ -525,7 +552,7 @@
 
   function resize() {
     const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
-    viewport.width = width; viewport.height = height;
+    viewport.width = width; viewport.height = height;resizeFallbackWater();
     if (!renderer) { if (!document.hidden && !appOpen) render(); return; }
     const ratio = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1200000 / (width * height)));
     renderer.setPixelRatio(ratio);
@@ -605,7 +632,7 @@
     colorMode = true;clearTimeout(retryTimer);retryTimer=0;
     stop();
     resetWater();
-    if (fallbackLayer) { fallbackLayer.style.display = 'none'; fallbackLayer.style.backgroundImage = 'none'; }
+    if (fallbackLayer) { fallbackLayer.style.display = 'none'; fallbackLayer.style.backgroundImage = 'none';releaseFallbackMedia(); }
     if (canvas) { canvas.hidden = true; canvas.style.display = "none"; }
     document.body.classList.remove("depth-ready");
   });
@@ -621,8 +648,8 @@
   motionPreference.addEventListener("change", resume);
   window.addEventListener("pagehide", () => {
     pageSuspended = true;clearTimeout(retryTimer);retryTimer=0; disposeRenderer(); resetWater();
-    fallbackLayer?.remove(); fallbackSvg?.remove();
-    fallbackLayer = fallbackSvg = fallbackImage = fallbackDisplacement = null;
+    releaseFallbackMedia();fallbackLayer?.remove();
+    fallbackLayer=fallbackVideo=fallbackCanvas=fallbackContext=null;
   });
   window.addEventListener("pageshow", event => {
     pageSuspended = false;
@@ -632,23 +659,26 @@
     }
   });
 
+  document.body.classList.add('depth-managed');
   window.JKDepthWallpaper = Object.freeze({
     get recovery(){return {retryCount,retryPending:Boolean(retryTimer),lastFailure};},
     get sceneIndex() { return sceneIndex; },
     get sceneName() { return sceneIndex === null ? null : sceneNames[sceneIndex]; },
     get status() { return failed ? "fallback" : colorMode ? "color" : renderer ? "ready" : "waiting"; },
-    get paused() { return !renderer || document.hidden || appOpen || pageSuspended || motionPreference.matches || colorMode; },
+    get paused() { return document.hidden || appOpen || pageSuspended || motionPreference.matches || colorMode || (!renderer&&(!fallbackVideo||fallbackVideo.paused)); },
     get drawCalls() { return renderer ? sceneDrawCalls + (renderer.info.render.calls || 0) : 0; },
     get pointCount() { return scenePointCount; },
     get water() { return {
       enabled: !colorMode && !document.hidden && !appOpen && !pageSuspended && !motionPreference.matches,
-      backend: renderer && renderTarget ? 'webgl' : fallbackLayer && !colorMode ? 'svg' : 'none',
+      backend: renderer && renderTarget ? 'webgl' : fallbackLayer && !colorMode ? 'canvas' : 'none',
       activeRipples: ripples.filter(source => source.age < WATER_LIFE && source.strength > 0).length,
+      fallbackPixels:fallbackCanvas?fallbackCanvas.width*fallbackCanvas.height:0,fallbackCopies,sourceCopies,
+      media:!colorMode&&fallbackVideo?.getAttribute('src')?{format:videoFailed?'gif':'mp4',src:fallbackVideo.src,paused:fallbackVideo.paused,readyState:fallbackVideo.readyState}:null,
       maxSources: WATER_SOURCES, maxAmplitude: WATER_PIXELS, renderCount: waterRenderCount, tapRipples,
       targetSize: renderTarget ? { width: renderTarget.width, height: renderTarget.height } : null,
       pointer: { x: waterPointer.x, y: waterPointer.y, active: latestPointer.active },
       sources: ripples.map(source => ({ ...source })),
     }; },
-    dispose() { colorMode = true;clearTimeout(retryTimer);retryTimer=0; disposeRenderer(); resetWater(); if (fallbackLayer) { fallbackLayer.style.display = 'none'; fallbackLayer.style.backgroundImage = 'none'; } },
+    dispose() { colorMode = true;clearTimeout(retryTimer);retryTimer=0; disposeRenderer(); resetWater(); if (fallbackLayer) { fallbackLayer.style.display = 'none'; fallbackLayer.style.backgroundImage = 'none';releaseFallbackMedia(); } },
   });
 })();

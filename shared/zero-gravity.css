@@ -101,3 +101,6 @@ body.orbits-resting .escenario { box-shadow: inset 3px 4px 7px #ffffff70, inset 
 .orb-decorative {pointer-events:none !important;cursor:default;}
 .orb-decorative > * {display:none !important;}
 body:not(.orb-surfaces-ready) .escenario {background:radial-gradient(ellipse at 28% 20%,#ecf8ff 0%,#b8cfe0 24%,#536c8a 62%,#101f35 100%);}
+
+/* The background module owns its media; never decode a GIF behind video/WebGL. */
+body.depth-managed.fondo-gif .fondo-pantalla {background-image:none;}

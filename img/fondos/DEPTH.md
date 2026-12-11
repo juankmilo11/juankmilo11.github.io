@@ -1,8 +1,7 @@
 # Fondos JK en profundidad
 
 `shared/depth-wallpaper.js` recrea los dos GIF activos con geometría WebGL
-procedural, sin descargar imágenes ni modelos. Los GIF se conservan y siguen
-siendo el fondo de reserva si WebGL falla o se pierde el contexto.
+procedural, sin descargar imágenes ni modelos. La misma animación se conserva en MP4 para el respaldo si WebGL falla o pierde el contexto. Los GIF originales quedan para navegadores donde tampoco funciona el vídeo.
 
 | Índice | Original | Escena 3D |
 | --- | --- | --- |
@@ -30,20 +29,26 @@ desvanecen en aproximadamente 1,65 segundos; el desplazamiento combinado no supe
 ondas. Las aplicaciones abiertas y las pestañas ocultas pausan su actualización.
 
 El efecto comparte el contexto WebGL existente. Cada escena se dibuja en un
-único render target de hasta 640.000 píxeles y pasa por un triángulo de pantalla
+único render target de hasta 1.200.000 píxeles y pasa por un triángulo de pantalla
 completa; la salida se limita a 1.200.000 píxeles y DPR 1,25. No hay un segundo
 contexto, copia de píxeles en CPU ni historial de texturas.
 
-Si WebGL falla, un hijo `.depth-gif-water` muestra el GIF original. Un filtro SVG
-localizado produce una versión ligera de las ondas sobre ese hijo, sin filtrar
-el contenedor ni su pseudo-elemento de oscurecimiento. El filtro y su bucle JS se
-desactivan cuando termina la última onda. El hijo no tiene imagen ni se muestra
-mientras funciona el fondo 3D o está seleccionado un color sólido. Al abandonar
-la página se liberan el render target, el pase de agua y los elementos SVG.
+Si WebGL falla, `.depth-gif-water` contiene un único vídeo H.264 silenciado,
+en bucle y con reproducción en línea. La galaxia baja de 21,3 a 3,8 MB y la
+carretera de 1,1 MB a 80 KB, conservando dimensiones, colores y movimiento.
+El módulo suprime el GIF subyacente, pausa el vídeo con aplicaciones o pestañas
+ocultas y libera su fuente al recuperar WebGL o seleccionar un color sólido.
+Si el vídeo falla se permite el GIF como último respaldo.
+
+Las ondas usan un canvas 2D de hasta 550.000 píxeles. Solo se copia el fotograma
+de vídeo una vez y se refractan hasta cuatro anillos recortados; no hay filtro
+SVG de turbulencia a pantalla completa ni nuevos SVG por fotograma. El bucle
+de ondas duerme tras la última onda, aunque el vídeo continúa en su reproductor
+nativo. Se liberan ambos canvas y el vídeo al abandonar la página.
 
 `JKDepthWallpaper.water` ofrece un diagnóstico de solo lectura con `enabled`,
-`backend` (`webgl`, `svg` o `none`), `activeRipples`, `maxSources`, `maxAmplitude`,
-`renderCount`, `targetSize`, `pointer` y una copia de las cuatro `sources`.
+`backend` (`webgl`, `canvas` o `none`), `activeRipples`, `maxSources`, `maxAmplitude`,
+`renderCount`, `targetSize`, `pointer` y una copia de las cuatro `sources`. También incluye `fallbackPixels`, `fallbackCopies`, `sourceCopies` y `media` para comprobar los límites y el reproductor.
 
 La carga dibuja el primer fotograma y espera `jk:launch` para animar. El reloj-nave
 y los controles no atraviesan el pase de agua; la distorsión se limita al fondo.
