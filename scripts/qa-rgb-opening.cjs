@@ -8,8 +8,8 @@ const visual=process.argv.includes('--visual'),base='http://127.0.0.1:3000';
  assert.equal(await p.locator('.cinema-slice').count(),20);assert.equal(await p.locator('.cinema-wind').count(),18);
  if(!visual){await p.waitForTimeout(1650);await p.screenshot({path:'/tmp/jk-xp-intro.png'});}
  await p.waitForFunction(()=>JKExperience.snapshot().entered,null,{timeout:12000});
- const intro=await p.evaluate(()=>JKExperience.snapshot());assert.equal(intro.totalMilliseconds,3000);
- if(!visual)assert.ok(intro.enteredMilliseconds>=2950&&intro.enteredMilliseconds<3500,`intro lasted ${intro.enteredMilliseconds}`);
+ const intro=await p.evaluate(()=>JKExperience.snapshot());assert.equal(intro.totalMilliseconds,visual?2880:8700);
+ if(!visual)assert.ok(intro.enteredMilliseconds>=6700&&intro.enteredMilliseconds<7300,`intro lasted ${intro.enteredMilliseconds}`);
  assert.equal(await p.locator('.titulo').evaluate(n=>n.classList.contains('titulo-glitch')),false);
  assert.equal(await p.locator('.title-letter').first().evaluate(n=>getComputedStyle(n,'::before').display),'none');
  assert.ok((await p.locator('.title-trigger').evaluate(n=>getComputedStyle(n,'::before').maskImage)).includes('juanka-tag.png'));
@@ -29,5 +29,5 @@ const visual=process.argv.includes('--visual'),base='http://127.0.0.1:3000';
  const fins=p.locator('.cruiser-fin-top path').nth(1);const color=await fins.evaluate(n=>getComputedStyle(n).fill);await p.waitForTimeout(350);assert.notEqual(await fins.evaluate(n=>getComputedStyle(n).fill),color);
  assert.equal(await p.locator('[title]:not(iframe)').count(),0);
  assert.equal(await p.locator('.title-trigger').evaluate(n=>getComputedStyle(n).outlineStyle),'none');
- assert.deepEqual(errors,[]);console.log(`PASS ${visual?'WebGL':'native'}: 3s XP depth intro, calm continuous dripping tag, no tooltips/frame, attached RGB orbitals and RGB fins`);
+ assert.deepEqual(errors,[]);console.log(`PASS ${visual?'WebGL':'native'}: XP focus depth intro, calm continuous dripping tag, no tooltips/frame, attached RGB orbitals and RGB fins`);
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

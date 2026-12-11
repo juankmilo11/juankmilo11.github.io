@@ -123,3 +123,15 @@
 @keyframes pixel-depth-flight {0%,26%{opacity:0;transform:translateZ(-680px) scale(.25)}42%{opacity:.65}67%{opacity:.9;transform:translateZ(320px) translateY(8vh) scale(1.6)}100%{opacity:0;transform:translateZ(600px) translateY(20vh) scale(2)}}
 .intro-paused .cinema-depth-pixel {animation-play-state:paused;}
 @media(prefers-reduced-motion:reduce){.cinema-depth-field{display:none}}
+
+/* Two-second optical holds surround the existing pixel camera flight. */
+.jk-intro.intro-cinematic:not(.intro-leaving) {animation:intro-focus 2s ease-out both;}
+.jk-intro.intro-cinematic.intro-leaving {filter:blur(18px);opacity:0;visibility:hidden;transition:filter 2s ease-in,opacity 300ms 1700ms,visibility 0s 2000ms;}
+.cinema-monogram,.cinema-pixel-landscape,.cinema-scan,.cinema-reflection,.cinema-ground-light,.cinema-lens-line {animation-delay:2s;}
+.cinema-depth-pixel {animation-delay:calc(2s + var(--pixel) * -13ms);}
+.intro-leaving .cinema-camera {transition-duration:2s;filter:none;}
+.intro-paused {animation-play-state:paused;}
+.desktop-focus-veil {position:fixed;inset:0;z-index:9000;pointer-events:none;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:#2160b812;animation:desktop-focus 2s ease-out both;}
+@keyframes intro-focus {from{filter:blur(18px)}to{filter:blur(0)}}
+@keyframes desktop-focus {from{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}to{backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);background:transparent}}
+@media(prefers-reduced-motion:reduce){.jk-intro.intro-cinematic:not(.intro-leaving){animation:none}.jk-intro.intro-cinematic.intro-leaving{filter:none;transition:opacity 180ms,visibility 180ms}.desktop-focus-veil{display:none}}

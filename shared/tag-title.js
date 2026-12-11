@@ -11,17 +11,40 @@
   image.onload=()=>{status='ready';title.classList.add('title-tagged');window.dispatchEvent(new CustomEvent('jk:tag-ready'));};
   image.onerror=()=>{status='fallback';window.dispatchEvent(new CustomEvent('jk:tag-ready'));};
   image.src=new URL('assets/juanka-tag.png',scriptUrl).href;
-  trigger.addEventListener('click',()=>{
+  let touchTimer=0,touchPointer=null,suppressTouchClickUntil=0;
+  trigger.addEventListener('click',event=>{
+    if(event.detail!==0&&performance.now()<suppressTouchClickUntil){event.preventDefault();return;}
     if(core.disabled||!document.body.classList.contains('jk-entered'))return;
-    core.click();
+    (document.querySelector('.escenario:not(.orb-broken):not(.orb-decorative)')||core).click();
   });
-  trigger.addEventListener('pointermove',event=>{
-    if(event.pointerType==='touch')return;
-    const box=trigger.getBoundingClientRect(),x=(event.clientX-box.left)/box.width,y=(event.clientY-box.top)/box.height;
+  function aimInk(event){
+    const box=trigger.getBoundingClientRect();
+    const x=Math.max(0,Math.min(1,(event.clientX-box.left)/box.width));
+    const y=Math.max(0,Math.min(1,(event.clientY-box.top)/box.height));
     trigger.style.setProperty('--aura-x',`${x*100}%`);trigger.style.setProperty('--aura-y',`${y*100}%`);
     trigger.style.setProperty('--ink-tilt-y',`${(x-.5)*12}deg`);trigger.style.setProperty('--ink-tilt-x',`${(.5-y)*10}deg`);
-  },{passive:true});
-  trigger.addEventListener('pointerleave',()=>{trigger.style.setProperty('--ink-tilt-x','0deg');trigger.style.setProperty('--ink-tilt-y','0deg');});
+  }
+  function releaseInk(event){
+    if(event&&event.pointerId!==touchPointer)return;
+    clearTimeout(touchTimer);touchTimer=0;
+    if(trigger.classList.contains('ink-held'))suppressTouchClickUntil=performance.now()+650;
+    trigger.classList.remove('ink-held');touchPointer=null;
+    trigger.style.setProperty('--ink-tilt-x','0deg');trigger.style.setProperty('--ink-tilt-y','0deg');
+  }
+  trigger.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch'||touchPointer!==null||!document.body.classList.contains('jk-entered'))return;
+    suppressTouchClickUntil=0;touchPointer=event.pointerId;aimInk(event);trigger.setPointerCapture(event.pointerId);
+    touchTimer=setTimeout(()=>{touchTimer=0;trigger.classList.add('ink-held');},220);
+  });
+  trigger.addEventListener('pointermove',event=>{if(event.pointerType!=='touch'||event.pointerId===touchPointer)aimInk(event);},{passive:true});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])trigger.addEventListener(type,releaseInk);
+  trigger.addEventListener('pointerleave',()=>{if(touchPointer===null)releaseInk();});
+  trigger.addEventListener('contextmenu',event=>{if(touchPointer!==null||performance.now()<suppressTouchClickUntil)event.preventDefault();});
+  window.addEventListener('blur',()=>releaseInk());
+  window.addEventListener('pagehide',()=>releaseInk());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseInk();});
+  const touchTarget=document.createElement('span');touchTarget.className='title-touch-target';touchTarget.setAttribute('aria-hidden','true');trigger.append(touchTarget);
+  trigger.setAttribute('aria-description','Mantén pulsado para iluminar JUANKA. Un toque cambia la marcha del Yin Yang.');
   const drips=document.createElement('span');drips.className='title-drips';drips.setAttribute('aria-hidden','true');
   [[22,88,17,8,-2],[48,91,24,11,-6],[79,89,15,9,-4]].forEach(([x,top,length,time,delay])=>{const drop=document.createElement('i');drop.className='paint-drip';drop.style.cssText=`--drip-x:${x}%;--drip-top:${top}%;--drip-length:${length}px;--drip-time:${time}s;--drip-delay:${delay}s`;drips.append(drop);});trigger.append(drips);
   let flash=null;

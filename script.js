@@ -448,3 +448,9 @@ window.addEventListener('message', evento => {
   ventana.querySelector('h2').textContent = 'JK';
   centrarVentana(ventana);
 });
+
+window.addEventListener('jk:orb-activate',event=>{
+  if(inicioEnCurso)return;
+  const source=[botonColor,escenario,...enlaces].find(node=>node.dataset.orbId===event.detail.sourceId);
+  if(source===botonColor)cambiarColorFondo();else if(source===escenario)activarYinYang();else if(source)crearVentana(source);
+});

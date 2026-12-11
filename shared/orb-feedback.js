@@ -27,7 +27,7 @@
   }
 
   function enabled(node) {
-    return node && nodes.includes(node) && !node.disabled && !node.closest('[inert]') && node.getAttribute('aria-disabled') !== 'true';
+    return node && node.matches(selector)&&!node.classList.contains('orb-decorative') && !node.disabled && !node.closest('[inert]') && node.getAttribute('aria-disabled') !== 'true';
   }
   function available() { return !document.hidden && !suspended; }
   function target(event) { return event.target instanceof Element ? event.target.closest(selector) : null; }
@@ -138,6 +138,7 @@
   }
 
   function illuminate(node, kind = 'click', delay = 0) {
+    if(!lights.has(node))return;
     clearSurface(node);
     const own = [];
     const duration = reduced.matches ? 170 : kind === 'home' ? 760 : 520;
@@ -160,10 +161,11 @@
     illuminate(node);
     pulse(node);
   }
-  for (const node of nodes) node.addEventListener('click', click, true);
-  for (const node of nodes) for (const type of ['pointerenter','pointerleave']) node.addEventListener(type,event=>{
-    if(event.pointerType!=='mouse')return;
-    const active=type==='pointerenter'&&available()&&enabled(node)&&!node.classList.contains('orb-broken');
+  for(const node of nodes)node.addEventListener('click',click,true);
+  window.addEventListener('jk:orb-created',event=>{const node=event.detail.node;const light=node.querySelector('.orb-pressure-light');if(light)lights.set(node,light);node.addEventListener('click',click,true);});
+  for(const type of ['pointerover','pointerout'])document.addEventListener(type,event=>{
+    const node=target(event);if(!node||node.contains(event.relatedTarget)||event.pointerType!=='mouse')return;
+    const active=type==='pointerover'&&available()&&enabled(node)&&!node.classList.contains('orb-broken');
     node.classList.toggle('orb-lit',active);
     const bounds=node.getBoundingClientRect(),hue=Number.parseFloat(getComputedStyle(node).getPropertyValue('--orb-hue'))||200;
     window.dispatchEvent(new CustomEvent('jk:orb-hover',{detail:{node,id:node.dataset.orbId,active,x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2,r:bounds.width/2,hue}}));
@@ -172,10 +174,11 @@
   function command(event) {
     const action = event.detail?.action;
     if (!available() || !['brake', 'home', 'march'].includes(action)) return;
+    for(const [node] of lights)if(!node.isConnected){lights.delete(node);surfaceAnimations.delete(node);}
     lastCommand = performance.now();
     const yin = nodes.find(node => node.classList.contains('escenario'));
     const center = yin?.getBoundingClientRect();
-    for (const node of nodes) {
+    for (const node of lights.keys()) {
       if (node.classList.contains('orb-broken')) continue;
       const bounds = node.getBoundingClientRect();
       const distance = center ? Math.hypot(bounds.left + bounds.width / 2 - center.left - center.width / 2, bounds.top + bounds.height / 2 - center.top - center.height / 2) : 0;
@@ -188,7 +191,7 @@
   function cleanup(removePackets = false) {
     presses.clear();
     nodes.forEach(node => node.classList.remove('orb-feedback-pressed'));
-    nodes.forEach(node=>{node.classList.remove('orb-lit');window.dispatchEvent(new CustomEvent('jk:orb-hover',{detail:{node,id:node.dataset.orbId,active:false}}));});
+    document.querySelectorAll(selector).forEach(node=>{node.classList.remove('orb-lit');window.dispatchEvent(new CustomEvent('jk:orb-hover',{detail:{node,id:node.dataset.orbId,active:false}}));});
     animations.forEach(animation => animation.cancel());
     animations.clear();
     surfaceAnimations.clear();

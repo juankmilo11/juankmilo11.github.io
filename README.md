@@ -87,33 +87,34 @@ fuentes en el commit. Los recursos repetidos entre `projects/FCT/` y `FCT/`
 son fuente y salida de publicación y se conservan para servir el juego.
 Las siete esferas comparten un único renderizador WebGL local. Los nombres,
 Instagram y 光 son geometría en relieve sobre superficies esféricas transparentes;
+el Yin Yang conserva el mismo relieve y reflejos con una superficie opaca;
 los accesos ya no contienen iconos PNG separados. Los controles HTML mantienen
 su nombre accesible, foco y funciones, con un acabado CSS de reserva si WebGL falla.
 El acabado elimina aros rígidos y usa la fuente local Permanent Marker para
 letras sólidas de graffiti; su licencia se conserva en `shared/assets/`.
-JUANKA es un tag original entrelazado, con remates largos y gesto de tinta,
+JUANKA ocupa un cuarto de sus dimensiones anteriores y es un tag original entrelazado, con remates largos y gesto de tinta,
 creado a partir de la referencia gráfica del propietario. Una máscara PNG local
 se dibuja de una sola pieza, sin uniones entre letras durante el glitch. Las seis
 celdas invisibles conservan las colisiones; los contactos iluminan la tinta.
 El botón del título reenvía su clic al Yin Yang: marcha suave, rápida y parada/cambio de velocidad,
-con acceso por Enter/Espacio; el pulsador inferior organiza las esferas. Si falla la imagen, queda el
+con acceso por Enter/Espacio; en móvil, mantener pulsado activa el mismo prisma y aura del hover de escritorio, sin cambiar la marcha al soltar; el pulsador inferior organiza las esferas. Si falla la imagen, queda el
 lettering de aerosol anterior como reserva funcional. Su fuente Rubik Spray Paint
 y licencia SIL OFL siguen en `shared/assets/`.
 La inclinación amplia del frontal y los reflejos muestran el volumen de cada esfera.
 Los colores son intensos y las letras tienen neón de alto contraste, con tres
 capas de resplandor ligadas a la velocidad del Yin Yang y con fases distintas
 por esfera. El hover ilumina todo el cristal, intensifica las letras y emite un halo suave unido a la esfera; despliega tres planos orbitales inclinados RGB: sus
-electrones y estelas se ocultan detrás de la esfera y responden a su movimiento
+electrones se ocultan detrás de la esfera sin dibujar trayectorias ni estelas y responden a su movimiento
 y color. Siguen la posición realmente dibujada por WebGL, se mantienen durante
 el arrastre y acompañan brevemente el lanzamiento. El cambio de burbuja funde como máximo dos conjuntos (seis electrones
 transitorios); los destellos conservan el pool acotado. El vidrio deja ver más fondo. 光 usa seis
 trazos pequeños con presión y remates de pincel, en relieve.
 Instagram conserva su degradado de marca incluso al rebotar.
 
-La portada presenta un JK de graffiti en 8 bits, con veinte capas de extrusión SVG, cámara 3D y un
+La portada presenta un JK de graffiti en 8 bits, con veinte capas de extrusión SVG (doce en móvil), cámara 3D y un
 acercamiento rápido desde lejos. El paisaje pixelado inspirado en Windows XP
 sustituye al negro; píxeles cercanos con paralaje, ráfagas de aire neón RGB y destellos completan una secuencia
-de tres segundos (2,7 s de entrada y 0,3 s de salida). Los recursos lentos
+de 2,7 segundos rodeada por dos segundos de desenfoque a foco al inicio, dos de foco a desenfoque al salir y dos de enfoque del escritorio. JK invierte los colores del paisaje: verde arriba, azul abajo. Los recursos lentos
 continúan cargando sobre sus reservas funcionales sin prolongar la intro. No se
 añade otro contexto WebGL. La presentación no contiene textos inferiores
 ni semáforo visible, y la nave conserva ese mismo criterio. Un punto rojo sigue al ratón con un leve
@@ -167,14 +168,16 @@ como un paso del ciclo, incluso al pulsar rápidamente.
 Al pulsar una esfera, una deformación de cristal, destellos y ondas de color
 responden al gesto, sin alterar su posición física ni la apertura de aplicaciones.
 Los choques entre esferas emiten partículas (máximo 120). Cada rebote real contra
-un borde tiene una probabilidad del 1 % de añadir daño: la primera vez agrieta
-el cristal, la segunda lo rompe. Una esfera rota deja de recibir clics y colisiones;
-sus 12 fragmentos caen y son arrastrados sobre el suelo por la corriente del fondo.
-El pulsador de carita los recoge y reconstruye los controles. Solo se conservan
-84 fragmentos como máximo, en un canvas 2D sin añadir contextos WebGL.
+un borde tiene una probabilidad del 1 % de dividir la esfera en dos hijas al 72 %
+del radio, con la misma función y controles. Cada hija puede dividirse una vez más
+en dos esferas decorativas sin controles. Son como máximo cuatro hojas por original
+(28 en total); el pulsador restaura las siete originales. Las hijas comparten geometría
+3D y conservan materiales propios para color y brillo; se liberan al reorganizar.
+
 
 Los dos fondos activos son carretera y galaxia, recreados con
 perspectiva, reflejos y relieve WebGL. Alternan sin repetirse por ciclo,
+sin el desenfoque del cristal superior y usando toda la resolución de dibujo. El paso de ondas solo se ejecuta mientras existan ondas activas. La resolución está acotada y ambos fondos mantienen 30 Hz,
 con un segundo para oscurecer, otro para aclarar y cinco de imagen. Los GIF
 originales sirven de reserva si WebGL no está disponible; no se decodifican
 de nuevo mientras el renderizador 3D esté activo. Ver [fondos 3D](img/fondos/DEPTH.md).
@@ -278,3 +281,9 @@ la tinta continua, la ausencia de etiquetas, el seguimiento de órbitas y RGB.
 
 La onda del fondo también responde a una pulsación sin movimiento, con un
 máximo de cuatro frentes de onda y sin interceptar los botones ni las ventanas.
+
+Un cubo pixelado original recorre ocasionalmente el borde inferior con saltos y
+giros aleatorios. Solo hay uno activo; su animación usa el compositor y se pausa
+al abrir aplicaciones u ocultar la pestaña. No añade otro bucle de física.
+Para validar estas interacciones: `node scripts/qa-jk-fractures.cjs`,
+`node scripts/qa-jk-fractures.cjs --webgl` y `node scripts/qa-jk-fractures.cjs --visual`.
