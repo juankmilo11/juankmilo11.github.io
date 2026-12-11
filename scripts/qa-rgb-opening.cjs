@@ -9,7 +9,7 @@ const visual=process.argv.includes('--visual'),base='http://127.0.0.1:3000';
  if(!visual){await p.waitForTimeout(1650);await p.screenshot({path:'/tmp/jk-xp-intro.png'});}
  await p.waitForFunction(()=>JKExperience.snapshot().entered,null,{timeout:12000});
  const intro=await p.evaluate(()=>JKExperience.snapshot());assert.equal(intro.totalMilliseconds,visual?2880:8700);
- if(!visual)assert.ok(intro.enteredMilliseconds>=6700&&intro.enteredMilliseconds<7300,`intro lasted ${intro.enteredMilliseconds}`);
+ if(!visual)assert.ok(intro.enteredMilliseconds>=8700&&intro.enteredMilliseconds<9400,`intro lasted ${intro.enteredMilliseconds}`);
  assert.equal(await p.locator('.titulo').evaluate(n=>n.classList.contains('titulo-glitch')),false);
  assert.equal(await p.locator('.title-letter').first().evaluate(n=>getComputedStyle(n,'::before').display),'none');
  assert.ok((await p.locator('.title-trigger').evaluate(n=>getComputedStyle(n,'::before').maskImage)).includes('juanka-tag.png'));

@@ -58,3 +58,38 @@
   window.addEventListener('pageshow',e=>{suspended=false;if(e.persisted)resume();});
   window.JKPixelVisitors={snapshot:()=>({active:Boolean(animation),kind,runs,maxVisitors:1,nextIn:timer?Math.max(0,nextAt-performance.now()):null,paused:animation?.playState==='paused',route:route?{...route}:null,history:history.map(item=>({...item})),intervals:{first:[...FIRST_INTERVAL],between:[...BETWEEN_INTERVAL]}})};
 })();
+
+/* Occasional original NES-style road traffic; one vertical SVG sprite at a time. */
+(() => {
+  'use strict';
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const colors=['#f34b36','#ffdc42','#4c9bff','#e9f2fb'];
+  const FIRST=[14000,24000],BETWEEN=[35000,65000];
+  let launched=false,appOpen=false,suspended=false,timer=0,animation=null,car=null,runs=0,nextAt=0,direction=null;
+  function available(){return launched&&!appOpen&&!suspended&&!document.hidden&&!reduced.matches;}
+  function plan(first=false){
+    clearTimeout(timer);timer=0;if(!available())return;
+    const range=first?FIRST:BETWEEN,delay=range[0]+Math.random()*(range[1]-range[0]);
+    nextAt=performance.now()+delay;timer=setTimeout(cross,delay);
+  }
+  function cross(){
+    timer=0;if(!available()||animation)return;
+    const downward=Math.random()>.5,paint=colors[Math.floor(Math.random()*colors.length)];
+    direction=downward?'down':'up';
+    car=document.createElement('div');car.className='pixel-road-car';car.setAttribute('aria-hidden','true');car.dataset.direction=direction;
+    car.innerHTML=`<svg viewBox="0 0 16 28" shape-rendering="crispEdges"><g transform="${downward?'translate(16 28) rotate(180)':''}"><path fill="#07121f" d="M5 0h6v2h2v3h3v7h-3v5h3v7h-3v2h-2v2H5v-2H3v-2H0v-7h3v-5H0V5h3V2h2Z"/><path fill="${paint}" d="M5 1h6v2h2v22h-2v2H5v-2H3V3h2Z"/><path fill="#18364c" d="M4 8h8v5H4zm1 11h6v4H5Z"/><path fill="#83d5e8" d="M5 9h6v2H5zm1 11h4v1H6Z"/><path fill="#eaf9ff" d="M4 4h2v2H4zm6 0h2v2h-2ZM4 14h1v4H4zm7 0h1v4h-1Z"/><path fill="#b8c8d4" d="M6 1h4v1H6zm-1 25h6v1H5Z"/><path fill="#b41d35" d="M4 24h2v1H4zm6 0h2v1h-2Z"/></g></svg>`;
+    const x=20+Math.random()*Math.max(1,innerWidth-62),start=downward?-65:innerHeight+65,end=downward?innerHeight+65:-65;
+    car.style.left=`${x}px`;document.body.append(car);runs++;
+    animation=car.animate([{transform:`translate3d(0,${start}px,0)`},{transform:`translate3d(0,${end}px,0)`}],{duration:(innerHeight+130)/(125+Math.random()*35)*1000,easing:'linear',fill:'both'});
+    const own=animation;own.finished.then(()=>{if(animation!==own)return;car.remove();car=null;animation=null;plan();},()=>{});
+  }
+  function pause(){clearTimeout(timer);timer=0;animation?.pause();}
+  function resume(){if(!available())return;if(animation)animation.play();else plan();}
+  window.addEventListener('jk:launch',()=>{launched=true;plan(true);});
+  window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail?.open);if(appOpen)pause();else resume();});
+  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
+  reduced.addEventListener('change',()=>{if(reduced.matches){pause();if(car)car.hidden=true;}else{if(car)car.hidden=false;resume();}});
+  window.addEventListener('pagehide',()=>{suspended=true;pause();});
+  window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted)resume();});
+  window.JKRoadTraffic=Object.freeze({snapshot:()=>({active:Boolean(animation),runs,maxCars:1,direction,paused:animation?.playState==='paused',nextIn:timer?Math.max(0,nextAt-performance.now()):null})});
+})();

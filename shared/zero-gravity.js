@@ -173,7 +173,7 @@
     if (now - (contactTimes.get(obstacle.id) || -Infinity) < 90) return;
     contactTimes.set(obstacle.id, now);
     window.dispatchEvent(new CustomEvent('jk:orb-impact', { detail: { id: body.id, hue: body.hue, normal, obstacleId: obstacle.id } }));
-    if (document.hidden) return;
+    if (document.hidden || obstacle.id === 'clock') return;
     const node = obstacle.node;
     contactAnimations.get(node)?.cancel();
     const style = getComputedStyle(node);

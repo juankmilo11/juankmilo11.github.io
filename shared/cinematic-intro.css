@@ -124,14 +124,29 @@
 .intro-paused .cinema-depth-pixel {animation-play-state:paused;}
 @media(prefers-reduced-motion:reduce){.cinema-depth-field{display:none}}
 
-/* Two-second optical holds surround the existing pixel camera flight. */
-.jk-intro.intro-cinematic:not(.intro-leaving) {animation:intro-focus 2s ease-out both;}
-.jk-intro.intro-cinematic.intro-leaving {filter:blur(18px);opacity:0;visibility:hidden;transition:filter 2s ease-in,opacity 300ms 1700ms,visibility 0s 2000ms;}
+/* Optical crossfades: fixed blur layers, opacity-only animation. */
+.jk-intro.intro-cinematic {filter:none;}
+.jk-intro.intro-cinematic.intro-leaving {filter:none;opacity:0;visibility:hidden;transition:opacity 300ms 1700ms,visibility 0s 2000ms;}
 .cinema-monogram,.cinema-pixel-landscape,.cinema-scan,.cinema-reflection,.cinema-ground-light,.cinema-lens-line {animation-delay:2s;}
 .cinema-depth-pixel {animation-delay:calc(2s + var(--pixel) * -13ms);}
-.intro-leaving .cinema-camera {transition-duration:2s;filter:none;}
-.intro-paused {animation-play-state:paused;}
-.desktop-focus-veil {position:fixed;inset:0;z-index:9000;pointer-events:none;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:#2160b812;animation:desktop-focus 2s ease-out both;}
-@keyframes intro-focus {from{filter:blur(18px)}to{filter:blur(0)}}
-@keyframes desktop-focus {from{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}to{backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);background:transparent}}
-@media(prefers-reduced-motion:reduce){.jk-intro.intro-cinematic:not(.intro-leaving){animation:none}.jk-intro.intro-cinematic.intro-leaving{filter:none;transition:opacity 180ms,visibility 180ms}.desktop-focus-veil{display:none}}
+.intro-leaving .cinema-camera,.intro-leaving .cinema-letterbox {transform:none;filter:none;transition:none;}
+.cinema-optical-copy {position:absolute;inset:0;z-index:6;pointer-events:none;filter:blur(14px);opacity:0;will-change:opacity;animation:optical-focus 2s cubic-bezier(.25,.1,.25,1) both;}
+.optical-landscape {position:absolute;inset:-16px;background:url("assets/xp-pixel-landscape.png") center/cover no-repeat;image-rendering:pixelated;transform:scale(1.01);}
+.optical-camera {position:absolute;inset:0;display:grid;place-items:center;perspective:1150px;}
+.optical-stage {position:relative;width:min(67vw,470px);aspect-ratio:320/208;transform-style:preserve-3d;}
+.optical-monogram {position:absolute;inset:0;transform-style:preserve-3d;opacity:0;transform:rotateX(7deg) rotateY(-22deg);}
+.optical-slice,.optical-face {position:absolute;inset:0;display:block;backface-visibility:hidden;}
+.optical-slice {transform:translate3d(calc(var(--slice) * .7px),calc(var(--slice) * .4px),calc(var(--slice) * -3px - 2px));}
+.optical-slice svg,.optical-face svg {width:100%;height:100%;overflow:visible;}
+.optical-slice path {fill:#183778;stroke:#0e163b;stroke-width:3;stroke-linejoin:miter;}
+.optical-face {transform:translateZ(2px);}
+.optical-metal {stroke:#132441;stroke-width:5;stroke-linejoin:miter;paint-order:stroke fill;}
+.optical-scan {display:none;}
+.intro-leaving .cinema-optical-copy {animation:none;opacity:1;transition:opacity 2s cubic-bezier(.25,.1,.25,1);}
+.intro-leaving .optical-monogram {opacity:1;}
+.intro-leaving .optical-landscape {transform:scale(1.09);}
+.intro-paused,.intro-paused .cinema-optical-copy {animation-play-state:paused;}
+.desktop-focus-veil {position:fixed;inset:0;z-index:8999;pointer-events:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:#2160b812;opacity:1;will-change:opacity;}
+.desktop-focus-veil.reveal {animation:optical-focus 2s cubic-bezier(.25,.1,.25,1) both;}
+@keyframes optical-focus {from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.jk-intro.intro-cinematic.intro-leaving{filter:none;transition:opacity 180ms,visibility 180ms}.desktop-focus-veil,.cinema-optical-copy{display:none}}

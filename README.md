@@ -97,13 +97,13 @@ creado a partir de la referencia gráfica del propietario. Una máscara PNG loca
 se dibuja de una sola pieza, sin uniones entre letras durante el glitch. Las seis
 celdas invisibles conservan las colisiones; los contactos iluminan la tinta.
 El botón del título reenvía su clic al Yin Yang: marcha suave, rápida y parada/cambio de velocidad,
-con acceso por Enter/Espacio; en móvil, mantener pulsado activa el mismo prisma y aura del hover de escritorio, sin cambiar la marcha al soltar; el pulsador inferior organiza las esferas. Si falla la imagen, queda el
+con acceso por Enter/Espacio; en móvil, pasar el dedo por el título desde cualquier punto o mantenerlo pulsado activa el mismo prisma y aura del hover de escritorio, sin cambiar la marcha al soltar un arrastre; el pulsador inferior organiza las esferas. Si falla la imagen, queda el
 lettering de aerosol anterior como reserva funcional. Su fuente Rubik Spray Paint
 y licencia SIL OFL siguen en `shared/assets/`.
 La inclinación amplia del frontal y los reflejos muestran el volumen de cada esfera.
 Los colores son intensos y las letras tienen neón de alto contraste, con tres
 capas de resplandor ligadas a la velocidad del Yin Yang y con fases distintas
-por esfera. El hover ilumina todo el cristal, intensifica las letras y emite un halo suave unido a la esfera; despliega tres planos orbitales inclinados RGB: sus
+por esfera. El hover con ratón o un dedo que pase desde el fondo ilumina todo el cristal; también lo hace mientras se arrastra una esfera, intensifica las letras y emite un halo suave unido a la esfera; despliega tres planos orbitales inclinados RGB: sus
 electrones se ocultan detrás de la esfera sin dibujar trayectorias ni estelas y responden a su movimiento
 y color. Siguen la posición realmente dibujada por WebGL, se mantienen durante
 el arrastre y acompañan brevemente el lanzamiento. El cambio de burbuja funde como máximo dos conjuntos (seis electrones
@@ -114,7 +114,7 @@ Instagram conserva su degradado de marca incluso al rebotar.
 La portada presenta un JK de graffiti en 8 bits, con veinte capas de extrusión SVG (doce en móvil), cámara 3D y un
 acercamiento rápido desde lejos. El paisaje pixelado inspirado en Windows XP
 sustituye al negro; píxeles cercanos con paralaje, ráfagas de aire neón RGB y destellos completan una secuencia
-de 2,7 segundos rodeada por dos segundos de desenfoque a foco al inicio, dos de foco a desenfoque al salir y dos de enfoque del escritorio. JK invierte los colores del paisaje: verde arriba, azul abajo. Los recursos lentos
+de 2,7 segundos rodeada por dos segundos de desenfoque a foco al inicio, dos de foco a desenfoque al salir y dos de enfoque del escritorio. Las transiciones funden capas de desenfoque fijo mediante opacidad; el escritorio inicia sus animaciones al terminar el enfoque, evitando recalcular el blur sobre los canvas en movimiento. JK invierte los colores del paisaje: verde arriba, azul abajo. Los recursos lentos
 continúan cargando sobre sus reservas funcionales sin prolongar la intro. No se
 añade otro contexto WebGL. La presentación no contiene textos inferiores
 ni semáforo visible, y la nave conserva ese mismo criterio. Un punto rojo sigue al ratón con un leve
@@ -129,7 +129,7 @@ y el botón inferior como obstáculos redondeados. Los pequeños huecos de las
 esquinas siguen siendo transitables; no hay franjas invisibles reservadas.
 El contacto cambia suavemente el color de la letra, reloj o botón y lo devuelve
 a su color normal. Las colisiones se recalculan al cambiar el tamaño.
-El reloj permanece rectangular con esquinas redondeadas. La nave conserva su largo y sus dígitos giran con la carrocería. Dos pulsaciones seguidas en la misma dirección activan un turbo breve, con escape más largo y aceleración progresiva. Solo con el Yin Yang
+El reloj ocupa la mitad de sus dimensiones anteriores (56 × 26 px en escritorio; 41 × 22 px en móvil), permanece rectangular con esquinas redondeadas e ilumina su carcasa al pasar el cursor o el dedo. Los impactos de burbujas generan una presión breve y un destello del color del impacto. La nave conserva su largo y sus dígitos giran con la carrocería. Dos pulsaciones seguidas en la misma dirección activan un turbo breve, con escape más largo y aceleración progresiva. Solo con el Yin Yang
 al máximo (0,5 s) puede desplegar sus paneles y aletas como una nave inspirada
 en Cadillac: cromo, esmalte, parrilla y cabina. En escritorio, WASD o flechas
 inician un despliegue mecánico de 1,55 s por fases: carcasa, carrocería, aletas,
@@ -283,7 +283,17 @@ La onda del fondo también responde a una pulsación sin movimiento, con un
 máximo de cuatro frentes de onda y sin interceptar los botones ni las ventanas.
 
 Un cubo pixelado original recorre ocasionalmente el borde inferior con saltos y
-giros aleatorios. Solo hay uno activo; su animación usa el compositor y se pausa
+giros aleatorios. El avance horizontal lineal es independiente de los arcos balísticos y la sombra de contacto, sin frenadas en cada salto. Solo hay uno activo; su animación usa el compositor y se pausa
 al abrir aplicaciones u ocultar la pestaña. No añade otro bucle de física.
 Para validar estas interacciones: `node scripts/qa-jk-fractures.cjs`,
 `node scripts/qa-jk-fractures.cjs --webgl` y `node scripts/qa-jk-fractures.cjs --visual`.
+
+El fondo también recibe un coche pixelado original inspirado en los juegos de
+carretera de NES: cambia de color entre apariciones y cruza verticalmente hacia
+arriba o abajo por un carril aleatorio. Solo hay un coche activo; la animación
+lineal se pausa junto con los demás visitantes y nunca intercepta el tacto.
+
+La comprobación táctil usa `node scripts/qa-jk-touch-sweep.cjs` (y `--visual`
+para las superficies WebGL). `node scripts/qa-jk-clock-feedback.cjs` verifica
+el reloj, la nave y los choques; `node scripts/qa-jk-runner.cjs` comprueba la
+velocidad continua, los saltos, el tráfico vertical y sus pausas.

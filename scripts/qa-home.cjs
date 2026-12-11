@@ -129,7 +129,7 @@ async function obstacleBounceAndFlash(page, obstacle, direction) {
   await dragTo(page, '.boton_color', obstacle.x + obstacle.width / 2,
     below ? obstacle.y + obstacle.height + body.r + 130 : obstacle.y - body.r - 130);
   await setMotionPreference(page, false);
-  const selector = /clock|reloj/.test(obstacle.id) ? '#reloj' : /title|titulo/.test(obstacle.id)
+  const selector = /clock|reloj/.test(obstacle.id) ? '#reloj .clock-digits' : /title|titulo/.test(obstacle.id)
     ? `.title-letter:nth-child(${Number(obstacle.id.match(/\d+$/)[0]) + 1})` : '.pausa-orbitas';
   const baseline = await page.locator(selector).evaluate(node => ({ color: getComputedStyle(node).color, border: getComputedStyle(node).borderColor }));
   await page.evaluate(() => {
