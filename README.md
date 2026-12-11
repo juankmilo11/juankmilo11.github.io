@@ -297,3 +297,12 @@ La comprobación táctil usa `node scripts/qa-jk-touch-sweep.cjs` (y `--visual`
 para las superficies WebGL). `node scripts/qa-jk-clock-feedback.cjs` verifica
 el reloj, la nave y los choques; `node scripts/qa-jk-runner.cjs` comprueba la
 velocidad continua, los saltos, el tráfico vertical y sus pausas.
+
+La carga 3D reintenta dos veces los fallos transitorios de red o contexto gráfico.
+Un fallo de importación usa una URL nueva para evitar la promesa de módulo fallida
+que conserva el navegador. Las esferas de respaldo se renderizan desde la misma
+geometría aprobada (`node scripts/build-jk-surface-fallback.cjs`), conservando
+volumen, letras e iconos aunque WebGL no esté disponible. Los fondos 3D pueden
+arrancar sin esperar a que termine de descargarse un GIF.
+`node scripts/qa-jk-render-recovery.cjs` verifica red, letras, pérdida de contextos
+y el acabado con GPU no disponible.

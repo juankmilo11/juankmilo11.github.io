@@ -11,6 +11,15 @@
   let frame = 0, previousTime = 0, elapsed = 0, lastRendered = 0;
   let appOpen = false, pageSuspended = false, failed = false, loading = null;
   let introOpen = Boolean(document.querySelector('.jk-intro'));
+  const RETRY_DELAYS=[700,2000];
+  let retryCount=0,retryTimer=0,lastFailure=null;
+  function scheduleRecovery(){
+    if(retryTimer||retryCount>=RETRY_DELAYS.length||colorMode||pageSuspended||appOpen||document.hidden)return;
+    retryTimer=setTimeout(()=>{
+      retryTimer=0;if(colorMode||pageSuspended||appOpen||document.hidden)return;
+      retryCount++;failed=false;void ensureRenderer();
+    },RETRY_DELAYS[retryCount]);
+  }
   let resourceTextures = [];
   let renderTarget, waterScene, waterCamera, waterMaterial, waterGeometry;
   let fallbackLayer, fallbackSvg, fallbackImage, fallbackDisplacement;
@@ -250,10 +259,10 @@
   }
 
   function fallback(error) {
-    failed = true;
+    failed = true;lastFailure=error?.message||'WebGL context lost';
     disposeRenderer();
     showFallback();
-    resume();
+    resume();scheduleRecovery();
     // The original GIF remains the CSS background throughout, including errors.
     window.dispatchEvent(new CustomEvent("jk:wallpaper-fallback", {detail: {index: requestedIndex}}));
     if (error) console.warn("JK: fondo 3D no disponible; se conserva el GIF original.", error);
@@ -502,6 +511,7 @@
     if (colorMode || document.hidden || appOpen || pageSuspended) return;
     if (motionPreference.matches) resetWater();
     if (!renderer) {
+      if(failed)scheduleRecovery();
       showFallback();
       if (!failed && requestedIndex !== null) void ensureRenderer();
       render();
@@ -553,7 +563,8 @@
       try {
         // Always yield once, including cached-module restores, so the outer
         // loading assignment precedes finally clearing that pending promise.
-        THREE = await (THREE || import(threeUrl));
+        const engineUrl=new URL(threeUrl);if(retryCount)engineUrl.searchParams.set('jk-retry',String(retryCount));
+        THREE = await (THREE || import(engineUrl.href));
         if (colorMode || pageSuspended || failed || appOpen || document.hidden) return;
         const host = document.querySelector(".fondo-pantalla");
         if (!host) return;
@@ -569,7 +580,7 @@
         Object.assign(canvas.style, {position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", display: "none"});
         canvas.addEventListener("webglcontextlost", event => {
           event.preventDefault();
-          fallback();
+          fallback(new Error('WebGL context lost'));
         }, {once: true});
         host.prepend(canvas);
         select(requestedIndex);
@@ -591,7 +602,7 @@
   });
 
   window.addEventListener("jk:wallpaper-color", () => {
-    colorMode = true;
+    colorMode = true;clearTimeout(retryTimer);retryTimer=0;
     stop();
     resetWater();
     if (fallbackLayer) { fallbackLayer.style.display = 'none'; fallbackLayer.style.backgroundImage = 'none'; }
@@ -609,19 +620,20 @@
   window.addEventListener("resize", resize, {passive: true});
   motionPreference.addEventListener("change", resume);
   window.addEventListener("pagehide", () => {
-    pageSuspended = true; disposeRenderer(); resetWater();
+    pageSuspended = true;clearTimeout(retryTimer);retryTimer=0; disposeRenderer(); resetWater();
     fallbackLayer?.remove(); fallbackSvg?.remove();
     fallbackLayer = fallbackSvg = fallbackImage = fallbackDisplacement = null;
   });
   window.addEventListener("pageshow", event => {
     pageSuspended = false;
     if (event.persisted && requestedIndex !== null && !colorMode) {
-      failed = false;
+      failed = false;retryCount=0;
       resume();
     }
   });
 
   window.JKDepthWallpaper = Object.freeze({
+    get recovery(){return {retryCount,retryPending:Boolean(retryTimer),lastFailure};},
     get sceneIndex() { return sceneIndex; },
     get sceneName() { return sceneIndex === null ? null : sceneNames[sceneIndex]; },
     get status() { return failed ? "fallback" : colorMode ? "color" : renderer ? "ready" : "waiting"; },
@@ -637,6 +649,6 @@
       pointer: { x: waterPointer.x, y: waterPointer.y, active: latestPointer.active },
       sources: ripples.map(source => ({ ...source })),
     }; },
-    dispose() { colorMode = true; disposeRenderer(); resetWater(); if (fallbackLayer) { fallbackLayer.style.display = 'none'; fallbackLayer.style.backgroundImage = 'none'; } },
+    dispose() { colorMode = true;clearTimeout(retryTimer);retryTimer=0; disposeRenderer(); resetWater(); if (fallbackLayer) { fallbackLayer.style.display = 'none'; fallbackLayer.style.backgroundImage = 'none'; } },
   });
 })();
