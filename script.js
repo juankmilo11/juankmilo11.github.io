@@ -116,9 +116,10 @@ function elegirSiguienteGif() {
 
 function prepararSiguienteGif() {
   const indice = elegirSiguienteGif();
-  // Once the procedural renderer is live, avoid decoding GIFs behind its canvas.
-  // Their URLs remain available to CSS immediately if WebGL falls back.
-  if (window.JKDepthWallpaper?.status === 'ready') return Promise.resolve({ indice });
+  // Start the procedural scene without waiting for a GIF download. A slow or
+  // blocked GIF must not prevent the independent 3D background from loading.
+  // CSS keeps its URL available immediately if WebGL needs the animated backup.
+  if (window.JKDepthWallpaper && window.JKDepthWallpaper.status !== 'fallback') return Promise.resolve({ indice });
   return new Promise((resolve) => {
     const imagen = new Image();
     let terminado = false;

@@ -11,3 +11,34 @@ body.orb-surfaces-ready .escenario > svg,
 body.orb-surfaces-ready .red-instagram > svg,
 body.orb-surfaces-ready .boton_color > span { opacity: 0 !important; }
 body.orb-surfaces-ready :is(.escenario, .enlace, .red-instagram, .boton_color):focus-visible:not(.orb-pointer) { outline: 2px solid #e1f4ff; outline-offset: 4px; }
+
+/* The automatic backup uses the approved geometry, not a different CSS theme. */
+.boton_color {--orb-art:url("assets/orb-fallback/light.webp");--orb-art-hue:49;}
+.enlace {--orb-art:url("assets/orb-fallback/lbd.webp");--orb-art-hue:215;}
+.enlace-paca {--orb-art:url("assets/orb-fallback/paca.webp");--orb-art-hue:332;}
+.enlace-fct {--orb-art:url("assets/orb-fallback/fct.webp");--orb-art-hue:145;}
+.enlace-admin {--orb-art:url("assets/orb-fallback/jk.webp");--orb-art-hue:30;}
+.red-instagram {--orb-art:url("assets/orb-fallback/instagram.webp");--orb-art-hue:309;}
+.escenario {--orb-art:url("assets/orb-fallback/yin.webp");--orb-art-hue:200;}
+body:not(.orb-surfaces-ready) :is(.escenario,.enlace,.red-instagram,.boton_color) {
+  background:var(--orb-art) center/108% 108% no-repeat !important;
+  border:0 !important;box-shadow:none !important;overflow:visible;
+  --orb-art-rotation:calc((var(--orb-hue) - var(--orb-art-hue)) * 1deg);
+  filter:hue-rotate(var(--orb-art-rotation));
+}
+body:not(.orb-surfaces-ready) :is(.enlace,.boton_color) > span,
+body:not(.orb-surfaces-ready) :is(.escenario,.red-instagram) > svg {opacity:0 !important;}
+body:not(.orb-surfaces-ready) :is(.escenario,.enlace,.red-instagram,.boton_color)::after {display:none !important;}
+body:not(.orb-surfaces-ready) :is(.escenario,.red-instagram) {--orb-art-rotation:0deg;}
+body:not(.orb-surfaces-ready) .orb-decorative:not(.escenario) {--orb-art:url("assets/orb-fallback/shell.webp");--orb-art-hue:215;}
+body:not(.orb-surfaces-ready) :is(.escenario,.enlace,.red-instagram,.boton_color).orb-lit {
+  filter:hue-rotate(var(--orb-art-rotation)) brightness(1.35) drop-shadow(0 0 10px hsl(var(--orb-hue) 100% 65% / .65));
+}
+body:not(.orb-surfaces-ready) .escenario {background:none !important;}
+body:not(.orb-surfaces-ready) .escenario::before {
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:var(--orb-art) center/108% 108% no-repeat;
+  animation:orb-backup-spin var(--rotation-speed,30s) linear infinite;
+}
+@keyframes orb-backup-spin {to{transform:rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){body:not(.orb-surfaces-ready) .escenario::before{animation:none}}

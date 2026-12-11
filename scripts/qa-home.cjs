@@ -440,7 +440,9 @@ async function surfaceChecks(browser) {
   assert.equal(await page.locator('.orb-surfaces-canvas').count(), 0, 'lost contexts should release the canvas');
   const fallback = await page.locator('.enlace-paca').evaluate(node => ({ background: getComputedStyle(node).backgroundImage, labelOpacity: getComputedStyle(node.querySelector('span')).opacity }));
   assert.notEqual(fallback.background, 'none');
-  assert.notEqual(fallback.labelOpacity, '0', 'fallback should reveal the integrated CSS label');
+  assert.equal(fallback.labelOpacity,'0','the preserved artwork already contains the full-size graffiti label');
+  assert.ok(fallback.background.includes('orb-fallback/paca.webp'));
+  await page.waitForFunction(()=>JKOrbSurfaces.status==='ready',null,{timeout:15000});
   await page.locator('.enlace-paca').press('Enter');
   await page.locator('.ventana-paca').waitFor();
   assert.deepEqual(errors, []);
