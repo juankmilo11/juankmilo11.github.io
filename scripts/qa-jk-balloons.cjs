@@ -7,7 +7,7 @@ async function setup(browser,mobile=false){
   await c.route(/\/shared\/(orb-surfaces|depth-wallpaper)\.js/,r=>r.abort());
   await c.route(/\/img\/fondos\/gif\d+\.gif/,r=>r.abort());
   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(base);await p.waitForFunction(()=>JKExperience.snapshot().entered&&JKOrbEffects.snapshot().strings===6);
+  await p.goto(base);await p.waitForFunction(()=>JKExperience.snapshot().entered&&JKOrbEffects.snapshot().strings===6&&JKBalloonDetails.snapshot().groups===6);
   await p.evaluate(()=>JKOrbLife.damageAfterBounce=()=>0);
   return {c,p,errors};
 }
@@ -19,6 +19,7 @@ async function drag(p,selector,x,y){
   const b=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
   try{
     const {c,p,errors}=await setup(b);
+    const originalNeck=await p.locator('[data-balloon-id="boton_color"] .neck-body').getAttribute('d');
     await p.emulateMedia({reducedMotion:'no-preference'});
     await drag(p,'.boton_color',1050,610);await p.mouse.move(1100,580,{steps:8});await p.waitForTimeout(120);
     let effects=await p.evaluate(()=>JKOrbEffects.snapshot()),rope=effects.stringBodies.find(r=>r.id==='boton_color');
@@ -29,9 +30,16 @@ async function drag(p,selector,x,y){
     const finish=await p.evaluate(()=>JKBalloonDetails.snapshot());
     assert.equal(finish.groups,6);assert.equal(finish.renderer,'native-svg');assert.equal(finish.filters,0);assert.equal(finish.ownAnimationLoop,false);
     assert.equal(await p.locator('.balloon-details').evaluate(n=>getComputedStyle(n).pointerEvents),'none');
-    assert.ok(Math.abs(rope.points[0].x-orb.x)<1);
+    const pose=finish.neckPoses.find(n=>n.id==='boton_color');
+    assert.equal(finish.sizeScale,.8);assert.ok(pose.size<=4.8);
+    assert.ok(pose.skinOpacity<.4);
+    assert.equal(await p.locator('[data-balloon-id="boton_color"] .neck-body').evaluate(n=>Number(getComputedStyle(n).fillOpacity)),.32);
+    assert.equal(await p.locator('[data-balloon-id="boton_color"] .balloon-cord').evaluate(n=>Number(getComputedStyle(n).opacity)),.72);
+    assert.notEqual(await p.locator('[data-balloon-id="boton_color"] .neck-body').getAttribute('d'),originalNeck,'upper neck deforms instead of rotating as a rigid shape');
+    assert.ok(Math.abs(pose.baseX-orb.x)<1);
+    assert.ok(Math.abs(rope.points[0].x-pose.tipX)<1);
     assert.ok(Math.abs(rope.points[0].y-orb.y-orb.r)<12);
-    assert.ok(rope.points.at(-1).x<rope.points[0].x-6,'string trails a rightwards pull');
+    assert.ok(Math.abs(rope.points.at(-1).x-rope.points[0].x)>6,'string retains inertia after the pull stops');
     await p.screenshot({path:'/tmp/jk-balloon-drag.png'});await p.mouse.up();
     await p.locator('.pausa-orbitas').click();await p.mouse.move(5,500);
     await p.waitForFunction(()=>JKZeroGravity.snapshot().motion==='resting');
@@ -72,12 +80,16 @@ async function drag(p,selector,x,y){
     await mobile.p.waitForTimeout(220);
     const m=await mobile.p.evaluate(()=>JKOrbEffects.snapshot());assert.equal(m.strings,6);assert.ok(m.stringBodies.every(r=>r.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))));
     const instagram=await mobile.p.locator('.red-instagram').boundingBox(),instagramRope=m.stringBodies.find(r=>r.id==='red-instagram');
-    assert.ok(Math.abs(instagramRope.points[0].x-instagram.x-instagram.width/2)<1,'mobile knot stays attached to the visible shell');
+    const mobilePose=await mobile.p.evaluate(()=>JKBalloonDetails.snapshot().neckPoses.find(n=>n.id==='red-instagram'));
+    assert.ok(Math.abs(mobilePose.baseX-instagram.x-instagram.width/2)<1,'mobile neck stays attached to the visible shell');
+    assert.ok(Math.abs(instagramRope.points[0].x-mobilePose.tipX)<1);
     assert.ok(Math.abs(instagramRope.points[0].y-instagram.y-instagram.height)<9);
     await mobile.p.screenshot({path:'/tmp/jk-balloons-mobile.png'});
     await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await mobile.p.evaluate(()=>dispatchEvent(new CustomEvent('jk:app-focus',{detail:{open:true}})));
     assert.equal(await mobile.p.evaluate(()=>JKOrbEffects.snapshot().active),false);
+    assert.equal(await mobile.p.locator('.balloon-details').getAttribute('data-paused'),'true');
+    assert.equal(await mobile.p.locator('.balloon-details').evaluate(n=>n.getAnimations({subtree:true}).every(a=>a.playState==='paused')),true);
     assert.deepEqual(mobile.errors,[]);await mobile.c.close();
     console.log('PASS mobile touch drag, finite strings and app-focus pause');
   }finally{await b.close();}

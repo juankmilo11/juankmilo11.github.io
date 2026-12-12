@@ -30,3 +30,28 @@ test('strings remain bounded at 30, 60 and 120Hz and recover after resize or sus
   }
   assert.ok(Math.max(...tips)-Math.min(...tips)<1);
 });
+
+test('latex neck lags a pull, stretches upwards and relaxes after a reversal',()=>{
+  const neck=strings.createNeck();
+  for(let i=0;i<90;i++)strings.advanceNeck(neck,1/60,160,-180,.15);
+  assert.ok(neck.bend<-.7);assert.ok(neck.stretch>.12);
+  for(let i=0;i<90;i++)strings.advanceNeck(neck,1/60,-160,0,-.15);
+  assert.ok(neck.bend>.7);
+  for(let i=0;i<300;i++)strings.advanceNeck(neck,1/60);
+  assert.ok(Math.abs(neck.bend)<.001&&Math.abs(neck.stretch)<.001&&neck.motion<.001);
+});
+
+test('neck response stays bounded across frame rates, extreme impulses and reduced motion',()=>{
+  const bends=[];
+  for(const hz of [30,60,120]){
+    const neck=strings.createNeck();
+    for(let i=0;i<hz*2;i++)strings.advanceNeck(neck,1/hz,120,-120,.4);
+    bends.push(neck.bend);
+    for(let i=0;i<100;i++)strings.advanceNeck(neck,10,i%2?1e5:-1e5,-1e5,1);
+    assert.ok(Number.isFinite(neck.bend)&&Math.abs(neck.bend)<=2.25);
+    assert.ok(neck.stretch>=-.24&&neck.stretch<=.38);
+    strings.advanceNeck(neck,0,100,100,1);
+    assert.equal(neck.bend,0);assert.equal(neck.motion,0);
+  }
+  assert.ok(Math.max(...bends)-Math.min(...bends)<.03);
+});

@@ -172,7 +172,15 @@ descendientes conservan su forma de burbuja sin cuerda. Ocho segmentos Verlet
 por cuerda simulan tensión, inercia y resistencia del aire: siguen el arrastre,
 el lanzamiento y los cambios de rumbo, y se relajan al parar. El acabado usa una
 única capa SVG nativa: cuello de látex plegado, nudo torcido, boca enrollada y
-atadura de hilo con luces y sombras. La cuerda perlada tiene un perfil fino con
+atadura de hilo con luces y sombras. Los nudos son un 20 % más pequeños; la piel
+superior es translúcida (32 % de relleno), y los pliegues superpuestos tienen
+distintas densidades. Un resorte amortiguado curva y estira el cuello desde su
+unión con el globo, responde a velocidad, aceleración y tensión de la cuerda, y
+relaja el extremo con una torsión leve. La unión superior permanece anclada;
+la atadura y la cuerda siguen el extremo flexible. Un aliento mínimo de la piel
+y sus reflejos se anima con CSS, se pausa al ocultar la pestaña o abrir una app
+y respeta movimiento reducido. La cuerda también es translúcida (72 % de opacidad
+del conjunto) y conserva un perfil fino con
 sombra, reflejo lateral y pequeñas variaciones de brillo que sugieren fibras.
 Los trazos se mantienen nítidos a la densidad real de cada pantalla. La capa no
 intercepta gestos ni añade WebGL, filtros o temporizadores; comparte el bucle de
