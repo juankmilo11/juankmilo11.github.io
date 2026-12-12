@@ -71,7 +71,7 @@ QA usa Worker local y SQLite sintético; no crea usuarios en producción.
 El mapa ocupa toda la pantalla, con cámara, colisiones y A* para recorridos por
 clic. Entrar en una puerta cambia a un interior de 640×480 con mostrador y
 personaje propio. Hablar con el encargado abre el servicio correspondiente.
-WASD/flechas, E/Enter y palanca táctil con zona muerta; atlas, alforja, bitácora
+WASD/flechas, E/Enter y palanca táctil con zona muerta; atlas, menú, bitácora
 y misiones accesibles también mediante botones. Los diez sellos solo reconocen
 exploración, no salud ni cumplimiento de tratamientos. Ningún trámite queda
 bloqueado por progreso de juego. El atlas ofrece servicios directos.
@@ -81,3 +81,23 @@ exploración cenital y los menús de aventuras de 16 bits; no se distribuyen ROM
 sprites, pistas de audio ni marcas de Nintendo. Música adaptada a interiores,
 efectos opcionales y pausa al ocultar la página. La presencia pública se oculta
 automáticamente dentro de un edificio; solo representa el mapa exterior.
+
+## Navegación y presentación
+
+La ciudad mide 1440 × 1080 unidades: 50 % más por eje, manteniendo el tamaño de
+los edificios para separar fachadas y caminos. Los diez accesos se verifican con
+A*. La cámara inicial es más amplia; +/−, rueda y pellizco permiten ajustar el zoom
+entre 60 % y 165 %, con reinicio a 100 % y preferencia local. Las coordenadas
+de presencia se convierten al protocolo original de 960 × 720 al enviar/recibir,
+sin migrar datos ni cambiar la API de cuentas existente.
+
+La cabecera compacta reúne perfil, libro de misiones desplegable, bitácora, atlas,
+menú, instrucciones, urgencias y sonido. Las misiones de exploración/rutas
+pendientes aparecen en dorado en el minimapa. No indican disponibilidad clínica.
+La interacción usa E también en el botón táctil. Las fachadas tienen escaparates,
+letreros montados y emblemas; nueve apariencias de aldeanos combinan siluetas,
+peinados, tonos de piel y vestuario. El título del menú usa tipografía editorial.
+
+`node scripts/qa-lbds-interface.cjs` comprueba cabecera, misiones, zoom, pellizco,
+entrada por clic, marcadores, instrucciones y vistas vertical/horizontal; usa el
+servidor de `npm run dev` en 4173, o `LBDS_QA_URL` para otro destino.
