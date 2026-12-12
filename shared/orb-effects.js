@@ -105,7 +105,7 @@
         continue;
       }
       context.save();context.globalAlpha=Math.min(1,physical.reform??1);
-      context.strokeStyle=`hsl(${body.hue} 34% 88% / .76)`;context.lineWidth=.85;context.lineCap='round';context.lineJoin='round';
+      context.strokeStyle=`hsl(${body.hue} 84% 68% / .76)`;context.lineWidth=.85;context.lineCap='round';context.lineJoin='round';
       context.beginPath();context.moveTo(x,y);
       for(let i=1;i<rope.points.length-1;i++){
         const a=rope.points[i],b=rope.points[i+1];context.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2);
