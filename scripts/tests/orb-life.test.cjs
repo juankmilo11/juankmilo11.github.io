@@ -11,6 +11,18 @@ test('exactly one percent of uniformly spaced wall rolls cause damage',()=>{
   assert.equal(life.damageAfterBounce(0,()=>.009999),1);
 });
 
+test('ship impacts have an independent two percent probability',()=>{
+  let hits=0;
+  for(let i=0;i<10000;i++)hits+=life.damageAfterShipImpact(0,()=>(i+.5)/10000);
+  assert.equal(hits,200);
+  assert.equal(life.shipFractureChance,.02);
+  assert.equal(life.damageAfterShipImpact(0,()=>.02),0);
+  assert.equal(life.damageAfterShipImpact(0,()=>.019999),1);
+  // Small leaves can burst on either kind of impact, producing no descendants.
+  assert.equal(life.damageAfterBounce(0,()=>0),1);
+  assert.deepEqual(life.splitChildren({generation:2}),[]);
+});
+
 test('the two scene fields remain gentle',()=>{
   assert.deepEqual(life.field('road',0,0,800,600,3),{x:0,y:0});
   for(const world of ['galaxy'])for(let i=0;i<100;i++){

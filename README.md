@@ -167,12 +167,27 @@ En reposo no se mantienen fotogramas de física innecesarios. Cada clic cuenta
 como un paso del ciclo, incluso al pulsar rápidamente.
 Al pulsar una esfera, una deformación de cristal, destellos y ondas de color
 responden al gesto, sin alterar su posición física ni la apertura de aplicaciones.
+Seis esferas llevan un nudo de látex y una cuerda fina; el Yin Yang y sus
+descendientes conservan su forma de burbuja sin cuerda. Ocho segmentos Verlet
+por cuerda simulan tensión, inercia y resistencia del aire: siguen el arrastre,
+el lanzamiento y los cambios de rumbo, y se relajan al parar. Se dibujan en el
+canvas de efectos existente, sin nuevos contextos ni temporizadores; el bucle
+duerme al estabilizarse y se pausa con las aplicaciones o la pestaña oculta.
+
 Los choques entre esferas emiten partículas (máximo 120). Cada rebote real contra
 un borde tiene una probabilidad del 1 % de dividir la esfera en dos hijas al 72 %
-del radio, con la misma función y controles. Cada hija puede dividirse una vez más
-en dos esferas decorativas sin controles. Son como máximo cuatro hojas por original
-(28 en total); el pulsador restaura las siete originales. Las hijas comparten geometría
-3D y conservan materiales propios para color y brillo; se liberan al reorganizar.
+del radio, con la misma función y controles. El impacto de la nave desplegada
+tiene una probabilidad independiente del 2 %, con una sola tirada por contacto
+(no por iteración del solver); el reloj sin desplegar no provoca daño. Cada hija
+puede dividirse una vez más en dos esferas decorativas sin controles. Estas últimas
+pueden estallar por los mismos impactos, sin crear más descendientes. Hay como
+máximo cuatro hojas por original (28 en total); el pulsador restaura las siete
+originales. Los estallidos combinan destello, dos ondas expansivas y fragmentos
+de látex que caen y se desvanecen: máximo cinco estallidos y 70 fragmentos, sin
+alterar el fondo ni sacudir la pantalla. Las luces de impacto de la nave siguen
+la silueta SVG y giran con ella, sin el rectángulo horizontal del reloj.
+Las hijas comparten geometría 3D y conservan materiales propios para color y
+brillo; se liberan al reorganizar, junto con sus cuerdas.
 
 
 Los dos fondos activos son carretera y galaxia, recreados con
@@ -202,14 +217,17 @@ con una actualización inmediata al volver a la pestaña.
 El inventario de fondos vive en [img/fondos](img/fondos/README.md);
 la comprobación detecta referencias a archivos eliminados o sin registrar.
 
-Comprobaciones de la portada: `node --test scripts/tests/home.test.cjs scripts/tests/orb-physics.test.cjs scripts/tests/orb-life.test.cjs scripts/tests/ship-controls.test.cjs`
+Comprobaciones de la portada: `node --test scripts/tests/home.test.cjs scripts/tests/orb-physics.test.cjs scripts/tests/orb-life.test.cjs scripts/tests/balloon-strings.test.cjs scripts/tests/ship-controls.test.cjs`
 y `node scripts/qa-home.cjs` con el servidor local en el puerto 3000.
 `node scripts/qa-aura-march.cjs` comprueba marcha, aura, giro, turbo y joystick;
 `--visual` comprueba el cristal y las ondas de clic con WebGL real.
 `node scripts/qa-jk-worlds.cjs` comprueba presentación, nave y controles táctiles;
 `node scripts/qa-jk-worlds.cjs --visual` comprueba escenarios y neón reales.
-`node scripts/qa-jk-fractures.cjs` comprueba reposo, fracturas, fragmentos, reparación
-y partículas con contactos reales; `--visual` comprueba vidrio, pincel y neón WebGL.
+`node scripts/qa-jk-fractures.cjs` comprueba divisiones con contactos reales,
+estallido terminal mediante un callback de borde inyectado y restauración;
+`--webgl` comprueba también los descendientes 3D, y `--visual` vidrio, pincel y neón.
+`node scripts/qa-jk-balloons.cjs` comprueba cuerdas, inercia, reposo, impacto real
+de nave, brillo de su silueta y arrastre táctil.
 `node scripts/qa-jk-cruiser.cjs` comprueba bloqueo, transformación, regreso por
 reposo, hover, joystick móvil y visitantes ocasionales; `--visual` comprueba
 el acabado real de neón, aerosol y nave.

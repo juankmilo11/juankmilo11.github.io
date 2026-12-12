@@ -16,6 +16,24 @@ async function split(p,id){
   await p.emulateMedia({reducedMotion:'reduce'});
   await p.waitForFunction(()=>JKZeroGravity.snapshot().paused);
   const snapshot=await state(p),target=snapshot.bodies.find(b=>b.id===id);
+  if(target.generation===2){
+    // Leaves intentionally have no input. Inject one wall callback through the
+    // real solver interface to verify the controller's terminal damage branch.
+    await p.evaluate(id=>{
+      const step=JKOrbPhysics.step;
+      JKOrbPhysics.step=(bodies,dt,options)=>{
+        if(!options.onWall)return step(bodies,dt,options);
+        JKOrbPhysics.step=step;
+        step(bodies,dt,options);
+        const leaf=bodies.find(b=>b.id===id);
+        if(leaf&&options.onWall){JKOrbLife.damageAfterBounce=()=>1;options.onWall(leaf);JKOrbLife.damageAfterBounce=()=>0;}
+      };
+    },id);
+    await p.emulateMedia({reducedMotion:'no-preference'});
+    await p.locator('.escenario:not(.orb-child)').focus();await p.keyboard.press('Enter');
+    await p.waitForFunction(id=>JKZeroGravity.snapshot().bodies.find(b=>b.id===id)?.broken,id);
+    await p.evaluate(()=>JKOrbLife.damageAfterBounce=()=>0);return;
+  }
   const x=target.r+2;
   let y=150;
   for(let candidate=150;candidate<snapshot.bounds.height-120;candidate+=35){
@@ -93,7 +111,16 @@ async function split(p,id){
       assert.equal(await p.locator('.orb-decorative[data-orb-id^="boton_color~"]').count(),4);
       assert.equal(await p.locator('.orb-decorative').evaluateAll(ns=>ns.every(n=>n.inert&&getComputedStyle(n).pointerEvents==='none')),true);
       assert.equal(s.bodies.filter(b=>b.sourceId==='boton_color').length,7);
-      if(process.argv.includes('--webgl')){await p.waitForFunction(()=>JKZeroGravity.snapshot().bodies.filter(b=>b.generation===2).every(b=>JKOrbSurfaces.getDisplayedBody(b.id)?.r>0));await p.screenshot({path:'/tmp/jk-divided-3d.png'});}
+      const ropes=await p.evaluate(()=>JKOrbEffects.snapshot());
+      assert.ok(ropes.stringBodies.every(r=>!r.id.includes('escenario')));
+      assert.equal(ropes.strings,9); // Five other originals plus four small leaves.
+      await split(p,leaves[0].id);
+      s=await state(p);
+      assert.equal(s.bodies.find(b=>b.id===leaves[0].id).broken,true);
+      assert.equal(s.bodies.filter(b=>b.parentId===leaves[0].id).length,0);
+      assert.equal(s.bodies.filter(b=>b.sourceId==='boton_color').length,7);
+      assert.equal(await p.evaluate(()=>JKOrbEffects.snapshot().strings),8);
+      if(process.argv.includes('--webgl')){await p.waitForFunction(()=>JKZeroGravity.snapshot().bodies.filter(b=>b.generation===2&&!b.broken).every(b=>JKOrbSurfaces.getDisplayedBody(b.id)?.r>0));await p.screenshot({path:'/tmp/jk-divided-3d.png'});}
       await p.setViewportSize({width:760,height:760});
       await p.waitForFunction(()=>JKZeroGravity.snapshot().bounds.width===760);
       assert.ok((await state(p)).bodies.every(b=>b.x>=b.r-.01&&b.x<=760-b.r+.01));
@@ -104,7 +131,7 @@ async function split(p,id){
       assert.equal(await p.locator('[data-orb-id="boton_color"]').evaluate(n=>n.inert),false);
       assert.equal((await p.evaluate(()=>JKOrbEffects.snapshot())).shards,0);
       if(process.argv.includes('--webgl')){await p.waitForFunction(()=>JKOrbSurfaces.snapshot().descendants===0);assert.equal(await p.evaluate(()=>JKOrbSurfaces.status),'ready');}
-      console.log('PASS four nonfunctional leaves, responsive bounds and full restoration with no fragments');
+      console.log('PASS terminal leaves burst without new descendants, knots/strings exclude Yin Yang and full restoration releases descendants');
       await context.close();
     }
     assert.deepEqual(errors,[]);

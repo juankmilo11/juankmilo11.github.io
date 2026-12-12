@@ -129,12 +129,12 @@
     if (!body.id.includes('red-instagram')) body.hue = (body.hue + 75 + Math.random() * 100) % 360;
     body.wallHits++;
     body.node.style.setProperty('--orb-hue', body.hue.toFixed(1));
-    const damage = body.generation<2 ? life.damageAfterBounce(0) : 0;
+    const damage = life.damageAfterBounce(0);
     if (damage !== body.damage) damageQueue.set(body, damage);
   }
   function flushDamage() {
     for (const [body] of damageQueue) {
-      if(body.broken||body.generation>=2)continue;
+      if(body.broken)continue;
       body.savedTabIndex=body.node.getAttribute('tabindex');
       body.damage=1;body.broken=true;body.flight=null;
       release(body,null,true);
@@ -154,7 +154,7 @@
         bodies.push(child);physics.projectBody(child,physicalOptions());
         if(part.functional){installInput(child);window.dispatchEvent(new CustomEvent('jk:orb-created',{detail:{node}}));node.addEventListener('click',event=>{if(event.defaultPrevented)return;if(!node.classList.contains('red-instagram')){event.preventDefault();window.dispatchEvent(new CustomEvent('jk:orb-activate',{detail:{sourceId:child.sourceId}}));}});}
       });
-      window.dispatchEvent(new CustomEvent('jk:orb-damage',{detail:{id:body.id,x:body.x,y:body.y,r:body.r,hue:body.hue,damage:1,generation:body.generation,split:true}}));
+      window.dispatchEvent(new CustomEvent('jk:orb-damage',{detail:{id:body.id,x:body.x,y:body.y,r:body.r,hue:body.hue,damage:1,generation:body.generation,split:children.length>0}}));
       body.vx=body.vy=0;
       if(document.activeElement===body.node)organizeButton?.focus({preventScroll:true});
     }
@@ -170,6 +170,13 @@
   function obstacleContact(body, obstacle, normal) {
     body.obstacleHits++;
     const now = performance.now();
+    // One roll per incoming ship impact, never per solver iteration or glow.
+    const damageKey='ship-damage:'+body.id;
+    if(obstacle.id==='clock'&&obstacle.flightActive&&now-(contactTimes.get(damageKey)??-Infinity)>250){
+      contactTimes.set(damageKey,now);
+      const damage=life.damageAfterShipImpact(0);
+      if(damage)damageQueue.set(body,damage);
+    }
     if (now - (contactTimes.get(obstacle.id) || -Infinity) < 90) return;
     contactTimes.set(obstacle.id, now);
     window.dispatchEvent(new CustomEvent('jk:orb-impact', { detail: { id: body.id, hue: body.hue, normal, obstacleId: obstacle.id } }));
@@ -458,6 +465,7 @@
     if (!clock) return;
     Object.assign(clock, event.detail);
     physics.step(liveBodies(), 0, { ...physicalOptions(), onObstacle: obstacleContact });
+    flushDamage();
     if (!paused && motion === 'resting' && bodies.some(body => Math.hypot(body.vx, body.vy) > .1)) { setMotion('free'); sync(); }
     paint();
   });
@@ -477,5 +485,5 @@
   }
   document.fonts?.ready.then(() => resize());
   // Read-only diagnostics also help validate mobile layouts and elastic motion.
-  window.JKZeroGravity = { snapshot: () => ({ paused, motion, marchLevel, marchStep, world, fractureChance:life.fractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius}) => ({id,x,y,width,height,radius})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,generation,functional,sourceId,parentId}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,generation,functional,sourceId,parentId})) }) };
+  window.JKZeroGravity = { snapshot: () => ({ paused, motion, marchLevel, marchStep, world, fractureChance:life.fractureChance, shipFractureChance:life.shipFractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius,flightActive}) => ({id,x,y,width,height,radius,flightActive})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,generation,functional,sourceId,parentId}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,generation,functional,sourceId,parentId})) }) };
 }());

@@ -268,15 +268,21 @@
     clockImpacts++;clockImpact.forEach(animation=>animation.cancel());
     const hue=Number.isFinite(event.detail.hue)?event.detail.hue:195,style=getComputedStyle(clock),digits=clock.querySelector('.clock-digits');
     const text=getComputedStyle(digits),duration=reduced.matches?240:620;
+    const ship=clock.querySelector('.cadillac-ship'),flying=Number(style.getPropertyValue('--deploy'))>.05;
+    const shadow=flying?'none':`0 0 8px hsl(${hue} 100% 80%),0 0 19px hsl(${hue} 100% 60% / .7)`;
     clockImpact=[track(clock,[
       {scale:'1',boxShadow:style.boxShadow},
-      {scale:reduced.matches?'1':'1.05 .94',boxShadow:`0 0 8px hsl(${hue} 100% 80%),0 0 19px hsl(${hue} 100% 60% / .7)`,offset:.22},
+      {scale:reduced.matches?'1':'1.05 .94',boxShadow:shadow,offset:.22},
       {scale:'1',boxShadow:style.boxShadow}
     ],{duration,easing:'cubic-bezier(.2,.7,.3,1)'}),track(digits,[
       {color:text.color,textShadow:text.textShadow},
       {color:`hsl(${hue} 100% 85%)`,textShadow:`0 0 2px white,0 0 8px hsl(${hue} 100% 60%)`,offset:.22},
       {color:text.color,textShadow:text.textShadow}
     ],{duration,easing:'ease-out'})];
+    if(flying&&ship){
+      const filter=getComputedStyle(ship).filter;
+      clockImpact.push(track(ship,[{filter},{filter:`drop-shadow(0 0 2px white) drop-shadow(0 0 5px hsl(${hue} 100% 65%)) drop-shadow(0 0 11px hsl(${hue} 100% 55% / .8))`,offset:.22},{filter}],{duration,easing:'ease-out'}));
+    }
   });
   window.addEventListener('jk:orb-command', command);
   window.addEventListener('jk:app-focus',event=>{appOpen=Boolean(event.detail?.open);if(appOpen)cleanup();});
