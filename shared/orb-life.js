@@ -6,8 +6,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
   const fractureChance = .01;
+  const shipFractureChance = .02;
   function damageAfterBounce(damage, random = Math.random) {
     return damage >= 2 ? 2 : random() < fractureChance ? damage + 1 : damage;
+  }
+  function damageAfterShipImpact(damage, random = Math.random) {
+    return damage >= 2 ? 2 : random() < shipFractureChance ? damage + 1 : damage;
   }
   function field(world, x, y, width, height, time) {
     if (world === 'galaxy') {
@@ -25,5 +29,5 @@
       x:body.x+Math.cos(angle)*body.r*.75*sign,y:body.y+Math.sin(angle)*body.r*.75*sign,
       vx:body.vx*.65+Math.cos(angle)*sign*42,vy:body.vy*.65+Math.sin(angle)*sign*42}));
   }
-  return {fractureChance, damageAfterBounce, splitChildren, field};
+  return {fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field};
 });

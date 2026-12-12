@@ -53,7 +53,7 @@
     node.classList.toggle('ship-moving',target===1&&Math.hypot(vx,vy)>12);
     node.classList.toggle('ship-turbo',target===1&&turbo>0);
     node.setAttribute('aria-pressed',String(target===1));
-    window.dispatchEvent(new CustomEvent('jk:ship-move',{detail:{...shape(),vx,vy}}));
+    window.dispatchEvent(new CustomEvent('jk:ship-move',{detail:{...shape(),vx,vy,flightActive:armed&&target===1&&deploy>.04}}));
     publishJoy();
   }
   function measure(){
