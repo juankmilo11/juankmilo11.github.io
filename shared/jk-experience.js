@@ -85,12 +85,13 @@
     if(Math.hypot(targetX-x,targetY-y)>.15)frame=requestAnimationFrame(move);else last=0;
   }
   document.addEventListener('pointermove',event=>{
-    if(!dot||event.pointerType==='touch')return;
+    if(!dot)return;
+    if(event.pointerType==='touch'){hide();return;}
     targetX=event.clientX;targetY=event.clientY;
-    if(!visible){x=targetX;y=targetY;visible=true;dot.hidden=false;}
+    if(!visible){x=targetX;y=targetY;visible=true;dot.hidden=false;dot.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;document.body.classList.add('red-cursor-active');}
     if(!frame)frame=requestAnimationFrame(move);
   },{passive:true});
-  function hide(){visible=false;if(dot)dot.hidden=true;cancelAnimationFrame(frame);frame=0;last=0;}
+  function hide(){document.body.classList.remove('red-cursor-active');visible=false;if(dot)dot.hidden=true;cancelAnimationFrame(frame);frame=0;last=0;}
   document.addEventListener('pointerout',event=>{if(!event.relatedTarget||event.relatedTarget.tagName==='IFRAME')hide();});
   window.addEventListener('blur',hide);
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();});
