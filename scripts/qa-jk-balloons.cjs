@@ -11,6 +11,10 @@ async function setup(browser,mobile=false){
   await p.evaluate(()=>JKOrbLife.damageAfterBounce=()=>0);
   return {c,p,errors};
 }
+async function setReduced(p,paused){
+  await p.emulateMedia({reducedMotion:paused?'reduce':'no-preference'});
+  await p.waitForFunction(paused=>JKZeroGravity.snapshot().paused===paused,paused);
+}
 async function drag(p,selector,x,y){
   const b=await p.locator(selector).boundingBox();
   await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.mouse.move(x,y,{steps:16});
@@ -20,7 +24,7 @@ async function drag(p,selector,x,y){
   try{
     const {c,p,errors}=await setup(b);
     const originalNeck=await p.locator('[data-balloon-id="boton_color"] .neck-body').getAttribute('d');
-    await p.emulateMedia({reducedMotion:'no-preference'});
+    await setReduced(p,false);
     await drag(p,'.boton_color',1050,610);await p.mouse.move(1100,580,{steps:8});await p.waitForTimeout(120);
     let effects=await p.evaluate(()=>JKOrbEffects.snapshot()),rope=effects.stringBodies.find(r=>r.id==='boton_color');
     const orb=await p.evaluate(()=>JKZeroGravity.snapshot().bodies.find(b=>b.id==='boton_color'));
@@ -51,12 +55,12 @@ async function drag(p,selector,x,y){
     await p.screenshot({path:'/tmp/jk-balloons-rest.png'});
     console.log('PASS six knots/strings, no Yin Yang string, inertial drag, bounded single canvas and idle sleep');
     // Park a real balloon directly in the ship's leftward flight path.
-    await p.emulateMedia({reducedMotion:'reduce'});
+    await setReduced(p,true);
     const cord=p.locator('[data-balloon-id="boton_color"] .cord-core');
     const beforeStroke=await cord.evaluate(n=>getComputedStyle(n).stroke);
     const beforeWall=await p.evaluate(()=>JKZeroGravity.snapshot().bodies.find(b=>b.id==='boton_color').wallHits);
     await drag(p,'.boton_color',45,440);await p.mouse.up();
-    await p.emulateMedia({reducedMotion:'no-preference'});
+    await setReduced(p,false);
     await p.locator('.boton_color').focus();await p.keyboard.press('Shift+ArrowLeft');
     await p.waitForFunction(before=>JKZeroGravity.snapshot().bodies.find(b=>b.id==='boton_color').wallHits>before,beforeWall);
     await p.waitForFunction(()=>{
@@ -65,9 +69,9 @@ async function drag(p,selector,x,y){
       return Math.abs(Number(group.style.getPropertyValue('--latex-hue'))-hue)<.02;
     });
     assert.notEqual(await cord.evaluate(n=>getComputedStyle(n).stroke),beforeStroke,'cord follows the balloon color after a real wall bounce');
-    await p.emulateMedia({reducedMotion:'reduce'});
+    await setReduced(p,true);
     await drag(p,'.boton_color',980,48);await p.waitForTimeout(120);await p.mouse.up();
-    await p.emulateMedia({reducedMotion:'no-preference'});
+    await setReduced(p,false);
     for(let i=0;i<3;i++){await p.locator('.escenario').focus();await p.keyboard.press('Enter');await p.waitForTimeout(430);}
     await p.waitForFunction(()=>JKClockShip.snapshot().armed);
     await p.evaluate(()=>{window.shipDamageRolls=0;JKOrbLife.damageAfterShipImpact=()=>{window.shipDamageRolls++;return 1;};});
@@ -87,7 +91,7 @@ async function drag(p,selector,x,y){
     assert.deepEqual(errors,[]);await c.close();
     console.log('PASS real flying-ship impact splits a balloon, bounded pop fragments and rotated hull glow');
     const mobile=await setup(b,true),touch=await mobile.c.newCDPSession(mobile.p);
-    await mobile.p.emulateMedia({reducedMotion:'no-preference'});
+    await setReduced(mobile.p,false);
     const rect=await mobile.p.locator('.enlace-paca').boundingBox(),x=rect.x+rect.width/2,y=rect.y+rect.height/2;
     await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-90,y:y+110}]});
