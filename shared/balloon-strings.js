@@ -1,4 +1,4 @@
-/* Short, damped Verlet strings. Shared with tests; no renderer or extra timer. */
+/* Damped Verlet strings and elastic latex necks; no renderer or extra timer. */
 (function(root,factory){
   const api=factory();
   if(typeof module==='object'&&module.exports)module.exports=api;
@@ -40,5 +40,21 @@
     rope.x=x;rope.y=y;rope.motion=motion;
     return motion;
   }
-  return {SEGMENTS,STEP,create,advance};
+  function createNeck(){return {bend:0,bendV:0,stretch:0,stretchV:0,twist:0,twistV:0,vx:0,vy:0,motion:0};}
+  function advanceNeck(neck,dt,vx=0,vy=0,pullX=0){
+    if(!dt){Object.assign(neck,createNeck(),{vx,vy});return neck;}
+    const elapsed=clamp(dt,1/240,.05),ax=clamp((vx-neck.vx)/elapsed,-2500,2500);
+    const targets={bend:clamp(-vx/110-ax/3500+pullX*.42,-1.9,1.9),stretch:clamp(-vy/850+Math.abs(pullX)*.05,-.18,.32),twist:clamp(vx/460+pullX*.22,-.7,.7)};
+    const steps=Math.ceil(elapsed/STEP),h=elapsed/steps;
+    for(let i=0;i<steps;i++)for(const key of ['bend','stretch','twist']){
+      const velocity=key+'V',stiffness=key==='stretch'?105:70,damping=key==='stretch'?16:11;
+      neck[velocity]+=((targets[key]-neck[key])*stiffness-neck[velocity]*damping)*h;
+      neck[key]+=neck[velocity]*h;
+    }
+    neck.bend=clamp(neck.bend,-2.25,2.25);neck.stretch=clamp(neck.stretch,-.24,.38);neck.twist=clamp(neck.twist,-.8,.8);
+    neck.vx=vx;neck.vy=vy;
+    neck.motion=Math.max(...['bend','stretch','twist'].map(k=>Math.abs(neck[k+'V'])+Math.abs(targets[k]-neck[k])*5));
+    return neck;
+  }
+  return {SEGMENTS,STEP,create,advance,createNeck,advanceNeck};
 });
