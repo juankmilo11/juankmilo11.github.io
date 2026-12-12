@@ -170,9 +170,14 @@ responden al gesto, sin alterar su posición física ni la apertura de aplicacio
 Seis esferas llevan un nudo de látex y una cuerda fina; el Yin Yang y sus
 descendientes conservan su forma de burbuja sin cuerda. Ocho segmentos Verlet
 por cuerda simulan tensión, inercia y resistencia del aire: siguen el arrastre,
-el lanzamiento y los cambios de rumbo, y se relajan al parar. Se dibujan en el
-canvas de efectos existente, sin nuevos contextos ni temporizadores; el bucle
-duerme al estabilizarse y se pausa con las aplicaciones o la pestaña oculta.
+el lanzamiento y los cambios de rumbo, y se relajan al parar. El acabado usa una
+única capa SVG nativa: cuello de látex plegado, nudo torcido, boca enrollada y
+atadura de hilo con luces y sombras. La cuerda perlada tiene un perfil fino con
+sombra, reflejo lateral y pequeñas variaciones de brillo que sugieren fibras.
+Los trazos se mantienen nítidos a la densidad real de cada pantalla. La capa no
+intercepta gestos ni añade WebGL, filtros o temporizadores; comparte el bucle de
+física, duerme al estabilizarse y se pausa con las aplicaciones o la pestaña
+oculta. Si el detalle vectorial no carga, permanece el acabado Canvas de respaldo.
 
 Los choques entre esferas emiten partículas (máximo 120). Cada rebote real contra
 un borde tiene una probabilidad del 1 % de dividir la esfera en dos hijas al 72 %

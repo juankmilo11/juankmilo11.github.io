@@ -7,7 +7,7 @@
   const context = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const sparks = [], targets = new Map();
-  const strings=window.JKBalloonStrings,ropes=new Map(),pops=[];
+  const strings=window.JKBalloonStrings,details=window.JKBalloonDetails,ropes=new Map(),pops=[];
   const MAX_POPS=5;
   let ropeMoving=false,ropeQuiet=0,popCount=0;
   const MAX_SPARKS = 120;
@@ -88,12 +88,17 @@
         if(rope.boxKey!==key){rope.boxKey=key;rope.boxWidth=rope.node?.offsetWidth||physical.r*2;rope.boxHeight=rope.node?.offsetHeight||physical.r*2;}
         body={...physical,x:physical.x-physical.r+rope.boxWidth/2,y:physical.y-physical.r+rope.boxHeight/2,r:Math.min(rope.boxWidth,rope.boxHeight)/2};
       }
-      const r=Math.max(1,body.r),knot=Math.max(1.7,Math.min(5,r*.095));
-      const x=body.x,y=body.y+r*.97+knot*1.7;
+      const r=Math.max(1,body.r),knot=details?Math.max(2.5,Math.min(6,r*.08+1)):Math.max(1.7,Math.min(5,r*.095));
+      const x=body.x,y=body.y+r*.97+knot*(details?.76:1.7);
       const vx=(x-rope.x)/Math.max(.008,dt),vy=(y-rope.y)/Math.max(.008,dt);
       const energy=strings.advance(rope,x,y,r,reduced.matches?0:dt,vx,vy);
       if(reduced.matches){Object.assign(rope,strings.create(x,y,r));}
       moving ||= energy>.018;
+      if(details){
+        const bend=rope.points[1],angle=Math.max(-.4,Math.min(.4,Math.atan2(y-bend.y,bend.x-x)+Math.PI/2))*.55;
+        details.paint(id,{x,y,size:knot,angle,hue:body.hue,opacity:Math.min(1,physical.reform??1),points:rope.points});
+        continue;
+      }
       context.save();context.globalAlpha=Math.min(1,physical.reform??1);
       context.strokeStyle=`hsl(${body.hue} 34% 88% / .76)`;context.lineWidth=.85;context.lineCap='round';context.lineJoin='round';
       context.beginPath();context.moveTo(x,y);
@@ -208,6 +213,7 @@
       }
     }
     for(const id of ropes.keys())if(!targets.has(id)||targets.get(id).broken)ropes.delete(id);
+    details?.sync(new Set(ropes.keys()));
     wake();
   }
   window.addEventListener('jk:orbs-painted',event=>syncBodies(event.detail.bodies));

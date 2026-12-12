@@ -25,6 +25,10 @@ async function drag(p,selector,x,y){
     const orb=await p.evaluate(()=>JKZeroGravity.snapshot().bodies.find(b=>b.id==='boton_color'));
     assert.equal(effects.strings,6);assert.ok(effects.stringBodies.every(r=>!r.id.includes('escenario')));
     assert.equal(effects.stringSegments,8);
+    assert.equal(await p.locator('.balloon-details').count(),1);
+    const finish=await p.evaluate(()=>JKBalloonDetails.snapshot());
+    assert.equal(finish.groups,6);assert.equal(finish.renderer,'native-svg');assert.equal(finish.filters,0);assert.equal(finish.ownAnimationLoop,false);
+    assert.equal(await p.locator('.balloon-details').evaluate(n=>getComputedStyle(n).pointerEvents),'none');
     assert.ok(Math.abs(rope.points[0].x-orb.x)<1);
     assert.ok(Math.abs(rope.points[0].y-orb.y-orb.r)<12);
     assert.ok(rope.points.at(-1).x<rope.points[0].x-6,'string trails a rightwards pull');
@@ -32,6 +36,8 @@ async function drag(p,selector,x,y){
     await p.locator('.pausa-orbitas').click();await p.mouse.move(5,500);
     await p.waitForFunction(()=>JKZeroGravity.snapshot().motion==='resting');
     await p.waitForFunction(()=>!JKOrbEffects.snapshot().active,null,{timeout:16000});
+    const detailUpdates=await p.evaluate(()=>JKBalloonDetails.snapshot().updates);await p.waitForTimeout(200);
+    assert.equal(await p.evaluate(()=>JKBalloonDetails.snapshot().updates),detailUpdates,'native details share the sleeping physics loop');
     assert.equal(await p.locator('.orb-effects-canvas').count(),1);
     await p.screenshot({path:'/tmp/jk-balloons-rest.png'});
     console.log('PASS six knots/strings, no Yin Yang string, inertial drag, bounded single canvas and idle sleep');
@@ -53,6 +59,7 @@ async function drag(p,selector,x,y){
     await p.screenshot({path:'/tmp/jk-balloon-pop.png'});
     await p.evaluate(()=>JKOrbLife.damageAfterShipImpact=()=>0);
     await p.locator('.pausa-orbitas').click();await p.waitForFunction(()=>JKZeroGravity.snapshot().bodies.length===7);
+    await p.waitForFunction(()=>JKBalloonDetails.snapshot().groups===6);
     await p.waitForFunction(()=>JKOrbEffects.snapshot().pops===0,null,{timeout:4000});
     assert.deepEqual(errors,[]);await c.close();
     console.log('PASS real flying-ship impact splits a balloon, bounded pop fragments and rotated hull glow');
