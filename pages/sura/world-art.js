@@ -55,6 +55,11 @@ export function drawOverworld(){const base=document.createElement('canvas');base
    if(id==='library'){for(let i=0;i<4;i++)rect(['#b7bd82','#c89073','#829ba9'][i%3],xx+1+i*3,y+h-22,2,7);}
   }
   rect('#4f533e',mid-10,y+h-28,20,27);rect('#25443e',mid-7,y+h-26,14,25);rect('#a8c3a6',mid-5,y+h-24,10,9);rect('#e0bf68',mid+4,y+h-12,2,2);
+  // Stone arch, carved threshold and recessed door give the entrance depth.
+  for(let i=0;i<6;i++){rect('#d6c49a',mid-13-i*.3,y+h-31+i*2,3,3);rect('#b2a17a',mid+10+i*.3,y+h-31+i*2,3,3);}
+  rect('#ede0b0',mid-10,y+h-33,20,3);rect('#263b3444',mid-8,y+h-25,3,23);
+  if(civic){rect('#ae9e73',x-1,y+h-8,w+2,5);rect('#e6d5a8',x-3,y+h-9,w+6,2);}
+  else{for(const xx of [x+7,x+w-12]){rect('#665d43',xx,y+roofH+8,4,h-roofH-15);rect('#c1ab7c',xx,y+roofH+8,1,h-roofH-15);}}
   rect('#9d9271',mid-18,y+h-2,36,5);rect('#d8ceaa',mid-20,y+h+3,40,3);
   // Mounted fascia signs are part of the frontage, above the entrance.
   const signY=y+h-57,signW=Math.min(w+10,Math.max(76,b.short.length*6+18));
@@ -69,8 +74,20 @@ export function drawOverworld(){const base=document.createElement('canvas');base
   else if(id==='gym'){rect('#578554',mid-6,cy-2,12,4);rect('#578554',mid-8,cy-5,3,10);rect('#578554',mid+5,cy-5,3,10);}
   else{rect('#8d7850',mid-7,cy-6,14,3);for(let i=-5;i<6;i+=5)rect('#8d7850',mid+i,cy-3,2,9);}
   if(id==='pharmacy'||id==='insurance'){for(let i=0;i<6;i++)rect(i%2?'#ead9b0':color,x+i*w/6,y+h-38,w/6,5);}
+  if(id==='library'||id==='home'){const dx=x+10;rect('#ead7ac',dx,y+6,18,15);rect('#516769',dx+3,y+9,12,9);rect('#c2d3b3',dx+8,y+9,2,9);rect('#223d3944',dx,y+21,18,3);}
+  // Small suspended lanterns and projecting brackets, distinct from ground labels.
+  for(const xx of [x+10,x+w-14]){rect('#485543',xx,y+h-45,2,13);rect('#485543',xx-3,y+h-45,8,2);rect('#a18b51',xx-3,y+h-39,8,9);rect('#ecd19a',xx-1,y+h-37,4,5);}
   for(const xx of [x+3,x+w-12]){rect('#93704f',xx,y+h-4,10,7);rect('#508356',xx-2,y+h-10,14,7);rect('#dbb885',xx+3,y+h-12,3,3);}
  }
  buildings.forEach(house);
  return base;
+}
+
+export function drawBuildingLight(ctx,b,strength){
+ const {x,y,w,h}=b,civic=['town','university','bank'].includes(b.id),roof=civic?33:27;
+ ctx.save();ctx.globalAlpha=strength;ctx.globalCompositeOperation='screen';
+ const wash=ctx.createLinearGradient(0,y,0,y+h);wash.addColorStop(0,'#fff0ba55');wash.addColorStop(.5,'#fff6ce35');wash.addColorStop(1,'#edbd6133');ctx.fillStyle=wash;
+ ctx.beginPath();if(b.id==='park'){ctx.rect(x,y+23,w,34);}else{ctx.moveTo(x-7,y+roof+7);ctx.lineTo(x+(civic?w/2:10),y);ctx.lineTo(x+w-(civic?w/2:10),y);ctx.lineTo(x+w+7,y+roof+7);ctx.lineTo(x+w-3,y+h+6);ctx.lineTo(x+3,y+h+6);ctx.closePath();}ctx.fill();
+ if(b.id!=='park'){ctx.fillStyle='#ffe6a2bb';for(const xx of [x+20,x+w-34])ctx.fillRect(xx,y+h-30,12,12);ctx.strokeStyle='#ffe7a280';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-6,y+roof+4);ctx.lineTo(x+w+6,y+roof+4);ctx.stroke();}
+ ctx.globalCompositeOperation='source-over';const pool=ctx.createRadialGradient(x+w/2,y+h+3,0,x+w/2,y+h+3,w*.58);pool.addColorStop(0,'#ffe7a22b');pool.addColorStop(1,'#ffe7a200');ctx.fillStyle=pool;ctx.fillRect(x-15,y+h-12,w+30,38);ctx.restore();
 }
