@@ -8,11 +8,11 @@
   const SEGMENTS=8,STEP=1/120;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function create(x,y,r){
-    const length=clamp(r*1.14,24,68);
+    const length=.8*clamp(r*1.14,24,68);
     return {length,remainder:0,x,y,motion:0,points:Array.from({length:SEGMENTS+1},(_,i)=>({x,y:y+i*length/SEGMENTS,px:x,py:y+i*length/SEGMENTS}))};
   }
   function advance(rope,x,y,r,dt,vx=0,vy=0){
-    const length=clamp(r*1.14,24,68);
+    const length=.8*clamp(r*1.14,24,68);
     if(Math.hypot(x-rope.x,y-rope.y)>Math.max(180,length*4)||Math.abs(length-rope.length)>8){Object.assign(rope,create(x,y,r));return 0;}
     const startX=rope.x,startY=rope.y,anchorMove=Math.hypot(x-startX,y-startY);
     rope.length=length;rope.remainder+=clamp(dt,0,.05);

@@ -45,10 +45,10 @@
       <path id="${prefix}-cord"/>
     </defs>
     <g class="balloon-cord" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".72">
-      <use class="cord-shadow" href="#${prefix}-cord" stroke="#020d1d" stroke-opacity=".44" stroke-width="1.65" transform="translate(.35 .45)"/>
-      <use class="cord-core" href="#${prefix}-cord" stroke="#c9d2d2" stroke-opacity=".88" stroke-width="1.02"/>
-      <use class="cord-sheen" href="#${prefix}-cord" stroke="#fff5e2" stroke-opacity=".7" stroke-width=".32" transform="translate(-.2 -.12)"/>
-      <use href="#${prefix}-cord" stroke="#ffffff" stroke-opacity=".23" stroke-width=".65" stroke-dasharray=".75 4.2"/>
+      <use class="cord-shadow" href="#${prefix}-cord" stroke="hsl(var(--latex-hue) 70% 15%)" stroke-opacity=".44" stroke-width="1.65" transform="translate(.35 .45)"/>
+      <use class="cord-core" href="#${prefix}-cord" stroke="hsl(var(--latex-hue) 88% 64%)" stroke-opacity=".88" stroke-width="1.02"/>
+      <use class="cord-sheen" href="#${prefix}-cord" stroke="hsl(var(--latex-hue) 82% 84%)" stroke-opacity=".7" stroke-width=".32" transform="translate(-.2 -.12)"/>
+      <use href="#${prefix}-cord" stroke="hsl(var(--latex-hue) 85% 92%)" stroke-opacity=".23" stroke-width=".65" stroke-dasharray=".75 4.2"/>
     </g>
     <g class="balloon-knot">
       <ellipse cx="0" cy="-.36" rx=".76" ry=".2" fill="#01101f" opacity=".08"/>
@@ -67,9 +67,9 @@
       <path d="M-.44.58C-.32.5-.17.52-.09.57M.03.82C.21.9.41.77.42.69" fill="none" stroke="#fff9eb" stroke-opacity=".52" stroke-width=".065"/>
       <g fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke">
         <path d="M-.48.66C-.35.9.26.98.51.69" stroke="#071727" stroke-opacity=".55" stroke-width=".19"/>
-        <path d="M-.46.62C-.27.86.29.87.48.65" stroke="#cbd4d2" stroke-width=".13"/>
-        <path d="M-.46.6C-.2.78.2.78.46.62" stroke="#fff6e2" stroke-opacity=".9" stroke-width=".055"/>
-        <path d="M.37.76C.16.93-.12.92-.21.79" stroke="#dde1d8" stroke-width=".08"/>
+        <path d="M-.46.62C-.27.86.29.87.48.65" stroke="hsl(var(--latex-hue) 88% 64%)" stroke-width=".13"/>
+        <path d="M-.46.6C-.2.78.2.78.46.62" stroke="hsl(var(--latex-hue) 82% 84%)" stroke-opacity=".9" stroke-width=".055"/>
+        <path d="M.37.76C.16.93-.12.92-.21.79" stroke="hsl(var(--latex-hue) 82% 77%)" stroke-width=".08"/>
       </g>
       </g>
     </g>`;

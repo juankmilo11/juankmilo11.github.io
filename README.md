@@ -180,8 +180,9 @@ relaja el extremo con una torsión leve. La unión superior permanece anclada;
 la atadura y la cuerda siguen el extremo flexible. Un aliento mínimo de la piel
 y sus reflejos se anima con CSS, se pausa al ocultar la pestaña o abrir una app
 y respeta movimiento reducido. La cuerda también es translúcida (72 % de opacidad
-del conjunto) y conserva un perfil fino con
-sombra, reflejo lateral y pequeñas variaciones de brillo que sugieren fibras.
+del conjunto), es un 20 % más corta y toma el color actual de su globo,
+incluidos los cambios al rebotar. Conserva un perfil fino con sombra, reflejo
+lateral y pequeñas variaciones de brillo que sugieren fibras.
 Los trazos se mantienen nítidos a la densidad real de cada pantalla. La capa no
 intercepta gestos ni añade WebGL, filtros o temporizadores; comparte el bucle de
 física, duerme al estabilizarse y se pausa con las aplicaciones o la pestaña
