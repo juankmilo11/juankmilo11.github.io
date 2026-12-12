@@ -117,7 +117,7 @@ sustituye al negro; píxeles cercanos con paralaje, ráfagas de aire neón RGB y
 de 2,7 segundos rodeada por dos segundos de desenfoque a foco al inicio, dos de foco a desenfoque al salir y dos de enfoque del escritorio. Las transiciones funden capas de desenfoque fijo mediante opacidad; el escritorio inicia sus animaciones al terminar el enfoque, evitando recalcular el blur sobre los canvas en movimiento. JK invierte los colores del paisaje: verde arriba, azul abajo. Los recursos lentos
 continúan cargando sobre sus reservas funcionales sin prolongar la intro. No se
 añade otro contexto WebGL. La presentación no contiene textos inferiores
-ni semáforo visible, y la nave conserva ese mismo criterio. Un punto rojo sigue al ratón con un leve
+ni semáforo visible, y la nave conserva ese mismo criterio. Un punto rojo sustituye el cursor nativo mientras está visible y sigue al ratón con un leve
 retraso, sin interceptar pulsaciones ni aparecer al usar gestos táctiles.
 
 El título es JUANKA y el cristal translúcido cubre toda la pantalla. Las siete
@@ -139,7 +139,7 @@ arrastrar un joystick tenue. Tocar el fondo vacío teletransporta su base a ese 
 muerta de 8 px permite mantenerlo quieto. Al soltar se detiene con suavidad y,
 tras 3,25 s de reposo una vez terminado el despliegue, se pliega de nuevo. Cambiar de velocidad bloquea el vuelo
 y repliega la nave. La silueta física cambia con el despliegue y el giro.
-Abajo queda un pulsador pequeño con carita amarilla, sin texto visible, que
+Abajo queda un pulsador pequeño con la bandera de Colombia, sin texto visible, que
 organiza y reconstruye las esferas; conserva nombre accesible y uso por teclado.
 Un toque conserva la acción original y un arrastre no abre ventanas. Las flechas
 con Shift ajustan la esfera enfocada. La nave cambia de color al tocar bordes,
