@@ -5,7 +5,7 @@ radicada en Bogotá con atención nacional. No es una entidad pública, EPS ni I
 
 ## Disponible
 
-- Ciudad pixel art con diez edificios, teclado/WASD y acceso directo por toque/lista.
+- Ciudad pixel art con diez edificios, desplazamiento por teclado o palanca y viajes desde el atlas.
 - Introducción, menú y OST Web Audio originales; sonido opcional y pausa en segundo plano.
 - Rutas de afiliación, citas/teleconsulta, medicamentos, incapacidades, vacunas,
   PQRS, seguros y prevención con enlaces a fuentes oficiales.
@@ -68,13 +68,14 @@ QA usa Worker local y SQLite sintético; no crea usuarios en producción.
 
 ## Aventura a pantalla completa
 
-El mapa ocupa toda la pantalla, con cámara, colisiones y A* para recorridos por
-clic. Entrar en una puerta cambia a un interior de 640×480 con mostrador y
-personaje propio. Hablar con el encargado abre el servicio correspondiente.
+El mapa ocupa toda la pantalla, con cámara y colisiones. El clic/toque no desplaza
+al personaje: se camina con WASD/flechas o la palanca táctil. Entrar en una puerta cambia a un interior de 640×480 con mostrador y
+personaje propio. Las conversaciones solo se abren junto al encargado; las respuestas tienen
+regreso a las preguntas. Las herramientas personales siguen en el menú y la bitácora.
 WASD/flechas, E/Enter y palanca táctil con zona muerta; atlas, menú, bitácora
 y misiones accesibles también mediante botones. Los diez sellos solo reconocen
 exploración, no salud ni cumplimiento de tratamientos. Ningún trámite queda
-bloqueado por progreso de juego. El atlas ofrece servicios directos.
+bloqueado por progreso de juego. El atlas permite viajar, sin iniciar conversaciones a distancia.
 
 Arte, sprites, interiores, emblema y música son originales. La referencia es la
 exploración cenital y los menús de aventuras de 16 bits; no se distribuyen ROM,
@@ -92,12 +93,27 @@ de presencia se convierten al protocolo original de 960 × 720 al enviar/recibir
 sin migrar datos ni cambiar la API de cuentas existente.
 
 La cabecera compacta reúne perfil, libro de misiones desplegable, bitácora, atlas,
-menú, instrucciones, urgencias y sonido. Las misiones de exploración/rutas
-pendientes aparecen en dorado en el minimapa. No indican disponibilidad clínica.
+menú, instrucciones, urgencias y sonido. El minimapa y su leyenda ya no ocupan la esquina inferior: allí solo queda el estado
+de conexión. Los controles de zoom se despliegan desde la cabecera.
 La interacción usa E también en el botón táctil. Las fachadas tienen escaparates,
 letreros montados y emblemas; nueve apariencias de aldeanos combinan siluetas,
 peinados, tonos de piel y vestuario. El título del menú usa tipografía editorial.
 
 `node scripts/qa-lbds-interface.cjs` comprueba cabecera, misiones, zoom, pellizco,
-entrada por clic, marcadores, instrucciones y vistas vertical/horizontal; usa el
+conversaciones por proximidad, regreso, iluminación táctil e instrucciones; usa el
 servidor de `npm run dev` en 4173, o `LBDS_QA_URL` para otro destino.
+
+## Conversaciones y tacto visual
+
+La selección Hombre/Mujer elige únicamente la apariencia del personaje y se guarda
+en el navegador; no registra sexo ni modifica la cuenta. Los vecinos de la calle
+tienen diálogos distintos de los encargados. Sus ubicaciones son transitables.
+
+Los NPC presentan una o dos preguntas. La farmacia muestra una única consulta y
+una respuesta de demostración, identificada como tal: no consulta entregas reales
+ni crea trámites o reclamaciones. Las guías existentes se añaden desde la bitácora.
+
+El zoom interpola la cámara sin redimensionar el lienzo; los gestos no vacían el
+búfer de dibujo. La iluminación de fachadas responde al mouse, al toque/arrastre
+y a la cercanía de una puerta. Todo conserva el dibujo pixelado y respeta movimiento
+reducido. El título y las indicaciones usan cursiva con relieve y sin placa de fondo.

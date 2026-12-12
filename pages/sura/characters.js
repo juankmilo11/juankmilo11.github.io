@@ -9,8 +9,11 @@ const looks=[
  {skin:'#e0b38b',hair:'#c0b5a0',coat:'#8f869d',long:false},
  {skin:'#76533f',hair:'#24252b',coat:'#a87465',long:true,skirt:true},
  {skin:'#ddba98',hair:'#8a837b',coat:'#497a77',long:false,skirt:true,glasses:true},
- {skin:'#8e624c',hair:'#20272a',coat:'#7b9566',long:true,skirt:false}
+ {skin:'#8e624c',hair:'#20272a',coat:'#7b9566',long:true,skirt:false},
+ {skin:'#b98463',hair:'#30272c',coat:'#568e9a',long:false},
+ {skin:'#b98463',hair:'#30272c',coat:'#568e9a',long:true,skirt:false}
 ];
+export const avatarLooks={male:9,female:10};
 export function drawCharacter(ctx,p,time,{local=false,npc=false,moving=false,direction='down',label=true}={}){
  const index=Number.isInteger(p.look)?p.look:Math.abs((p.alias||'').split('').reduce((v,c)=>v+c.charCodeAt(0),p.palette||0))%looks.length;
  const style=looks[index%looks.length],x=Math.round(p.x),y=Math.round(p.y)+(npc?Math.round(Math.sin(time*1.7+index)*.6):0);
