@@ -68,8 +68,9 @@ QA usa Worker local y SQLite sintético; no crea usuarios en producción.
 
 ## Aventura a pantalla completa
 
-El mapa ocupa toda la pantalla, con cámara y colisiones. El clic/toque no desplaza
-al personaje: se camina con WASD/flechas o la palanca táctil. Entrar en una puerta cambia a un interior de 640×480 con mostrador y
+El mapa ocupa toda la pantalla, con cámara y colisiones. Pulsar un edificio
+planifica el recorrido hasta su puerta y entra al llegar; pulsar un NPC permite
+acercarse y hablar. WASD/flechas o la palanca cancelan el recorrido automático. Entrar en una puerta cambia a un interior de 640×480 con mostrador y
 personaje propio. Las conversaciones solo se abren junto al encargado; las respuestas tienen
 regreso a las preguntas. Las herramientas personales siguen en el menú y la bitácora.
 WASD/flechas, E/Enter y palanca táctil con zona muerta; atlas, menú, bitácora
@@ -110,10 +111,34 @@ en el navegador; no registra sexo ni modifica la cuenta. Los vecinos de la calle
 tienen diálogos distintos de los encargados. Sus ubicaciones son transitables.
 
 Los NPC presentan una o dos preguntas. La farmacia muestra una única consulta y
-una respuesta de demostración, identificada como tal: no consulta entregas reales
+una respuesta local de demostración: no consulta entregas reales
 ni crea trámites o reclamaciones. Las guías existentes se añaden desde la bitácora.
 
 El zoom interpola la cámara sin redimensionar el lienzo; los gestos no vacían el
 búfer de dibujo. La iluminación de fachadas responde al mouse, al toque/arrastre
 y a la cercanía de una puerta. Todo conserva el dibujo pixelado y respeta movimiento
-reducido. El título y las indicaciones usan cursiva con relieve y sin placa de fondo.
+reducido. El título usa cursiva con relieve; la indicación de interacción tiene fondo y marco.
+
+## Dirección de arte e interacción
+
+Las diez fachadas se dibujan en `building-art.js`: tejas escalonadas, piedra,
+porticados, escaparates, emblemas, faroles y sombras. `rooms.js` compone nueve
+interiores con su propia paleta, revestimientos y mobiliario: botica, biblioteca,
+clínica, casa, oficina, gimnasio, archivo, atención ciudadana y bóveda. El decorado
+se genera una vez por escena; solo se animan algunos puntos de luz/polvo.
+
+Los rótulos de las fachadas se colocan a resolución de pantalla, con nombres
+compactos. El nombre completo ocupa el título superior durante el hover/toque,
+también para NPCs. Ambos reciben contorno e iluminación. La selección femenina
+usa camisa rosada, cabello largo y una silueta propia.
+
+El buscador de caminos alinea al personaje con una celda libre, evita cortar
+esquinas y elige un punto transitable dentro del alcance del NPC. Si pierde
+progreso, recalcula; no abre conversaciones a distancia. Los interiores encuadran
+la habitación al entrar y al salir recuperan el zoom exterior. El búfer del lienzo
+no cambia al acercar/alejar. Los diálogos son compactos, con burbujas de pregunta
+y respuesta y navegación hacia atrás.
+
+`node scripts/qa-lbds-art.cjs` genera láminas de revisión visual en `/tmp/` a
+partir del arte real. La QA de interfaz verifica recorridos por clic/toque,
+cruces del río, hover de NPCs/edificios, título contextual y ventanas de charla.

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {findPath,blocked,doorOf,SPAWN,WORLD,riverX} from '../../pages/sura/navigation.js';import {buildings} from '../../pages/sura/data.js';import {roomBlocked,ROOM} from '../../pages/sura/rooms.js';
+import {findPath,approachPath,clearSegment,blocked,doorOf,SPAWN,WORLD,riverX} from '../../pages/sura/navigation.js';import {buildings} from '../../pages/sura/data.js';import {roomBlocked,ROOM} from '../../pages/sura/rooms.js';
 import {createResidents,conversations} from '../../pages/sura/dialogues.js';
 test('all ten destinations are reachable from the plaza without crossing obstacles',()=>{for(const b of buildings){const path=findPath(SPAWN,doorOf(b));assert.ok(path.length,b.id+' must be reachable');assert.ok(path.every(p=>!blocked(p.x,p.y)),b.id+' path remains on walkable ground');}});
 test('the river can only be crossed on bridges',()=>{assert.equal(blocked(riverX(270)+45,270),true);for(const y of [417,571.5,990])assert.equal(blocked(riverX(y)+45,y),false);});
@@ -10,3 +10,6 @@ test('expanded map keeps separate building footprints and walkable doors',()=>{a
 
 test('outdoor residents can be reached without crossing obstacles',()=>{for(const npc of createResidents()){assert.equal(blocked(npc.x,npc.y),false,npc.alias+' is on walkable ground');assert.ok(findPath(SPAWN,npc).length,npc.alias+' is reachable');}});
 test('every staffed destination has a short conversation and no invented record lookup',()=>{for(const b of buildings.filter(b=>b.id!=='home')){assert.ok(conversations[b.id].options.length>0,b.id);assert.ok(conversations[b.id].options.length<=2,b.id);}const medicine=conversations.pharmacy.options;assert.equal(medicine.length,1);assert.equal(medicine[0].demo,true);});
+
+test('automatic travel joins all doorways without cutting through corners or river banks',()=>{for(const a of buildings)for(const b of buildings){const from=doorOf(a),path=findPath(from,doorOf(b));assert.ok(path.length,`${a.id} to ${b.id}`);let previous=from;for(const p of path){assert.ok(clearSegment(previous,p),`${a.id} to ${b.id} segment`);previous=p;}}});
+test('NPC approach paths finish within interaction range on free ground',()=>{for(const npc of createResidents()){const path=approachPath(SPAWN,npc,36);assert.ok(path.length,npc.alias);assert.ok(Math.hypot(path.at(-1).x-npc.x,path.at(-1).y-npc.y)<=36);assert.ok(path.every(p=>!blocked(p.x,p.y)));}const path=approachPath(ROOM.spawn,ROOM.npc,48,roomBlocked,ROOM);assert.ok(path.length);assert.ok(path.at(-1).y>=235);assert.ok(Math.hypot(path.at(-1).x-320,path.at(-1).y-208)<=48);});
