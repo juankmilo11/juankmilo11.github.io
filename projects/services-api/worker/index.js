@@ -230,6 +230,9 @@ async function route(request,env,url) {
   if(!path.startsWith('/api/admin/'))fail(404,'not_found');
   const session=await authenticate(request,env);
   await cleanObjects(env);
+  if(path==='/api/admin/vacata/profiles'&&request.method==='GET'){return response({items:(await env.DB.prepare('SELECT u.id,u.username,u.alias,COALESCE(d.ready,0) ready,COALESCE(d.version,0) delivery_version,g.coins,g.companions,g.cycled,g.accepted,p.visited FROM lbds_users u LEFT JOIN vacata_delivery d ON d.user_id=u.id LEFT JOIN vacata_game g ON g.user_id=u.id LEFT JOIN vacata_profiles p ON p.user_id=u.id ORDER BY u.created_at DESC LIMIT 500').all()).results});}
+  const deliveryMatch=path.match(/^\/api\/admin\/vacata\/delivery\/([a-f0-9-]{36})$/);
+  if(deliveryMatch&&request.method==='PUT'){const d=await jsonBody(request,1000);if(typeof d.ready!=='boolean'||!Number.isInteger(d.version))fail(400,'invalid_input');const r=d.version===0?await env.DB.prepare('INSERT INTO vacata_delivery(user_id,ready,version) VALUES(?,?,1) ON CONFLICT(user_id) DO NOTHING RETURNING user_id').bind(deliveryMatch[1],d.ready?1:0).first():await env.DB.prepare('UPDATE vacata_delivery SET ready=?,version=version+1 WHERE user_id=? AND version=? RETURNING user_id').bind(d.ready?1:0,deliveryMatch[1],d.version).first();if(!r)fail(409,'version_conflict');return response({ok:true});}
   if(path==='/api/admin/vacata/sara'&&request.method==='GET'){const rows=await env.DB.prepare('SELECT r.*,u.alias,u.username FROM vacata_sara_requests r JOIN lbds_users u ON u.id=r.user_id ORDER BY r.created_at DESC LIMIT 500').all();return response({items:rows.results.map(r=>({...r,flavors:JSON.parse(r.flavors)}))});}
   const saraMatch=path.match(/^\/api\/admin\/vacata\/sara\/([a-f0-9-]{36})$/);
   if(saraMatch&&request.method==='PATCH'){
