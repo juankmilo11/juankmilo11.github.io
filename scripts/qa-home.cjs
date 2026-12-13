@@ -293,8 +293,17 @@ async function viewportChecks(browser) {
   for (const name of ['PACA', 'FCT', 'JK', 'Vacatá']) assert.equal(await page.getByRole('link', { name: new RegExp(name) }).count(), 1, `${name} should retain an accessible button label`);
   console.log('PASS full-viewport physical bounds, integrated labels and clean footer');
 
+  // Observe release before a later animation frame can transfer momentum on
+  // contact. A slow headless driver may otherwise inspect a different collision.
+  await page.evaluate(() => {
+    window.__qaThrowRelease = null;
+    document.querySelector('.enlace-paca').addEventListener('pointerup', () => {
+      window.__qaThrowRelease = window.JKZeroGravity.snapshot();
+    }, { once: true });
+  });
   await drag(page, '.enlace-paca', -300, -20, 3);
-  const fastThrow = await snapshot(page);
+  const fastThrow = await page.evaluate(() => window.__qaThrowRelease);
+  assert.ok(fastThrow, 'the native pointer release must be observed');
   const maximum = await page.evaluate(() => window.JKOrbPhysics.MAX_SPEED);
   assert.ok(maximum <= 850, 'the faster old throw limit should be reduced');
   assert.ok(Math.hypot(byClass(fastThrow, 'enlace-paca').vx, byClass(fastThrow, 'enlace-paca').vy) > 60, 'a moderated throw should still retain useful momentum');
