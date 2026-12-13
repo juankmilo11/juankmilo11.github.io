@@ -272,7 +272,7 @@ mínimo de $20 USD cuando Paula Daniela le contacte por WhatsApp para confirmar.
 JK incluye Plantillas con mensajes editables, copia al portapapeles y guardado
 en el servidor. La publicación del Worker en Sites es independiente del push a
 GitHub: ambos clientes y servidor deben actualizarse para habilitar este módulo.
-Vacatá dispone de cuentas y revisiones de hábitos de Leo en su módulo privado de ADMIN JK.
+Vacatá dispone de cuentas, revisiones de hábitos de Leo y solicitudes de Sara en su módulo privado de ADMIN JK.
 
 El servicio está en [Juankmilo Apps API](https://juankmilo-apps-api.camilo200181.chatgpt.site).
 Mantener ese proyecto y sus bindings: publicar una nueva versión conserva D1/R2;

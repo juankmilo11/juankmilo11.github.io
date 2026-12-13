@@ -1,3 +1,4 @@
+import {cityRoute} from './city.js';
 // Coded wellbeing routines only. No diagnoses, prescriptions or clinical free text.
 export const HABIT_KINDS=['reading','walk','mobility','rest'];
 export const HABIT_CUES=['breakfast','teeth','lunch','evening'];
@@ -18,13 +19,14 @@ export function reviewDecision(d,habit){
 }
 export async function vacataRoute(request,env,url,h,uid){
  const {response,fail,jsonBody,rate}=h,path=url.pathname,now=Date.now(),db=env.DB;
+ if(['/api/lbds/vacata/game','/api/lbds/vacata/sara'].includes(path))return cityRoute(request,env,url,h,uid);
  const habit=()=>db.prepare('SELECT kind,minutes,cue,plan_b,version,next_review_at,updated_at FROM vacata_habits WHERE user_id=?').bind(uid).first();
  const state=async()=>{const current=await habit(),checkins=(await db.prepare('SELECT day,done,updated_at FROM vacata_checkins WHERE user_id=? AND updated_at>? ORDER BY day DESC LIMIT 14').bind(uid,now-14*86400000).all()).results,misses=current?checkins.filter(c=>!c.done&&c.updated_at>=current.updated_at).length:0;return {habit:current,checkins,available:!current||now>=current.next_review_at||misses>=3,reason:!current?'start':now>=current.next_review_at?'weekly':misses>=3?'missed':'on_demand',reviews:(await db.prepare('SELECT id,q1,q2,q3,q4,q5,status,created_at FROM vacata_reviews WHERE user_id=? ORDER BY created_at DESC LIMIT 10').bind(uid).all()).results};};
  if(path==='/api/lbds/vacata'&&request.method==='GET')return response(await state());
  if(path==='/api/lbds/vacata/profile'&&request.method==='GET'){const r=await db.prepare('SELECT character,visited FROM vacata_profiles WHERE user_id=?').bind(uid).first();return response(r?{character:r.character,visited:JSON.parse(r.visited)}:{character:'male',visited:[]});}
  if(path==='/api/lbds/vacata/profile'&&request.method==='PUT'){
   const d=await jsonBody(request,2000),ids=['town','pharmacy','insurance','university','clinic','library','gym','home','park','bank'];if(!['male','female'].includes(d.character)||!Array.isArray(d.visited)||d.visited.length>10||d.visited.some(v=>!ids.includes(v)))fail(400,'invalid_profile');
-  await db.prepare('INSERT INTO vacata_profiles(user_id,character,visited) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET character=excluded.character,visited=excluded.visited').bind(uid,d.character,JSON.stringify([...new Set(d.visited)])).run();return response({ok:true});
+  await db.prepare('INSERT INTO vacata_profiles(user_id,character,visited) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET character=excluded.character,visited=(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each(vacata_profiles.visited) UNION SELECT value FROM json_each(excluded.visited)))').bind(uid,d.character,JSON.stringify([...new Set(d.visited)])).run();return response({ok:true});
  }
  if(path==='/api/lbds/vacata/habit'&&request.method==='POST'){
   await rate(env,request,'vacata-habit',10,3600000,uid);const d=await jsonBody(request,1500);if(d.consent!==true)fail(400,'consent_required');

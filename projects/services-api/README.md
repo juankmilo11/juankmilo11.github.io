@@ -177,3 +177,15 @@ No se admiten diagnósticos, medicamentos ni texto clínico libre. El servidor
 impide aplicar cambios ante duda clínica o confianza baja; control de versión
 y unicidad por revisión aplicada evitan sobrescritura concurrente.
 El borrado de cuenta elimina por cascada todos estos datos.
+
+## Vacatá · misiones y Sara
+
+Migración 0005 aditiva. GET/PUT `/api/lbds/vacata/game` guarda monedas, encuentro
+de mascotas y bicicleta por cuenta; unión monotónica para visitas concurrentes.
+GET/POST `/api/lbds/vacata/sara` lee/envía sabores codificados con autorización
+expresa y un intervalo de doce horas calculado por servidor. Un trigger refuerza
+el límite atómicamente. ADMIN autenticado utiliza GET `/api/admin/vacata/sara`
+y PATCH `/api/admin/vacata/sara/:id`, con versión optimista y transiciones
+pendiente→aprobada/rechazada; aprobada→finalizada. Se conserva el historial,
+con máximo 500 entradas recientes por lectura/exportación de interfaz.
+No se recopilan direcciones, pagos ni información clínica en estas solicitudes.
