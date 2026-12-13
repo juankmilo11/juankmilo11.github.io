@@ -3,36 +3,57 @@
 Aplicación original para Luz Biviana Díaz Sánchez, asesora de seguros SURA,
 radicada en Bogotá con atención nacional. No es una entidad pública, EPS ni IPS.
 
-## Disponible
+## Estado actual · diciembre de 2026
 
-- Ciudad pixel art con diez edificios, desplazamiento por teclado o palanca y viajes desde el atlas.
-- Introducción, menú y OST Web Audio originales; sonido opcional y pausa en segundo plano.
-- Rutas de afiliación, citas/teleconsulta, medicamentos, incapacidades, vacunas,
-  PQRS, seguros y prevención con enlaces a fuentes oficiales.
-- Bitácora temporal en memoria sin cuenta y privada en D1 con cuenta. Estados declarados por el
-  visitante, no estados oficiales de EPS. Actualización con control de versión.
-- Calendario ICS y exportación JSON, borradores PQRS descargados solo en dispositivo.
-- Comparador multicriterio transparente usando valoraciones confirmadas por el
-  visitante; no hay ranking clínico ni tarifas inventadas.
-- Simulador aritmético de salud/pensión sobre IBC declarado, con límites visibles.
-- Registro y acceso por contraseña, aislamiento por usuario, borrado en cascada,
-  acceso ADMIN JK y presencia compartida opcional con polling cada 5 segundos.
-- Público: alias, avatar, coordenadas del mundo virtual. Privado: cuenta/contacto,
-  gestiones. Sin chat abierto, geolocalización física ni datos clínicos.
-- Sin conexión: mapa/guías/herramientas/bitácora local tras la primera carga online.
-  No se hacen colas de escritura de cuenta offline ni se afirman envíos exitosos.
+- Ciudad retro a pantalla completa: diez edificios, interiores, personajes distintos,
+  biblioteca interactiva, misiones aceptadas con Alma y logros guardados en JK.
+- Bicicleta, monopatín y skateboard, bancas para sentarse y palomas que levantan vuelo.
+  Tren, aviones, helicópteros y nubes decorativos; iluminación según Colombia con
+  amanecer/atardecer y farolas/ventanas nocturnas. Sprites y halos precalculados.
+- Leo acompaña a incorporar o dejar un hábito sin pedir su nombre ni indicar dosis
+  o pasos clínicos. Mañana/tarde/noche se eligen conjuntamente. Cada momento se
+  registra una vez por fecha de Colombia: verde logrado, rojo no logrado, neutro sin
+  registro. Cambiar de rumbo pide confirmación y abre un calendario vacío; JK conserva
+  los ciclos anteriores. Las conversaciones de apoyo no reemplazan atención profesional.
+- Sara muestra sabores como botones. Sin permiso de JK responde que el vendedor no
+  está disponible; con permiso registra la solicitud. JK ofrece 1–3 lugares y tres
+  horarios; el usuario elige y confirma de nuevo su asistencia. Cancelar conserva el
+  intervalo de 12 horas desde la creación. Las pendientes caducan a las 12 horas;
+  las ofertas sin confirmar, al terminar su última franja. Caducidad validada por
+  servidor en cada acceso y escritura, sin depender del reloj del visitante.
+- Chat temporal entre cuentas que comparten presencia exterior, lista desplegable y
+  bocadillos de conversación. Dentro de los edificios se ocultan usuarios y chat.
+- Herramientas orientativas y enlaces oficiales; no consultas reales de EPS,
+  dispensación, especialistas ni integraciones automáticas con NEXO.
 
-## Cuentas y menores
+## Cuentas y privacidad
 
-No se guarda información de usuario en localStorage, sessionStorage ni cookies.
-Cada visitante empieza de cero al recargar. La sesión y la identificación de visita
-son efímeras; por ello no se afirma una restricción de una cuenta por dispositivo.
-Solo las cuentas guardan progreso en la base de datos existente.
-El registro requiere autorización del titular adulto o del acudiente. No valida
-identidad del acudiente: biometría/Registraduría quedan fuera de esta versión.
-No se recopila edad exacta. No hay correo verificado ni recuperación de contraseña
-por email todavía. La sesión se conserva en memoria del documento; recargar exige
-iniciar sesión otra vez. Contraseñas PBKDF2 con sal, tokens solo hash en D1.
+Solo ADMIN JK crea las cuentas. El registro público recibe `403 admin_only`, incluso
+con una interfaz antigua en caché. Se registra autorización del titular o acudiente;
+no se valida identidad, edad exacta ni biometría. Primera entrada vincula el UUID
+opaco del navegador a una cuenta, mediante transacción atómica. Borrar los datos del
+navegador genera otro UUID: no se presenta como identidad de hardware inviolable.
+La contraseña usa PBKDF2 con sal independiente. Las sesiones se guardan solo en
+memoria del documento y los tokens se almacenan como hash en D1. Recargar o salir
+requiere entrar de nuevo. Los visitantes empiezan de cero; no se conserva su progreso
+ni elecciones en el navegador. `vacata-device` es la única clave local persistente.
+
+El chat usa claves privadas ECDH P-256 efímeras no exportables y AES-256-GCM por destinatario,
+con contexto autenticado de emisor/destinatario/mensaje/claves. El servidor intercambia
+claves públicas autenticadas por sesión y transporta únicamente texto cifrado; no hay
+verificación independiente de huellas de identidad. Alias, destinatarios y tiempos
+son visibles al servicio. Buzón inaccesible tras 120 segundos y depuración de filas
+cifradas con la siguiente actividad; la pantalla también retira mensajes a los dos
+minutos. Claves y conversación nunca se escriben en almacenamiento del navegador.
+Entrar en edificios, ocultar presencia o salir descarta la conversación; las sesiones
+antiguas no pueden borrar la presencia de una sesión nueva. Quien recibe un mensaje
+puede copiarlo o capturarlo. No existe lectura de conversaciones desde ADMIN.
+
+Los datos de hábitos, pedidos y citas acordadas son privados del titular y JK.
+Presencia voluntaria comparte alias/avatar/posición virtual, sin ubicación física.
+Las consultas de JK se limitan a 500 cuentas/ciclos y 10.000 entradas por lectura;
+los calendarios incompletos se identifican y pueden cargarse por ciclo. Los datos se
+conservan en el Site/D1 existentes; la publicación usa migraciones aditivas 0008–0010.
 
 ## Integraciones pendientes
 
@@ -63,11 +84,19 @@ integraciones se debe definir responsable, finalidades y canal de derechos.
 `node scripts/build-lbds.mjs`: paquete independiente `dist/lbds` para Cloudflare
 Pages, build command `node scripts/build-lbds.mjs`, rama de producción `main`.
 API en Site existente `appgprj_6afaacd174788191809f7822eb5adaf6` y migración
-`0003_lbds_ciudad.sql`, sin reemplazar DB/BUCKET ni citas PACA.
-Pruebas: `npm --prefix projects/services-api test`, `node scripts/qa-lbds.cjs`.
+`0000`–`0010`, sin reemplazar DB/BUCKET ni citas PACA.
+Pruebas: `npm --prefix projects/services-api test`, `node scripts/qa-vacata-leo-care.cjs`, `node scripts/qa-vacata-sara-care.cjs`,
+`node scripts/qa-admin-vacata-care.cjs` y pruebas de mundo/chat de esta versión.
 QA usa Worker local y SQLite sintético; no crea usuarios en producción.
 
-## Aventura a pantalla completa
+## Notas de implementación de versiones anteriores
+
+Estas notas conservan decisiones históricas. El apartado «Estado actual» y las
+reglas de cuentas y privacidad anteriores describen la versión vigente; las
+revisiones de pasos/minutos y el autorregistro que aparecen en las notas fueron
+sustituidos.
+
+### Aventura a pantalla completa
 
 El mapa ocupa toda la pantalla, con cámara y colisiones. Pulsar un edificio
 planifica el recorrido hasta su puerta y entra al llegar; pulsar un NPC permite

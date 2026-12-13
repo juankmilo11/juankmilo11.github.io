@@ -12,7 +12,10 @@ se muestra Foto adjunta para evitar intercambiar fotografías por su orden.
 
 Panel JK del sitio para gestionar los aplicativos. PACA incluye solicitudes,
 edición, confirmación de horarios, eliminación, fotos privadas y disponibilidad.
-LBDS muestra un espacio pendiente de integración; no inventa registros.
+Vacatá incluye creación exclusiva de cuentas, permisos de pedidos, ofertas de
+Sara con lugares y tres horarios, confirmaciones, medicamentos listos, logros y
+calendarios de Leo por ciclo. La conversación cifrada del mapa no se exporta ni
+se consulta desde JK. Contraseñas de alta se limpian al guardar/cerrar/salir.
 
 El HTML y JavaScript son públicos. La protección de los datos depende de las
 comprobaciones de autenticación del servidor en cada ruta de administración.

@@ -203,3 +203,33 @@ Los registros diarios siguen representando si se logró el paso propuesto,
 incluida una alternativa cuando el objetivo es dejar un hábito. Las rutas de
 duda clínica y confianza baja no aplican un ajuste. El historial guarda el rumbo
 que tenía cada revisión, aun después de cambiar de camino.
+
+## Vacatá · cuentas, calendario y encuentros (versión actual)
+
+`POST /api/lbds/register` está deshabilitado con 403. Solo la sesión ADMIN puede
+crear cuentas en `POST /api/admin/lbds/users`; el primer login vincula navegador
+atómicamente y no existe contraseña en texto plano en respuestas o exportaciones.
+
+Migración 0008: señales mañana/tarde/noche, ciclos y entradas únicas por
+usuario/ciclo/fecha Colombia/señal. POST checkin es inmutable, no un upsert.
+PUT habit con restart:true exige versión y abre un ciclo conservando el anterior.
+GET ADMIN `/api/admin/vacata/habits` muestra ciclos/entradas con límites explícitos;
+`?userId=UUID&cycle=N` permite cargar un ciclo particular y entriesComplete informa
+si el resultado está completo. Se mantienen revisiones anteriores por compatibilidad.
+
+Migración 0009: permisos de pedido predeterminados en falso y solicitudes de Sara
+con versiones, ofertas de 1–3 lugares y tres horarios. PATCH propio select emite un
+reto de 5 minutos (solo hash en D1); confirm requiere ese reto y horario futuro.
+Cancelación/caducidad no reinician created_at ni el intervalo de doce horas.
+Se conservan solicitudes anteriores mediante copia aditiva, sin eliminar su tabla.
+Todos los datos son del propietario de la cuenta o de ADMIN autenticado.
+
+Migración 0010: presencia de chat vinculada a sesión, claves públicas efímeras y
+buzón AES-GCM cifrado por destinatario. `/api/lbds/social/presence` y `/messages`
+exigen sesión y presencia exterior vigente; destinatario/sesión/claves se obtienen
+por servidor. TTL 120 s, consumo una vez, controles de tamaño/tasa/idempotencia,
+y limpieza al salir u ocultarse. La depuración física ocurre con actividad;
+la caducidad de acceso se verifica siempre. ADMIN no tiene ruta de chat/exportación.
+El servicio autentica el intercambio de claves públicas; no hay verificación de
+huellas fuera de banda. La presencia representa el estado del cliente del juego,
+no una simulación física autoritativa. Ver privacidad completa en pages/sura/README.
