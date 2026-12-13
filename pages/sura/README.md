@@ -196,3 +196,37 @@ registra usuarios en producción. `projects/services-api/tests/vacata.test.mjs`
 verifica seguridad, aislamiento, persistencia, versiones y rutas de decisión.
 La ruta histórica `/pages/sura/` y el prefijo API `/api/lbds/` se conservan para
 no romper enlaces ni cuentas. La bicicleta vuelve a su origen al entrar y salir.
+
+## Ciudad, conversaciones y solicitudes de Sara
+
+Alcaldía y Universidad son los nombres visibles unificados. Alma guía la
+exploración y lee el estado de las cuatro misiones: cinco monedas, acompañar a
+Miel hasta Luna, el primer paseo en bicicleta y conocer tres edificios.
+Las monedas son coleccionables sin valor monetario. El perro sigue caminos
+transitables, espera fuera de los edificios y se reúne con la gata sin teletransporte.
+El progreso de cuentas se combina de forma monotónica entre dispositivos.
+Los visitantes conservan únicamente el estado de la visita actual.
+
+Elena presenta seis conversaciones históricas de 1986 a 2026 con fuentes y
+elecciones reflexivas; no se inventan sucesos recientes. Los vecinos ofrecen
+preguntas adicionales. Sol y Luz conservan las respuestas cortas solicitadas.
+La casa tiene dormitorio, cocina, sala, acuario, tortugas y hámster en una esfera.
+No tiene NPC ni mostrador; entrar/registrarse requiere estar fuera de la casa.
+La profundidad interior se dibuja con caras laterales, sombras, luz y materiales
+precocinados en canvas, sin añadir contextos WebGL ni renderizados borrosos.
+Viento, remolinos, pájaros y un avión ocasional usan planos con distintas escalas
+y velocidades; respetan movimiento reducido y pausa en segundo plano.
+
+Sara permite elegir varios sabores. Las cuentas envían una solicitud privada a
+JK, con estados pendiente → aprobada → finalizada, o pendiente → rechazada.
+El tiempo para una nueva solicitud es de doce horas desde el envío, sin depender
+de una tarea programada ni del navegador. El historial permanece en ADMIN; una
+nueva solicitud no borra las anteriores. La conversación abierta revisa cambios
+cada diez segundos; volver a hablar consulta inmediatamente. El modo visitante
+no envía solicitudes ni guarda decisiones.
+
+La migración aditiva 0005 añade solicitudes y progreso a D1. Un trigger evita
+solicitudes simultáneas dentro del intervalo; las decisiones ADMIN requieren
+versión y transición válida. Todos los registros pertenecen a la cuenta y se
+eliminan por cascada al borrarla. QA: `node scripts/qa-vacata-city.cjs`, con
+Worker/SQLite sintéticos, en PC y móvil.

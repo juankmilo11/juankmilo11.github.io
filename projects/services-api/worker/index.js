@@ -230,6 +230,14 @@ async function route(request,env,url) {
   if(!path.startsWith('/api/admin/'))fail(404,'not_found');
   const session=await authenticate(request,env);
   await cleanObjects(env);
+  if(path==='/api/admin/vacata/sara'&&request.method==='GET'){const rows=await env.DB.prepare('SELECT r.*,u.alias,u.username FROM vacata_sara_requests r JOIN lbds_users u ON u.id=r.user_id ORDER BY r.created_at DESC LIMIT 500').all();return response({items:rows.results.map(r=>({...r,flavors:JSON.parse(r.flavors)}))});}
+  const saraMatch=path.match(/^\/api\/admin\/vacata\/sara\/([a-f0-9-]{36})$/);
+  if(saraMatch&&request.method==='PATCH'){
+   const d=await jsonBody(request,1000);if(!['approved','rejected','completed'].includes(d.status)||!Number.isInteger(d.version))fail(400,'invalid_status');
+   const item=await env.DB.prepare('SELECT status,version FROM vacata_sara_requests WHERE id=?').bind(saraMatch[1]).first();if(!item)fail(404,'not_found');
+   if(item.version!==d.version)fail(409,'version_conflict');if(!(item.status==='pending'&&['approved','rejected'].includes(d.status)||item.status==='approved'&&d.status==='completed'))fail(409,'invalid_transition','Esta solicitud ya cambió de estado.');
+   const updated=await env.DB.prepare('UPDATE vacata_sara_requests SET status=?,version=version+1,updated_at=? WHERE id=? AND version=? RETURNING id').bind(d.status,Date.now(),saraMatch[1],d.version).first();if(!updated)fail(409,'version_conflict');return response({ok:true});
+  }
   if(path==='/api/admin/vacata/reviews'&&request.method==='GET'){const rows=await env.DB.prepare('SELECT r.*,u.alias,u.username,h.kind,h.minutes,h.cue,h.plan_b,h.next_review_at FROM vacata_reviews r JOIN lbds_users u ON u.id=r.user_id LEFT JOIN vacata_habits h ON h.user_id=r.user_id ORDER BY r.created_at DESC LIMIT 500').all();return response({items:rows.results});}
   if(path==='/api/admin/lbds/users'&&request.method==='GET')return response({items:(await env.DB.prepare('SELECT id,username,alias,email,city,guardian,created_at,(SELECT count(*) FROM lbds_journeys j WHERE j.user_id=u.id) journeys FROM lbds_users u ORDER BY created_at DESC LIMIT 500').all()).results});
   if(path==='/api/admin/templates'&&request.method==='GET')return response(await readTemplates(env));

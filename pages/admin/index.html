@@ -12,7 +12,7 @@
   <script src="../../shared/api-config.js?v=2026-11-16-online" defer></script>
   <script src="../../shared/api.js?v=2026-11-16-final-polish" defer></script>
   <script src="../paula/js/schedule.js?v=2026-11-17-templates" defer></script>
-  <script src="admin.js?v=2026-12-13-vacata" defer></script>
+  <script src="admin.js?v=2026-12-13-vacata-city" defer></script>
 </head>
 <body>
   <main id="access" class="access">
@@ -69,7 +69,7 @@
             <p id="templates-status" class="status" role="status" aria-live="polite"></p><div id="templates-list" class="templates-list"></div>
           </section>
         </section>
-        <section id="lbds-panel" aria-labelledby="lbds-title" hidden><div class="section-heading"><div><p class="eyebrow">VACATÁ</p><h2 id="lbds-title">Habitantes y revisiones de Leo</h2><p class="muted">Datos privados de cuenta. No contiene historia clínica ni documentos.</p></div><div class="section-actions"><button id="lbds-refresh" type="button">Actualizar usuarios</button><button id="lbds-export" type="button">Exportar registros</button></div></div><label>Buscar por usuario, alias, ciudad o correo<input id="lbds-search" type="search" maxlength="120"></label><p id="lbds-status" role="status"></p><div id="lbds-users" class="appointments"></div><div class="card-heading"><h3>Conexiones</h3><p>NEXO / Escala: pendiente documentación y autorización de API. ADRES y prestadores: enlaces oficiales, sin extracción automática de datos. No introducir credenciales del CRM en este panel.</p></div></section>
+        <section id="lbds-panel" aria-labelledby="lbds-title" hidden><div class="section-heading"><div><p class="eyebrow">VACATÁ</p><h2 id="lbds-title">Habitantes, hábitos y solicitudes</h2><p class="muted">Datos privados de cuenta. No contiene historia clínica ni documentos.</p></div><div class="section-actions"><button id="lbds-refresh" type="button">Actualizar usuarios</button><button id="lbds-export" type="button">Exportar registros</button></div></div><label>Buscar por usuario, alias, ciudad o correo<input id="lbds-search" type="search" maxlength="120"></label><p id="lbds-status" role="status"></p><section class="card-heading" aria-labelledby="sara-heading"><h3 id="sara-heading">Solicitudes de Sara</h3><label>Estado<select id="sara-filter"><option value="all">Todas</option><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="completed">Finalizadas</option></select></label><p id="sara-status" role="status"></p><div id="sara-requests" class="appointments"></div></section><h3>Habitantes y revisiones de Leo</h3><div id="lbds-users" class="appointments"></div><div class="card-heading"><h3>Conexiones</h3><p>NEXO / Escala: pendiente documentación y autorización de API. ADRES y prestadores: enlaces oficiales, sin extracción automática de datos. No introducir credenciales del CRM en este panel.</p></div></section>
         <p id="dashboard-status" class="status" role="status" aria-live="polite"></p>
       </main>
     </div>
