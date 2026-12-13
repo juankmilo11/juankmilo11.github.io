@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const http=require('node:http');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'..'),token='synthetic-admin-token',password='Synthetic ADMIN password 123!';
+const sourceRoot=path.resolve(__dirname,'..'),root=path.resolve(process.env.ADMIN_QA_ROOT||sourceRoot),token='synthetic-admin-token',password='Synthetic ADMIN password 123!';
 const user={id:'c6d89025-e262-4b14-b50d-6224f4d059c5',username:'synthetic',alias:'<img src=x onerror=alert(1)>',guardian:1,created_at:new Date().toISOString(),journeys:0};
 let users=[user],profile={id:user.id,ready:0,delivery_version:0,can_order:0,permission_version:0,accepted:'[]',coins:'[]',visited:'[]'},reads=0,offers=0,creations=0,cycleReads=0;
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota'}).format(new Date());
@@ -28,7 +28,7 @@ const server=http.createServer(async(req,res)=>{
   if(url.pathname==='/api/admin/vacata/sara')return json(res,200,{items:[request]});
   if(url.pathname==='/api/admin/vacata/sara/'+request.id){assert.equal(data.version,request.version);if(data.status==='offered'){assert.equal(data.slots.length,3);assert.equal(data.locations.length,2);assert.ok(data.slots.every(t=>t>Date.now()));offers++;request.locations=data.locations;request.slots=data.slots;}request.status=data.status;request.version++;return json(res,200,{ok:true});}
   if(url.pathname==='/api/admin/appointments')return json(res,200,{items:[],nextCursor:null});
-  if(url.pathname==='/api/admin/schedule')return json(res,200,{config:JSON.parse(fs.readFileSync(path.join(root,'pages/paula/assets/availability.json'),'utf8')),version:1});
+  if(url.pathname==='/api/admin/schedule')return json(res,200,{config:JSON.parse(fs.readFileSync(path.join(sourceRoot,'pages/paula/assets/availability.json'),'utf8')),version:1});
   return json(res,200,{ok:true});
  }
  const file=path.resolve(root,'.'+decodeURIComponent(url.pathname)+(url.pathname.endsWith('/')?'index.html':''));
@@ -38,7 +38,7 @@ const server=http.createServer(async(req,res)=>{
 (async()=>{let browser;try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:Number(process.env.ADMIN_QA_WIDTH)||1120,height:860}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(`http://127.0.0.1:${server.address().port}/pages/admin/`);assert.equal(reads,0);assert.equal(await page.locator('#vacata-account-dialog').isVisible(),false);
+ await page.goto(`http://127.0.0.1:${server.address().port}${process.env.ADMIN_QA_PATH||'/pages/admin/'}`);assert.equal(reads,0);assert.equal(await page.locator('#vacata-account-dialog').isVisible(),false);
  await page.locator('#login-password').fill(password);await page.locator('#login-form button').click();await page.locator('#dashboard').waitFor();await page.locator('#app-lbds').click();await page.locator('#lbds-users .vacata-user').waitFor();assert.equal(await page.locator('#lbds-users img').count(),0);
  await page.locator('[data-order-user]').click();await page.locator('[data-order-user][aria-pressed=true]').waitFor();assert.equal(profile.can_order,1);
  await page.locator('.habit-history>summary').first().click();assert.equal(await page.locator('.habit-history-warning').count(),1);await page.locator('.habit-cycle>summary').first().click();await page.locator('.habit-segment[data-result=missed]').waitFor();assert.equal(cycleReads,1);assert.equal(await page.locator('.habit-history-warning').count(),0);assert.equal(await page.locator('.habit-segment[data-result=done]').count(),1);assert.equal(await page.locator('.habit-segment[data-result=missed]').count(),1);assert.equal((await page.locator('.habit-segments').first().locator('span').count()),3);

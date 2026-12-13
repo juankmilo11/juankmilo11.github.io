@@ -82,7 +82,8 @@ integraciones se debe definir responsable, finalidades y canal de derechos.
 
 `npm run dev` desde la raíz. Abrir `/pages/sura/`.
 `node scripts/build-lbds.mjs`: paquete independiente `dist/lbds` para Cloudflare
-Pages, build command `node scripts/build-lbds.mjs`, rama de producción `main`.
+Pages, build command `npm run validate:vacata`, rama de producción `main`.
+Ver [configuración de Pages](../../docs/jk-vacata-hosting.md).
 API en Site existente `appgprj_6afaacd174788191809f7822eb5adaf6` y migración
 `0000`–`0010`, sin reemplazar DB/BUCKET ni citas PACA.
 Pruebas: `npm --prefix projects/services-api test`, `node scripts/qa-vacata-leo-care.cjs`, `node scripts/qa-vacata-sara-care.cjs`,

@@ -1,0 +1,28 @@
+// Full JK administration: PACA and Vacatá share the existing protected API.
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { verifyPackage } from './standalone-package.mjs';
+
+const root = new URL('../', import.meta.url);
+const output = new URL('dist/jk/', root);
+await rm(output, { recursive: true, force: true });
+await mkdir(output, { recursive: true });
+for (const name of ['admin.js', 'admin.css']) {
+  await cp(new URL('pages/admin/' + name, root), new URL(name, output));
+}
+for (const directory of ['shared/', 'js/', 'img/']) await mkdir(new URL(directory, output));
+for (const name of ['api.js', 'api-config.js']) {
+  await cp(new URL('shared/' + name, root), new URL('shared/' + name, output));
+}
+await cp(new URL('pages/paula/js/schedule.js', root), new URL('js/schedule.js', output));
+await cp(new URL('img/bubble-jk.png', root), new URL('img/bubble-jk.png', output));
+const html = (await readFile(new URL('pages/admin/index.html', root), 'utf8'))
+  .replaceAll('../../shared/', 'shared/')
+  .replaceAll('../../img/', 'img/')
+  .replaceAll('../paula/js/schedule.js', 'js/schedule.js');
+await writeFile(new URL('index.html', output), html);
+await writeFile(new URL('_headers', output), '/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n');
+await writeFile(new URL('_redirects', output), '/pages/admin / 302\n/pages/admin/* /:splat 302\n/admin / 302\n/admin/* /:splat 302\n');
+await writeFile(new URL('404.html', output), '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>JK · Página no encontrada</title><h1>JK</h1><p>Esta página no existe.</p><a href="/">Volver al acceso ADMIN</a></html>');
+await verifyPackage(fileURLToPath(output));
+console.log('JK standalone: dist/jk');

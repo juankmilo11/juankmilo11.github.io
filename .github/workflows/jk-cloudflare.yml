@@ -1,0 +1,36 @@
+name: JK · Validation
+
+on:
+  push:
+    branches: [main]
+    paths: &jk_paths
+      - 'pages/admin/**'
+      - 'pages/paula/js/schedule.js'
+      - 'shared/api*.js'
+      - 'img/bubble-jk.png'
+      - 'scripts/build-jk.mjs'
+      - 'scripts/standalone-package.mjs'
+      - 'scripts/validate-standalone.mjs'
+      - 'scripts/tests/api-client.test.cjs'
+      - 'package.json'
+      - '.node-version'
+      - '.github/workflows/jk-cloudflare.yml'
+  pull_request:
+    branches: [main]
+    paths: *jk_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jk:
+    name: Validate and build JK
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.node-version'
+      - run: npm run validate:jk

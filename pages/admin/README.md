@@ -1,5 +1,9 @@
 # JK
 
+Publicación independiente en Cloudflare Pages: `npm run validate:jk`, salida
+`dist/jk`, rama `main`. Conserva ambos módulos, PACA y Vacatá, y el servidor
+existente. Ver [configuración y comprobación](../../docs/jk-vacata-hosting.md).
+
 La pantalla de acceso muestra ADMIN dentro de la ventana JK. Actualizar
 confirma el éxito solo después de recibir los datos; Cancelar descarta el
 borrador de edición sin enviar cambios. Los controles Estado y Duración se
