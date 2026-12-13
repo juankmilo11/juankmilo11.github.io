@@ -4,3 +4,5 @@
 @keyframes social-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:680px){.social-dock{top:12px;left:10px}.social-switches button{min-width:31px;min-height:30px;padding:3px 6px}.social-people,.social-conversation{width:260px}.social-lines{max-height:24vh}.social-form input{font-size:16px}.social-form button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.social-people,.social-conversation{animation:none}}
+.social-switches svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter;shape-rendering:geometricPrecision}.social-switches button{min-width:42px;min-height:40px}
+@media(max-width:600px){.social-dock{left:max(8px,env(safe-area-inset-left));top:max(9px,env(safe-area-inset-top));max-width:calc(100% - 16px)}.social-conversation,.social-people{max-width:calc(100vw - 16px)}.social-dock header strong{min-width:0;overflow-wrap:anywhere}}
