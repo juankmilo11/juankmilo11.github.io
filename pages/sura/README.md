@@ -43,8 +43,8 @@ con contexto autenticado de emisor/destinatario/mensaje/claves. El servidor inte
 claves públicas autenticadas por sesión y transporta únicamente texto cifrado; no hay
 verificación independiente de huellas de identidad. Alias, destinatarios y tiempos
 son visibles al servicio. Buzón inaccesible tras 120 segundos y depuración de filas
-cifradas con la siguiente actividad; la pantalla también retira mensajes a los dos
-minutos. Claves y conversación nunca se escriben en almacenamiento del navegador.
+cifradas con la siguiente actividad; la pantalla también retira mensajes al primer
+minuto. Claves y conversación nunca se escriben en almacenamiento del navegador.
 Entrar en edificios, ocultar presencia o salir descarta la conversación; las sesiones
 antiguas no pueden borrar la presencia de una sesión nueva. Quien recibe un mensaje
 puede copiarlo o capturarlo. No existe lectura de conversaciones desde ADMIN.
@@ -316,3 +316,10 @@ coordenadas. Los viajes lejanos aparecen con una transición breve. Los controle
 sociales usan SVG locales. En móvil la cámara inicial muestra más ciudad; los
 interiores se ajustan a la pantalla y el zoom manual permite acercarse. Etiquetas,
 títulos y conversaciones admiten textos largos sin recortar sus glifos.
+
+Sara y su interacción solo aparecen con cuenta. Seguros muestra «En construcción...»
+a visitantes. La sesión de la página avisa a los nueve minutos sin actividad y
+se cierra a los diez, también al volver de una pestaña suspendida; intenta revocar
+el token mediante el servidor y descarta siempre la sesión local. El chat visible
+dura un minuto; el buzón cifrado mantiene su TTL de dos minutos y los bocadillos
+del mapa conservan siete segundos.
