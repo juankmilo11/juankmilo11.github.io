@@ -14,7 +14,7 @@ const fctBundles = (await readdir(new URL('FCT/assets/', root)))
 const orbFallbackAssets=(await readdir(new URL('shared/assets/orb-fallback/',root))).filter(name=>/\.(webp|svg)$/.test(name)).map(name=>'shared/assets/orb-fallback/'+name);
 const vacataFiles=(await readdir(new URL('pages/sura/',root))).filter(n=>/\.(js|css|html|webmanifest)$/.test(n)).map(n=>'pages/sura/'+n);
 const files = [
-  ...[...vacataFiles,'pages/sura/assets/donation-qr.svg','pages/sura/assets/vacata-cursor.svg','pages/sura/assets/vacata-pointer.svg','pages/admin/index.html','pages/admin/admin.js'].map(path=>[home,path,path]),
+  ...[...vacataFiles,'pages/sura/assets/donation-qr.svg','pages/sura/assets/vacata-cursor.svg','pages/sura/assets/vacata-pointer.svg','pages/admin/index.html','pages/admin/admin.js','pages/admin/admin.css'].map(path=>[home,path,path]),
   ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/zero-gravity.js',
     'shared/zero-gravity.css', 'shared/desktop-depth.css', 'shared/tag-title.css', 'shared/clock-cinema.css', 'shared/cinematic-intro.css', 'shared/tag-title.js', 'shared/orb-life.js', 'shared/balloon-strings.js', 'shared/balloon-details.js', 'shared/orb-effects.js', 'shared/clock-ship.js', 'shared/ship-controls.js', 'shared/pixel-visitors.js', 'shared/pixel-runner.js', 'shared/jk-experience.js', 'shared/orb-surfaces.js', 'shared/orb-surfaces.css',
     'shared/assets/PermanentMarker-Regular.woff2', 'shared/assets/JK-Spray.woff', 'shared/assets/juanka-overspray.svg', 'shared/assets/juanka-tag.png', 'shared/assets/xp-pixel-landscape.png', 'shared/assets/permanent-marker-outlines.json', ...orbFallbackAssets, 'img/fondos/night-drive.mp4', 'img/fondos/spiral-galaxy.mp4',
@@ -25,7 +25,7 @@ const files = [
     'js/locales.js', 'js/app.js', 'js/motion-runtime.js', 'js/hero-motion.js',
     'js/text-motion.js', 'js/ambient-motion.js', 'js/services-motion.js', 'js/artist-motion.js', 'js/story-motion.js',
     'assets/avatar-paula.webp', 'assets/signature-paula.svg', 'assets/catalog.json', 'shared/api.js', 'shared/api-config.js',
-    'admin/index.html', 'admin/admin.js'].map(path => [paca, path, 'dist/paca/' + path])
+    'admin/index.html', 'admin/admin.js', 'admin/admin.css'].map(path => [paca, path, 'dist/paca/' + path])
 ];
 async function request(url, headers = {}) {
   const response = await fetch(url, { headers: { 'Cache-Control': 'no-cache', ...headers }, signal: AbortSignal.timeout(20000) });
@@ -58,6 +58,15 @@ await check('API health, public availability and PACA CORS', async () => {
   if (availabilityResponse.headers.get('access-control-allow-origin') !== headers.Origin) throw new Error('PACA origin is not allowed');
   const availability = await availabilityResponse.json();
   if (availability.timeZone !== 'America/New_York' || !Array.isArray(availability.blocked)) throw new Error('Invalid availability response');
+});
+await check('Vacatá ADMIN-only provisioning and anonymous private-route denial', async()=>{
+  const headers={Origin:new URL(home).origin,'Content-Type':'application/json'};
+  const blocked=await fetch(api+'/api/lbds/register',{method:'POST',headers,body:'{}',signal:AbortSignal.timeout(20000)});
+  if(blocked.status!==403||(await blocked.json()).error?.code!=='admin_only')throw new Error('Public registration has not been disabled');
+  for(const route of ['/api/admin/lbds/users','/api/admin/vacata/habits','/api/admin/vacata/sara','/api/lbds/social/messages']){
+    const r=await fetch(api+route,{headers,signal:AbortSignal.timeout(20000)});
+    if(r.status!==401)throw new Error('Anonymous private-route access was not denied: '+route);
+  }
 });
 if (failures) {
   console.error(`${failures} checks failed. Do not report the intended revision as published.`);

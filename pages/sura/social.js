@@ -1,0 +1,55 @@
+// Ephemeral ECDH identities stay in this page's memory. No private key or chat
+// content is written to browser storage. The relay receives ciphertext only.
+const encoder=new TextEncoder(),decoder=new TextDecoder();
+const encode64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const decode64=value=>Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const keyShape=k=>({kty:'EC',crv:'P-256',x:k.x,y:k.y});
+export const socialAAD=(id,from,fromKey,to,toKey)=>encoder.encode(JSON.stringify([1,id,from,fromKey,to,toKey]));
+export async function createSocialIdentity(){
+ const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+ return {keyId:crypto.randomUUID(),privateKey:pair.privateKey,publicKey:keyShape(await crypto.subtle.exportKey('jwk',pair.publicKey))};
+}
+async function sharedKey(identity,publicKey){
+ const peer=await crypto.subtle.importKey('jwk',keyShape(publicKey),{name:'ECDH',namedCurve:'P-256'},false,[]);
+ return crypto.subtle.deriveKey({name:'ECDH',public:peer},identity.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+export async function encryptSocialMessage(identity,from,peer,id,text){
+ const key=await sharedKey(identity,peer.publicKey),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:socialAAD(id,from,identity.keyId,peer.id,peer.keyId),tagLength:128},key,encoder.encode(JSON.stringify({v:1,text})));
+ return {recipientId:peer.id,keyId:peer.keyId,iv:encode64(iv),ciphertext:encode64(ciphertext)};
+}
+export async function decryptSocialMessage(identity,ownId,message){
+ if(message.recipientKeyId!==identity.keyId)throw Error('key changed');
+ const key=await sharedKey(identity,message.publicKey);
+ const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode64(message.iv),additionalData:socialAAD(message.id,message.from,message.keyId,ownId,identity.keyId),tagLength:128},key,decode64(message.ciphertext));
+ const value=JSON.parse(decoder.decode(plaintext));
+ if(value.v!==1||typeof value.text!=='string'||!value.text.trim()||[...value.text].length>280)throw Error('invalid message');
+ return value.text;
+}
+export function createSocial({api,city,registered,identity,visible,toast=()=>{},container=document.querySelector('#game')}){
+ const root=document.createElement('aside');root.className='social-dock';root.hidden=true;root.setAttribute('aria-label','Personas y conversación del mapa');
+ root.innerHTML='<div class="social-switches"><button type="button" class="social-people-toggle" aria-label="Personas conectadas" aria-expanded="false" aria-controls="social-people"><span aria-hidden="true">♟</span><b>1</b></button><button type="button" class="social-chat-toggle" aria-label="Conversar en el mapa" aria-expanded="false" aria-controls="social-conversation"><span aria-hidden="true">▱</span><b hidden>0</b></button></div><section class="social-people" id="social-people" hidden><header><strong>En la ciudad</strong><button type="button" data-social-close="people" aria-label="Cerrar lista">×</button></header><ul></ul></section><section class="social-conversation" id="social-conversation" hidden><header><strong>En la plaza</strong><button type="button" data-social-close="chat" aria-label="Cerrar conversación">×</button></header><div class="social-lines" role="log" aria-label="Conversación temporal" aria-live="polite"></div><p class="social-empty">Saluda a quienes están en el mapa.</p><form class="social-form"><label class="sr-only" for="social-message">Mensaje</label><input id="social-message" name="message" type="text" maxlength="280" autocomplete="off" placeholder="Escribe un saludo…" required><button type="submit" aria-label="Enviar mensaje">Enviar</button></form><p class="social-status" role="status"></p><details class="social-privacy"><summary>Sobre esta conversación</summary><p>Solo para quienes comparten su presencia en el mapa. El contenido se cifra entre los navegadores y se retira de la conversación tras dos minutos. Al salir o entrar en un edificio se borra de esta pantalla. El servidor gestiona destinatarios y horarios y depura el buzón cifrado al recibir actividad. Quien recibe un mensaje puede copiarlo o capturarlo. Evita compartir datos privados.</p></details></section>';
+ container.append(root);
+ const q=s=>root.querySelector(s),people=q('.social-people'),chat=q('.social-conversation'),lines=q('.social-lines'),status=q('.social-status'),form=q('form'),input=q('input'),send=form.querySelector('button');
+ let key=null,keyPromise=null,peers=[],epoch=0,busy=false,reading=false,unread=0,history=[],seen=new Set(),timer=null,lastActive=false,lastUser=null,disposed=false,pendingPresence=null,lastReadAt=0;
+ const active=()=>!disposed&&registered()&&visible()&&!!identity()?.id&&!!crypto.subtle;
+ const current=(generation,own)=>generation===epoch&&active()&&identity()?.id===own;
+ function show(part,on){const panel=part==='people'?people:chat,button=q(part==='people'?'.social-people-toggle':'.social-chat-toggle');panel.hidden=!on;button.setAttribute('aria-expanded',String(on));if(part==='chat'&&on){unread=0;renderUnread();lines.scrollTop=lines.scrollHeight;input.focus({preventScroll:true});}}
+ q('.social-people-toggle').onclick=()=>show('people',people.hidden);q('.social-chat-toggle').onclick=()=>show('chat',chat.hidden);
+ for(const button of root.querySelectorAll('[data-social-close]'))button.onclick=()=>show(button.dataset.socialClose,false);
+ function renderUnread(){const badge=q('.social-chat-toggle b');badge.hidden=unread===0;badge.textContent=unread>9?'9+':String(unread);}
+ function renderPeople(){q('.social-people-toggle b').textContent=String(peers.length+1);const list=q('ul');list.replaceChildren();for(const p of [{id:identity()?.id,alias:identity()?.alias||'Tú'},...peers]){const li=document.createElement('li');li.textContent=p.id===identity()?.id?p.alias+' · tú':p.alias;list.append(li);}send.disabled=!peers.length;input.placeholder=peers.length?'Escribe un saludo…':'Esperando a alguien más…';}
+ function renderLines(){const at=Date.now();history=history.filter(m=>m.expiresAt>at).slice(-40);lines.replaceChildren();for(const message of history){const row=document.createElement('p');row.className=message.own?'social-own':'';const name=document.createElement('strong'),text=document.createElement('span');name.textContent=message.own?'Tú':message.alias;text.textContent=message.text;row.append(name,text);lines.append(row);}q('.social-empty').hidden=history.length>0;lines.scrollTop=lines.scrollHeight;}
+ function append(message){history.push(message);renderLines();if(chat.hidden&&!message.own){unread++;renderUnread();}document.dispatchEvent(new CustomEvent('city:speech',{detail:{id:message.id,text:message.text,own:message.own,expiresAt:Date.now()+7000}}));}
+ async function ensureKey(){if(key)return key;if(!keyPromise){const generation=epoch;keyPromise=createSocialIdentity().then(k=>{if(generation!==epoch)throw Error('session changed');key=k;return k;}).finally(()=>{if(generation===epoch)keyPromise=null;});}return keyPromise;}
+ async function read(){if(reading||!active()||!key||!lastActive||Date.now()-lastReadAt<2000)return;reading=true;lastReadAt=Date.now();const generation=epoch,own=identity().id,memoryKey=key;try{const result=await api('social/messages');if(!current(generation,own)||memoryKey!==key)return;for(const m of result.messages||[]){if(seen.has(m.id)||m.expiresAt<=Date.now())continue;seen.add(m.id);if(seen.size>256)seen=new Set([...seen].slice(-128));try{const text=await decryptSocialMessage(memoryKey,own,m);if(current(generation,own)&&memoryKey===key)append({id:m.from,alias:m.alias,text,expiresAt:Math.min(m.expiresAt,Date.now()+120000),own:false});}catch{/* Damaged, replayed or misaddressed envelopes never become text. */}}}catch(error){if(current(generation,own)&&error.status===409)clearMemory();}finally{reading=false;}}
+ function clearMemory(){epoch++;key=null;keyPromise=null;peers=[];history=[];seen.clear();unread=0;lastActive=false;lastUser=null;root.hidden=true;show('people',false);show('chat',false);input.value='';status.textContent='';renderLines();renderUnread();}
+ async function deactivate(){const was=lastActive||key||pendingPresence;clearMemory();if(pendingPresence)try{await pendingPresence;}catch{}if(was&&registered())try{await api('social/presence',{method:'POST',body:{active:false}});}catch{/* Logout/expiry already removes the session. */}}
+ async function refresh(){if(!active()){if(lastActive||key)await deactivate();return;}if(busy)return;busy=true;const generation=epoch,own=identity().id;try{const memoryKey=await ensureKey();if(!current(generation,own))return;pendingPresence=api('social/presence',{method:'POST',body:{active:true,keyId:memoryKey.keyId,publicKey:memoryKey.publicKey}});const result=await pendingPresence;pendingPresence=null;if(!current(generation,own))return;peers=(result.players||[]).filter(p=>p.id!==own).slice(0,64);lastActive=true;lastUser=own;root.hidden=false;renderPeople();await read();}catch(error){if(current(generation,own)){root.hidden=true;if(error.status===409)clearMemory();}}finally{pendingPresence=null;busy=false;}}
+ async function updateLifecycle(){if(!active()||lastUser&&lastUser!==identity()?.id){await deactivate();return;}await refresh();}
+ form.addEventListener('submit',async event=>{event.preventDefault();if(!active()||!key||!lastActive||!peers.length)return;const text=input.value.normalize('NFC').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').trim();if(!text)return;if([...text].length>280){status.textContent='Usa hasta 280 caracteres.';return;}const generation=epoch,own=identity().id,memoryKey=key,audience=[...peers];send.disabled=true;status.textContent='';try{const id=crypto.randomUUID(),envelopes=await Promise.all(audience.map(peer=>encryptSocialMessage(memoryKey,own,peer,id,text)));if(!current(generation,own)||memoryKey!==key)return;const result=await api('social/messages',{method:'POST',body:{id,envelopes}});if(!current(generation,own))return;if(result.delivered){input.value='';append({id:own,alias:identity().alias,text,expiresAt:Date.now()+120000,own:true});}else status.textContent='Ya salieron del mapa. Puedes volver a intentarlo cuando regresen.';}catch(error){if(current(generation,own))status.textContent=error.message||'No se pudo enviar el saludo.';}finally{if(current(generation,own))send.disabled=!peers.length;}});
+ root.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){show('people',false);show('chat',false);city?.setAnalog?.(0,0);}});
+ document.addEventListener('pointerdown',event=>{if(!root.contains(event.target)){show('people',false);show('chat',false);}});
+ timer=setInterval(()=>{renderLines();if(active())read();else if(lastActive||key)deactivate();},2500);
+ return {refresh,updateLifecycle,reset:deactivate,dispose:async()=>{await deactivate();disposed=true;clearInterval(timer);root.remove();}};
+}
