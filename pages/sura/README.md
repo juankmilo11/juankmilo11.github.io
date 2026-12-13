@@ -142,3 +142,29 @@ y respuesta y navegación hacia atrás.
 `node scripts/qa-lbds-art.cjs` genera láminas de revisión visual en `/tmp/` a
 partir del arte real. La QA de interfaz verifica recorridos por clic/toque,
 cruces del río, hover de NPCs/edificios, título contextual y ventanas de charla.
+
+## Ciudad viva y controles
+
+La navegación superior se recoge en una esfera de latón. En PC se abre al entrar
+con el mouse y se cierra al salir; en táctil se abre con un toque y permanece
+abierta hasta tocar fuera. Los desplegables de misiones/zoom pertenecen a la misma
+zona. También admite foco de teclado y Escape.
+
+El paisaje combina pavimento continuo, riberas y puentes con barandas, árboles
+de cuatro familias, arbustos, piedras, flores y juncos. La plaza es una composición
+única con fuente, pérgola, bancos y el mismo contorno para dibujar y seleccionar.
+El mobiliario exterior se ordena por profundidad con los personajes y sus
+obstáculos forman parte de la navegación.
+
+Hay diez aves en tierra, siete volando, tres perros y tres gatos. Los animales
+terrestres pasean en zonas acotadas, verifican el terreno y se detienen al abrir
+un diálogo; con movimiento reducido permanecen quietos. Los sprites se reutilizan.
+La bicicleta junto a la plaza se puede seleccionar o montar con E/B al acercarse.
+B permite bajar; entrar a un edificio desmonta automáticamente. La velocidad pasa
+de 100 a 156 unidades/s con control manual y de 126 a 174 en recorridos automáticos.
+No cambia coordenadas ni protocolos de presencia.
+
+Los mostradores tienen una capa frontal que tapa la parte inferior del NPC; el
+mortero de la farmacia está sobre el mostrador, separado de la vitrina. Las
+respuestas ofrecen una despedida contextual para cerrar la charla y sus opciones
+tienen texto centrado y detalles retro.

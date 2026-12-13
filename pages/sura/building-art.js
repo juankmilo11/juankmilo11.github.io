@@ -1,14 +1,20 @@
 import {artTools,pixelTextWidth} from './pixel-art.js';
 const themes={town:{roof:'#496e84',tile:'#7196a6',wall:'#dad4b7',stone:'#a7a080',trim:'#e9dba8',kind:'civic'},pharmacy:{roof:'#3d7964',tile:'#6fa58a',wall:'#d4d4af',stone:'#819781',trim:'#e6d8a1',kind:'shop'},insurance:{roof:'#325b81',tile:'#5b89ad',wall:'#d6c9ad',stone:'#87949a',trim:'#d7b56c',kind:'villa'},university:{roof:'#965d45',tile:'#c38560',wall:'#c6ae87',stone:'#977f62',trim:'#e5c998',kind:'civic'},clinic:{roof:'#a66558',tile:'#d6967d',wall:'#e0ddc3',stone:'#99b6a6',trim:'#f1e7c2',kind:'clinic'},library:{roof:'#68587e',tile:'#9885a5',wall:'#c9b79d',stone:'#998779',trim:'#e1c99f',kind:'library'},gym:{roof:'#4d7754',tile:'#83a674',wall:'#c4ab7d',stone:'#8d8964',trim:'#e4d2a2',kind:'pavilion'},home:{roof:'#b1754b',tile:'#d6a268',wall:'#dcc39a',stone:'#9c8d6b',trim:'#f2dab2',kind:'cottage'},bank:{roof:'#88734a',tile:'#baa66d',wall:'#c6c6ad',stone:'#8c9582',trim:'#d5c389',kind:'civic'}};
-export function buildingShape(ctx,b,inset=0){const {x,y,w,h}=b;ctx.beginPath();if(b.id==='park'){ctx.rect(x+8-inset,y+8-inset,w-16+inset*2,h-8+inset);return;}const civic=themes[b.id].kind==='civic',rh=civic?37:32;ctx.moveTo(x-7-inset,y+rh);ctx.lineTo(x+12,y+2-inset);ctx.lineTo(x+w-12,y+2-inset);ctx.lineTo(x+w+7+inset,y+rh);ctx.lineTo(x+w+7+inset,y+h+3+inset);ctx.lineTo(x-3-inset,y+h+3+inset);ctx.closePath();}
+export function buildingShape(ctx,b,inset=0){const {x,y,w,h}=b;ctx.beginPath();if(b.id==='park'){for(const [i,p]of[[x+12-inset,y-inset],[x+w-12+inset,y-inset],[x+w+inset,y+12-inset],[x+w+inset,y+h-12+inset],[x+w-12+inset,y+h+inset],[x+12-inset,y+h+inset],[x-inset,y+h-12+inset],[x-inset,y+12-inset]].entries())i?ctx.lineTo(...p):ctx.moveTo(...p);ctx.closePath();return;}const civic=themes[b.id].kind==='civic',rh=civic?37:32;ctx.moveTo(x-7-inset,y+rh);ctx.lineTo(x+12,y+2-inset);ctx.lineTo(x+w-12,y+2-inset);ctx.lineTo(x+w+7+inset,y+rh);ctx.lineTo(x+w+7+inset,y+h+3+inset);ctx.lineTo(x-3-inset,y+h+3+inset);ctx.closePath();}
 export function drawBuilding(g,b){
  const {r,poly,frame,plant,lamp}=artTools(g),{x,y,w,h,id}=b,mid=x+w/2;
  if(id==='park'){
-  r('#31543e55',x+5,y+h-8,w+8,13);r('#787f5f',x+8,y+h-18,w-16,14);r('#ded0a4',x+11,y+h-18,w-22,3);
-  for(const xx of[x+16,x+w-21]){r('#4b5540',xx+2,y+23,6,h-40);r('#c8b787',xx,y+23,4,h-40);r('#e0ce9b',xx-3,y+h-25,10,4);}
-  poly('#375f51',[[x,y+25],[x+20,y+3],[x+w-20,y+3],[x+w,y+25]]);r('#afbc88',x,y+24,w,3);r('#263e35',x-2,y+28,w+4,4);
-  for(let xx=x+15;xx<x+w-10;xx+=12)r('#7a9a70',xx,y+12,6,1);frame(mid-49,y+37,98,17,'#968a5d','#173a34');plant(x+5,y+h-8,.8);plant(x+w-7,y+h-8,.8);return;
+  buildingShape(g,b);g.fillStyle='#777f67';g.fill();buildingShape(g,{...b,x:x+3,y:y+3,w:w-6,h:h-6});g.fillStyle='#d2c7a2';g.fill();
+  g.save();buildingShape(g,{...b,x:x+3,y:y+3,w:w-6,h:h-6});g.clip();for(let yy=y+8;yy<y+h-6;yy+=9)for(let xx=x+8;xx<x+w-8;xx+=14){r('#b3b294',xx,yy,13,8);r('#ece0b51f',xx+1,yy,11,1);}
+  g.restore();
+  // One coherent civic plaza: pergola entry, benches and a central fountain.
+  for(const xx of[x+28,x+w-34]){r('#4b5c47',xx+3,y+8,5,35);r('#c5b98c',xx,y+8,4,34);r('#e3d1a2',xx-3,y+38,10,4);}
+  poly('#3e6a53',[[x+15,y+15],[x+36,y+2],[x+w-36,y+2],[x+w-15,y+15]]);r('#a6b780',x+15,y+14,w-30,2);r('#25483b',x+13,y+17,w-26,4);frame(mid-40,y+23,80,14,'#9e9469','#173c36');
+  for(const xx of[x+14,x+w-44]){r('#6a6247',xx,y+70,29,8);r('#a68b60',xx-1,y+60,31,5);r('#ceb17c',xx-1,y+58,31,2);r('#9b8157',xx-1,y+68,31,4);r('#4a503c',xx+2,y+73,3,10);r('#4a503c',xx+24,y+73,3,10);}
+  poly('#5d7b7190',[[mid-31,y+61],[mid+31,y+61],[mid+36,y+92],[mid-32,y+97]]);frame(mid-31,y+53,62,39,'#7a9989','#d9d4ae');frame(mid-26,y+57,52,29,'#537f7c','#73aea3');r('#b8d5bc',mid-21,y+61,41,2);r('#4f9094',mid-21,y+67,41,10);r('#a3ccc0',mid-16,y+79,29,1);r('#c8d5b2',mid-5,y+45,10,30);r('#e4dfba',mid-9,y+44,18,4);r('#93c7ba',mid-4,y+48,3,16);r('#dde7c0',mid-1,y+48,2,10);
+  for(const xx of[x+13,x+w-14]){plant(xx,y+35,.8);plant(xx,y+h-9,.8);}lamp(x+10,y+104);lamp(x+w-11,y+104);return;
  }
+
  const t=themes[id],rh=t.kind==='civic'?37:32,wy=y+rh,fh=h-rh;
  // Cast shadow, projecting stone plinth and a visible right-hand wall.
  poly('#23433166',[[x+4,y+h],[x+w+7,y+h-4],[x+w+20,y+h+10],[x+15,y+h+14]]);
@@ -59,7 +65,7 @@ export function drawBuilding(g,b){
 export function drawBuildingLight(ctx,b,strength){
  ctx.save();ctx.globalAlpha=strength;buildingShape(ctx,b,2);ctx.strokeStyle='#f3dc7a55';ctx.lineWidth=7;ctx.stroke();buildingShape(ctx,b);ctx.strokeStyle='#fff1a6';ctx.lineWidth=2;ctx.stroke();
  ctx.globalCompositeOperation='screen';buildingShape(ctx,b);const wash=ctx.createLinearGradient(0,b.y,0,b.y+b.h);wash.addColorStop(0,'#fff7cb77');wash.addColorStop(1,'#ffcc6255');ctx.fillStyle=wash;ctx.fill();
- ctx.globalCompositeOperation='source-over';for(const xx of[b.x+15,b.x+b.w-35]){ctx.fillStyle='#ffefa688';ctx.fillRect(xx,b.y+b.h-35,18,18);}ctx.restore();
+ ctx.globalCompositeOperation='source-over';if(b.id==='park'){ctx.strokeStyle='#eff3c6';ctx.lineWidth=1;ctx.strokeRect(b.x+b.w/2-28,b.y+56,56,33);ctx.restore();return;}for(const xx of[b.x+15,b.x+b.w-35]){ctx.fillStyle='#ffefa688';ctx.fillRect(xx,b.y+b.h-35,18,18);}ctx.restore();
 }
 
-export function buildingSign(b){return {x:b.x+b.w/2,y:b.id==='park'?b.y+40:b.y+b.h-51,width:b.id==='park'?92:Math.min(b.w+6,Math.max(60,pixelTextWidth(b.short)+12))-6,text:({town:'Trámites',pharmacy:'Farmacia',insurance:'Seguros',university:'Derechos',clinic:'Citas',library:'Biblioteca',gym:'Bienestar',home:'Mi casa',park:'Plaza',bank:'Banco'})[b.id]};}
+export function buildingSign(b){return {x:b.x+b.w/2,y:b.id==='park'?b.y+30:b.y+b.h-51,width:b.id==='park'?74:Math.min(b.w+6,Math.max(60,pixelTextWidth(b.short)+12))-6,text:({town:'Trámites',pharmacy:'Farmacia',insurance:'Seguros',university:'Derechos',clinic:'Citas',library:'Biblioteca',gym:'Bienestar',home:'Mi casa',park:'Plaza',bank:'Banco'})[b.id]};}

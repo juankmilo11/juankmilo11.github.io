@@ -32,7 +32,7 @@ export function drawRoom(b){
  if(b.id==='town'){
   shelf(76,148,122,3);shelf(442,148,122,3);for(let x=83;x<187;x+=23){r('#c6b990',x,153,16,12);r('#577579',x+5,157,6,2);}table(82,291,101);ledger(99,290);r('#aa7054',162,286,8,16);chair(451,293);chair(510,293);painting(84,242,95);frame(473,242,77,28,'#897c50','#d9cda4');r('#d9bc6d',480,248,63,6);r('#567f98',480,254,63,3);r('#b77b65',480,257,63,3);
  }else if(b.id==='pharmacy'){
-  shelf(75,146,124,3,true);shelf(440,146,124,3,true);shelf(81,277,105,3,true);shelf(454,277,105,3,true);for(const x of[89,472]){r('#746644',x,249,76,3);for(let i=0;i<5;i++){r('#6c8551',x+7+i*12,254,4,12);r('#93aa64',x+4+i*12,262,10,4);}}r('#718969',158,177,25,11);r('#a7b79b',161,172,19,7);r('#4a604b',171,161,3,14);
+  shelf(75,146,124,3,true);shelf(440,146,124,3,true);shelf(81,277,105,3,true);shelf(454,277,105,3,true);for(const x of[89,472]){r('#746644',x,249,76,3);for(let i=0;i<5;i++){r('#6c8551',x+7+i*12,254,4,12);r('#93aa64',x+4+i*12,262,10,4);}}
  }else if(b.id==='insurance'){
   painting(78,148,119);painting(443,148,119);table(82,291,101);ledger(103,289);r('#b59a62',159,279,4,22);r('#e9cd8e',151,278,21,4);for(const x of[453,507]){frame(x,285,45,45,'#293e40','#54768b');r('#8b9da0',x+4,289,37,3);r('#2b4146',x+4,325,37,10);}plant(107,258,.8);plant(531,258,.8);shelf(446,195,110,1);
  }else if(b.id==='university'){
@@ -48,8 +48,7 @@ export function drawRoom(b){
  }else if(b.id==='bank'){
   for(const x of[81,445]){frame(x,147,114,75,'#526251','#899581');for(let yy=155;yy<214;yy+=16)for(let xx=x+7;xx<x+106;xx+=25){frame(xx,yy,22,13,'#4d6356','#a6ad8b');r('#d8c794',xx+9,yy+5,5,2);}}frame(82,279,106,69,'#30483d','#8c9984');frame(91,285,88,55,'#c0b48a','#4a665a');r('#d3c08b',132,297,4,29);r('#d3c08b',120,308,28,4);r('#7a937a',123,301,22,19);table(453,291,103);ledger(466,289);for(let i=0;i<4;i++){r('#9d854d',516+i*8,294-i*3,7,10+i*3);r('#e4c77d',516+i*8,293-i*3,7,2);}plant(126,260,.8);
  }
- // Polished reception desk, front bevels and a small open ledger.
- poly('#192f3055',[[214,196],[429,196],[438,237],[220,237]]);r('#4c4934',214,195,212,36);r('#9d8156',215,198,209,29);for(let x=221;x<423;x+=25){r('#6e5e40',x,204,1,21);r('#d6b579',x+2,202,18,2);}r(accent,222,209,195,13);r('#d3b679',222,207,195,2);r('#d3b679',222,222,195,2);r('#cbb17b',209,187,222,12);r('#eee0b3',211,185,218,3);r('#665b3d',211,197,218,3);ledger(239,171);r('#86714b',395,177,17,8);r('#efdcb0',397,175,13,3);
+ paintRoomCounter(g,b);
  // Low cutaway foreground wall frames the doorway without obscuring the player.
  r('#2a443b',44,418,245,16);r('#2a443b',352,418,245,16);r(ivory,44,417,245,3);r(ivory,352,417,245,3);r('#152e31',48,433,240,5);r('#152e31',353,433,240,5);r('#1a3436',290,422,61,26);r('#b9aa7e',291,424,59,4);r('#d9ca9f',301,433,39,3);r('#b1a27a',305,439,31,2);
  return canvas;
@@ -57,3 +56,8 @@ export function drawRoom(b){
 export function drawRoomAtmosphere(ctx,b,time){
  ctx.save();ctx.fillStyle=b.id==='clinic'?'#d6efe12b':'#f6dba92b';for(let i=0;i<6;i++){const x=108+i*72+Math.sin(time*.45+i)*5,y=148+(i*37+time*5)%115;ctx.fillRect(Math.round(x),Math.round(y),1,1);}ctx.restore();
 }
+
+export function paintRoomCounter(g,b){const {r,poly}=artTools(g),accent=(palettes[b.id]||palettes.town)[3];
+ poly('#192f3055',[[214,196],[429,196],[438,237],[220,237]]);r('#4c4934',214,195,212,36);r('#9d8156',215,198,209,29);for(let x=221;x<423;x+=25){r('#6e5e40',x,204,1,21);r('#d6b579',x+2,202,18,2);}r(accent,222,209,195,13);r('#d3b679',222,207,195,2);r('#d3b679',222,222,195,2);r('#cbb17b',209,187,222,12);r('#eee0b3',211,185,218,3);r('#665b3d',211,197,218,3);r('#eee0b3',239,171,28,15);r('#a98d60',252,171,2,15);for(let j=174;j<185;j+=4){r('#8a957c',242,j,8,1);r('#8a957c',256,j,7,1);}if(b.id==='pharmacy'){r('#263d3344',378,185,27,3);r('#879d82',380,179,22,7);r('#c4cfac',378,177,26,3);poly('#77866d',[[389,178],[395,162],[398,164],[394,179]]);r('#c7c9a1',395,164,1,6);}else{r('#86714b',395,177,17,8);r('#efdcb0',397,175,13,3);}
+}
+export function drawRoomCounter(b){const c=document.createElement('canvas');c.width=640;c.height=480;paintRoomCounter(c.getContext('2d'),b);return c;}
