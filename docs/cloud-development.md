@@ -85,5 +85,5 @@ La publicación actual usa los recursos preparados incluidos en el repositorio.
 - Vacatá: <https://vacata-juankmilo.pages.dev/>.
 - API: <https://juankmilo-apps-api.camilo200181.chatgpt.site/health>.
 
-JK y Vacatá: archivos publicados verificados; autorizar sus orígenes en el Site
-existente antes de considerar funcional el acceso a cuentas. Ver `project-state.md`.
+JK y Vacatá: archivos publicados, CORS y rechazo de acceso anónimo verificados.
+Los datos y las sesiones siguen en el Site existente. Ver `project-state.md`.

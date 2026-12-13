@@ -48,5 +48,5 @@ Sites y `projects/services-api/README.md` para servidor/configuración: GitHub
 no publica esa API. No crear otro servidor/DB para actualizar frontends, ni subir
 secretos/datos de clientes. Nuevos orígenes requieren `ALLOWED_ORIGINS` exactos,
 conservando los anteriores, y republicar el mismo Site para aplicar la variable.
-Resolver el bloqueo de gestión en `docs/project-state.md`; distinguir frontend
-publicado de API funcional y no eludir CORS con comodines.
+Para futuros cambios de API revisar el acceso de gestión en `docs/project-state.md`;
+distinguir frontend publicado de API funcional y no eludir CORS con comodines.

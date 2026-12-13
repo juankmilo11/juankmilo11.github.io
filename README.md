@@ -5,8 +5,8 @@ proyectos independientes en Cloudflare Pages conectados a `main`. El flujo es
 Codex Cloud → GitHub → Cloudflare Pages. Para continuar sin reconstruir el historial,
 leer [el estado breve y los pendientes](docs/project-state.md) y `AGENTS.md`.
 La configuración está en las guías de [PACA](docs/paca-hosting.md) y
-[JK/Vacatá](docs/jk-vacata-hosting.md). Los frontends nuevos de JK y Vacatá están
-publicados; su acceso a cuentas sigue pendiente de autorizar sus orígenes en la API.
+[JK/Vacatá](docs/jk-vacata-hosting.md). Los frontends nuevos de JK y Vacatá y su
+conexión con la API están verificados, con las rutas privadas protegidas por sesión.
 El agendamiento utiliza un servidor independiente en Sites con base de datos
 Cloudflare D1 y fotografías privadas en R2. Los datos de clientes no se guardan
 en GitHub ni en archivos del navegador.

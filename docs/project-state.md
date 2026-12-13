@@ -15,34 +15,34 @@ el desarrollo se ejecuta en Cloud. `AGENTS.md` conserva las reglas del propietar
 
 Los cuatro proyectos Cloudflare están conectados al mismo repositorio y a `main`.
 JK y Vacatá se crearon con la API oficial; su primer build Git, commit `9369c99`,
-terminó correctamente. Se compararon los 50 archivos públicos de ambos paquetes:
-coinciden con el checkout. El siguiente push a `main` debe activar los cuatro
-proyectos automáticamente; comprobar los checks del nuevo commit antes de informar éxito.
+terminó correctamente. Los 50 archivos públicos de ambos paquetes coinciden con
+el checkout y las comprobaciones de CORS/acceso protegido pasan. Los pushes a
+`main` activan los cuatro proyectos; esperar los checks del commit antes de informar éxito.
 
-## Pendiente principal: acceso a cuentas desde los nuevos dominios
+## Servidor y acceso
 
 La API existente es `https://juankmilo-apps-api.camilo200181.chatgpt.site`, Site
 `appgprj_6afaacd174788191809f7822eb5adaf6`. D1/R2 y los datos siguen allí.
-Acepta los orígenes actuales de GitHub Pages y PACA. Los nuevos orígenes de JK y
-Vacatá reciben `403 origin_not_allowed`: el frontend está publicado, pero no debe
-presentarse como plenamente conectado para iniciar sesión o consultar datos privados.
+Acepta los orígenes de GitHub Pages y PACA, y los nuevos de JK y Vacatá. Se verificó
+preflight `204` para ambos, rechazo `401` de rutas privadas sin sesión y `403` para
+un origen no autorizado. No se crearon cuentas ni citas reales para comprobarlo.
 
-La integración Sites de esta conversación no lista proyectos editables y devuelve
+Para futuros cambios de servidor: Sites en esta conversación no lista proyectos editables y devuelve
 `project_not_found` al pedir variables/acceso de fuente de ese Site. Su metadata
 pública y la API sí responden; eso no prueba permiso de administración. Las
 aprobaciones de bajo riesgo están habilitadas y no hubo un rechazo de auto-review.
 El lector del hilo original tampoco estuvo disponible (host `durable`).
 
-Desde una sesión que pueda gestionar el Site, conservar todos los valores de
-`ALLOWED_ORIGINS` y añadir únicamente:
+La autorización de estos dos orígenes ya está aplicada en producción:
 
 ```text
 https://jk-juankmilo.pages.dev
 https://vacata-juankmilo.pages.dev
 ```
 
-Publicar la versión vigente del mismo Site para aplicar la variable, sin fuentes
-antiguas, nuevas DB, migraciones innecesarias ni cambios de audiencia. Después:
+Para cambiar la API, usar una sesión que pueda gestionar el Site, conservar todos
+los orígenes y publicar su versión vigente, sin fuentes antiguas, nuevas DB ni
+migraciones innecesarias. Comprobación de los frontends y su conexión:
 
 ```sh
 JK_DEPLOYMENT_URL=https://jk-juankmilo.pages.dev/ \

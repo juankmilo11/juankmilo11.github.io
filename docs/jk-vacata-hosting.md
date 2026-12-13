@@ -30,9 +30,9 @@ Creación y primer despliegue comprobados el 13 de diciembre de 2026, desde
 | `jk-juankmilo` | https://jk-juankmilo.pages.dev/ | `f839505d-8527-447d-b26b-451e3c3fc2d0` |
 | `vacata-juankmilo` | https://vacata-juankmilo.pages.dev/ | `2cdc1619-61b7-45b9-a047-e5982a153f40` |
 
-Los 50 archivos públicos comparados coinciden con el build local. Los dos checks
-de API aún fallan porque esos orígenes no están autorizados: ver el bloqueo de
-Sites y el siguiente paso en [estado del proyecto](project-state.md).
+Los 50 archivos públicos comparados coinciden con el build local. También pasan
+los dos checks de CORS y acceso protegido: preflight `204`, rutas privadas sin
+sesión `401` y origen no autorizado `403`. Ver el [estado del proyecto](project-state.md).
 
 También se puede configurar la conexión mediante la API oficial. `npm run
 configure:cloudflare` muestra el plan sin hacer peticiones. Los nombres usados
