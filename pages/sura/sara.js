@@ -1,4 +1,5 @@
-const flavors={watermelon:'Sandía',soursop:'Guanábana',mango:'Mango Biche'};
+// Keep persisted flavor IDs compatible with requests already stored in JK.
+const flavors={watermelon:'Verde',soursop:'Blanco',mango:'Azul'};
 const timeLabel=n=>new Date(n).toLocaleString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 export function createSara({shell,speaker,api,registered,esc,toast,isOpen,city}){
  let state={request:null,canOrder:false,available:true,nextRequestAt:0},generation=0,busy=false;

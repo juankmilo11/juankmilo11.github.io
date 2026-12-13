@@ -674,6 +674,20 @@
       const answers=[['Semana',r.q1,{A:'Casi todos los días',B:'Algunos días',C:'No pudo continuar'}],['Dificultad',r.q2,{A:'Olvido de la señal',B:'Demasiado difícil',C:'Cambio de entorno',D:'Molestia o duda médica'}],['Ajuste',r.q3,r.generic?{A:'Preparar la señal',B:'Hacerlo más fácil',C:'Tener una alternativa',D:'Repetir con calma'}:{A:'Anclar a una rutina',B:'Reducir a la mitad',C:'Plan B',D:'Aumentar ligeramente'}],['Límites',r.q4,{A:'Dentro de lo autorizado',B:'Necesita validar'}],['Confianza',r.q5,{A:'8–10',B:'1–7'}]];for(const [label,value,map]of answers)if(value)article.append(textElement('p',label+': '+(map[value]||value)));history.append(article);
     }card.append(history);
   }
+  function appendGoldChest(card,user,profile){
+    if(!Number.isSafeInteger(profile.gold_total))return;
+    const detail=document.createElement('details');detail.className='gold-ledger';
+    const summary=textElement('summary','Cofre personal · '+(profile.gold_total||0)+' puntos de oro');detail.append(summary,textElement('p',(profile.gold_daily||0)+' ganados en misiones diarias','hint'));
+    const table=document.createElement('table'),head=document.createElement('thead'),tr=document.createElement('tr'),body=document.createElement('tbody');
+    for(const label of ['Fecha','Motivo','Puntos'])tr.append(textElement('th',label));head.append(tr);table.append(head,body);detail.append(table);
+    const status=textElement('p','','hint'),more=textElement('button','Cargar movimientos');more.type='button';detail.append(status,more);let loaded=false,cursor=null,busy=false;
+    const load=async()=>{if(busy)return;busy=true;more.disabled=true;status.textContent='Cargando movimientos…';try{
+      const result=await api('/api/admin/vacata/gold?userId='+encodeURIComponent(user.id)+(cursor?'&before='+cursor:''));if(!detail.isConnected)return;
+      for(const event of result.items||[]){const row=document.createElement('tr'),reason=event.kind==='daily'?(event.subject==='animals'?'Reparto para animales':'Reparto para vecinos'):'Exploración · '+({town:'Alcaldía',pharmacy:'Farmacia',insurance:'Seguros',university:'Universidad',clinic:'Clínica',library:'Biblioteca',gym:'Bienestar',home:'Casa',park:'Plaza',bank:'Donaciones'}[event.subject]||event.subject);row.append(textElement('td',event.day),textElement('td',reason),textElement('td','+'+event.points));body.append(row);}
+      cursor=result.nextCursor;loaded=true;more.hidden=!cursor;status.textContent=body.children.length?body.children.length+' movimientos consultados':'El cofre aún está vacío.';
+    }catch(error){if(token&&detail.isConnected){status.textContent=describe(error);more.hidden=false;}}finally{busy=false;more.disabled=false;}};
+    detail.addEventListener('toggle',()=>{if(detail.open&&!loaded)load();});more.onclick=load;card.append(detail);
+  }
   function renderLbds(){
     const q=$('#lbds-search').value.toLocaleLowerCase('es'),target=$('#lbds-users');target.replaceChildren();
     for(const u of lbdsUsers.filter(u=>[u.username,u.alias,u.email,u.city].join(' ').toLocaleLowerCase('es').includes(q))){
@@ -682,10 +696,10 @@
       const profile=vacataProfiles.find(p=>p.id===u.id);
       if(profile){
         const accepted=readArray(profile.accepted),coins=readArray(profile.coins),visited=readArray(profile.visited),done=[accepted.includes('coins')&&coins.length===5,accepted.includes('companions')&&profile.companions,accepted.includes('cycled')&&profile.cycled,accepted.includes('explore')&&visited.length>=3].filter(Boolean).length;
-        card.append(textElement('p','Progresión: '+done+'/4 logros · '+accepted.length+' misiones aceptadas','hint'));
+        card.append(textElement('p','Progresión: '+done+'/4 misiones iniciales · '+accepted.length+' misiones aceptadas','hint'));
         const actions=textElement('div','','section-actions'),delivery=textElement('button',profile.ready?'Medicamentos listos · desactivar':'Activar entrega de medicamentos');delivery.dataset.deliveryUser=u.id;delivery.onclick=async()=>{delivery.disabled=true;try{await api('/api/admin/vacata/delivery/'+u.id,{method:'PUT',body:{ready:!profile.ready,version:profile.delivery_version}});await loadLbds();}catch(error){report('#lbds-status',error);delivery.disabled=false;}};
         const permission=textElement('button',profile.can_order?'Pedidos de Sara habilitados · desactivar':'Habilitar pedidos de Sara');permission.dataset.orderUser=u.id;permission.setAttribute('aria-pressed',String(Boolean(profile.can_order)));permission.onclick=async()=>{permission.disabled=true;try{await api('/api/admin/vacata/permissions/'+u.id,{method:'PUT',body:{canOrder:!profile.can_order,version:profile.permission_version||0}});await loadLbds();}catch(error){report('#lbds-status',error);permission.disabled=false;}};
-        actions.append(delivery,permission);card.append(actions);
+        actions.append(delivery,permission);card.append(actions);appendGoldChest(card,u,profile);
       }
       appendHabitHistory(card,u.id);target.append(card);
     }
@@ -702,7 +716,7 @@
     form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;withBusy(form,async()=>{const data=new FormData(form),locations=[0,1,2].map(i=>String(data.get('location'+i)||'').trim()).filter(Boolean),slots=[0,1,2].map(i=>Date.parse(String(data.get('slot'+i))+'-05:00')).sort((a,b)=>a-b);if(slots.some(t=>!Number.isFinite(t)||t<=Date.now())||new Set(slots).size!==3){status.textContent='Elige tres horarios distintos que aún no hayan pasado, en hora de Colombia.';return;}try{await updateSara(request,{status:'offered',locations,slots});}catch(error){if(token)status.textContent=describe(error);}});};return form;
   }
   function renderSara(){
-    const root=$('#sara-requests'),filter=$('#sara-filter').value;root.replaceChildren();const flavorNames={watermelon:'Sandía',soursop:'Guanábana',mango:'Mango Biche'},rows=saraRequests.filter(r=>filter==='all'||r.status===filter);$('#sara-status').textContent=rows.length+' solicitudes · hasta 500 recientes';
+    const root=$('#sara-requests'),filter=$('#sara-filter').value;root.replaceChildren();const flavorNames={watermelon:'Verde',soursop:'Blanco',mango:'Azul'},rows=saraRequests.filter(r=>filter==='all'||r.status===filter);$('#sara-status').textContent=rows.length+' solicitudes · hasta 500 recientes';
     for(const request of rows){const card=textElement('article','','appointment-card sara-request');card.dataset.saraId=request.id;const badge=textElement('span',saraStatusNames[request.status]||request.status,'badge');badge.dataset.status=request.status;card.append(badge,textElement('h4',request.alias+' · '+request.username),textElement('p','Solicitud: '+request.flavors.map(f=>flavorNames[f]||f).join(' y ')),textElement('p',bogotaStamp(request.created_at),'hint'));
       if(request.locations?.length){const choices=textElement('div','','sara-offer-summary');choices.append(textElement('p','Lugares: '+request.locations.join(' · ')),textElement('p','Horarios: '+request.slots.map(t=>bogotaStamp(t)).join(' · ')));card.append(choices);}
       if(request.status==='confirmed'){const choice=textElement('p',(request.locations?.[request.locationIndex]||'Lugar confirmado')+' · '+(request.slots?.[request.slotIndex]?bogotaStamp(request.slots[request.slotIndex]):'Horario confirmado'),'sara-confirmed');card.append(choice);}

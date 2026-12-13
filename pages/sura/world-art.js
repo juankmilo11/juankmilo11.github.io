@@ -35,6 +35,11 @@ export function drawOverworld(){
   else if(i%3===0){for(let j=-2;j<3;j++){r('#3e7650',x+j*3,y-Math.abs(j)*2,2,9+Math.abs(j)*2);r('#8caf64',x+j*3-2,y-Math.abs(j)*2,5,2);}}
   else{r('#466c43',x,y,15,8);r('#65904c',x+2,y-3,11,8);r('#91af66',x+4,y-3,5,2);if(i%2)for(let j=0;j<3;j++){r(['#e3c681','#dfb7bc','#c7d4ac'][i%3],x+2+j*5,y+1,3,3);r('#b97e70',x+3+j*5,y+2,1,1);}}
  }
+ // Flowers are baked into the map once; extra detail adds no per-frame work.
+ for(let i=0;i<290;i++){const x=54+rnd()*852,y=99+rnd()*584;if(buildings.some(b=>x*MAP_SCALE>b.x-40&&x*MAP_SCALE<b.x+b.w+40&&y*MAP_SCALE>b.y-42&&y*MAP_SCALE<b.y+b.h+38)||Math.abs(x-(615+Math.sin(y*.009)*25))<62||alpha[(Math.floor(y)*960+Math.floor(x))*4+3])continue;
+  if(i%17===0){const height=22+rnd()*9;r('#426f42',x,y-height,3,height);poly('#608e46',[[x+2,y-8],[x+14,y-15],[x+12,y-8]]);poly('#7ba653',[[x,y-14],[x-11,y-20],[x-9,y-11]]);for(let k=0;k<8;k++){const a=k*Math.PI/4;r(k%2?'#ebbe55':'#f6d16a',x+Math.cos(a)*7-3,y-height+Math.sin(a)*7-3,6,6);}r('#705332',x-4,y-height-4,9,9);r('#b58a43',x-2,y-height-3,4,2);}
+  else for(let j=0;j<3;j++){const xx=x+j*4,yy=y+j%2*3;r('#518342',xx,yy-5,1,6);const color=['#f0d492','#dda5bc','#e8dfbb','#a6c2df','#d49479'][i%5];r(color,xx-2,yy-8,5,3);r(color,xx-1,yy-9,3,5);r('#bd9759',xx,yy-7,1,1);}
+ }
  // Reeds and pebble shallows punctuate the banks without narrowing bridges.
  for(let y=115;y<680;y+=38){if([278,381,660].some(v=>Math.abs(y-v)<30))continue;const x=580+Math.sin(y*.009)*25;for(let j=0;j<3;j++){r('#47764f',x-13+j*3,y-7+j,1,12);r('#abac6a',x-14+j*3,y-8+j,2,4);}r('#94ac9a',x+61,y+4,5,3);r('#bed1b0',x+62,y+4,2,1);}
  g.restore();buildings.forEach(b=>drawBuilding(g,b));return base;

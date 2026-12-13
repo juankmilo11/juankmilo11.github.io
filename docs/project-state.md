@@ -3,6 +3,33 @@
 Estado revisado el 13 de diciembre de 2026. La fuente común es GitHub `main`;
 el desarrollo se ejecuta en Cloud. `AGENTS.md` conserva las reglas del propietario.
 
+## Actualización Vacatá: lectura, mundo y oro
+
+La portada abre JK y Vacatá en sus dominios Cloudflare cuando se pulsa otra
+pestaña; los iframes conservan su origen. Ariel tiene tres originales completos
+de Pombo, sin preguntas intermedias. Se actualizan conversaciones, Elena sin
+«Hola», colores de Sara, flores/girasoles, peces, transeúntes ocasionales y
+colisiones de aviones con explosión de píxeles. El service worker pasa a v15.
+
+Cofre privado, oro y dos misiones diarias están implementados y probados con
+Worker/SQLite y usuarios sintéticos, incluido el libro de movimientos en JK.
+**Su activación pública está pendiente de publicar el mismo Site de API con la
+migración 0011**: el acceso de gestión de esta conversación sigue devolviendo
+`project_not_found`. Ver [pasos concretos y reglas](vacata-gold-release.md).
+El cliente es compatible con la API anterior: no impide iniciar sesión, no
+inventa saldos y mantiene presencia a 4,5 s hasta recibir `pollAfterMs:1000`.
+Después de actualizar la API, cofre/rutas y latidos adaptativos de hasta 1 s
+se habilitan al ingresar, sin otra publicación del frontend.
+
+Comprobaciones nuevas: `npm run validate:vacata` (39 pruebas), cinco pruebas
+de API de oro (aislamiento, concurrencia, medianoche de Colombia y migración),
+y `node scripts/qa-vacata-gold.mjs` (cofres por cuenta, entregas, cuentos completos,
+visitantes, tabla JK y dos clientes en línea). QA de mundo y acceso móvil pasan;
+Sara pasa a 1440/390 px con los nuevos colores y los IDs existentes.
+`npm run validate` suma 215 pruebas aprobadas; `validate:jk`, build del Worker,
+QA de portada y diálogos a 1440/390/844 px también pasan. El menú táctil abre
+al finalizar el toque, evitando activar Atlas al expandirse en horizontal.
+
 ## Publicaciones
 
 | Aplicación | URL | Automatización |

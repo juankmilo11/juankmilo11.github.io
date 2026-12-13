@@ -66,6 +66,11 @@ todos los recursos del service worker. Las rutas históricas `/pages/admin/` y
 
 ## Acceso al servidor existente
 
+La actualización de cofres, oro y rutas diarias requiere además publicar la
+API con la migración 0011. Los frontends pueden actualizarse de forma compatible
+antes; no se deben anunciar esas funciones como activas hasta completar
+[esta comprobación del servidor](vacata-gold-release.md).
+
 Conservar el Site `appgprj_6afaacd174788191809f7822eb5adaf6`, sus bindings D1/R2 y
 todos sus datos. `shared/api-config.js` ya señala a ese servidor. No crear otra
 API ni otra base de datos para publicar estos frontends.
