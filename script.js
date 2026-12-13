@@ -279,11 +279,16 @@ function crearVentana(enlace) {
   iframe.title = nombreVentana;
   const abrirPestana = ventana.querySelector('.abrir-pestana');
   const esPaca = ruta === 'pages/paula/index.html';
-  const esFct = ruta === '/FCT/';
-  abrirPestana.href = esPaca ? 'https://paca-paula-daniela.pages.dev/' : esFct ? 'https://fct-juankmilo.pages.dev/FCT/' : urlVentana.href;
+  const destinoIndependiente = {
+    'pages/paula/index.html': 'https://paca-paula-daniela.pages.dev/',
+    '/FCT/': 'https://fct-juankmilo.pages.dev/FCT/',
+    'pages/sura/index.html': 'https://vacata-juankmilo.pages.dev/',
+    'pages/admin/index.html': 'https://jk-juankmilo.pages.dev/'
+  }[ruta];
+  abrirPestana.href = destinoIndependiente || urlVentana.href;
   abrirPestana.setAttribute('aria-label', `Abrir ${nombreVentana} en una pestaña nueva`);
   abrirPestana.addEventListener('click', () => {
-    if (esPaca || esFct) return;
+    if (destinoIndependiente) return;
     // Prefer the route currently open in the app; cross-origin frames use their entry URL.
     try { const actual = iframe.contentWindow.location.href; if (/^https?:\/\//.test(actual)) abrirPestana.href = actual; } catch { /* Cross-origin app. */ }
   });

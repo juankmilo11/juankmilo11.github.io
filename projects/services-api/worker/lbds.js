@@ -33,12 +33,14 @@ export async function lbdsRoute(request,env,url,h){
  }
  if(path==='/api/lbds/logout'&&method==='POST'){await clearSocialPresence(env.DB,uid,tokenHash);await env.DB.batch([env.DB.prepare('DELETE FROM lbds_sessions WHERE token_hash=?').bind(tokenHash),env.DB.prepare('DELETE FROM lbds_presence WHERE user_id=? AND session_hash=?').bind(uid,tokenHash)]);return response({ok:true});}
  if(path==='/api/lbds/presence'&&method==='POST'){
-  await rate(env,request,'lbds-presence',20,60000,uid);const d=await jsonBody(request,2000);
+  await rate(env,request,'lbds-presence',75,60000,uid);const d=await jsonBody(request,2000);
   if(d.visible===true){if(!Number.isFinite(d.x)||!Number.isFinite(d.y)||d.x<0||d.x>960||d.y<0||d.y>720||!Number.isInteger(d.palette)||d.palette<0||d.palette>4)fail(400,'invalid_position');await env.DB.prepare('INSERT INTO lbds_presence(user_id,x,y,palette,seen_at,session_hash) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET x=excluded.x,y=excluded.y,palette=excluded.palette,seen_at=excluded.seen_at,session_hash=excluded.session_hash').bind(uid,d.x,d.y,d.palette,now,tokenHash).run();}
   else{await clearSocialPresence(env.DB,uid,tokenHash);await env.DB.prepare('DELETE FROM lbds_presence WHERE user_id=? AND session_hash=?').bind(uid,tokenHash).run();}
-  await env.DB.prepare('DELETE FROM lbds_presence WHERE seen_at<?').bind(now-90000).run();
-  if(d.visible!==true)return response({players:[]});
-  const rows=await env.DB.prepare('SELECT u.id,u.alias,p.x,p.y,p.palette FROM lbds_presence p JOIN lbds_users u ON u.id=p.user_id WHERE p.seen_at>? AND u.id!=? ORDER BY p.seen_at DESC LIMIT 64').bind(now-20000,uid).all();return response({players:rows.results});
+  // Indexed expiry is independent of position writes; one deterministic cleanup
+  // window per minute avoids deleting on every fast heartbeat.
+  if(now%60000<1000)await env.DB.prepare('DELETE FROM lbds_presence WHERE seen_at<?').bind(now-90000).run();
+  if(d.visible!==true)return response({players:[],pollAfterMs:1000});
+  const rows=await env.DB.prepare('SELECT u.id,u.alias,p.x,p.y,p.palette FROM lbds_presence p JOIN lbds_users u ON u.id=p.user_id WHERE p.seen_at>? AND u.id!=? ORDER BY p.seen_at DESC LIMIT 64').bind(now-20000,uid).all();return response({players:rows.results,pollAfterMs:1000});
  }
  if(path==='/api/lbds/journeys'&&method==='GET')return response({items:(await env.DB.prepare('SELECT id,kind,status,due,reference,version,created_at,updated_at FROM lbds_journeys WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(uid).all()).results});
  if(path==='/api/lbds/journeys'&&method==='POST'){

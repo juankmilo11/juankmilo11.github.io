@@ -1,3 +1,4 @@
+import {goldState} from './gold.js';
 import {cityRoute} from './city.js';
 // Coded wellbeing routines only. No diagnoses, prescriptions or clinical free text.
 export const HABIT_KINDS=['reading','walk','mobility','rest','generic'];
@@ -23,7 +24,7 @@ export function reviewDecision(d,habit){
 }
 export async function vacataRoute(request,env,url,h,uid){
  const {response,fail,jsonBody,rate}=h,path=url.pathname,now=Date.now(),db=env.DB;
- if(['/api/lbds/vacata/game','/api/lbds/vacata/sara'].includes(path)||path.startsWith('/api/lbds/vacata/sara/'))return cityRoute(request,env,url,h,uid);
+ if(path==='/api/lbds/vacata/gold'||path.startsWith('/api/lbds/vacata/daily/')||['/api/lbds/vacata/game','/api/lbds/vacata/sara'].includes(path)||path.startsWith('/api/lbds/vacata/sara/'))return cityRoute(request,env,url,h,uid);
  const habit=async()=>{const row=await db.prepare('SELECT kind,minutes,cue,plan_b,version,next_review_at,updated_at,goal,signals,cycle,started_at FROM vacata_habits WHERE user_id=?').bind(uid).first();return row?{...row,signals:JSON.parse(row.signals)}:null;};
  const state=async()=>{const current=await habit(),checkins=current?(await db.prepare('SELECT day,signal,done,updated_at,cycle FROM vacata_habit_entries WHERE user_id=? AND cycle=? AND updated_at>? ORDER BY day DESC,signal LIMIT 1100').bind(uid,current.cycle,now-366*86400000).all()).results:[],legacyMisses=(await db.prepare('SELECT day FROM vacata_checkins WHERE user_id=? AND done=0 AND updated_at>?').bind(uid,current?.updated_at||now).all()).results,misses=new Set([...checkins.filter(c=>!c.done).map(c=>c.day),...legacyMisses.map(c=>c.day)]).size;return {habit:current,checkins,today:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(now),available:!current||now>=current.next_review_at||misses>=3,reason:!current?'start':now>=current.next_review_at?'weekly':misses>=3?'missed':'on_demand',reviews:(await db.prepare('SELECT id,q1,q2,q3,q4,q5,status,created_at,goal,generic FROM vacata_reviews WHERE user_id=? ORDER BY created_at DESC LIMIT 10').bind(uid).all()).results};};
  if(path==='/api/lbds/vacata/delivery'&&request.method==='GET'){const r=await db.prepare('SELECT ready FROM vacata_delivery WHERE user_id=?').bind(uid).first();return response({ready:!!r?.ready});}
@@ -31,7 +32,7 @@ export async function vacataRoute(request,env,url,h,uid){
  if(path==='/api/lbds/vacata/profile'&&request.method==='GET'){const r=await db.prepare('SELECT character,visited FROM vacata_profiles WHERE user_id=?').bind(uid).first();return response(r?{character:r.character,visited:JSON.parse(r.visited)}:{character:'male',visited:[]});}
  if(path==='/api/lbds/vacata/profile'&&request.method==='PUT'){
   const d=await jsonBody(request,2000),ids=['town','pharmacy','insurance','university','clinic','library','gym','home','park','bank'];if(!['male','female'].includes(d.character)||!Array.isArray(d.visited)||d.visited.length>10||d.visited.some(v=>!ids.includes(v)))fail(400,'invalid_profile');
-  await db.prepare('INSERT INTO vacata_profiles(user_id,character,visited) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET character=excluded.character,visited=(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each(vacata_profiles.visited) UNION SELECT value FROM json_each(excluded.visited)))').bind(uid,d.character,JSON.stringify([...new Set(d.visited)])).run();return response({ok:true});
+  await db.prepare('INSERT INTO vacata_profiles(user_id,character,visited) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET character=excluded.character,visited=(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each(vacata_profiles.visited) UNION SELECT value FROM json_each(excluded.visited)))').bind(uid,d.character,JSON.stringify([...new Set(d.visited)])).run();return response({ok:true,gold:await goldState(db,uid,now)});
  }
  if(path==='/api/lbds/vacata/habit'&&request.method==='POST'){
   await rate(env,request,'vacata-habit',10,3600000,uid);const d=await jsonBody(request,1500);if(d.consent!==true)fail(400,'consent_required');
