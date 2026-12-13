@@ -1,4 +1,4 @@
-const CACHE='lbds-city-vacata-v8';
+const CACHE='lbds-city-vacata-v9';
 const FILES=['./','./index.html','./style.css','./app.js','./leo.js','./sara.js','./quests.js','./home-room.js','./atmosphere.js','./town-talk.js','./history-dialogue.js','./reading.js','./reading-content.js','./library-layout.js','./assets/donation-qr.svg','./map.js','./adventure.css','./navigation.js','./characters.js','./rooms.js','./world-art.js','./music.js','./data.js','./dialogues.js','./pixel-art.js','./building-art.js','./city-layout.js','./world-life.js','./assets/crest.svg','./manifest.webmanifest','../../shared/api.js','../../shared/api-config.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('lbds-city-')&&k!==CACHE).map(k=>caches.delete(k))))));

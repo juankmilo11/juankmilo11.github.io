@@ -230,3 +230,19 @@ solicitudes simultáneas dentro del intervalo; las decisiones ADMIN requieren
 versión y transición válida. Todos los registros pertenecen a la cuenta y se
 eliminan por cascada al borrarla. QA: `node scripts/qa-vacata-city.cjs`, con
 Worker/SQLite sintéticos, en PC y móvil.
+
+## Acceso y perfiles JK
+
+Inicio de sesión y registro solo en la pantalla inicial; Salir en la cabecera
+vuelve allí y revoca la sesión. Visitante abre información de perfil, sin login
+durante el juego. Solo el UUID opaco `vacata-device` persiste en el navegador
+para vincularlo con una cuenta; borrarlo impide garantizar esa vinculación.
+Se mantiene la restricción única y su validación atómica en el servidor.
+Alma ofrece misiones por aceptación explícita. Progresión sustituye la bitácora
+en la interfaz y muestra logros derivados del progreso guardado en JK. Los datos
+anteriores de gestiones se conservan en la base, sin borrado ni migración destructiva.
+Leo solo atiende dentro de Bienestar. E permite montar/desmontar; B se retira.
+El menú Información y límites sustituye Ayuda urgente.
+La migración 0006 añade aceptación y estado de entrega. ADMIN modifica ese estado
+con versión optimista; Tomás consulta únicamente el estado de la cuenta activa.
+QA de acceso: `node scripts/qa-vacata-access.cjs`, con base sintética.
