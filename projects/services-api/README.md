@@ -189,3 +189,17 @@ y PATCH `/api/admin/vacata/sara/:id`, con versión optimista y transiciones
 pendiente→aprobada/rechazada; aprobada→finalizada. Se conserva el historial,
 con máximo 500 entradas recientes por lectura/exportación de interfaz.
 No se recopilan direcciones, pagos ni información clínica en estas solicitudes.
+
+## Guía genérica de Leo
+
+La migración aditiva `0007_vacata_habit_goal` conserva todos los registros y añade
+el rumbo `build`/`leave` a la guía, además de instantáneas de rumbo y modo genérico
+en cada revisión. No se solicita ni almacena el nombre del hábito. Las cuentas
+anteriores siguen siendo compatibles: el rumbo por omisión es `build` y el modelo
+numérico anterior continúa para clientes antiguos. La interfaz nueva envía
+`kind: generic` y `generic: true`; sus ajustes no modifican intensidades ocultas.
+PUT `/api/lbds/vacata/habit` cambia rumbo y señal con consentimiento y versión.
+Los registros diarios siguen representando si se logró el paso propuesto,
+incluida una alternativa cuando el objetivo es dejar un hábito. Las rutas de
+duda clínica y confianza baja no aplican un ajuste. El historial guarda el rumbo
+que tenía cada revisión, aun después de cambiar de camino.

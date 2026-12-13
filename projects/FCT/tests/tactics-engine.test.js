@@ -29,3 +29,36 @@ test('forecast spends attack without mutating the live allowance',()=>{const s=p
 
 test('movement captures friendly blockers, knights and pawn diagonals',()=>{for(const [id,from,to] of [['w-r','d4','d6'],['w-n','d4','f5'],['w-p1','d4','e5'],['w-k','d4','e5']]){const s=pos({[id]:from,'w-p2':to,'b-k':'h8'});assert.ok(getLegalMoves(s,id).includes(to));const e=duel(s,[M(id,to),P])[0];assert.equal(e.capture.id,'w-p2');assert.equal(e.capture.friendly,true);assert.equal(s.units.find(u=>u.id===id).square,to);}});
 test('planned allied destination recaptures the arriving enemy',()=>{const s=pos({'w-r':'d4','w-p1':'d6','b-r':'e6','b-k':'h8'},2);const e=duel(s,[M('w-r','d6'),P],[M('b-r','d6'),P]);assert.equal(e[1].capture.id,'b-r');assert.equal(e[1].capture.friendly,false);});
+
+test('sliders can declare destinations beyond bodies while attacks remain blocked',()=>{
+ for(const [id,from,block,target,after]of [['w-b','b2','c3','g7','d4'],['w-r','a3','c3','g3','d3'],['w-q','b2','c3','g7','d4']]){
+  const s=pos({[id]:from,'w-p1':block,'b-k':'h8','w-k':'a1'}),copy=structuredClone(s);
+  assert.ok(getLegalMoves(s,id).includes(target));assert.ok(!getCaptureSquares(s,id).includes(after));
+  const validated=validatePlan(s,'w',[M(id,target),P]);assert.equal(validated.ok,true);assert.equal(validated.orders[0].target,target);
+  const event=validated.forecast.forecastEvents[0];assert.equal(event.intendedTo,target);assert.equal(event.to,block);assert.equal(event.capture.friendly,true);assert.deepEqual(s,copy);
+  const actual=duel(s,[M(id,target),P])[0];assert.equal(actual.to,block);assert.equal(s.units.find(u=>u.id==='w-p1').captured,true);assert.equal(s.units.find(u=>u.id===id).attackUsed,false);
+ }
+});
+test('bishop follows its full intended route when an earlier enemy attack removes the allied blocker',()=>{
+ const s=pos({'w-b':'b2','w-p1':'c3','w-k':'a1','b-r':'c6','b-k':'h8'},2),events=duel(s,[M('w-b','g7'),P],[A('b-r'),P]);
+ assert.equal(events[0].targets.some(t=>t.id==='w-p1'),true);assert.equal(events[1].to,'g7');assert.equal(events[1].intendedTo,'g7');assert.equal(events[1].capture,undefined);assert.equal(s.units.find(u=>u.id==='w-b').square,'g7');
+});
+test('conditional movement captures only the next surviving blocker after an earlier one disappears',()=>{
+ const s=pos({'w-b':'b2','w-p1':'c3','w-k':'a1','b-r':'c6','b-p1':'e5','b-k':'h8'},2),events=duel(s,[M('w-b','g7'),P],[A('b-r'),P]);
+ assert.equal(events[1].to,'e5');assert.equal(events[1].capture.id,'b-p1');assert.equal(events[1].targets.length,1);assert.equal(events[1].intendedTo,'g7');assert.equal(s.units.find(u=>u.id==='w-b').square,'e5');
+});
+test('a blocker moving out or another piece arriving is resolved from the current board',()=>{
+ const moved=pos({'w-b':'b2','w-k':'a1','b-p1':'c3','b-k':'h8'},2),open=duel(moved,[M('w-b','g7'),P],[M('b-p1','c2'),P]);assert.equal(open[1].to,'g7');
+ const arrived=pos({'w-b':'b2','w-k':'a1','b-r':'c6','b-k':'h8'},2),closed=duel(arrived,[M('w-b','g7'),P],[M('b-r','c3'),P]);assert.equal(closed[1].to,'c3');assert.equal(closed[1].capture.id,'b-r');
+});
+test('terrain stays impassable and interception cannot teleport a dependent second move',()=>{
+ const s=pos({'w-b':'b2','w-p1':'c3','w-k':'a1','b-r':'c6','b-k':'h8'},2);s.tiles.d4={kind:'obstacle'};assert.ok(!getLegalMoves(s,'w-b').includes('g7'));assert.equal(validatePlan(s,'w',[M('w-b','g7')]).ok,false);
+ const t=pos({'w-b':'b2','w-p1':'c3','w-k':'a1','b-r':'c6','b-k':'h8'},2),events=duel(t,[M('w-b','g7'),M('w-b','d4')],[A('b-r'),P]);assert.equal(events[1].to,'g7');assert.equal(events[3].kind,'fizzle');assert.equal(t.units.find(u=>u.id==='w-b').square,'g7');
+});
+test('two moves of one slider continue from its predicted interception, not the requested far square',()=>{
+ const s=pos({'w-b':'b2','w-p1':'c3','w-k':'a1','b-k':'h8'}),plan=validatePlan(s,'w',[M('w-b','g7'),M('w-b','d4')]);assert.equal(plan.ok,true);assert.equal(plan.orders[1].from,'c3');
+ const events=duel(s,[M('w-b','g7'),M('w-b','d4')]);assert.equal(events[0].to,'c3');assert.equal(events[2].from,'c3');assert.equal(events[2].to,'d4');assert.equal(s.units.find(u=>u.id==='w-b').attackUsed,false);
+});
+test('an earlier arriving closer blocker invalidates a dependent second origin coherently',()=>{
+ const s=pos({'w-b':'b2','w-p1':'f6','w-k':'a1','b-r':'c6','b-k':'h8'},2),events=duel(s,[M('w-b','g7'),M('w-b','g7')],[M('b-r','c3'),P]);assert.equal(events[1].to,'c3');assert.equal(events[1].capture.id,'b-r');assert.equal(events[3].kind,'fizzle');assert.equal(s.units.find(u=>u.id==='w-b').square,'c3');assert.equal(s.units.find(u=>u.id==='w-p1').captured,false);
+});

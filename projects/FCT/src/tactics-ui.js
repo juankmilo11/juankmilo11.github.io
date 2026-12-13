@@ -51,7 +51,7 @@ function visibleState(){return forecast();}
 function clearIntent(){pendingTarget=null;}
 function checkPlan(orders){
   if(checkMatch!==match||checkRevision!==match.revision){checkMemo.clear();checkMatch=match;checkRevision=match.revision;}
-  const key=JSON.stringify(orders);if(!checkMemo.has(key)){const result=validatePlan(match,viewer,orders);checkMemo.set(key,{ok:result.ok,error:result.error,orders:result.orders});}return checkMemo.get(key);
+  const key=JSON.stringify(orders);if(!checkMemo.has(key)){const result=validatePlan(match,viewer,orders);checkMemo.set(key,{ok:result.ok,error:result.error,orders:result.orders,event:result.forecast?.forecastEvents.at(-1)});}return checkMemo.get(key);
 }
 
 function targetSquares(state,unit){
@@ -127,7 +127,8 @@ function renderCards(){
  $('#selection-name').textContent=unit?.color===viewer?`${UNIT_NAMES[unit.type]} · ${unit.square}`:'Selecciona una pieza en el tablero';
  const victims=pendingTarget?.kind==='attack'&&unit?getCaptureSquares(forecast(),unit).map(s=>unitAt(forecast(),s)).filter(Boolean):[];
  const foes=victims.filter(u=>u.color!==viewer).length,friends=victims.filter(u=>u.color===viewer).length;
- $('#hand-note').textContent=pendingTarget?.kind==='attack'?`${foes} rival${foes===1?'':'es'} · ${friends} aliado${friends===1?'':'s'} · ✓ para añadir`:unit?.color===viewer?'Elige destino o pulsa Atacar.':'';
+ const moveEvent=pendingTarget?.kind==='move'?checkPlan([...draft,pendingTarget]).event:null;
+ $('#hand-note').textContent=moveEvent?.intercepted&&moveEvent.to!==moveEvent.intendedTo?`Intenta ${moveEvent.intendedTo}. Si el bloqueo sigue, ${moveEvent.capture?.friendly?'captura aliada':'captura'} en ${moveEvent.to}.`:pendingTarget?.kind==='attack'?`${foes} rival${foes===1?'':'es'} · ${friends} aliado${friends===1?'':'s'} · ✓ para añadir`:unit?.color===viewer?'Elige destino o pulsa Atacar.':'';
  $('#plan-slots').innerHTML=Array.from({length:2},(_,i)=>{
   const order=draft[i];return `<li class="plan-row ${order?'is-filled':''}" data-slot="${i}"><span class="plan-step">${i+1}</span><span class="plan-label">${order?escape(describePlannedOrder(order,match)):'Mover, atacar o esperar'}</span>${order?`<span class="plan-edit"><button type="button" data-plan-up="${i}" aria-label="Subir acción ${i+1}" ${i===0?'disabled':''}>↑</button><button type="button" data-plan-down="${i}" aria-label="Bajar acción ${i+1}" ${i===draft.length-1?'disabled':''}>↓</button><button type="button" data-plan-remove="${i}" aria-label="Quitar acción ${i+1}">×</button></span>`:''}</li>`;
  }).join('');
@@ -187,7 +188,7 @@ function selectCell(square){
   selectedSquare=/^[a-h][1-8]$/.test(square??'')?square:null;for(const cell of board.children){const selected=cell.dataset.square===selectedSquare;cell.classList.toggle('is-selected',selected);cell.setAttribute('aria-selected',String(selected));}three?.setSelection(selectedSquare);
 }
 function commitOrder(order){const result=validatePlan(match,viewer,[...draft,order]);if(!result.ok){toast(result.error);return;}draft=result.orders;clearIntent();selectedId=null;selectCell(null);sound('menu4');advanceOrder();}
-function confirmMove(order){pendingTarget={...order};sound('menu2');renderBoard();renderFieldActions();}
+function confirmMove(order){pendingTarget={...order};sound('menu2');renderBoard();renderCards();renderFieldActions();}
 
 
 function render(){renderPhase();renderBoard();renderControls();renderInspector();}
@@ -354,7 +355,8 @@ function renderIntentOverlay(){
  if(reviewIndex!==null){const event=playbackEvent??history[reviewIndex].event;if(event){events=[event];label=`${event.side==='w'?'Tú':'IA'} · ${describeBattleEvent(event,forecast())}`;}}
  if(reviewIndex===null&&resolving&&currentEvent)events=[currentEvent];
  if(reviewIndex===null&&planning){
-  events=draft.filter(o=>o.kind==='move').map(o=>({...o,intendedTo:o.target,to:o.target,side:viewer,queued:true}));
+  events=draft.map((o,i)=>({...forecast().forecastEvents?.[i],...o,intendedTo:o.target,to:forecast().forecastEvents?.[i]?.to??o.target,side:viewer,queued:true})).filter(o=>o.kind==='move');
+  if(pendingTarget?.kind==='move'){const result=checkPlan([...draft,pendingTarget]);if(result.ok)events.push({...result.event,...result.orders.at(-1),to:result.event?.to??pendingTarget.target,intendedTo:pendingTarget.target,side:viewer,pending:true});}
   if(pendingTarget?.kind==='attack'){const actor=unitFrom(forecast(),pendingTarget.unitId);if(actor)events.push({kind:'attack',from:actor.square,side:viewer,attackSquares:getCaptureSquares(forecast(),actor),pending:true});}
 
  }

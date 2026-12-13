@@ -1,3 +1,4 @@
+import {describeBattleEvent} from '../src/tactics-presentation.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {actionDuration,reverseBattleEvent} from '../src/tactics-animation.js';
@@ -13,3 +14,5 @@ test('reverse capture preserves en passant location, castling and promotion path
  const event={kind:'move',from:'e1',to:'g1',castle:{rookId:'w-r',rookFrom:'h1',rookTo:'f1'},promotion:{from:'p',to:'n'},targets:[]},reverse=reverseBattleEvent(event,before);assert.equal(reverse.castle.rookFrom,'f1');assert.equal(reverse.castle.rookTo,'h1');assert.deepEqual(reverse.promotion,{from:'n',to:'p'});
 });
 test('failed attempts remain visible longer than an idle transition',()=>{assert.ok(actionDuration({kind:'fizzle'})>=600);assert.ok(actionDuration({kind:'pass'})>=400);});
+
+test('conditional capture descriptions distinguish actual landing and requested destination',()=>{const state={units:[{id:'w-b',type:'b'}]},event={kind:'move',unitId:'w-b',from:'b2',to:'c3',intendedTo:'g7',capture:{id:'w-p1',square:'c3',friendly:true}};assert.equal(describeBattleEvent(event,state),'Alfil b2 → c3 · intentó g7 · captura aliada en c3');});
