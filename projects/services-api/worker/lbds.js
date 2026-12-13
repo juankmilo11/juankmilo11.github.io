@@ -1,3 +1,4 @@
+import {vacataRoute} from './vacata.js';
 // Administrative account data only. No clinical files, identity documents or diagnoses.
 export async function lbdsRoute(request,env,url,h){
  const {fail,response,jsonBody,hash,random,passwordHash,verifyPassword,rate,cleanText}=h;
@@ -26,6 +27,7 @@ export async function lbdsRoute(request,env,url,h){
  const raw=request.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];if(!raw)fail(401,'unauthorized');
  const tokenHash=await hash(raw),session=await env.DB.prepare('SELECT user_id FROM lbds_sessions WHERE token_hash=? AND expires_at>?').bind(tokenHash,now).first();if(!session)fail(401,'unauthorized','Tu sesión terminó. Vuelve a entrar.');
  const uid=session.user_id;
+ if(path.startsWith('/api/lbds/vacata'))return vacataRoute(request,env,url,h,uid);
  if(path==='/api/lbds/me'&&method==='GET')return response({user:userView(await env.DB.prepare('SELECT * FROM lbds_users WHERE id=?').bind(uid).first())});
  if(path==='/api/lbds/me'&&method==='DELETE'){
   await env.DB.prepare('DELETE FROM lbds_users WHERE id=?').bind(uid).run();return response({ok:true});

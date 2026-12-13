@@ -21,7 +21,7 @@ en GitHub ni en archivos del navegador.
 | `shared/` | Cliente HTTP y dirección pública del servicio | Configuración pública sin secretos |
 | `projects/services-api/` | Servidor, migraciones D1, acceso ADMIN y fotos privadas | Probar y publicar con Sites |
 | `projects/PACA/` | Selección del catálogo y preparación del material de Paula | Originales locales; recursos publicados en `pages/paula/assets/` |
-| `pages/sura/` | LBDSEGUROS: GIF de construcción a todo el ancho | Directamente |
+| `pages/sura/` | Vacatá: ciudad retro, biblioteca y seguimiento de hábitos | Directamente |
 | `pages/construccion/` | Antigua sección en construcción, sin acceso desde la portada | Compatibilidad |
 | `pages/fct/` | Redirección de la ruta antigua del juego | Conservar compatibilidad |
 | `projects/FCT/` | Fuentes, dependencias y recursos del juego | Editar y compilar |
@@ -272,7 +272,7 @@ mínimo de $20 USD cuando Paula Daniela le contacte por WhatsApp para confirmar.
 JK incluye Plantillas con mensajes editables, copia al portapapeles y guardado
 en el servidor. La publicación del Worker en Sites es independiente del push a
 GitHub: ambos clientes y servidor deben actualizarse para habilitar este módulo.
-LBDS aún no tiene registros ni un módulo de negocio que gestionar.
+Vacatá dispone de cuentas y revisiones de hábitos de Leo en su módulo privado de ADMIN JK.
 
 El servicio está en [Juankmilo Apps API](https://juankmilo-apps-api.camilo200181.chatgpt.site).
 Mantener ese proyecto y sus bindings: publicar una nueva versión conserva D1/R2;

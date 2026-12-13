@@ -1,4 +1,4 @@
-# LBDSeguros · Ciudad Salud
+# Vacatá
 
 Aplicación original para Luz Biviana Díaz Sánchez, asesora de seguros SURA,
 radicada en Bogotá con atención nacional. No es una entidad pública, EPS ni IPS.
@@ -9,7 +9,7 @@ radicada en Bogotá con atención nacional. No es una entidad pública, EPS ni I
 - Introducción, menú y OST Web Audio originales; sonido opcional y pausa en segundo plano.
 - Rutas de afiliación, citas/teleconsulta, medicamentos, incapacidades, vacunas,
   PQRS, seguros y prevención con enlaces a fuentes oficiales.
-- Bitácora local sin cuenta y privada en D1 con cuenta. Estados declarados por el
+- Bitácora temporal en memoria sin cuenta y privada en D1 con cuenta. Estados declarados por el
   visitante, no estados oficiales de EPS. Actualización con control de versión.
 - Calendario ICS y exportación JSON, borradores PQRS descargados solo en dispositivo.
 - Comparador multicriterio transparente usando valoraciones confirmadas por el
@@ -24,9 +24,10 @@ radicada en Bogotá con atención nacional. No es una entidad pública, EPS ni I
 
 ## Cuentas y menores
 
-Una vinculación por almacenamiento de navegador, verificada también por servidor.
-No es una identidad de hardware: borrar datos/reinstalar no puede impedirse sin
-verificación adicional. Una cuenta puede entrar en otros navegadores/dispositivos.
+No se guarda información de usuario en localStorage, sessionStorage ni cookies.
+Cada visitante empieza de cero al recargar. La sesión y la identificación de visita
+son efímeras; por ello no se afirma una restricción de una cuenta por dispositivo.
+Solo las cuentas guardan progreso en la base de datos existente.
 El registro requiere autorización del titular adulto o del acudiente. No valida
 identidad del acudiente: biometría/Registraduría quedan fuera de esta versión.
 No se recopila edad exacta. No hay correo verificado ni recuperación de contraseña
@@ -49,8 +50,8 @@ habilitadas y acuerdos con prestadores. No hay stock ni reservas simuladas.
 Brújula: orientador determinista local. IA generativa requiere proveedor/modelo,
 contenidos revisados, gestión de consentimiento, límites y trazabilidad; no se
 anuncia un modelo activo. Telemedicina: preparación y canal oficial; no consulta
-clínica, diagnóstico, segunda opinión o videollamada integrada. Donaciones: sin
-recaudo. nexSalud/VitaEPS/ModSyncCol: ideas, no aseguradores acreditados.
+clínica, diagnóstico, segunda opinión o videollamada integrada. Donaciones: destino Nequi / llave Bre-B del propietario, con QR informativo;
+no procesa ni confirma transferencias. nexSalud/VitaEPS/ModSyncCol: ideas, no aseguradores acreditados.
 
 Pendientes solicitados por propietario: WhatsApp/correo y política formal. El aviso
 de registro describe los datos guardados. Antes de ampliar a historia clínica o
@@ -89,7 +90,7 @@ automáticamente dentro de un edificio; solo representa el mapa exterior.
 La ciudad mide 1440 × 1080 unidades: 50 % más por eje, manteniendo el tamaño de
 los edificios para separar fachadas y caminos. Los diez accesos se verifican con
 A*. La cámara inicial es más amplia; +/−, rueda y pellizco permiten ajustar el zoom
-entre 60 % y 165 %, con reinicio a 100 % y preferencia local. Las coordenadas
+entre 60 % y 165 %, con reinicio a 100 % por visita. Las coordenadas
 de presencia se convierten al protocolo original de 960 × 720 al enviar/recibir,
 sin migrar datos ni cambiar la API de cuentas existente.
 
@@ -107,7 +108,7 @@ servidor de `npm run dev` en 4173, o `LBDS_QA_URL` para otro destino.
 ## Conversaciones y tacto visual
 
 La selección Hombre/Mujer elige únicamente la apariencia del personaje y se guarda
-en el navegador; no registra sexo ni modifica la cuenta. Los vecinos de la calle
+solo durante la visita, o en la cuenta al iniciar sesión; no registra sexo. Los vecinos de la calle
 tienen diálogos distintos de los encargados. Sus ubicaciones son transitables.
 
 Los NPC presentan una o dos preguntas. La farmacia muestra una única consulta y
@@ -168,3 +169,30 @@ Los mostradores tienen una capa frontal que tapa la parte inferior del NPC; el
 mortero de la farmacia está sobre el mostrador, separado de la vitrina. Las
 respuestas ofrecen una despedida contextual para cerrar la charla y sus opciones
 tienen texto centrado y detalles retro.
+
+## Biblioteca y Leo
+
+Ocho resúmenes originales en `reading-content.js`, cinco páginas cada uno, sin
+PDFs ni textos completos protegidos. Los libros de las estanterías permiten
+lectura paginada; Ariel cuenta tres adaptaciones interactivas de Rafael Pombo.
+Referencias: `docs/vacata-reading-sources.md`.
+
+Leo registra una rutina no médica, marcas diarias y revisiones de cinco preguntas
+con ramificación. Aviso al vencer siete días, tras tres días fallidos distintos
+desde la revisión, o revisión a demanda. Solo se avisa mientras la app está
+abierta; no hay push ni tareas en segundo plano. La confianza menor a 8 bloquea
+el cambio; molestias o dudas de límites lo pausan para validarlo profesionalmente.
+Reducir minutos significa dividir realmente a la mitad, con mínimo uno; nunca
+se modifican dosis ni tratamientos. El servidor decide y valida cada resultado.
+
+La migración aditiva `0004_vacata_habits` guarda rutinas, revisiones codificadas,
+registros diarios y personaje/lugares visitados de las cuentas; todo con FK y
+borrado en cascada. ADMIN JK → Vacatá muestra y exporta cuentas y las últimas
+500 revisiones. Todas las lecturas privadas requieren sesión del propietario
+o de ADMIN. El lector conserva solo un marcador en memoria durante la visita.
+
+`node scripts/qa-vacata.cjs` prueba escritorio/móvil contra SQLite sintético: no
+registra usuarios en producción. `projects/services-api/tests/vacata.test.mjs`
+verifica seguridad, aislamiento, persistencia, versiones y rutas de decisión.
+La ruta histórica `/pages/sura/` y el prefijo API `/api/lbds/` se conservan para
+no romper enlaces ni cuentas. La bicicleta vuelve a su origen al entrar y salir.

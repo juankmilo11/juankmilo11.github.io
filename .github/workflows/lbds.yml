@@ -1,4 +1,4 @@
-name: LBDSeguros · Ciudad Salud
+name: Vacatá
 on:
   push:
     branches: [main]

@@ -46,7 +46,7 @@
   }
   function endSession(message = '') {
     token = null;
-    lbdsUsers=[];$('#lbds-users').replaceChildren();$('#lbds-search').value='';$('#lbds-status').textContent='';
+    lbdsUsers=[];vacataReviews=[];$('#lbds-users').replaceChildren();$('#lbds-search').value='';$('#lbds-status').textContent='';
     epoch++;
     listRequest++;
     scheduleRequest++;
@@ -633,12 +633,12 @@
       } catch (error) { report('#template-delete-status', error); }
     });
   });
-  let lbdsUsers=[];
-  function renderLbds(){const q=$('#lbds-search').value.toLocaleLowerCase('es');const target=$('#lbds-users');target.replaceChildren();for(const u of lbdsUsers.filter(u=>[u.username,u.alias,u.email,u.city].join(' ').toLocaleLowerCase('es').includes(q))){const card=document.createElement('article');card.className='appointment-card';for(const text of [u.alias+' · '+u.username,u.email||'Sin correo',u.city||'Sin ciudad',u.guardian?'Cuenta autorizada por acudiente':'Cuenta personal',u.journeys+' gestiones · Registro '+new Date(u.created_at).toLocaleDateString('es-CO')]){const p=document.createElement('p');p.textContent=text;card.append(p);}target.append(card);}}
-  async function loadLbds(){announce('#lbds-status','Cargando registros…');try{const result=await api('/api/admin/lbds/users');lbdsUsers=result.items;renderLbds();announce('#lbds-status',lbdsUsers.length+' usuarios (máximo 500 por consulta).');}catch(error){announce('#lbds-status',describe(error),'error');}}
+  let lbdsUsers=[],vacataReviews=[];
+  function renderLbds(){const q=$('#lbds-search').value.toLocaleLowerCase('es');const target=$('#lbds-users');target.replaceChildren();for(const u of lbdsUsers.filter(u=>[u.username,u.alias,u.email,u.city].join(' ').toLocaleLowerCase('es').includes(q))){const card=document.createElement('article');card.className='appointment-card';for(const text of [u.alias+' · '+u.username,u.email||'Sin correo',u.city||'Sin ciudad',u.guardian?'Cuenta autorizada por acudiente':'Cuenta personal',u.journeys+' gestiones · Registro '+new Date(u.created_at).toLocaleDateString('es-CO')]){const p=document.createElement('p');p.textContent=text;card.append(p);}const reviews=vacataReviews.filter(r=>r.user_id===u.id);if(reviews.length){const history=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Leo · '+reviews.length+' revisiones';history.append(summary);for(const r of reviews){const article=document.createElement('article');article.className='card';const title=document.createElement('strong');title.textContent=new Date(r.created_at).toLocaleString('es-CO',{timeZone:'America/Bogota'})+' · '+({applied:'Ajuste aplicado',clinical_pause:'Pausado para consulta profesional',simplify:'Se necesita un ajuste más fácil'})[r.status];article.append(title);const answers=[['Semana',r.q1,{A:'Casi todos los días',B:'Algunos días',C:'No pudo continuar'}],['Dificultad',r.q2,{A:'Olvido de la señal',B:'Demasiado difícil',C:'Cambio de entorno',D:'Molestia o duda médica'}],['Ajuste',r.q3,{A:'Anclar a una rutina',B:'Reducir a la mitad',C:'Plan B',D:'Aumentar ligeramente'}],['Límites',r.q4,{A:'Dentro de lo autorizado',B:'Necesita validar'}],['Confianza',r.q5,{A:'8–10',B:'1–7'}]];for(const [label,value,map]of answers){if(!value)continue;const line=document.createElement('p');line.textContent=label+': '+map[value];article.append(line);}history.append(article);}card.append(history);}target.append(card);}}
+  async function loadLbds(){announce('#lbds-status','Cargando registros…');try{const [result,reviews]=await Promise.all([api('/api/admin/lbds/users'),api('/api/admin/vacata/reviews')]);lbdsUsers=result.items;vacataReviews=reviews.items;renderLbds();announce('#lbds-status',lbdsUsers.length+' habitantes · '+vacataReviews.length+' revisiones (hasta 500 de cada uno).');}catch(error){announce('#lbds-status',describe(error),'error');}}
   $('#lbds-refresh').addEventListener('click',loadLbds);
   $('#lbds-search').addEventListener('input',renderLbds);
-  $('#lbds-export').addEventListener('click',async()=>{try{const r=await api('/api/admin/lbds/users'),blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),items:r.items},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lbds-usuarios.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){announce('#lbds-status',describe(e),'error');}});
+  $('#lbds-export').addEventListener('click',async()=>{try{const [r,reviews]=await Promise.all([api('/api/admin/lbds/users'),api('/api/admin/vacata/reviews')]),blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),items:r.items,habitReviews:reviews.items},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='vacata-registros.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){announce('#lbds-status',describe(e),'error');}});
   function chooseApp(paca) {
     $('#paca-panel').hidden = !paca; $('#lbds-panel').hidden = paca;
     $('#app-paca').classList.toggle('is-active', paca); $('#app-lbds').classList.toggle('is-active', !paca);
