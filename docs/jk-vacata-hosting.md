@@ -1,0 +1,92 @@
+# JK y Vacatá en Cloudflare Pages
+
+Ambos aplicativos están versionados en este repositorio. La publicación de cada
+frontend usa un proyecto Pages independiente, conectado a GitHub, igual que PACA
+y FCT. Los archivos no dependen de la copia local de Windows.
+
+## Configuración de los proyectos
+
+| Ajuste | JK (ADMIN) | Vacatá |
+| --- | --- | --- |
+| Repositorio | `juankmilo11/juankmilo11.github.io` | El mismo |
+| Production branch | `main` | `main` |
+| Framework preset | `None` | `None` |
+| Root directory | Raíz del repositorio | Raíz del repositorio |
+| Build command | `npm run validate:jk` | `npm run validate:vacata` |
+| Build output directory | `dist/jk` | `dist/lbds` |
+| Node.js | `24`, desde `.node-version` | El mismo |
+
+Crear cada proyecto mediante la integración Git de Pages y habilitar los
+despliegues de producción. Conservar el plan gratuito y la autorización existente
+de Cloudflare para este repositorio. No añadir un segundo publicador con Wrangler
+o un workflow de carga directa. Los workflows de este repositorio solo validan;
+Cloudflare vuelve a validar y compilar antes de publicar.
+
+Hasta que el panel confirme la creación y el despliegue, estos ajustes son una
+configuración preparada, no una confirmación de que existan proyectos o URLs nuevas.
+Registrar aquí los nombres, URLs y el commit cuando se comprueben en producción.
+
+También se puede configurar la conexión mediante la API oficial. `npm run
+configure:cloudflare` muestra el plan sin hacer peticiones. Los nombres previstos
+son `jk-juankmilo` y `vacata-juankmilo`; la cuenta se verificó en los checks de los
+proyectos existentes. El script comprueba primero la conexión Git de PACA y no
+sobrescribe proyectos con otra configuración.
+
+Para aplicar el plan, configurar `CLOUDFLARE_API_TOKEN` mediante los secretos del
+entorno, con permiso **Account → Cloudflare Pages → Edit** limitado a esa cuenta.
+No escribir el token en el chat, argumentos, archivos del repo ni GitHub Actions.
+Ejecutar `npm run configure:cloudflare -- --apply` y comprobar el resultado. No
+se suben paquetes ni se crea otro publicador: los despliegues siguen perteneciendo
+a la integración Git de Cloudflare. No reintentar un POST de resultado incierto;
+consultar el proyecto por su nombre antes de repetir la operación.
+
+## Paquetes
+
+`npm run build:jk` conserva el panel completo de PACA y Vacatá, su icono y el
+calendario compartido. Reescribe las referencias para servir desde `/`, sin
+copiar el catálogo de PACA ni ocultar el módulo de Vacatá. El paquete no contiene
+contraseñas, usuarios, sesiones, registros de citas ni fotos privadas. Los
+encabezados de JK impiden almacenar la página en caché e indican a los buscadores
+que no la indexen. La API sigue exigiendo autenticación por ruta.
+
+`npm run build:lbds` conserva la ciudad, los módulos, el manifiesto y el cache de
+recursos públicos de Vacatá. El build comprueba también los imports de módulos y
+todos los recursos del service worker. Las rutas históricas `/pages/admin/` y
+`/pages/sura/` redirigen dentro de sus respectivos paquetes independientes.
+
+## Acceso al servidor existente
+
+Conservar el Site `appgprj_6afaacd174788191809f7822eb5adaf6`, sus bindings D1/R2 y
+todos sus datos. `shared/api-config.js` ya señala a ese servidor. No crear otra
+API ni otra base de datos para publicar estos frontends.
+
+Cuando Cloudflare confirme las dos URLs, añadir sus orígenes HTTPS exactos a
+`ALLOWED_ORIGINS`, conservando todos los anteriores. No usar comodines ni
+autorizar todos los dominios `pages.dev`. El cambio de variable requiere publicar
+la versión vigente del mismo Site, sin reemplazarla por fuentes antiguas.
+Consultar `projects/services-api/README.md` y la skill de Sites. No activar los
+nuevos enlaces como funcionales hasta que CORS esté comprobado.
+
+## Comprobación
+
+```sh
+npm run validate:jk
+npm run validate:vacata
+ADMIN_QA_ROOT="$PWD/dist/jk" ADMIN_QA_PATH=/ node scripts/qa-admin-vacata-care.cjs
+ADMIN_QA_ROOT="$PWD/dist/jk" ADMIN_QA_PATH=/ ADMIN_QA_WIDTH=390 node scripts/qa-admin-vacata-care.cjs
+# Con npm run dev en 4173:
+VACATA_QA_URL=http://127.0.0.1:4173/dist/lbds/ node scripts/qa-vacata-leo-care.cjs
+```
+
+Las pruebas de navegador usan registros sintéticos y no modifican producción.
+Después del push y de los despliegues del mismo commit, ejecutar:
+
+```sh
+JK_DEPLOYMENT_URL=<URL-HTTPS-confirmada-de-JK> \
+VACATA_DEPLOYMENT_URL=<URL-HTTPS-confirmada-de-Vacatá> npm run verify:standalone
+```
+
+Reemplazar cada marcador por la URL real entre comillas; no ejecutar los marcadores
+`<…>` literalmente. Usar las URLs raíz con `/` final. La verificación
+compara todos los recursos con los paquetes locales y comprueba preflight CORS
+y rechazo de acceso anónimo. No envía contraseñas ni crea cuentas o citas.

@@ -12,7 +12,12 @@
     "qa:fct": "node scripts/qa-fct-performance.cjs",
     "qa:tactics": "node scripts/qa-fct-tactics.cjs",
     "verify:published": "node --use-env-proxy scripts/verify-published.mjs",
+    "verify:standalone": "node --use-env-proxy scripts/verify-standalone.mjs",
+    "configure:cloudflare": "node --use-env-proxy scripts/configure-cloudflare-apps.mjs",
     "build:lbds": "node scripts/build-lbds.mjs",
+    "build:jk": "node scripts/build-jk.mjs",
+    "validate:jk": "node scripts/validate-standalone.mjs jk",
+    "validate:vacata": "node scripts/validate-standalone.mjs vacata",
     "test:lbds": "node --test scripts/tests/lbds*.test.mjs"
   }
 }

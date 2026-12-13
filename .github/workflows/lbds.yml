@@ -2,9 +2,9 @@ name: Vacatá
 on:
   push:
     branches: [main]
-    paths: ['pages/sura/**', 'pages/admin/**', 'projects/services-api/**', 'scripts/build-lbds.mjs', 'scripts/tests/lbds*.test.mjs', '.github/workflows/lbds.yml']
+    paths: &vacata_paths ['pages/sura/**', 'pages/admin/**', 'shared/api*.js', 'projects/services-api/**', 'scripts/build-lbds.mjs', 'scripts/standalone-package.mjs', 'scripts/validate-standalone.mjs', 'scripts/tests/lbds*.test.mjs', 'package.json', '.node-version', '.github/workflows/lbds.yml']
   pull_request:
-    paths: ['pages/sura/**', 'pages/admin/**', 'projects/services-api/**', 'scripts/build-lbds.mjs', 'scripts/tests/lbds*.test.mjs', '.github/workflows/lbds.yml']
+    paths: *vacata_paths
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.node-version'
-      - run: node --test scripts/tests/lbds*.test.mjs
+      - run: npm run validate:vacata
       - run: npm --prefix projects/services-api test
       - run: npm --prefix projects/services-api run build
-      - run: node scripts/build-lbds.mjs

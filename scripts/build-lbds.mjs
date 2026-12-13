@@ -1,7 +1,14 @@
-import {cp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
-const root=new URL('../',import.meta.url),out=new URL('dist/lbds/',root);
-await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});await cp(new URL('pages/sura/',root),out,{recursive:true});await mkdir(new URL('shared/',out),{recursive:true});for(const file of ['api.js','api-config.js'])await cp(new URL('shared/'+file,root),new URL('shared/'+file,out));
+import {cp,mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {verifyPackage} from './standalone-package.mjs';
+const root=new URL('../',import.meta.url),out=new URL('dist/lbds/',root),source=new URL('pages/sura/',root);
+await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
+for(const file of await readdir(source))if(/\.(?:html|js|css|webmanifest)$/.test(file)||file==='assets')await cp(new URL(file,source),new URL(file,out),{recursive:true});
+await mkdir(new URL('shared/',out),{recursive:true});for(const file of ['api.js','api-config.js'])await cp(new URL('shared/'+file,root),new URL('shared/'+file,out));
 const html=await readFile(new URL('index.html',out),'utf8');await writeFile(new URL('index.html',out),html.replaceAll('../../shared/','shared/'));
 await writeFile(new URL('sw.js',out),(await readFile(new URL('sw.js',out),'utf8')).replaceAll('../../shared/','shared/'));
-await writeFile(new URL('_headers',out),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/sw.js\n  Cache-Control: no-cache\n');
+await writeFile(new URL('_headers',out),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n');
+await writeFile(new URL('_redirects',out),'/pages/sura / 302\n/pages/sura/* /:splat 302\n');
+await writeFile(new URL('404.html',out),'<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vacatá · Página no encontrada</title><h1>Vacatá</h1><p>Esta página no existe.</p><a href="/">Volver a Vacatá</a></html>');
+await verifyPackage(fileURLToPath(out));
 console.log('Vacatá standalone: dist/lbds');
