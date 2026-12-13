@@ -90,3 +90,7 @@
 @media(max-height:540px) and (orientation:landscape){.adventure .toast{bottom:90px;max-width:270px}}
 /* Touch controls behave as game controls, while account fields remain editable. */
 body.adventure{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.adventure input,.adventure textarea,.adventure [contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}.adventure img,.adventure svg,.adventure canvas{-webkit-user-drag:none}
+
+/* Retro pointer is local to Vacatá; touch and text editing keep native behavior. */
+@media(hover:hover) and (pointer:fine){body.adventure,.adventure #city{cursor:url('assets/vacata-cursor.svg') 3 2,default}.adventure button,.adventure a,.adventure summary,.adventure label,.adventure select{cursor:url('assets/vacata-pointer.svg') 6 3,pointer}.adventure input,.adventure textarea{cursor:text}}
+.flavor-picker .flavor{min-height:44px;padding:.65rem .45rem;text-align:center;font-size:.82rem;border-radius:3px;display:block!important;background:#214841}.flavor-picker .flavor[aria-pressed=true]{border-color:#f1d38c;background:#47634a;box-shadow:inset 0 0 0 1px #f1d38c66}.flavor-picker input[type=hidden]{display:none}

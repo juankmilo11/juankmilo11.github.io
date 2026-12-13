@@ -271,3 +271,14 @@ El desplazamiento permite capturar aliados, incluida la diagonal del peón. Sirv
 Paquete Cloudflare independiente: `npm run build:fct && node scripts/build-fct-cloudflare.mjs`; salida `dist/fct-cloudflare`. Conserva `/FCT/` y redirige la raíz al juego. La creación y conexión del proyecto Cloudflare requiere una sesión del propietario.
 
 El modo normal comparte aves y detalles de terreno con la partida clásica. Su escena 3D añade polvo y trazos de viento suaves; se pausa al ocultar el tablero y respeta movimiento reducido. La pieza en foco usa el visor 3D existente, cargado al inspeccionar una pieza. Los marcadores de ejército toman el color de la paleta actual (sin etiquetas Blancas/Negras).
+
+Los recorridos de alfil, torre y reina pueden apuntar más allá de piezas actuales.
+Al ejecutarse capturan al primer bloqueador superviviente, también aliado, y se
+detienen en su casilla. Si una acción anterior lo eliminó o desplazó, continúan
+por la ruta. La vista previa conserva el destino pretendido e indica la parada
+prevista; el tablero y la repetición animan el destino realmente resuelto.
+Los ataques sin movimiento conservan su alcance hasta la primera víctima.
+
+QA de recorridos condicionales: `node projects/FCT/scripts/qa-conditional-moves.cjs`
+desde la raíz; usa un build aislado con posiciones sintéticas y no añade
+herramientas de prueba al juego publicado.

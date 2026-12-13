@@ -6,6 +6,21 @@
   const dot=document.querySelector('.cursor-dot');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let opticalCopy=null;
+  const focusAnimations=new Set();
+  function fadeFocus(node,frames,duration){
+    if(!node)return null;
+    if(!node.animate){node.style.opacity=String(frames.at(-1).opacity);return null;}
+    // The blur radius and its static source never change during these fades.
+    // An explicit compositor animation avoids CSS animation/transition handoffs
+    // which can expose the sharp source for a frame on Safari and Edge.
+    const animation=node.animate(frames,{duration,easing:'cubic-bezier(.35,0,.2,1)',fill:'both'});
+    focusAnimations.add(animation);
+    animation.finished.then(()=>focusAnimations.delete(animation),()=>focusAnimations.delete(animation));
+    if(document.hidden)animation.pause();
+    return animation;
+  }
+  function cancelFocus(node){for(const animation of node?.getAnimations()||[]){focusAnimations.delete(animation);animation.cancel();}}
+
   if(intro){
     // Original stepped ink paths stay on an eight-unit grid, including the
     // spray tail. Reusing the silhouette gives each pixel real extruded sides.
@@ -24,9 +39,10 @@
       // rerasterising the animated 3D SVG stack at a different blur every frame.
       opticalCopy=document.createElement('div');opticalCopy.className='cinema-optical-copy';opticalCopy.setAttribute('aria-hidden','true');
       const face=intro.querySelector('.cinema-face').outerHTML.replaceAll('cinema-','optical-');
-      const softSlices=Array.from({length:compact?4:6},(_,i)=>`<span class="optical-slice" style="--slice:${i*(compact?11:19)/(compact?3:5)}">${silhouette}</span>`).join('');
+      const softSlices=Array.from({length:compact?2:3},(_,i)=>`<span class="optical-slice" style="--slice:${i*(compact?11:19)/(compact?1:2)}">${silhouette}</span>`).join('');
       opticalCopy.innerHTML=`<div class="optical-landscape"></div><div class="optical-camera"><div class="optical-stage"><div class="optical-monogram">${softSlices}${face}</div></div></div>`;
       intro.append(opticalCopy);
+      fadeFocus(opticalCopy,[{opacity:1,offset:0},{opacity:.98,offset:.12},{opacity:.5,offset:.58},{opacity:0,offset:1}],2000);
     }
 
   }
@@ -45,7 +61,7 @@
     veil=document.createElement('div');veil.className='desktop-focus-veil';veil.setAttribute('aria-hidden','true');document.body.append(veil);
   }
   function enterDesktop(){
-    veil?.remove();veil=null;
+    cancelFocus(veil);veil?.remove();veil=null;
     areas.forEach(area=>{area.inert=false;});
     document.body.classList.add('jk-entered');enteredAt=performance.now()-started;
     // Keep the underlying canvases still while the fixed blur fades. Starting
@@ -54,8 +70,12 @@
   }
   function revealDesktop(){
     if(closed)return;
-    if(intro)intro.hidden=true;opticalCopy?.remove();opticalCopy=null;
-    if(focusMilliseconds){prepareVeil();veil.classList.add('reveal');veilTimer=setTimeout(enterDesktop,focusMilliseconds);}
+    if(intro)intro.hidden=true;cancelFocus(opticalCopy);opticalCopy?.remove();opticalCopy=null;
+    if(focusMilliseconds){
+      prepareVeil();veil.classList.add('reveal');
+      fadeFocus(veil,[{opacity:1,offset:0},{opacity:.94,offset:.12},{opacity:.35,offset:.65},{opacity:0,offset:1}],focusMilliseconds);
+      veilTimer=setTimeout(enterDesktop,focusMilliseconds);
+    }
     else enterDesktop();
   }
   function check(){
@@ -66,6 +86,15 @@
     if(ready&&performance.now()-started>=minimumPresentation){
       done=true;clearTimeout(poll);document.body.dataset.launch='green';
       intro?.setAttribute('aria-label','JK listo');
+      if(opticalCopy){
+        cancelFocus(opticalCopy);
+        opticalCopy.style.opacity='0';
+        const monogram=opticalCopy.querySelector('.optical-monogram');
+        if(monogram)monogram.style.opacity='1';
+        // Prepare the static endpoint before fading it over the settled 3D logo.
+        opticalCopy.classList.add('optical-outro');
+        fadeFocus(opticalCopy,[{opacity:0,offset:0},{opacity:.08,offset:.2},{opacity:.62,offset:.72},{opacity:1,offset:1}],closingMilliseconds);
+      }
       intro?.classList.add('intro-leaving');
       prepareVeil();
       closingTimer=setTimeout(revealDesktop,closingMilliseconds);
@@ -94,8 +123,8 @@
   function hide(){document.body.classList.remove('red-cursor-active');visible=false;if(dot)dot.hidden=true;cancelAnimationFrame(frame);frame=0;last=0;}
   document.addEventListener('pointerout',event=>{if(!event.relatedTarget||event.relatedTarget.tagName==='IFRAME')hide();});
   window.addEventListener('blur',hide);
-  document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();});
-  window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(veilTimer);clearTimeout(closingTimer);veil?.remove();veil=null;hide();});
+  document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();for(const animation of focusAnimations){if(document.hidden)animation.pause();else animation.play();}});
+  window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(veilTimer);clearTimeout(closingTimer);cancelFocus(opticalCopy);cancelFocus(veil);veil?.remove();veil=null;hide();});
   window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();else if(!document.body.classList.contains('jk-entered'))revealDesktop();}});
   window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'pixel-xp-3d',lettering:'8-bit-graffiti',optics:'cached-opacity-crossfade',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
 })();

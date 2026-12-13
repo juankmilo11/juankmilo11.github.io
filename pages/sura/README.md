@@ -258,3 +258,23 @@ curso y propuestas de Alma, con barras y acceso al siguiente paso.
 Los controles no seleccionan texto ni abren el menú contextual táctil; los
 campos de cuenta permiten editar, seleccionar y pegar normalmente.
 QA: `node scripts/qa-vacata-dialogues.cjs` (PC, móvil y horizontal reducido).
+
+## Guía de Leo y movilidad
+
+Leo acompaña de forma genérica la incorporación o abandono de un hábito, sin
+solicitar ni guardar su nombre. La elección diaria genera una respuesta del
+personaje y una despedida; no se convierte en aviso flotante ni reabre el menú.
+La cuenta conserva rumbo, señal, revisión codificada y registro diario en JK.
+La migración aditiva 0007 preserva hábitos anteriores y distingue las respuestas
+genéricas de las revisiones numéricas antiguas.
+
+Sara presenta sabores como botones de texto multiselección con aria-pressed.
+La ciudad incorpora punteros SVG propios para PC, diamante verde del jugador,
+libros separados con blancos táctiles amplios y puntos de aproximación únicos.
+E monta/desmonta bicicleta, monopatín o skateboard; las tres posiciones se
+restablecen al entrar/salir. Solo la bicicleta concede su misión específica.
+La vía y el tren del norte son escénicos y no bloquean caminos.
+
+QA integrada: `node scripts/qa-vacata-world-guide.cjs`; pruebas específicas de
+Leo y vehículos en `scripts/qa-vacata-leo.cjs` y `scripts/qa-vacata-world-rides.cjs`.
+Las solicitudes de prueba usan Worker/SQLite sintéticos, sin registros reales.

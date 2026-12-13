@@ -13,3 +13,6 @@ const plaza=buildings.find(b=>b.id==='park');
 export const plazaBlocked=(x,y)=>(x>plaza.x+plaza.w/2-34&&x<plaza.x+plaza.w/2+34&&y>plaza.y+51&&y<plaza.y+95)||[plaza.x+14,plaza.x+plaza.w-44].some(xx=>x>xx-3&&x<xx+33&&y>plaza.y+65&&y<plaza.y+85);
 export const BICYCLE_START={x:plaza.x+plaza.w*.72,y:plaza.y+plaza.h+24};
 export const movementSpeed=(riding,automatic=false,running=false)=>riding?(automatic?174:156):(automatic?126:running?145:100);
+
+export const SCOOTER_START={x:410,y:618};
+export const SKATEBOARD_START={x:1096,y:822};

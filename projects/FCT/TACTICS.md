@@ -31,9 +31,17 @@ Un actor capturado o que no llegó al origen previsto pierde su acción.
 
 ## Movimiento, peones y especiales
 
-Mover conserva las capturas normales de ajedrez y no permite aterrizar sobre
-aliados. El fuego aliado corresponde al ataque. Los peones pueden declarar un intento de captura diagonal aunque esté vacío.
-Si al ejecutar no hay rival ni captura al paso, falla sin desplazarse.
+El desplazamiento puede capturar aliados. Alfil, torre y reina pueden declarar
+un destino más allá de piezas presentes durante la planificación. El recorrido
+se vuelve a evaluar al ejecutar: capturan la primera pieza que siga viva y se
+detienen en su casilla, sea aliada o rival. Si una acción anterior retiró o movió
+ese bloqueo, continúan hasta el siguiente bloqueo o hasta el destino declarado.
+Los obstáculos de terreno no se atraviesan. La sombra marca el destino deseado;
+el marcador de parada y el aviso muestran la intercepción prevista con el
+tablero actual, sin revelar el plan enemigo. La segunda acción de una misma
+pieza sigue dependiendo del origen previsto: si la primera acabó en otra
+casilla, esa segunda acción falla. Los peones pueden declarar un intento de captura diagonal aunque esté vacío.
+Si al ejecutar no hay pieza ni captura al paso, falla sin desplazarse.
 Avanzan de frente sin capturar.
 Pueden avanzar dos desde su fila inicial y promocionar a reina, torre, alfil o
 caballo. La captura al paso conserva la ventana de planificación: puede usarse

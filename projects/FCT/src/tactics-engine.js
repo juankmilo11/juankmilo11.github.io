@@ -119,7 +119,9 @@ export function getLegalMoves(state,input){
       if(!unit.hasMoved&&y===(unit.color==='w'?1:6)&&twice&&!solid(state,twice)&&!unitAt(state,twice))result.push(twice);
     }return result;
   }
-  const area=getCaptureSquares(state,unit);
+  // Sliding destinations are intentions. Surviving bodies are resolved only when
+  // the order executes; stationary attacks still stop at the first body.
+  const area=['b','r','q'].includes(unit.type)?attackDirections(unit).flatMap(d=>ray(state,unit,d,7,true)):getCaptureSquares(state,unit);
   return [...new Set([...area,...(unit.type==='k'?getCastleOptions(state,unit).map(c=>c.inputTarget):[])])];
 }
 export function movementPath(from,to){
