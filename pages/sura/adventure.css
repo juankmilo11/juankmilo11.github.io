@@ -58,3 +58,5 @@
 .nav-panel .game-hud{pointer-events:auto}
 /* Keep the toolbar at its full width while it fades, avoiding compressed icons. */
 .nav-panel{left:50%;right:auto;width:min(var(--dock-width),calc(100vw - 16px));transform:translateX(-50%) translateY(-5px) scale(.94)}.nav-open .nav-panel{transform:translateX(-50%)}
+/* Dialogue choices and farewells share the centre of the whole conversation. */
+.conversation .dialogue-options,.conversation .farewell{margin-left:0}.conversation #resident-question{margin-left:auto;margin-right:auto;width:100%;max-width:100%}
