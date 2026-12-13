@@ -246,3 +246,15 @@ El menú Información y límites sustituye Ayuda urgente.
 La migración 0006 añade aceptación y estado de entrega. ADMIN modifica ese estado
 con versión optimista; Tomás consulta únicamente el estado de la cuenta activa.
 QA de acceso: `node scripts/qa-vacata-access.cjs`, con base sintética.
+
+## Diálogos y progresión
+
+Las preguntas de vecinos se consumen dentro de cada conversación. Los diálogos
+anima su entrada, respuesta y salida con transform/opacity; Escape, cierres
+repetidos y reapertura inmediata conservan el comportamiento del modal.
+Movimiento reducido evita estas animaciones. Los avisos tienen borde fino,
+tamaño compacto y transición breve. Progresión distingue logros, misiones en
+curso y propuestas de Alma, con barras y acceso al siguiente paso.
+Los controles no seleccionan texto ni abren el menú contextual táctil; los
+campos de cuenta permiten editar, seleccionar y pegar normalmente.
+QA: `node scripts/qa-vacata-dialogues.cjs` (PC, móvil y horizontal reducido).
