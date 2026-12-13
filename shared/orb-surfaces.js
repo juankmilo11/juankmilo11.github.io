@@ -216,7 +216,7 @@
       const aura=new THREE.Sprite(auraMaterial);aura.position.z=-1.1;aura.scale.set(3.5,3.5,1);root.add(aura);
       if (index >= 1 && index <= 4) {
         const label=index===1
-          ? mergeParts([graffitiGeometry('LBD',1.02,.45,.22),graffitiGeometry('SEGUROS',1.51,.32,-.27)],true)
+          ? graffitiGeometry('VACATÁ',1.5,.55,0)
           : mergeParts([graffitiGeometry(['','','PACA','FCT','JK'][index],1.48,index===4?.83:.62,0)],true);
         sculpture.add(new THREE.Mesh(label,[platinum,ink]));
       } else if (index === 0) {

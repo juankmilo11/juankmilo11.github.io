@@ -290,7 +290,7 @@ async function viewportChecks(browser) {
   assertObstaclesClear(state);
   assert.equal(await page.locator('.enlace img').count(), 0, 'app symbols should be integrated surfaces, not separate PNG icons');
   assert.equal(await page.locator('.footer').evaluate(node => node.textContent.trim()), await page.locator('.pausa-orbitas').textContent(), 'the footer should contain only the movement button');
-  for (const name of ['PACA', 'FCT', 'JK', 'LBDSEGUROS']) assert.equal(await page.getByRole('link', { name: new RegExp(name) }).count(), 1, `${name} should retain an accessible button label`);
+  for (const name of ['PACA', 'FCT', 'JK', 'Vacatá']) assert.equal(await page.getByRole('link', { name: new RegExp(name) }).count(), 1, `${name} should retain an accessible button label`);
   console.log('PASS full-viewport physical bounds, integrated labels and clean footer');
 
   await drag(page, '.enlace-paca', -300, -20, 3);
@@ -382,7 +382,7 @@ async function surfaceChecks(browser) {
   assert.equal(await page.locator('.orb-surfaces-canvas').count(), 1, 'all seven spheres should share one WebGL canvas');
   const canvas = await page.locator('.orb-surfaces-canvas').boundingBox();
   near(canvas.x, 0); near(canvas.y, 0); near(canvas.width, 375); near(canvas.height, 667);
-  for (const name of ['PACA', 'FCT', 'JK', 'LBDSEGUROS']) assert.equal(await page.getByRole('link', { name: new RegExp(name) }).count(), 1, '3D visuals must preserve native accessible link names');
+  for (const name of ['PACA', 'FCT', 'JK', 'Vacatá']) assert.equal(await page.getByRole('link', { name: new RegExp(name) }).count(), 1, '3D visuals must preserve native accessible link names');
   assert.equal(await page.locator('.enlace img').count(), 0);
   const point = await center(page, '.enlace-paca');
   await page.mouse.move(point.x, point.y);

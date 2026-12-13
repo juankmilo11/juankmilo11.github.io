@@ -166,3 +166,14 @@ No hay lectura pública de usuarios, emails o gestiones. Las presencias expiran;
 no se almacena ubicación real. La eliminación de cuenta borra por cascada.
 Las fechas de recordatorio son elegidas por el usuario, no vencimientos legales.
 Ver `pages/sura/README.md` en el repositorio principal para alcance e integraciones.
+
+## Vacatá · revisión de hábitos
+
+Migración aditiva 0004, sin modificar tablas existentes. Rutas autenticadas:
+GET `/api/lbds/vacata`, GET/PUT `/vacata/profile`, POST `/vacata/habit`,
+`/vacata/checkin`, `/vacata/review`. El prefijo completo es `/api/lbds`.
+ADMIN: GET `/api/admin/vacata/reviews`, hasta 500 revisiones codificadas recientes.
+No se admiten diagnósticos, medicamentos ni texto clínico libre. El servidor
+impide aplicar cambios ante duda clínica o confianza baja; control de versión
+y unicidad por revisión aplicada evitan sobrescritura concurrente.
+El borrado de cuenta elimina por cascada todos estos datos.

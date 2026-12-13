@@ -230,6 +230,7 @@ async function route(request,env,url) {
   if(!path.startsWith('/api/admin/'))fail(404,'not_found');
   const session=await authenticate(request,env);
   await cleanObjects(env);
+  if(path==='/api/admin/vacata/reviews'&&request.method==='GET'){const rows=await env.DB.prepare('SELECT r.*,u.alias,u.username,h.kind,h.minutes,h.cue,h.plan_b,h.next_review_at FROM vacata_reviews r JOIN lbds_users u ON u.id=r.user_id LEFT JOIN vacata_habits h ON h.user_id=r.user_id ORDER BY r.created_at DESC LIMIT 500').all();return response({items:rows.results});}
   if(path==='/api/admin/lbds/users'&&request.method==='GET')return response({items:(await env.DB.prepare('SELECT id,username,alias,email,city,guardian,created_at,(SELECT count(*) FROM lbds_journeys j WHERE j.user_id=u.id) journeys FROM lbds_users u ORDER BY created_at DESC LIMIT 500').all()).results});
   if(path==='/api/admin/templates'&&request.method==='GET')return response(await readTemplates(env));
   if(path==='/api/admin/templates'&&request.method==='PUT'){

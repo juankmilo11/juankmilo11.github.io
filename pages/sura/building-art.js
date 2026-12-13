@@ -68,4 +68,4 @@ export function drawBuildingLight(ctx,b,strength){
  ctx.globalCompositeOperation='source-over';if(b.id==='park'){ctx.strokeStyle='#eff3c6';ctx.lineWidth=1;ctx.strokeRect(b.x+b.w/2-28,b.y+56,56,33);ctx.restore();return;}for(const xx of[b.x+15,b.x+b.w-35]){ctx.fillStyle='#ffefa688';ctx.fillRect(xx,b.y+b.h-35,18,18);}ctx.restore();
 }
 
-export function buildingSign(b){return {x:b.x+b.w/2,y:b.id==='park'?b.y+30:b.y+b.h-51,width:b.id==='park'?74:Math.min(b.w+6,Math.max(60,pixelTextWidth(b.short)+12))-6,text:({town:'Trámites',pharmacy:'Farmacia',insurance:'Seguros',university:'Derechos',clinic:'Citas',library:'Biblioteca',gym:'Bienestar',home:'Mi casa',park:'Plaza',bank:'Banco'})[b.id]};}
+export function buildingSign(b){return {x:b.x+b.w/2,y:b.id==='park'?b.y+30:b.y+b.h-51,width:b.id==='park'?74:Math.min(b.w+6,Math.max(60,pixelTextWidth(b.short)+12))-6,text:({town:'Trámites',pharmacy:'Farmacia',insurance:'Seguros',university:'Derechos',clinic:'Citas',library:'Biblioteca',gym:'Bienestar',home:'Mi casa',park:'Plaza',bank:'Donaciones'})[b.id]};}

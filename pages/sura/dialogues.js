@@ -12,10 +12,10 @@ export const conversations={
   {label:'Preguntarle cómo comparar opciones',text:'Puedes comparar las opciones que ya verificaste para tu municipio.',page:'compare',action:'Comparar opciones'}]},
  university:{hello:'Hola, ¿tienes alguna duda sobre tus derechos?',options:[{label:'Preguntarle qué hacer si no me responden',text:'Conserva tus fechas y radicados. Puedes preparar una PQRS y enviarla por el canal oficial.',page:'pqrs',action:'Preparar un borrador'}]},
  clinic:{hello:'Hola, ¿en qué puedo ayudarte?',options:[{label:'Preguntarle por mis citas',text:'Todavía no puedo consultar tus citas. Revisa la agenda directamente con tu EPS o IPS.'},{label:'Preguntarle por una teleconsulta',text:'La cita se solicita con tu prestador. Puedo mostrarte cómo prepararte.',page:'telemedicine',action:'Ver preparación'}]},
- library:{hello:'Bienvenido. ¿Qué información buscas?',options:[{label:'Preguntarle dónde consultar información oficial',text:'Aquí tienes los portales de salud y trámites de Colombia.',page:'sources',action:'Ver portales oficiales'}]},
- gym:{hello:'Hola, ¿cómo va tu día?',options:[{label:'Pedirle una idea para cuidarme',text:'Empieza por una meta pequeña que puedas mantener, respetando las indicaciones de tu equipo de salud.'}]},
+ library:{hello:'Tengo historias de Rafael Pombo para compartir contigo.',options:[{label:'Escuchar un cuento',text:'Elige una historia y conversemos mientras la contamos.'}]},
+ gym:{hello:'Revisemos tu rutina, un paso a la vez.',options:[{label:'Revisar mi hábito',text:'Busquemos un ajuste pequeño y manejable.'}]},
  park:{hello:'Qué gusto verte por la plaza.',options:[{label:'Preguntarle cómo encontrar a otros visitantes',text:'Con una cuenta puedes compartir tu alias y avatar. Tú eliges cuándo estar visible.',page:'presence',action:'Mi presencia'}]},
- bank:{hello:'Hola, ¿quieres saber cómo ayudar?',options:[{label:'Preguntarle por las donaciones',text:'Todavía no recibimos donaciones aquí. Antes de donar, verifica la entidad y sus canales oficiales.'}]}
+ bank:{hello:'Hola, ¿quieres saber cómo ayudar?',options:[{label:'Preguntarle por las donaciones',text:'Puedes apoyar a Vacatá por Nequi o llave Bre-B. Verifica el destinatario antes de confirmar en tu banco.'}]}
 };
 
 export function createResidents(){
