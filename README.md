@@ -1,11 +1,12 @@
 # Sitio personal · juankmilo11.github.io
 
-Portada y aplicaciones en GitHub Pages, con FCT, PACA y un panel JK.
-PACA también se publica de forma independiente en Cloudflare Pages. Su flujo
-es Codex Cloud → GitHub → Cloudflare Pages. GitHub Actions valida PACA en
-`.github/workflows/paca-cloudflare.yml`; Cloudflare tiene conectada la rama
-`main` según [publicación de PACA](docs/paca-hosting.md). La portada y FCT conservan su
-publicación actual en GitHub Pages.
+Portada y aplicaciones en GitHub Pages; PACA, FCT, JK y Vacatá también tienen
+proyectos independientes en Cloudflare Pages conectados a `main`. El flujo es
+Codex Cloud → GitHub → Cloudflare Pages. Para continuar sin reconstruir el historial,
+leer [el estado breve y los pendientes](docs/project-state.md) y `AGENTS.md`.
+La configuración está en las guías de [PACA](docs/paca-hosting.md) y
+[JK/Vacatá](docs/jk-vacata-hosting.md). Los frontends nuevos de JK y Vacatá están
+publicados; su acceso a cuentas sigue pendiente de autorizar sus orígenes en la API.
 El agendamiento utiliza un servidor independiente en Sites con base de datos
 Cloudflare D1 y fotografías privadas en R2. Los datos de clientes no se guardan
 en GitHub ni en archivos del navegador.
@@ -64,7 +65,9 @@ portada/PACA/API/FCT y la compilación del Worker en orden, deteniéndose ante
 el primer fallo. No instala dependencias ni publica. FCT requiere sus
 dependencias locales (`npm --prefix projects/FCT ci`). Las pruebas de navegador
 se ejecutan por separado con `npm run qa:online`, `npm run qa:paca` y
-`npm run qa:fct`; requieren Playwright y Edge.
+`npm run qa:fct`; requieren Playwright y un navegador compatible. La integración
+PACA acepta `PACA_BROWSER_EXECUTABLE=/usr/bin/chromium` en Cloud; sin esa variable
+conserva el canal Edge predeterminado.
 
 ```powershell
 node scripts/check-site.mjs

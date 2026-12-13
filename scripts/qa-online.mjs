@@ -56,7 +56,7 @@ try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   origin = 'http://127.0.0.1:' + server.address().port;
   env.ALLOWED_ORIGINS = origin;
-  browser = await chromium.launch({ channel: process.env.PACA_BROWSER_CHANNEL || 'msedge', headless: true });
+  browser = await chromium.launch({ ...(process.env.PACA_BROWSER_EXECUTABLE ? { executablePath: process.env.PACA_BROWSER_EXECUTABLE } : { channel: process.env.PACA_BROWSER_CHANNEL || 'msedge' }), headless: true });
   const visitor = await browser.newPage({ viewport: { width: 1180, height: 820 } });
   const errors = [];
   visitor.on('pageerror', error => errors.push(error.message));

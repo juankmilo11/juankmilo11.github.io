@@ -1,5 +1,7 @@
 # Desarrollo desde PC y celular
 
+Para retomar rápidamente: [estado y contexto breve](project-state.md).
+
 El repositorio de GitHub es la fuente versionada y Codex Cloud ejecuta el
 trabajo. El PC y el celular sirven para enviar prompts y revisar resultados;
 no necesitan tener un editor, Node.js o el servidor local encendidos.
@@ -35,12 +37,12 @@ disponible. También se puede usar Default y clonar la fuente al iniciar.
 ```text
 PC o celular → chat Cloud → pruebas → commit y push → main
                                                     ├─ GitHub Pages: portada y FCT
-                                                    └─ Cloudflare Pages: PACA y ADMIN
+                                                    └─ Cloudflare Pages: PACA, FCT, JK y Vacatá
 
 Cambio de servidor → pruebas de API → publicar el Site existente → comprobar API
 ```
 
-Cloudflare ya tiene una integración Git; no necesita un token adicional en
+Los cuatro proyectos Cloudflare ya tienen integración Git; no necesitan un token adicional en
 GitHub Actions ni otra automatización de despliegue. Las comprobaciones de
 GitHub incluyen `Cloudflare Pages` y `pages build and deployment`.
 Esperar los checks del commit publicado y comprobar el contenido público.
@@ -79,4 +81,9 @@ La publicación actual usa los recursos preparados incluidos en el repositorio.
 - Portada y FCT: <https://juankmilo11.github.io/>.
 - PACA: <https://paca-paula-daniela.pages.dev/>.
 - Administración de PACA: <https://paca-paula-daniela.pages.dev/admin/>.
+- JK completo: <https://jk-juankmilo.pages.dev/>.
+- Vacatá: <https://vacata-juankmilo.pages.dev/>.
 - API: <https://juankmilo-apps-api.camilo200181.chatgpt.site/health>.
+
+JK y Vacatá: archivos publicados verificados; autorizar sus orígenes en el Site
+existente antes de considerar funcional el acceso a cuentas. Ver `project-state.md`.

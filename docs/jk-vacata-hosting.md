@@ -22,12 +22,20 @@ de Cloudflare para este repositorio. No añadir un segundo publicador con Wrangl
 o un workflow de carga directa. Los workflows de este repositorio solo validan;
 Cloudflare vuelve a validar y compilar antes de publicar.
 
-Hasta que el panel confirme la creación y el despliegue, estos ajustes son una
-configuración preparada, no una confirmación de que existan proyectos o URLs nuevas.
-Registrar aquí los nombres, URLs y el commit cuando se comprueben en producción.
+Creación y primer despliegue comprobados el 13 de diciembre de 2026, desde
+`main` en el commit `9369c99`:
+
+| Proyecto | URL | Primer despliegue exitoso |
+| --- | --- | --- |
+| `jk-juankmilo` | https://jk-juankmilo.pages.dev/ | `f839505d-8527-447d-b26b-451e3c3fc2d0` |
+| `vacata-juankmilo` | https://vacata-juankmilo.pages.dev/ | `2cdc1619-61b7-45b9-a047-e5982a153f40` |
+
+Los 50 archivos públicos comparados coinciden con el build local. Los dos checks
+de API aún fallan porque esos orígenes no están autorizados: ver el bloqueo de
+Sites y el siguiente paso en [estado del proyecto](project-state.md).
 
 También se puede configurar la conexión mediante la API oficial. `npm run
-configure:cloudflare` muestra el plan sin hacer peticiones. Los nombres previstos
+configure:cloudflare` muestra el plan sin hacer peticiones. Los nombres usados
 son `jk-juankmilo` y `vacata-juankmilo`; la cuenta se verificó en los checks de los
 proyectos existentes. El script comprueba primero la conexión Git de PACA y no
 sobrescribe proyectos con otra configuración.
@@ -37,7 +45,9 @@ entorno, con permiso **Account → Cloudflare Pages → Edit** limitado a esa cu
 No escribir el token en el chat, argumentos, archivos del repo ni GitHub Actions.
 Ejecutar `npm run configure:cloudflare -- --apply` y comprobar el resultado. No
 se suben paquetes ni se crea otro publicador: los despliegues siguen perteneciendo
-a la integración Git de Cloudflare. No reintentar un POST de resultado incierto;
+a la integración Git de Cloudflare. El primer build Git se inició una vez mediante
+la API de despliegues; las actualizaciones posteriores pertenecen a los pushes a `main`.
+No reintentar un POST de resultado incierto;
 consultar el proyecto por su nombre antes de repetir la operación.
 
 ## Paquetes
