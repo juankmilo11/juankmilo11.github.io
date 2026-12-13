@@ -307,3 +307,12 @@ La vía y el tren del norte son escénicos y no bloquean caminos.
 QA integrada: `node scripts/qa-vacata-world-guide.cjs`; pruebas específicas de
 Leo y vehículos en `scripts/qa-vacata-leo.cjs` y `scripts/qa-vacata-world-rides.cjs`.
 Las solicitudes de prueba usan Worker/SQLite sintéticos, sin registros reales.
+
+## Movimiento compartido y pantallas pequeñas
+
+Las posiciones exteriores se consultan cada cuatro segundos y se interpolan por
+rutas transitables entre muestras, con animación de caminar; no se extrapolan
+coordenadas. Los viajes lejanos aparecen con una transición breve. Los controles
+sociales usan SVG locales. En móvil la cámara inicial muestra más ciudad; los
+interiores se ajustan a la pantalla y el zoom manual permite acercarse. Etiquetas,
+títulos y conversaciones admiten textos largos sin recortar sus glifos.

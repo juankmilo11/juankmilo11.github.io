@@ -100,7 +100,7 @@ function presence(){
  const stillSharing=visible&&!city.inside&&!document.hidden&&$('#intro').hidden;city.setPlayers(stillSharing?r.players.map(p=>({...p,x:p.x*MAP_SCALE,y:p.y*MAP_SCALE})):[]);await social?.refresh();
  }catch(e){city.setPlayers([]);$('#connection').textContent='Conexión interrumpida';}});return presenceQueue;
 }
-setInterval(presence,5000);window.addEventListener('offline',()=>{city.setPlayers([]);social?.updateLifecycle();updateIdentity();});window.addEventListener('online',()=>{updateIdentity();presence();});document.addEventListener('visibilitychange',()=>{if(document.hidden)city.setPlayers([]);social?.updateLifecycle();presence();});
+setInterval(presence,4000);window.addEventListener('offline',()=>{city.setPlayers([]);social?.updateLifecycle();updateIdentity();});window.addEventListener('online',()=>{updateIdentity();presence();});document.addEventListener('visibilitychange',()=>{if(document.hidden)city.setPlayers([]);social?.updateLifecycle();presence();});
 const visited=new Set(),portraitCache=new Map();
 const leo=createLeo({shell,speaker,api,registered:()=>!!user,city,toast,esc});
 social=createSocial({api,city,registered:()=>!!user,identity:()=>user,visible:()=>visible&&!city.inside&&!document.hidden&&navigator.onLine&&$('#intro').hidden,toast});
