@@ -1,4 +1,5 @@
 import {buildings,MAP_SCALE} from './data.js';
+import {fixtureBlocked,plazaBlocked} from './city-layout.js';
 export const WORLD={width:960*MAP_SCALE,height:720*MAP_SCALE};
 export const SPAWN={x:502*MAP_SCALE,y:407*MAP_SCALE};
 export const riverX=y=>580*MAP_SCALE+Math.sin(y*.009/MAP_SCALE)*25*MAP_SCALE;
@@ -6,7 +7,7 @@ export const doorOf=b=>({x:b.x+b.w/2,y:b.y+b.h+18});
 export function clearSegment(a,b,isBlocked=blocked){const steps=Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/2);for(let i=1;i<=steps;i++){const t=i/steps;if(isBlocked(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false;}return true;}
 export function blocked(x,y){
  if(x<40*MAP_SCALE||x>920*MAP_SCALE||y<85*MAP_SCALE||y>687*MAP_SCALE)return true;
- return buildings.some(b=>b.id!=='park'&&x>b.x-5&&x<b.x+b.w+5&&y>b.y+12&&y<b.y+b.h+5)||Math.abs(x-riverX(y)-35*MAP_SCALE)<38*MAP_SCALE&&!([278,381,660].some(v=>Math.abs(y-v*MAP_SCALE)<19*MAP_SCALE));
+ return fixtureBlocked(x,y)||plazaBlocked(x,y)||buildings.some(b=>b.id!=='park'&&x>b.x-5&&x<b.x+b.w+5&&y>b.y+12&&y<b.y+b.h+5)||Math.abs(x-riverX(y)-35*MAP_SCALE)<38*MAP_SCALE&&!([278,381,660].some(v=>Math.abs(y-v*MAP_SCALE)<19*MAP_SCALE));
 }
 // Small A* grid. Only computed for a click, never on each animation frame.
 export function findPath(from,to,isBlocked=blocked,{width=WORLD.width,height=WORLD.height,step=8}={}){
