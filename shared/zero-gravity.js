@@ -137,7 +137,7 @@
       body.node.style.setProperty('--orb-size', `${body.r*2}px`);
     }
     window.dispatchEvent(new CustomEvent('jk:orbs-painted', { detail: {
-      bodies: bodies.map(({id,x,y,r,hue,held,damage,broken,reform,generation,functional,sourceId}) => ({id,x,y,r,hue,held,damage,broken,reform,generation,functional,sourceId})),
+      bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,held,damage,broken,reform,generation,functional,sourceId}) => ({id,x,y,r,mass,vx,vy,hue,held,damage,broken,reform,generation,functional,sourceId})),
       rotationSeconds: parseFloat(document.documentElement.style.getPropertyValue('--rotation-speed')) || 30
     } }));
   }

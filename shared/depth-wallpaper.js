@@ -28,6 +28,7 @@
   let fallbackSource,fallbackSourceContext,sourceFrame=-1,sourceCopies=0;
   let sceneDrawCalls = 0, scenePointCount = 0, waterRenderCount = 0;
   const WATER_SOURCES = 4, WATER_LIFE = 1.8, WATER_PIXELS = 9;
+  const WATER_RADIUS_SCALE = Math.SQRT1_2; // Half the footprint area, on both backends.
   const viewport = { width: Math.max(1, innerWidth), height: Math.max(1, innerHeight) };
   const latestPointer = { x: .5, y: .5, active: false, sequence: 0 };
   let pendingTap = null, tapRipples = 0;
@@ -131,8 +132,8 @@
             float life = clamp(1.0 - source.z / ${WATER_LIFE.toFixed(2)}, 0.0, 1.0);
             vec2 delta = pixel - vec2(source.x, 1.0 - source.y) * resolution;
             float distance = length(delta);
-            float band = distance - (18.0 + source.z * 155.0);
-            float envelope = exp(-band * band / 1250.0) * life * life * source.w;
+            float band = distance - (${(18*WATER_RADIUS_SCALE).toFixed(6)} + source.z * ${(155*WATER_RADIUS_SCALE).toFixed(6)});
+            float envelope = exp(-band * band / ${(1250*WATER_RADIUS_SCALE**2).toFixed(1)}) * life * life * source.w;
             float wave = sin(band * 0.085) * envelope;
             shimmer += abs(wave) * .055;
             offset += delta / max(distance, 1.0) * wave * 8.0;
@@ -226,16 +227,16 @@
       if(nextFrame!==sourceFrame){fallbackSourceContext.drawImage(fallbackVideo,0,0);sourceFrame=nextFrame;sourceCopies=1;}
     }
     for(const ripple of active){
-      const x=ripple.x*viewport.width,y=ripple.y*viewport.height,radius=18+ripple.age*155;
+      const x=ripple.x*viewport.width,y=ripple.y*viewport.height,radius=(18+ripple.age*155)*WATER_RADIUS_SCALE;
       const fade=(1-ripple.age/WATER_LIFE)**2*ripple.strength;
       if(videoReady){
         // Refract only a narrow annulus; no full-screen turbulence or SVG reparsing.
-        ctx.save();ctx.beginPath();ctx.arc(x,y,radius+9,0,Math.PI*2);ctx.arc(x,y,Math.max(0,radius-9),0,Math.PI*2,true);ctx.clip('evenodd');
+        ctx.save();ctx.beginPath();ctx.arc(x,y,radius+9*WATER_RADIUS_SCALE,0,Math.PI*2);ctx.arc(x,y,Math.max(0,radius-9*WATER_RADIUS_SCALE),0,Math.PI*2,true);ctx.clip('evenodd');
         ctx.globalAlpha=fade*.28;ctx.translate(x,y);ctx.scale(1.018,1.018);ctx.translate(-x,-y);
         ctx.drawImage(fallbackSource,(viewport.width-w)/2,(viewport.height-h)/2,w,h);ctx.restore();fallbackCopies++;
       }
       ctx.globalAlpha=fade*.10;ctx.strokeStyle='#a5e1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
-      ctx.globalAlpha=fade*.045;ctx.strokeStyle='#6f9fff';ctx.beginPath();ctx.arc(x,y,radius+12,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=fade*.045;ctx.strokeStyle='#6f9fff';ctx.beginPath();ctx.arc(x,y,radius+12*WATER_RADIUS_SCALE,0,Math.PI*2);ctx.stroke();
     }
     ctx.globalAlpha=1;waterRenderCount++;
   }

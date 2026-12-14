@@ -15,7 +15,7 @@ const orbFallbackAssets=(await readdir(new URL('shared/assets/orb-fallback/',roo
 const vacataFiles=(await readdir(new URL('pages/sura/',root))).filter(n=>/\.(js|css|html|webmanifest)$/.test(n)).map(n=>'pages/sura/'+n);
 const files = [
   ...[...vacataFiles,'pages/sura/assets/donation-qr.svg','pages/sura/assets/vacata-cursor.svg','pages/sura/assets/vacata-pointer.svg','pages/admin/index.html','pages/admin/admin.js','pages/admin/admin.css'].map(path=>[home,path,path]),
-  ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/zero-gravity.js',
+  ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/orb-spin.js', 'shared/zero-gravity.js',
     'shared/zero-gravity.css', 'shared/desktop-depth.css', 'shared/tag-title.css', 'shared/clock-cinema.css', 'shared/cinematic-intro.css', 'shared/tag-title.js', 'shared/orb-life.js', 'shared/orb-effects.js', 'shared/clock-ship.js', 'shared/ship-controls.js', 'shared/pixel-visitors.js', 'shared/jk-experience.js', 'shared/orb-surfaces.js', 'shared/orb-surfaces.css',
     'shared/assets/PermanentMarker-Regular.woff2', 'shared/assets/JK-Spray.woff', 'shared/assets/juanka-overspray.svg', 'shared/assets/juanka-tag.png', 'shared/assets/xp-pixel-landscape.png', 'shared/assets/permanent-marker-outlines.json', ...orbFallbackAssets, 'img/fondos/night-drive.mp4', 'img/fondos/spiral-galaxy.mp4',
     'shared/orb-feedback.js', 'shared/depth-wallpaper.js', 'pages/paula/js/vendor/three.module.js', 'pages/paula/index.html',

@@ -40,6 +40,13 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
+- Las esferas usan giro 3D en tres ejes con inercia, respuesta al arrastre y
+  torque por impactos; conservan su forma esférica. Los nombres se orientan hacia
+  el usuario al seleccionarlos; una etiqueta discreta identifica las apps cuando
+  el texto gira hacia atrás. Se conserva el renderizador Three.js existente.
+- Las ondas de agua del mouse abarcan la mitad del área anterior en WebGL y en
+  el respaldo de vídeo: radios y ancho de propagación escalados por √½.
+
 - La portada recupera burbujas sin nudos, cuerdas, átomos de hover ni cubo.
   Al entrar y reorganizar, seis satélites giran lentamente alrededor del yin yang;
   arrastrar permite volver a la física libre. El yin yang tiene corona y destellos
@@ -50,7 +57,8 @@ La configuración de identidad existente se conserva en los archivos del servici
   movimiento reducido conserva una entrada breve y estática.
 - El aura del yin yang es compacta y apenas visible: dos ondas levemente elípticas,
   inclinadas y desfasadas sugieren un campo magnético con profundidad. Respiran
-  lentamente y desaparecen por completo; corona y rayos tienen luz muy tenue.
+  con ciclos de 4,5 segundos y desaparecen por completo; corona y rayos tienen luz
+  muy tenue. Todas las animaciones del aura avanzan al doble de velocidad.
   Se pausa con las ventanas
   y conserva una luz estática si el usuario pide movimiento reducido.
 - JUANKA abre JK y Vacatá en Cloudflare al elegir otra pestaña. Los iframes
