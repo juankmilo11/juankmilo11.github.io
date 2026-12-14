@@ -29,39 +29,43 @@ body { height: 100dvh; overflow: hidden; touch-action:none; }
 .escenario:enabled:active { scale: 1; }
 .escenario { overflow:visible; }
 /* Cached light layers turn with CSS transforms; no new canvas or particles. */
-.solar-light { position:absolute;inset:-30%;border-radius:50%;pointer-events:none; }
+.solar-light { position:absolute;inset:-20%;border-radius:50%;pointer-events:none;opacity:.6; }
 .solar-light > i { position:absolute;inset:0;border-radius:50%;pointer-events:none; }
 .solar-corona {
-  background:radial-gradient(circle closest-side,transparent 58%,#fff0 60%,#fff4c26b 63%,#ffcf6d32 70%,transparent 84%);
-  animation:solar-breath 6s ease-in-out infinite;
+  background:radial-gradient(circle closest-side,transparent 67%,#fff0 70%,#e2f5ff26 73%,#6eb9db12 78%,transparent 85%),radial-gradient(ellipse at 50% 60%,transparent 65%,#05122412 72%,transparent 82%);
+  animation:solar-breath 9s ease-in-out infinite;
 }
 .solar-wave {
-  background:radial-gradient(circle closest-side,transparent 64%,#fff0 65%,#fffbe6b3 66%,#ffe9ad40 67.5%,transparent 70%);
+  --field-tilt:-14deg;--field-flat:.96;
+  background:radial-gradient(circle closest-side,transparent 72%,#c7eeff08 73%,#c7eeff66 74.5%,#80bfdf18 76%,transparent 78%);
+  -webkit-mask:linear-gradient(165deg,#0008,#000 40%,#0005 68%,#000a);
+  mask:linear-gradient(165deg,#0008,#000 40%,#0005 68%,#000a);
+  filter:blur(.45px);
   opacity:0;
-  animation:solar-radiation 6.8s cubic-bezier(.45,0,.55,1) infinite,solar-wave-fade 6.8s ease-in-out infinite;
+  animation:solar-radiation 9s cubic-bezier(.45,0,.55,1) infinite,solar-wave-fade 9s ease-in-out infinite;
 }
-.solar-wave:nth-of-type(3) {animation-delay:-3.4s;}
+.solar-wave:nth-of-type(3) {--field-tilt:18deg;--field-flat:.93;animation-delay:-4.5s;}
 .solar-rays {
   background:repeating-conic-gradient(from 12deg,transparent 0deg 12deg,#ffe9a980 14deg,#fff8df8c 15deg,transparent 17deg 30deg);
-  -webkit-mask:radial-gradient(circle closest-side,transparent 60%,#000 65%,#0006 74%,transparent 86%);
-  mask:radial-gradient(circle closest-side,transparent 60%,#000 65%,#0006 74%,transparent 86%);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 70%,#000 74%,#0006 79%,transparent 86%);
+  mask:radial-gradient(circle closest-side,transparent 70%,#000 74%,#0006 79%,transparent 86%);
   animation:solar-turn 95s linear infinite,solar-ray-light 13s ease-in-out infinite,solar-flux 7s ease-in-out infinite;
 }
 .solar-glints {
   background:conic-gradient(from 29deg,transparent 0deg 12deg,#fffce1cc 13deg,transparent 15deg 117deg,#fff6c99c 119deg,transparent 121deg 232deg,#fff7d9b3 234deg,transparent 236deg);
-  -webkit-mask:radial-gradient(circle closest-side,transparent 61%,#000 65%,#0009 76%,transparent 88%);
-  mask:radial-gradient(circle closest-side,transparent 61%,#000 65%,#0009 76%,transparent 88%);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 71%,#000 75%,#0009 80%,transparent 88%);
+  mask:radial-gradient(circle closest-side,transparent 71%,#000 75%,#0009 80%,transparent 88%);
   animation:solar-turn 140s linear reverse infinite,solar-glint-light 11s ease-in-out infinite;
 }
 @keyframes solar-turn {to{transform:rotate(360deg);}}
-@keyframes solar-breath {0%,100%{transform:scale(.98);opacity:.58;}50%{transform:scale(1.035);opacity:.92;}}
-@keyframes solar-radiation {0%,100%{transform:scale(.96);}50%{transform:scale(1.22);}}
-@keyframes solar-wave-fade {0%,8%,92%,100%{opacity:0;}24%,76%{opacity:.2;}44%,56%{opacity:.52;}}
-@keyframes solar-flux {0%,100%{scale:.98;}50%{scale:1.055;}}
-@keyframes solar-ray-light {0%,100%{opacity:.27;}50%{opacity:.62;}}
-@keyframes solar-glint-light {0%,100%{opacity:.18;}40%{opacity:.7;}65%{opacity:.4;}}
+@keyframes solar-breath {0%,100%{transform:scale(.99);opacity:.3;}50%{transform:scale(1.02);opacity:.5;}}
+@keyframes solar-radiation {0%,100%{transform:rotate(var(--field-tilt)) scale(.98) scaleY(var(--field-flat));}50%{transform:rotate(calc(var(--field-tilt) + 5deg)) scale(1.1) scaleY(var(--field-flat));}}
+@keyframes solar-wave-fade {0%,8%,92%,100%{opacity:0;}24%,76%{opacity:.045;}44%,56%{opacity:.16;}}
+@keyframes solar-flux {0%,100%{scale:.99;}50%{scale:1.025;}}
+@keyframes solar-ray-light {0%,100%{opacity:.08;}50%{opacity:.18;}}
+@keyframes solar-glint-light {0%,100%{opacity:.04;}40%{opacity:.13;}65%{opacity:.07;}}
 .escenario.solar-paused .solar-light > i,body:not(.jk-entered) .solar-light > i {animation-play-state:paused;}
-@media(max-width:600px){.solar-light{inset:-28%;}}
+@media(max-width:600px){.solar-light{inset:-19%;}}
 @media(prefers-reduced-motion:reduce){.solar-light > i{animation:none;opacity:.35;}.solar-glints,.solar-wave{display:none;}}
 .yin-yang { opacity: 1; inset: 5%; width: 90%; height: 90%; }
 .boton_color { --orb-hue: 49; --orb-size: 76px; --orb-x: 70vw; --orb-y: 78vh; font-size: 2rem; text-shadow: 0 1px 4px #000; }
