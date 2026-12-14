@@ -33,7 +33,7 @@ body { height: 100dvh; overflow: hidden; touch-action:none; }
 .solar-light > i { position:absolute;inset:0;border-radius:50%;pointer-events:none; }
 .solar-corona {
   background:radial-gradient(circle closest-side,transparent 67%,#fff0 70%,#e2f5ff26 73%,#6eb9db12 78%,transparent 85%),radial-gradient(ellipse at 50% 60%,transparent 65%,#05122412 72%,transparent 82%);
-  animation:solar-breath 9s ease-in-out infinite;
+  animation:solar-breath 4.5s ease-in-out infinite;
 }
 .solar-wave {
   --field-tilt:-14deg;--field-flat:.96;
@@ -42,20 +42,20 @@ body { height: 100dvh; overflow: hidden; touch-action:none; }
   mask:linear-gradient(165deg,#0008,#000 40%,#0005 68%,#000a);
   filter:blur(.45px);
   opacity:0;
-  animation:solar-radiation 9s cubic-bezier(.45,0,.55,1) infinite,solar-wave-fade 9s ease-in-out infinite;
+  animation:solar-radiation 4.5s cubic-bezier(.45,0,.55,1) infinite,solar-wave-fade 4.5s ease-in-out infinite;
 }
-.solar-wave:nth-of-type(3) {--field-tilt:18deg;--field-flat:.93;animation-delay:-4.5s;}
+.solar-wave:nth-of-type(3) {--field-tilt:18deg;--field-flat:.93;animation-delay:-2.25s;}
 .solar-rays {
   background:repeating-conic-gradient(from 12deg,transparent 0deg 12deg,#ffe9a980 14deg,#fff8df8c 15deg,transparent 17deg 30deg);
   -webkit-mask:radial-gradient(circle closest-side,transparent 70%,#000 74%,#0006 79%,transparent 86%);
   mask:radial-gradient(circle closest-side,transparent 70%,#000 74%,#0006 79%,transparent 86%);
-  animation:solar-turn 95s linear infinite,solar-ray-light 13s ease-in-out infinite,solar-flux 7s ease-in-out infinite;
+  animation:solar-turn 47.5s linear infinite,solar-ray-light 6.5s ease-in-out infinite,solar-flux 3.5s ease-in-out infinite;
 }
 .solar-glints {
   background:conic-gradient(from 29deg,transparent 0deg 12deg,#fffce1cc 13deg,transparent 15deg 117deg,#fff6c99c 119deg,transparent 121deg 232deg,#fff7d9b3 234deg,transparent 236deg);
   -webkit-mask:radial-gradient(circle closest-side,transparent 71%,#000 75%,#0009 80%,transparent 88%);
   mask:radial-gradient(circle closest-side,transparent 71%,#000 75%,#0009 80%,transparent 88%);
-  animation:solar-turn 140s linear reverse infinite,solar-glint-light 11s ease-in-out infinite;
+  animation:solar-turn 70s linear reverse infinite,solar-glint-light 5.5s ease-in-out infinite;
 }
 @keyframes solar-turn {to{transform:rotate(360deg);}}
 @keyframes solar-breath {0%,100%{transform:scale(.99);opacity:.3;}50%{transform:scale(1.02);opacity:.5;}}

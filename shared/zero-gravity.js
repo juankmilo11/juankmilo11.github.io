@@ -137,11 +137,12 @@
       body.node.style.setProperty('--orb-size', `${body.r*2}px`);
     }
     window.dispatchEvent(new CustomEvent('jk:orbs-painted', { detail: {
-      bodies: bodies.map(({id,x,y,r,hue,held,damage,broken,reform,generation,functional,sourceId}) => ({id,x,y,r,hue,held,damage,broken,reform,generation,functional,sourceId})),
+      bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,held,damage,broken,reform,generation,functional,sourceId}) => ({id,x,y,r,mass,vx,vy,hue,held,damage,broken,reform,generation,functional,sourceId})),
       rotationSeconds: parseFloat(document.documentElement.style.getPropertyValue('--rotation-speed')) || 30
     } }));
   }
-  function wall(body) {
+  function wall(body, contact) {
+    if(contact)window.dispatchEvent(new CustomEvent('jk:orb-impact',{detail:{id:body.id,hue:body.hue,normal:{x:contact.axis==='x'?(contact.side==='min'?1:-1):0,y:contact.axis==='y'?(contact.side==='min'?1:-1):0}}}));
     if (!body.id.includes('red-instagram')) body.hue = (body.hue + 75 + Math.random() * 100) % 360;
     body.wallHits++;
     body.node.style.setProperty('--orb-hue', body.hue.toFixed(1));
