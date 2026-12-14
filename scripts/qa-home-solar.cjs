@@ -35,8 +35,8 @@ function assertOrbit(s){
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base,{waitUntil:'domcontentloaded'});
    const intro=await page.evaluate(()=>JKExperience.snapshot());
-   assert.equal(intro.style,'polished-metal-3d');assert.ok(intro.totalMilliseconds<=4350,'intro must take less than half the previous 8.7 seconds');
-   assert.equal(await page.locator('.cinema-metal').getAttribute('fill'),'url(#cinema-finish)');
+   assert.equal(intro.style,'calligraphic-glass-3d');assert.ok(intro.totalMilliseconds<=4350,'intro must take less than half the previous 8.7 seconds');
+   assert.equal(await page.locator('.cinema-glass').getAttribute('fill'),'url(#cinema-finish)');
    assert.equal(await page.locator('.cinema-face svg').getAttribute('shape-rendering'),'geometricPrecision');
    assert.equal(await page.locator('.cinema-depth-pixel').count(),0);
    if(visual){await page.waitForTimeout(900);await page.screenshot({path:`/tmp/juanka-metal-intro-${width}.png`});}
@@ -50,7 +50,7 @@ function assertOrbit(s){
     await page.screenshot({path:`/tmp/juanka-solar-final-${width}.png`});
     assert.deepEqual(errors,[]);console.log(`PASS real 3D surfaces and solar light ${width}x${height}`);await context.close();continue;
    }
-   if(introOnly){assert.deepEqual(errors,[]);console.log(`PASS metallic intro ${width}x${height}, reduced=${reduced}, ${Math.round(entered)}ms`);await context.close();continue;}
+   if(introOnly){assert.deepEqual(errors,[]);console.log(`PASS glass calligraphy intro ${width}x${height}, reduced=${reduced}, ${Math.round(entered)}ms`);await context.close();continue;}
    assert.equal(await page.locator('.balloon-details,.pixel-runner').count(),0);
    assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/balloon-(?:details|strings)\.js|pixel-runner\.js/.test(r.name))),false);
    assert.equal((await page.evaluate(()=>JKOrbEffects.snapshot())).strings,0);
@@ -64,7 +64,7 @@ function assertOrbit(s){
     assert.ok(after.orbitPhase>before.orbitPhase);
     assert.equal(after.bodies[6].x,before.bodies[6].x);assert.equal(after.bodies[6].y,before.bodies[6].y);
     assert.ok(after.bodies.every(b=>Math.hypot(b.vx,b.vy)<35),'automatic orbits should remain slow');
-    assert.equal(await page.locator('.solar-light > i').count(),3);
+    assert.equal(await page.locator('.solar-light > i').count(),5);
     const bubble=after.bodies.find(b=>b.id.includes('enlace-paca'));
     await page.mouse.move(bubble.x,bubble.y);await page.waitForTimeout(150);
     assert.equal((await page.evaluate(()=>JKOrbEffects.snapshot())).orbitParticles,0);
@@ -85,7 +85,7 @@ function assertOrbit(s){
     await page.waitForFunction(phase=>JKZeroGravity.snapshot().orbitPhase>phase,stopped,{timeout:4000});
     if(visual){await page.waitForFunction(()=>JKOrbSurfaces.snapshot().framesRendered>0,{},{timeout:30000});await page.screenshot({path:`/tmp/juanka-solar-final-${width}.png`});}
    }
-   assert.deepEqual(errors,[]);console.log(`PASS clean bubbles, short metallic intro (${Math.round(entered)}ms), native drag/reset, orbit and pause ${width}x${height}, reduced=${reduced}, visual=${visual}`);
+   assert.deepEqual(errors,[]);console.log(`PASS clean bubbles, short glass calligraphy intro (${Math.round(entered)}ms), native drag/reset, orbit and pause ${width}x${height}, reduced=${reduced}, visual=${visual}`);
    await context.close();
   }
  }finally{await browser.close();}

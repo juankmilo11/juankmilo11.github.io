@@ -1,4 +1,4 @@
-/* A brief, polished 3D monogram. Light and camera share one finite timeline. */
+/* A brief calligraphic glass monogram with translucent depth. Light and camera share one finite timeline. */
 .jk-intro.intro-cinematic {display:block;overflow:hidden;isolation:isolate;perspective:1200px;background:#101b28;color:#dce7eb;filter:none;transition:opacity .2s,visibility .2s;}
 .jk-intro.intro-cinematic[hidden] {display:none;}
 .intro-cinematic::before {content:"";position:absolute;z-index:3;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 15%,#07142155 66%,#02070dba);}
@@ -12,22 +12,26 @@
 .cinema-monogram,.optical-monogram {position:absolute;inset:0;transform-style:preserve-3d;}
 .cinema-monogram {animation:cinema-machined-reveal 1.5s cubic-bezier(.2,.7,.2,1) .35s both;}
 .cinema-slice,.cinema-face,.optical-slice,.optical-face {position:absolute;inset:0;display:block;backface-visibility:hidden;}
-.cinema-slice,.optical-slice {transform:translate3d(calc(var(--slice) * .3px),calc(var(--slice) * .18px),calc(var(--slice) * -2.2px - 1.5px));}
+.cinema-slice,.optical-slice {transform:translate3d(calc(var(--slice) * .34px),calc(var(--slice) * .12px),calc(var(--slice) * -3.8px - 2px));}
 .cinema-slice svg,.cinema-face svg,.cinema-reflection svg,.optical-slice svg,.optical-face svg {width:100%;height:100%;overflow:visible;}
-.cinema-slice path,.optical-slice path {fill:#263f4c;stroke:#102632;stroke-width:1.1;stroke-linejoin:round;}
-.cinema-slice:nth-child(3n) path {fill:#526c78;}
-.cinema-slice:nth-child(5n) path {fill:#6d8790;}
+.cinema-slice path,.optical-slice path {fill:#409fcb08;stroke:#b6f1ff50;stroke-width:.85;stroke-linejoin:bevel;}
+.cinema-slice:nth-child(3n) path {fill:#112e5408;stroke:#63c9e840;}
+.cinema-slice:nth-child(5n) path {fill:#72dbf210;stroke:#edffff85;}
+.cinema-slice:nth-child(10) path,.cinema-slice:nth-child(16) path {fill:#255a7c24;stroke:#e1ffffb3;stroke-width:1.25;}
 .cinema-face,.optical-face {transform:translateZ(1.5px);}
-.cinema-metal,.optical-metal {stroke-width:2.2;stroke-linejoin:round;paint-order:stroke fill;}
+.cinema-glass,.optical-glass {stroke-width:1.6;stroke-linejoin:bevel;paint-order:stroke fill;}
+.cinema-glass-ridge,.optical-glass-ridge {stroke-width:.8;stroke-linecap:round;opacity:.68;}
+.cinema-refraction,.optical-refraction {pointer-events:none;}
+.cinema-face svg,.optical-face svg {filter:drop-shadow(0 1px 1px #08294e55);}
 .cinema-scan {opacity:0;animation:cinema-raking-light 1.25s ease-in-out .6s both;}
 .cinema-reflection {position:absolute;inset:0;top:88%;height:56%;transform:rotateX(72deg) scaleY(-.7) translateZ(-25px);transform-origin:center top;mask-image:linear-gradient(#0005,transparent 75%);filter:blur(2px);animation:cinema-floor 1.5s ease-out .35s both;}
-.cinema-reflection path {fill:#bed3d8;}
+.cinema-reflection path {fill:#b0ecf1;}
 .cinema-ground-light {position:absolute;left:0;right:0;top:106%;height:1px;background:linear-gradient(90deg,transparent,#b9dee066,transparent);animation:cinema-floor 1.5s ease-out .35s both;}
 .cinema-lens-line {position:absolute;z-index:2;left:22%;right:22%;top:52%;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#eaffff70,transparent);animation:cinema-lens 1.5s ease-out .35s both;}
 .cinema-winds {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;}
 .cinema-wind {position:absolute;left:-40%;top:calc(22% + var(--wind) * 11%);width:36%;height:1px;border-radius:50%;background:linear-gradient(90deg,transparent,#b4e4e966,transparent);opacity:0;animation:cinema-air 1.3s ease-out .2s both;animation-delay:calc(.2s + var(--wind) * .04s);}
 .cinema-glint {position:absolute;left:calc(24% + var(--glint) * 22%);top:calc(30% + var(--glint) * 14%);width:2px;height:2px;background:#eaffff;border-radius:50%;box-shadow:0 0 6px #deffff;animation:cinema-small-glint 1.5s ease-in-out .35s both;}
-@keyframes cinema-machined-reveal {0%{opacity:0;transform:translateZ(-220px) rotateX(10deg) rotateY(-35deg) scale(.7);}35%{opacity:1;}100%{opacity:1;transform:translateZ(0) rotateX(5deg) rotateY(-14deg) scale(1);}}
+@keyframes cinema-machined-reveal {0%{opacity:0;transform:translateZ(-220px) rotateX(10deg) rotateY(-44deg) scale(.7);}35%{opacity:1;}100%{opacity:1;transform:translateZ(0) rotateX(7deg) rotateY(-28deg) scale(1);}}
 @keyframes cinema-raking-light {0%{opacity:0;clip-path:polygon(-80% 0,-65% 0,-105% 100%,-120% 100%);}40%{opacity:.6;}100%{opacity:0;clip-path:polygon(190% 0,205% 0,165% 100%,150% 100%);}}
 @keyframes cinema-landscape {from{transform:scale(1.01);}to{transform:scale(1.045);}}
 @keyframes cinema-floor {0%,20%{opacity:0;}100%{opacity:.2;}}
@@ -37,7 +41,7 @@
 /* Fixed blur surfaces crossfade; there is no animated blur radius. */
 .cinema-optical-copy {position:absolute;inset:-2px;z-index:6;pointer-events:none;filter:blur(6px);opacity:0;will-change:opacity;contain:paint;isolation:isolate;transform:translateZ(0);}
 .optical-landscape {inset:-8px;transform:scale(1.01);}
-.optical-monogram {opacity:0;transform:rotateX(5deg) rotateY(-14deg);}
+.optical-monogram {opacity:0;transform:rotateX(7deg) rotateY(-28deg);}
 .optical-scan {display:none;}
 .optical-outro .optical-monogram {opacity:1;}
 .optical-outro .optical-landscape {transform:scale(1.045);}
@@ -46,7 +50,7 @@
 .intro-paused :is(.cinema-monogram,.cinema-scan,.cinema-reflection,.cinema-ground-light,.cinema-lens-line,.cinema-pixel-landscape,.cinema-wind,.cinema-glint) {animation-play-state:paused;}
 @media(max-width:600px){.cinema-stage,.optical-stage{width:min(76vw,350px);}}
 @media(prefers-reduced-motion:reduce){
- .cinema-monogram{animation:none;opacity:1;transform:rotateX(5deg) rotateY(-14deg);}
+ .cinema-monogram{animation:none;opacity:1;transform:rotateX(7deg) rotateY(-28deg);}
  .cinema-pixel-landscape,.cinema-reflection,.cinema-ground-light{animation:none;}
  .cinema-winds,.cinema-scan,.cinema-lens-line,.cinema-optical-copy,.desktop-focus-veil{display:none;}
  .jk-intro.intro-cinematic.intro-leaving{transition:opacity .15s,visibility .15s;}
