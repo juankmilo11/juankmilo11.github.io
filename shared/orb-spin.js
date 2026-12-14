@@ -23,7 +23,7 @@
    const length=Math.hypot(...s.q);s.q=s.q.map(v=>v/length);
   }return s;
  }
- function impact(s,b,n){const r=Math.max(1,finite(b.r,1)),vx=finite(b.vx),vy=finite(b.vy),weight=1/Math.sqrt(Math.max(1,finite(b.mass,1))),speed=Math.hypot(vx,vy);
+ function impact(s,b,n){const r=Math.max(1,finite(b.r,1)),vx=finite(b.vx),vy=finite(b.vy),weight=1/Math.sqrt(Math.max(1,finite(b.mass,1))),speed=Math.abs(finite(n.x)*vy-finite(n.y)*vx);
   s.w[0]+=-finite(n.y)*speed/r*.07*weight;s.w[1]+=finite(n.x)*speed/r*.07*weight;s.w[2]+=(finite(n.x)*vy-finite(n.y)*vx)/r*.14*weight;cap(s);
  }
  return{create,step,impact,drag};
