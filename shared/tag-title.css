@@ -13,8 +13,8 @@
 /* No detached chevron: the sculpture's glow remains the focus cue. */
 :is(.enlace,.escenario,.red-instagram,.boton_color):focus-visible:not(.orb-pointer)::after { content:none !important;display:none !important; }
 :is(.enlace,.escenario,.red-instagram,.boton_color):focus-visible:not(.orb-pointer) { box-shadow:inset 0 0 18px #b9f2ff80; }
-.pausa-orbitas { width:44px;height:44px;min-height:44px;padding:5px; }
-@media (max-width:600px) { .titulo.title-tagged { width:clamp(42.5px,12vw,52.5px);height:clamp(14.166675px,4vw,17.5px); } .pausa-orbitas { width:40px;height:40px;min-height:40px;padding:4px; } }
+.pausa-orbitas { width:36px;height:36px;min-height:36px;padding:0; }
+@media (max-width:600px) { .titulo.title-tagged { width:clamp(42.5px,12vw,52.5px);height:clamp(14.166675px,4vw,17.5px); } .pausa-orbitas { width:34px;height:34px;min-height:34px;padding:0; } }
 
 .titulo.title-tagged .title-letter::before { content:none;display:none; }
 .titulo.title-tagged .title-trigger::before { content:"";position:absolute;inset:0;background:currentColor;mask:url("assets/juanka-tag.png") center/100% 100% no-repeat;pointer-events:none; }
@@ -32,7 +32,7 @@
 .titulo.title-tagged .title-trigger {transition:filter .35s;}
 .titulo.title-tagged .title-trigger:focus-visible {filter:drop-shadow(0 0 8px #36e9ff77) drop-shadow(0 0 20px #ec48f366);}
 .pausa-orbitas {isolation:isolate;}
-.pausa-orbitas::before {content:"";position:absolute;z-index:-1;inset:-18px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff5a777 4%,#ffdb3b55 30%,#ff803733 48%,transparent 70%);opacity:0;transform:scale(.7);transition:opacity .35s,transform .55s;}
+.pausa-orbitas::before {content:"";position:absolute;z-index:-1;inset:-5px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#a9dbff33 25%,transparent 72%);opacity:0;transform:scale(.7);transition:opacity .35s,transform .55s;}
 .pausa-orbitas:focus-visible::before {opacity:1;transform:scale(1.15);}
 body:not(.orb-surfaces-ready) :is(.enlace,.escenario,.red-instagram,.boton_color).orb-lit {background:radial-gradient(ellipse at 28% 20%,#ffffffb0,transparent 30%),radial-gradient(circle,hsl(var(--orb-hue) 100% 72% / .55),hsl(var(--orb-hue) 100% 50% / .28) 65%,transparent 77%);box-shadow:inset 0 0 30px hsl(var(--orb-hue) 100% 75% / .7),0 0 25px hsl(var(--orb-hue) 100% 60% / .5),0 0 45px hsl(var(--orb-hue) 100% 60% / .25);}
 @media(hover:hover) {
@@ -40,7 +40,7 @@ body:not(.orb-surfaces-ready) :is(.enlace,.escenario,.red-instagram,.boton_color
   .titulo.title-tagged .title-trigger:hover::before {background:linear-gradient(115deg,#e9ffff 4%,#74f5ff 23%,#fff 37%,#fb83f0 52%,#c6ff88 69%,#efffff 85%);background-size:240% 100%;animation:ink-prism 3s ease-in-out infinite alternate;filter:drop-shadow(0 0 2px #fff9) drop-shadow(0 0 10px #62e8ff88);transform:perspective(550px) rotateY(var(--ink-tilt-y,0deg)) rotateX(var(--ink-tilt-x,0deg)) translateZ(5px);}
   .titulo.title-tagged .title-trigger:hover::after {opacity:.9;transform:scale(1.07) skewY(-2deg);}
   .pausa-orbitas:hover::before {opacity:1;transform:scale(1.15);}
-  .pausa-orbitas:hover .launch-bezel {filter:brightness(1.2) drop-shadow(0 0 5px #fff480aa);}
+  .pausa-orbitas:hover .launch-bezel {filter:brightness(1.07);}
 }
 @keyframes ink-prism {from{background-position:0% 50%}to{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){.titulo.title-tagged .title-trigger:hover::before{animation:none;transform:none}.titulo.title-tagged .title-trigger::before,.titulo.title-tagged .title-trigger::after,.pausa-orbitas::before{transition:none}}
@@ -52,3 +52,18 @@ body:not(.orb-surfaces-ready) :is(.enlace,.escenario,.red-instagram,.boton_color
 .title-touch-target {display:none;}
 @media(pointer:coarse){.title-touch-target{display:block;position:absolute;inset:-14px -6px;}.title-trigger{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent;}}
 @media(prefers-reduced-motion:reduce){.titulo.title-tagged .title-trigger.ink-held::before{animation:none;transform:none}}
+
+/* Compact enamel badge. Its transparent touch target stays easy to tap. */
+.pausa-orbitas,.pausa-orbitas:hover,.pausa-orbitas:active{border:0;background:none;box-shadow:none;text-shadow:none;touch-action:manipulation;}
+.pausa-orbitas .launch-bezel{width:32px;height:32px;border:0;background:none;box-shadow:none;transition:transform 150ms ease,filter 150ms ease;}
+.pausa-orbitas .colombia-flag{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:none;filter:drop-shadow(0 2px 1px #0008);}
+.pausa-orbitas .colombia-flag circle{stroke:none;}
+.pausa-orbitas .colombia-flag .organizer-outline{stroke:#f0f8ff99;stroke-width:.65;}
+.pausa-orbitas:focus-visible{outline:2px solid #d9efff;outline-offset:3px;border-radius:50%;}
+.pausa-orbitas:active .launch-bezel{transform:translateY(1px) scale(.96);box-shadow:none;}
+body.orbits-returning .launch-bezel{animation:organizer-recall 1s ease-in-out infinite;}
+@keyframes organizer-recall{50%{transform:scale(.94);filter:brightness(1.13);}}
+@media(hover:hover){.pausa-orbitas:hover .launch-bezel{transform:translateY(-1px);}}
+@media(max-width:600px){.pausa-orbitas .launch-bezel{width:30px;height:30px;}}
+@media(pointer:coarse){.pausa-orbitas{width:44px;height:44px;min-height:44px;}}
+@media(prefers-reduced-motion:reduce){.pausa-orbitas .launch-bezel{transition:none;}body.orbits-returning .launch-bezel{animation:none;}}
