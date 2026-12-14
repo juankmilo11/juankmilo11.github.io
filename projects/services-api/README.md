@@ -20,7 +20,8 @@ configuración, recursos y datos. Abrir primero la fuente vigente y preservar
 cambios concurrentes. No crear otro servicio para actualizar los frontends.
 
 La versión de oro de Vacatá requiere publicar el código y su migración juntos.
-La activación sigue pendiente del acceso de gestión al proyecto existente.
+La versión 12 está publicada con oro y rutas diarias. El rol Editor de la cuenta
+de desarrollo ya permite gestionar fuente y publicación del Site existente.
 Consultar el [plan de publicación](../../docs/vacata-gold-release.md) y el
 [contexto vigente](../../docs/project-state.md).
 

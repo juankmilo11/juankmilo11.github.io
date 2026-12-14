@@ -20,12 +20,12 @@ entidad pública; no consulta historias clínicas, citas o inventarios reales.
   atención profesional. Las solicitudes con Sara requieren autorización y
   confirmación; no representan disponibilidad comercial garantizada.
 
-## Oro y rutas diarias: activación pendiente
+## Oro y rutas diarias
 
 El cofre privado, los puntos de oro y dos rutas diarias de comida están
-implementados y probados. **Su activación pública espera actualizar el servidor
-existente** desde una sesión que pueda gestionarlo. El cliente conserva la
-compatibilidad con la versión anterior y no presenta saldos ficticios.
+activos y probados. El servidor existente se publicó como versión 12 con la
+migración 0011. El cliente conserva compatibilidad con versiones anteriores y
+no presenta saldos ficticios.
 
 Cada lugar conocido acredita una sola vez. Tras las cuatro misiones iniciales,
 las rutas para animales y vecinos dan un punto cada una por día de Colombia.
@@ -54,7 +54,7 @@ sin procesar ni confirmar pagos.
 - Producción: https://vacata-juankmilo.pages.dev/, conectada a GitHub `main`.
 - La portada mantiene la ventana integrada y abre Cloudflare al elegir otra pestaña.
 - [Contexto vigente del proyecto](../../docs/project-state.md).
-- [Reglas, fuentes, pruebas y activación de oro](../../docs/vacata-gold-release.md).
+- [Reglas, fuentes, pruebas y publicación de oro](../../docs/vacata-gold-release.md).
 - [Configuración de publicación](../../docs/jk-vacata-hosting.md).
 
 Las pruebas de navegador usan cuentas y datos sintéticos aislados. No crean
