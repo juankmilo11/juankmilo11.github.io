@@ -49,7 +49,8 @@ La configuración de identidad existente se conserva en los archivos del servici
   Su secuencia normal dura aproximadamente 2,7 segundos, frente a los 8,7 anteriores;
   movimiento reducido conserva una entrada breve y estática.
 - El aura del yin yang es más corta; dos ondas desfasadas crecen y se contraen
-  continuamente, con rayos y corona de respiración suave. Se pausa con las ventanas
+  con fundidos graduales hasta desaparecer, con rayos y corona de respiración suave.
+  Se pausa con las ventanas
   y conserva una luz estática si el usuario pide movimiento reducido.
 - JUANKA abre JK y Vacatá en Cloudflare al elegir otra pestaña. Los iframes
   mantienen su funcionamiento integrado.
