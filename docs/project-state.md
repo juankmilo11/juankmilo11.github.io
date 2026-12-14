@@ -44,9 +44,13 @@ La configuración de identidad existente se conserva en los archivos del servici
   Al entrar y reorganizar, seis satélites giran lentamente alrededor del yin yang;
   arrastrar permite volver a la física libre. El yin yang tiene corona y destellos
   suaves, las ondas del fondo son más discretas y el cursor rojo mide 6 px.
-- La introducción usa un JK de formas suaves y metal pulido con profundidad.
+- La introducción usa un JK de trazos caligráficos japoneses y vidrio translúcido,
+  con reflejos del paisaje, biseles luminosos y mayor profundidad 3D.
   Su secuencia normal dura aproximadamente 2,7 segundos, frente a los 8,7 anteriores;
   movimiento reducido conserva una entrada breve y estática.
+- El aura del yin yang es más corta; dos ondas desfasadas crecen y se contraen
+  continuamente, con rayos y corona de respiración suave. Se pausa con las ventanas
+  y conserva una luz estática si el usuario pide movimiento reducido.
 - JUANKA abre JK y Vacatá en Cloudflare al elegir otra pestaña. Los iframes
   mantienen su funcionamiento integrado.
 - El organizador de burbujas tiene una insignia vectorial de 32 px en escritorio
