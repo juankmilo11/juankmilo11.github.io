@@ -22,36 +22,34 @@
   function cancelFocus(node){for(const animation of node?.getAnimations()||[]){focusAnimations.delete(animation);animation.cancel();}}
 
   if(intro){
-    // Original stepped ink paths stay on an eight-unit grid, including the
-    // spray tail. Reusing the silhouette gives each pixel real extruded sides.
-    const monogram='M40 24H152V48H136V80H128V112H120V136H104V152H80V160H48V152H32V144H24V128H16V104H48V120H56V128H80V120H88V104H96V80H104V48H40ZM176 24H208V64H216V56H224V48H232V40H240V32H248V24H288V40H272V56H256V72H240V80H232V88H240V96H248V104H256V112H264V120H272V136H288V152H248V144H240V136H232V128H224V120H216V112H208V104H200V96H192V120H184V152H152V120H160V88H168V56ZM24 176H64V168H112V160H144V152H152V160H208V152H280V160H304V168H240V176H152V184H72V192H24Z';
-    const silhouette=`<svg viewBox="0 0 320 208" aria-hidden="true" shape-rendering="crispEdges"><path d="${monogram}"/></svg>`;
+    // Curved, machined letterforms with polished faces and actual depth slices.
+    const monogram='M39 30H145V57H127V125C127 160 108 180 75 180C42 180 21 161 21 132V115H53V131C53 145 61 153 75 153C89 153 96 144 96 127V57H39ZM163 30H195V91L253 30H294L226 100L299 178H257L195 111V178H163Z';
+    const silhouette=`<svg viewBox="0 0 320 208" aria-hidden="true" shape-rendering="geometricPrecision"><path d="${monogram}"/></svg>`;
     const compact=matchMedia('(max-width:600px)').matches;
-    const slices=Array.from({length:compact?12:20},(_,i)=>`<span class="cinema-slice" style="--slice:${i}">${silhouette}</span>`).join('');
-    intro.classList.add('intro-cinematic','intro-pixel-graffiti');
+    const slices=Array.from({length:compact?8:14},(_,i)=>`<span class="cinema-slice" style="--slice:${i}">${silhouette}</span>`).join('');
+    intro.classList.add('intro-cinematic','intro-metal-jk');
     intro.classList.toggle('intro-paused',document.hidden);
-    const winds=Array.from({length:compact?10:18},(_,i)=>`<i class="cinema-wind" style="--wind:${i}"></i>`).join('');
-    const glints=Array.from({length:compact?6:9},(_,i)=>`<i class="cinema-glint" style="--glint:${i}"></i>`).join('');
-    const pixels=Array.from({length:compact?8:14},(_,i)=>`<i class="cinema-depth-pixel" style="--pixel:${i};--pixel-y:${12+i*17%73}%;--pixel-size:${3+i%3*2}px"></i>`).join('');
-    intro.innerHTML=`<div class="cinema-pixel-landscape" aria-hidden="true"></div><div class="cinema-depth-field" aria-hidden="true">${pixels}</div><div class="cinema-winds" aria-hidden="true">${winds}${glints}</div><div class="cinema-atmosphere" aria-hidden="true"></div><div class="cinema-letterbox letterbox-top" aria-hidden="true"></div><div class="cinema-letterbox letterbox-bottom" aria-hidden="true"></div><div class="cinema-camera" aria-hidden="true"><div class="cinema-stage"><div class="cinema-monogram">${slices}<span class="cinema-face"><svg viewBox="0 0 320 208" shape-rendering="crispEdges"><defs><linearGradient id="cinema-pixel-ink" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#a5d84b"/><stop offset=".32" stop-color="#70af35"/><stop offset=".49" stop-color="#509431"/><stop offset=".5" stop-color="#63afe4"/><stop offset=".74" stop-color="#367bce"/><stop offset="1" stop-color="#2160b8"/></linearGradient></defs><path class="cinema-metal" d="${monogram}" fill="url(#cinema-pixel-ink)"/><path class="cinema-pixel-caps" d="M48 24H144V32H48ZM176 24H200V32H176ZM248 24H280V32H248ZM32 112H40V128H48V136H64V144H48V136H40V128H32ZM176 80H184V112H176ZM240 112H248V120H240Z" fill="#efffff" opacity=".8"/><path class="cinema-scan" d="${monogram}" fill="#edf5fa"/></svg></span></div><div class="cinema-reflection">${silhouette}</div><div class="cinema-ground-light"></div></div></div><div class="cinema-lens-line" aria-hidden="true"></div>`;
+    const winds=Array.from({length:compact?3:5},(_,i)=>`<i class="cinema-wind" style="--wind:${i}"></i>`).join('');
+    const glints=Array.from({length:compact?2:3},(_,i)=>`<i class="cinema-glint" style="--glint:${i}"></i>`).join('');
+    intro.innerHTML=`<div class="cinema-pixel-landscape" aria-hidden="true"></div><div class="cinema-winds" aria-hidden="true">${winds}${glints}</div><div class="cinema-atmosphere" aria-hidden="true"></div><div class="cinema-letterbox letterbox-top" aria-hidden="true"></div><div class="cinema-letterbox letterbox-bottom" aria-hidden="true"></div><div class="cinema-camera" aria-hidden="true"><div class="cinema-stage"><div class="cinema-monogram">${slices}<span class="cinema-face"><svg viewBox="0 0 320 208" shape-rendering="geometricPrecision"><defs><linearGradient id="cinema-finish" x1="0" y1="0" x2=".45" y2="1"><stop stop-color="#f1f7fc"/><stop offset=".2" stop-color="#72949e"/><stop offset=".4" stop-color="#eaf5f4"/><stop offset=".48" stop-color="#42616d"/><stop offset=".7" stop-color="#9ebbc0"/><stop offset=".9" stop-color="#e4ecea"/><stop offset="1" stop-color="#55717e"/></linearGradient><linearGradient id="cinema-rim" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f5ffff"/><stop offset=".4" stop-color="#c0dbdf"/><stop offset=".5" stop-color="#243d4b"/><stop offset="1" stop-color="#8fa8b4"/></linearGradient><pattern id="cinema-brush" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1H3" stroke="#fff" stroke-width=".35" opacity=".18"/></pattern></defs><path class="cinema-metal" d="${monogram}" fill="url(#cinema-finish)" stroke="url(#cinema-rim)"/><path d="${monogram}" fill="url(#cinema-brush)"/><path class="cinema-scan" d="${monogram}" fill="#f4ffff"/></svg></span></div><div class="cinema-reflection">${silhouette}</div><div class="cinema-ground-light"></div></div></div><div class="cinema-lens-line" aria-hidden="true"></div>`;
     if(!reduced.matches){
       // A fixed, quiet blur layer can be cached. Crossfading its opacity avoids
       // rerasterising the animated 3D SVG stack at a different blur every frame.
       opticalCopy=document.createElement('div');opticalCopy.className='cinema-optical-copy';opticalCopy.setAttribute('aria-hidden','true');
       const face=intro.querySelector('.cinema-face').outerHTML.replaceAll('cinema-','optical-');
-      const softSlices=Array.from({length:compact?2:3},(_,i)=>`<span class="optical-slice" style="--slice:${i*(compact?11:19)/(compact?1:2)}">${silhouette}</span>`).join('');
+      const softSlices=Array.from({length:compact?2:3},(_,i)=>`<span class="optical-slice" style="--slice:${i*(compact?7:13)/(compact?1:2)}">${silhouette}</span>`).join('');
       opticalCopy.innerHTML=`<div class="optical-landscape"></div><div class="optical-camera"><div class="optical-stage"><div class="optical-monogram">${softSlices}${face}</div></div></div>`;
       intro.append(opticalCopy);
-      fadeFocus(opticalCopy,[{opacity:1,offset:0},{opacity:.98,offset:.12},{opacity:.5,offset:.58},{opacity:0,offset:1}],2000);
+      fadeFocus(opticalCopy,[{opacity:1,offset:0},{opacity:.98,offset:.12},{opacity:.5,offset:.58},{opacity:0,offset:1}],350);
     }
 
   }
   let enteredAt=null;
   let ready=false,fontsReady=!document.fonts,done=false,poll=0,closed=false;
   const started=performance.now();
-  const focusMilliseconds=reduced.matches?0:2000;
-  const closingMilliseconds=reduced.matches?180:2000;
-  const minimumPresentation=2700+focusMilliseconds;
+  const focusMilliseconds=reduced.matches?0:350;
+  const closingMilliseconds=reduced.matches?150:450;
+  const minimumPresentation=(reduced.matches?650:1500)+focusMilliseconds;
   let veil=null,veilTimer=0,closingTimer=0;
   areas.forEach(area=>{area.inert=true;});
   document.fonts?.ready.then(()=>{fontsReady=true;});
@@ -126,5 +124,5 @@
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();for(const animation of focusAnimations){if(document.hidden)animation.pause();else animation.play();}});
   window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(veilTimer);clearTimeout(closingTimer);cancelFocus(opticalCopy);cancelFocus(veil);veil?.remove();veil=null;hide();});
   window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();else if(!document.body.classList.contains('jk-entered'))revealDesktop();}});
-  window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'pixel-xp-3d',lettering:'8-bit-graffiti',optics:'cached-opacity-crossfade',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
+  window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'polished-metal-3d',lettering:'curved-machined-jk',optics:'cached-opacity-crossfade',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
 })();

@@ -218,7 +218,7 @@ test('the configured backgrounds exactly match the GIFs on disk', () => {
   assert.deepEqual(configured, actual);
 });
 
-test('startup stays calm and blocks controls until the three-second intro exit', async () => {
+test('startup stays calm and blocks controls until the shorter intro exit', async () => {
   const page = browser();
   const title = page.controls['.titulo'];
   const nav = page.controls['.enlaces'];
@@ -238,7 +238,7 @@ test('startup stays calm and blocks controls until the three-second intro exit',
     assert.equal(page.windows().length, 0);
   };
   assertLocked();
-  await page.advance(2699);
+  await page.advance(1499);
   assertLocked();
   await page.advance(1);
   assert.equal(title.classList.contains('titulo-glitch'), false);
@@ -255,10 +255,10 @@ test('startup stays calm and blocks controls until the three-second intro exit',
   assert.equal(page.windows().length, 2);
 });
 
-test('startup unlocks for the three-second reveal even when GIFs are slow or unavailable, including reduced motion', async () => {
+test('startup unlocks for the shorter reveal even when GIFs are slow or unavailable, including reduced motion', async () => {
   for (const options of [{ imageDelay: 30000 }, { imageFailure: true }, { reducedMotion: true }]) {
     const page = browser(options);
-    await page.advance(2700);
+    await page.advance(1500);
     assert.equal(page.controls['.titulo'].classList.contains('titulo-glitch'), false);
     assert.equal(page.controls['.enlaces'].hasAttribute('inert'), false);
     page.links[1].dispatch('click');

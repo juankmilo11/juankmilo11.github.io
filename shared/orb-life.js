@@ -29,5 +29,21 @@
       x:body.x+Math.cos(angle)*body.r*.75*sign,y:body.y+Math.sin(angle)*body.r*.75*sign,
       vx:body.vx*.65+Math.cos(angle)*sign*42,vy:body.vy*.65+Math.sin(angle)*sign*42}));
   }
-  return {fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field};
+  function orbitLayout(radii, width, height, headerBottom = 0, footerTop = height - 58) {
+    const largest = Math.max(...radii.slice(0, -1));
+    const top = Math.min(Math.max(16, headerBottom + 14), height * .14);
+    const bottom = Math.min(height - 54, footerTop - 10);
+    const clearance = radii.at(-1) + largest + 12;
+    return {
+      x: width / 2, y: (top + bottom) / 2, count: radii.length - 1,
+      rx: Math.max(0, Math.min(width / 2 - largest - 14, Math.max(clearance, width * .34))),
+      ry: Math.max(0, Math.min((bottom - top) / 2 - largest, Math.max(clearance, (bottom - top) * .32)))
+    };
+  }
+  function orbitPoint(layout, index, phase = 0) {
+    if (index === layout.count) return {x: layout.x, y: layout.y};
+    const angle = -Math.PI / 2 + index / layout.count * Math.PI * 2 + phase;
+    return {x: layout.x + Math.cos(angle) * layout.rx, y: layout.y + Math.sin(angle) * layout.ry};
+  }
+  return {fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};
 });

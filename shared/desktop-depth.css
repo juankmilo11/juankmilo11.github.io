@@ -94,7 +94,7 @@ body[data-launch=green] .intro-traffic i:nth-child(3) { background:#63ffa4; box-
 .intro-traffic i { width:12px; height:12px; }
 .intro-leaving { opacity:0; visibility:hidden; }
 @keyframes intro-letters { 0% { opacity:0; transform:translateY(25px) scale(.7) rotate(-9deg); filter:blur(12px); } 45% { opacity:1; filter:blur(0); transform:translateY(0) scale(1.06) rotate(2deg); } 100% { opacity:1; transform:scale(1) rotate(-2deg); } }
-.cursor-dot { position:fixed; z-index:10000; top:0; left:0; width:12px; height:12px; border-radius:50%; background:#ff2344; border:1px solid #ffb1b8; box-shadow:0 0 7px #ff1d3fe8,0 0 17px #ff173955; pointer-events:none; }
+.cursor-dot { position:fixed; z-index:10000; top:0; left:0; width:6px; height:6px; border-radius:50%; background:#ff2344; border:1px solid #ffb1b8; box-shadow:0 0 4px #ff1d3faa,0 0 8px #ff173933; pointer-events:none; }
 .cursor-dot[hidden] { display:none; }
 @media (prefers-reduced-motion:reduce) { .intro-mark,.ship-moving .ship-thruster,.enlace > span { animation:none; } .jk-intro { transition-duration:80ms; } }
 
@@ -177,9 +177,6 @@ body.orbits-returning .launch-bezel { animation:launch-recall 1.2s ease-in-out i
 .paint-filters { position:absolute;pointer-events:none;overflow:hidden; }
 
 /* One occasional bottom-edge visitor: SVG pixels, no extra canvas or hit box. */
-.pixel-runner {position:fixed;left:0;bottom:max(5px,env(safe-area-inset-bottom));width:24px;height:24px;z-index:0;pointer-events:none;will-change:transform;}
-.pixel-runner svg {display:block;width:100%;height:100%;image-rendering:pixelated;}
-.pixel-runner[hidden] {display:none;}
 
 .runner-hop {display:block;width:100%;height:100%;will-change:transform;transform-origin:center;}
 .runner-shadow {position:absolute;left:0;bottom:-2px;width:100%;height:5px;border-radius:50%;background:radial-gradient(ellipse,#020919bb,transparent 70%);transform-origin:center;pointer-events:none;}
