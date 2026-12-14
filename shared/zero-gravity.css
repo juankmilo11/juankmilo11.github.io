@@ -37,9 +37,10 @@ body { height: 100dvh; overflow: hidden; touch-action:none; }
 }
 .solar-wave {
   background:radial-gradient(circle closest-side,transparent 64%,#fff0 65%,#fffbe6b3 66%,#ffe9ad40 67.5%,transparent 70%);
-  animation:solar-radiation 5.5s ease-in-out infinite;
+  opacity:0;
+  animation:solar-radiation 6.8s cubic-bezier(.45,0,.55,1) infinite,solar-wave-fade 6.8s ease-in-out infinite;
 }
-.solar-wave:nth-of-type(3) {animation-delay:-2.75s;}
+.solar-wave:nth-of-type(3) {animation-delay:-3.4s;}
 .solar-rays {
   background:repeating-conic-gradient(from 12deg,transparent 0deg 12deg,#ffe9a980 14deg,#fff8df8c 15deg,transparent 17deg 30deg);
   -webkit-mask:radial-gradient(circle closest-side,transparent 60%,#000 65%,#0006 74%,transparent 86%);
@@ -54,7 +55,8 @@ body { height: 100dvh; overflow: hidden; touch-action:none; }
 }
 @keyframes solar-turn {to{transform:rotate(360deg);}}
 @keyframes solar-breath {0%,100%{transform:scale(.98);opacity:.58;}50%{transform:scale(1.035);opacity:.92;}}
-@keyframes solar-radiation {0%,100%{transform:scale(.96);opacity:.18;}50%{transform:scale(1.22);opacity:.62;}}
+@keyframes solar-radiation {0%,100%{transform:scale(.96);}50%{transform:scale(1.22);}}
+@keyframes solar-wave-fade {0%,8%,92%,100%{opacity:0;}24%,76%{opacity:.2;}44%,56%{opacity:.52;}}
 @keyframes solar-flux {0%,100%{scale:.98;}50%{scale:1.055;}}
 @keyframes solar-ray-light {0%,100%{opacity:.27;}50%{opacity:.62;}}
 @keyframes solar-glint-light {0%,100%{opacity:.18;}40%{opacity:.7;}65%{opacity:.4;}}
