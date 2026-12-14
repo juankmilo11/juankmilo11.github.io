@@ -27,7 +27,7 @@
   let fallbackVideoIndex=null,videoFailed=false,fallbackRatio=1,fallbackCopies=0;
   let fallbackSource,fallbackSourceContext,sourceFrame=-1,sourceCopies=0;
   let sceneDrawCalls = 0, scenePointCount = 0, waterRenderCount = 0;
-  const WATER_SOURCES = 4, WATER_LIFE = 1.65, WATER_PIXELS = 30;
+  const WATER_SOURCES = 4, WATER_LIFE = 1.8, WATER_PIXELS = 9;
   const viewport = { width: Math.max(1, innerWidth), height: Math.max(1, innerHeight) };
   const latestPointer = { x: .5, y: .5, active: false, sequence: 0 };
   let pendingTap = null, tapRipples = 0;
@@ -86,10 +86,10 @@
         waterPointer.y += (latestPointer.y - waterPointer.y) * follow;
       }
       const distance = Math.hypot((waterPointer.x - lastRippleX) * viewport.width, (waterPointer.y - lastRippleY) * viewport.height);
-      if (pendingTap || ((!waterPointer.tracking || distance >= 9) && waterClock - lastRippleTime >= .075)) {
+      if (pendingTap || ((!waterPointer.tracking || distance >= 16) && waterClock - lastRippleTime >= .13)) {
         const ripple = ripples[nextRipple];
         ripple.x = pendingTap?.x ?? waterPointer.x; ripple.y = pendingTap?.y ?? waterPointer.y; ripple.age = 0;
-        ripple.strength = pendingTap ? 1 : Math.max(.55, Math.min(1, distance / 30));
+        ripple.strength = pendingTap ? .72 : Math.max(.28, Math.min(.55, distance / 65));
         if (pendingTap) tapRipples++;
         pendingTap = null;
         nextRipple = (nextRipple + 1) % WATER_SOURCES;
@@ -133,14 +133,14 @@
             float distance = length(delta);
             float band = distance - (18.0 + source.z * 155.0);
             float envelope = exp(-band * band / 1250.0) * life * life * source.w;
-            float wave = sin(band * 0.12) * envelope;
-            shimmer += abs(wave) * .16;
-            offset += delta / max(distance, 1.0) * wave * 24.0;
+            float wave = sin(band * 0.085) * envelope;
+            shimmer += abs(wave) * .055;
+            offset += delta / max(distance, 1.0) * wave * 8.0;
           }
           offset *= min(1.0, ${WATER_PIXELS.toFixed(1)} / max(length(offset), 0.001));
           vec2 sampleUv = clamp(screenUv + offset / resolution, vec2(0.001), vec2(0.999));
           vec3 refracted = texture2D(sceneTexture, sampleUv).rgb;
-          gl_FragColor = vec4(refracted + vec3(.32,.65,.95) * min(shimmer,.24), 1.0);
+          gl_FragColor = vec4(refracted + vec3(.32,.65,.95) * min(shimmer,.08), 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -231,11 +231,11 @@
       if(videoReady){
         // Refract only a narrow annulus; no full-screen turbulence or SVG reparsing.
         ctx.save();ctx.beginPath();ctx.arc(x,y,radius+9,0,Math.PI*2);ctx.arc(x,y,Math.max(0,radius-9),0,Math.PI*2,true);ctx.clip('evenodd');
-        ctx.globalAlpha=fade*.65;ctx.translate(x,y);ctx.scale(1.06,1.06);ctx.translate(-x,-y);
+        ctx.globalAlpha=fade*.28;ctx.translate(x,y);ctx.scale(1.018,1.018);ctx.translate(-x,-y);
         ctx.drawImage(fallbackSource,(viewport.width-w)/2,(viewport.height-h)/2,w,h);ctx.restore();fallbackCopies++;
       }
-      ctx.globalAlpha=fade*.2;ctx.strokeStyle='#a5e1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
-      ctx.globalAlpha=fade*.09;ctx.strokeStyle='#6f9fff';ctx.beginPath();ctx.arc(x,y,radius+12,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=fade*.10;ctx.strokeStyle='#a5e1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=fade*.045;ctx.strokeStyle='#6f9fff';ctx.beginPath();ctx.arc(x,y,radius+12,0,Math.PI*2);ctx.stroke();
     }
     ctx.globalAlpha=1;waterRenderCount++;
   }

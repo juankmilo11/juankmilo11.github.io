@@ -40,6 +40,13 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
+- La portada recupera burbujas sin nudos, cuerdas, átomos de hover ni cubo.
+  Al entrar y reorganizar, seis satélites giran lentamente alrededor del yin yang;
+  arrastrar permite volver a la física libre. El yin yang tiene corona y destellos
+  suaves, las ondas del fondo son más discretas y el cursor rojo mide 6 px.
+- La introducción usa un JK de formas suaves y metal pulido con profundidad.
+  Su secuencia normal dura aproximadamente 2,7 segundos, frente a los 8,7 anteriores;
+  movimiento reducido conserva una entrada breve y estática.
 - JUANKA abre JK y Vacatá en Cloudflare al elegir otra pestaña. Los iframes
   mantienen su funcionamiento integrado.
 - El organizador de burbujas tiene una insignia vectorial de 32 px en escritorio
@@ -62,6 +69,9 @@ La configuración de identidad existente se conserva en los archivos del servici
   visitante, movimientos en JK y dos usuarios conectados.
 - Mundo, Sara y sesiones a 1440/390 px; diálogos a 1440/390/844 px.
 - Portada: pruebas y QA de arrastre, impactos, organizador y redimensionamiento.
+- `scripts/qa-home-solar.cjs`: entrada breve, órbitas, arrastre con ratón/táctil,
+  reorganización, pausa por ventana y movimiento reducido a 1440/390/844/320 px.
+  Con `--visual` comprueba las superficies 3D reales; las luces no crean otro canvas.
 - `verify:published` y `verify:standalone` pasan con la API nueva, sin crear
   usuarios ni pedidos de producción.
 

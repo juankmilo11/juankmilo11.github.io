@@ -107,6 +107,11 @@ async function organizeSpheres(page,touch=false) {
 }
 
 function assertHome(state, except) {
+  if(state.motion==='orbiting'){
+    const life=require('../shared/orb-life.js');
+    state.bodies.forEach((body,i)=>{if(body.id===except)return;const point=life.orbitPoint(state.orbitLayout,i,state.orbitPhase);near(body.x,point.x,.7);near(body.y,point.y,.7);});
+    return;
+  }
   for (const body of state.bodies) {
     if (body.id === except) continue;
     assert.ok(Number.isFinite(body.homeX) && Number.isFinite(body.homeY), `${body.id}: responsive home should be exposed`);
@@ -118,7 +123,7 @@ function assertHome(state, except) {
 }
 
 async function waitRest(page) {
-  await page.waitForFunction(() => window.JKZeroGravity.snapshot().motion === 'resting', null, { timeout: 6000 });
+  await page.waitForFunction(() => window.JKZeroGravity.snapshot().motion === 'resting' || window.JKZeroGravity.snapshot().motion === 'orbiting', null, { timeout: 6000 });
   return snapshot(page);
 }
 
@@ -162,7 +167,7 @@ async function motionChecks(page) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.reload();
   await ready(page);
-  assert.equal((await snapshot(page)).motion, 'resting');
+  assert.equal((await snapshot(page)).motion, 'orbiting');
   await page.locator('.escenario').focus();
   for (let index = 0; index < 5; index++) await page.keyboard.press('Shift+ArrowRight');
   await drag(page, '.enlace-paca', -200, -25);
@@ -199,10 +204,12 @@ async function motionChecks(page) {
   assert.equal(await page.locator('.ventana').count(), 0);
   console.log('PASS native organize button returns to exact responsive homes after resize');
 
-  await drag(page, '.enlace-paca', -70, -15);
+  // Isolate elastic motion from the galaxy's intentional background field.
+  await page.locator('.boton_color').focus();await page.keyboard.press('Enter');
+  await drag(page, '.enlace-paca', 0, -80);
   const free = await snapshot(page);
   assert.equal(free.motion, 'free');
-  assert.ok(Math.hypot(byClass(free, 'enlace-paca').vx, byClass(free, 'enlace-paca').vy) > 50, 'throwing after rest should wake free physics');
+  assert.ok(Math.hypot(byClass(free, 'enlace-paca').vx, byClass(free, 'enlace-paca').vy) > 50, 'throwing after rest should wake free physics: '+JSON.stringify({world:free.world,motion:free.motion,body:byClass(free, 'enlace-paca')}));
   const freeEnergy = energy(free);
   await page.waitForTimeout(550);
   near(energy(await snapshot(page)) / freeEnergy, 1, 1e-5);
@@ -424,7 +431,7 @@ async function surfaceChecks(browser) {
   const water = await page.evaluate(() => window.JKDepthWallpaper.water);
   assert.equal(water.backend, 'webgl');
   assert.ok(water.activeRipples <= water.maxSources && water.maxSources <= 4);
-  assert.ok(water.maxAmplitude >= 25 && water.maxAmplitude <= 32);
+  assert.ok(water.maxAmplitude >= 5 && water.maxAmplitude <= 9);
   assert.ok(water.targetSize.width * water.targetSize.height <= 640000, 'water should keep its render target bounded');
   for (const selector of ['.pagina', '.titulo', '#reloj', '.footer']) assert.equal(await page.locator(selector).evaluate(node => getComputedStyle(node).filter), 'none', 'water distortion must stay behind the UI');
   await page.mouse.move(320, 38);

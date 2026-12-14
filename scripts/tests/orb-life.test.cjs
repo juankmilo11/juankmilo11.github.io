@@ -3,6 +3,23 @@ const assert=require('node:assert/strict');
 const life=require('../../shared/orb-life.js');
 const physics=require('../../shared/orb-physics.js');
 
+test('satellite paths remain separated and inside portrait, landscape and desktop bounds for a full turn',()=>{
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  for(const [width,height] of [[320,320],[320,480],[390,844],[844,390],[1280,900],[1920,1080]]){
+    const radii=[true,false,false,false,false,true].map(small=>Math.min(small?clamp(width*.035,29,43):clamp(width*.045,37,64),height*(height<480?.1:.16)));
+    radii.push(Math.min(width<600?clamp(width*.14,44,72):clamp(width*.09,66,108),height*(height<480?.12:.25)));
+    const layout=life.orbitLayout(radii,width,height,55);
+    for(let step=0;step<360;step++){
+      const points=radii.map((_,i)=>life.orbitPoint(layout,i,step/180*Math.PI));
+      points.forEach((p,i)=>{
+        assert.ok(p.x-radii[i]>=0&&p.x+radii[i]<=width,`${width}x${height}: horizontal clipping`);
+        assert.ok(p.y-radii[i]>=0&&p.y+radii[i]<=height,`${width}x${height}: vertical clipping`);
+        for(let j=0;j<i;j++)assert.ok(Math.hypot(p.x-points[j].x,p.y-points[j].y)>=radii[i]+radii[j],`${width}x${height}: overlapping satellites`);
+      });
+    }
+  }
+});
+
 test('exactly one percent of uniformly spaced wall rolls cause damage',()=>{
   let hits=0;
   for(let i=0;i<10000;i++)hits+=life.damageAfterBounce(0,()=>(i+.5)/10000);
