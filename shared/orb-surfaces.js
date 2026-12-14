@@ -299,7 +299,7 @@
         model.sculpture.quaternion.slerp(scene.userData.front,1-Math.exp(-dt*6));
         model.sculpture.quaternion.toArray(model.spin.q);
         const damping=Math.exp(-dt*6);model.spin.w=model.spin.w.map(v=>v*damping);
-        if(model.sculpture.quaternion.w>.9999)model.resetSpin=false;
+        if(Math.abs(model.sculpture.quaternion.w)>.9999)model.resetSpin=false;
       }
       if(index===nodes.length-1)model.sculpture.rotateZ(angle);
       if(index>=1&&index<=4){
