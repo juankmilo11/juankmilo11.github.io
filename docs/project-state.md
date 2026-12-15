@@ -40,7 +40,9 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
-- Divina Esencia añade una quinta aplicación y octava esfera de JUANKA. Fuente
+- Divina Esencia conserva su aplicación y enlace directo. Su burbuja está temporalmente
+  oculta dentro de template#divina-esencia-pending mientras se desarrolla;
+  JUANKA mantiene siete controles activos. Para reactivarla, extraer el enlace del template. Fuente
   Vite en projects/divina-esencia, publicación en pages/divina-esencia. Cuatro
   referencias con fotos reales y modelos editables creados con Blender MCP.
   Three.js, GSAP, carrusel Embla, arrastre/teclado, selección cancelable, movimiento
