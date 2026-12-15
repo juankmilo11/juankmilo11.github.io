@@ -6,24 +6,54 @@
     {
       "id": "asad",
       "image": "projects/divina-esencia/art/references/asad.jpg",
-      "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/Asad-01.jpg"
+      "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/Asad-01.jpg",
+      "profileSource": "https://lattafa.com/product/asad/",
+      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE."
     },
     {
       "id": "khamrah",
       "image": "projects/divina-esencia/art/references/khamrah.jpg",
-      "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-60.jpg"
+      "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-60.jpg",
+      "profileSource": "https://lattafa.com/product/khamrah/",
+      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE."
     },
     {
       "id": "yara",
       "image": "projects/divina-esencia/art/references/yara.jpg",
-      "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-78.jpg"
+      "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-78.jpg",
+      "profileSource": "https://lattafa.com/product/yara/",
+      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE."
     },
     {
       "id": "yara-candy",
       "image": "projects/divina-esencia/art/references/yara-candy.png",
-      "imageSource": "https://lattafa.com/wp-content/uploads/2024/09/Yara-Candy-Bottle-507x1024.png"
+      "imageSource": "https://lattafa.com/wp-content/uploads/2024/09/Yara-Candy-Bottle-507x1024.png",
+      "profileSource": "https://lattafa.com/product/yara-candy/",
+      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE."
     }
   ],
   "modeling": "Aproximaciones visuales de referencias Lattafa; dimensiones estimadas a partir de fotos, no especificaciones comerciales DVE.",
-  "materials": "Vidrio IOR 1.5 aproximado; acabados metálicos metallic 1 roughness 0.25 estimados visualmente, no composición de fabricante."
+  "materials": "Vidrio IOR 1.5 aproximado; acabados metálicos metallic 1 roughness 0.25 estimados visualmente, no composición de fabricante.",
+  "interactionReference": "Se estudió la composición, el carrusel y el recorrido al desplazar de Celsius; coreografía y código propios. No se incorporó código de esa web.",
+  "fonts": [
+    {
+      "family": "Barlow Condensed",
+      "source": "https://github.com/jpt/barlow",
+      "license": "SIL OFL 1.1",
+      "localLicense": "public/fonts/barlow-condensed-OFL.txt"
+    },
+    {
+      "family": "DM Sans",
+      "source": "https://github.com/googlefonts/dm-fonts",
+      "license": "SIL OFL 1.1",
+      "localLicense": "public/fonts/dm-sans-OFL.txt"
+    }
+  ],
+  "brand": {
+    "reference": "Monograma DVE de 150×150 adjunto por el usuario en el chat",
+    "preparation": "Versión de alta resolución preparada con imagegen a partir de esa referencia, conservando letras, círculo e identidad negra y dorada.",
+    "sourceFile": "art/references/dve-monogram-prepared.png",
+    "webAsset": "public/images/dve-monogram.webp",
+    "usage": "Icono de pestaña, icono Apple, cabecera, menú e introducción"
+  }
 }

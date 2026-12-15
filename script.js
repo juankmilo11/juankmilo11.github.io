@@ -7,6 +7,11 @@ const escenario = document.querySelector(".escenario");
 const enlaces = [...document.querySelectorAll(".enlace")];
 const navegacion = document.querySelector(".enlaces");
 
+// Keep right-drag rotation free of the browser menu, including the WebGL fallback.
+document.addEventListener('contextmenu', event => {
+  if (event.pointerType !== 'touch' && event.target?.closest?.('.boton_color,.enlace,.red-instagram,.escenario')) event.preventDefault();
+}, {capture:true});
+
 const fondosGif = [
   "img/fondos/gif6.gif",
   "img/fondos/gif4.gif"

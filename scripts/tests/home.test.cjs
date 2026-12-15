@@ -590,3 +590,12 @@ test('all bubbles including FCT open embedded windows with a new-tab action', as
   page.links[2].dispatch('click');
   assert.equal(new URL(page.windows().at(-1).querySelector('iframe').src).searchParams.get('_bubble'), '5001');
 });
+
+
+test('right-click on an orb never opens the browser menu, including fallback; other content keeps it', () => {
+  const page=browser();
+  assert.equal(page.document.dispatch('contextmenu',{target:page.links[0],pointerType:'mouse'}).defaultPrevented,true);
+  assert.equal(page.document.dispatch('contextmenu',{target:page.controls['.escenario'],pointerType:'mouse'}).defaultPrevented,true);
+  assert.equal(page.document.dispatch('contextmenu',{target:page.document.body,pointerType:'mouse'}).defaultPrevented,undefined);
+  assert.equal(page.document.dispatch('contextmenu',{target:page.links[0],pointerType:'touch'}).defaultPrevented,undefined);
+});
