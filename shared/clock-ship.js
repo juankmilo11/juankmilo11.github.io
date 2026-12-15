@@ -20,6 +20,7 @@
   const joy={x:0,y:0,dx:0,dy:0,inputX:0,inputY:0,pointer:null,initialized:false};
   let launched=false,armed=false,appOpen=false,suspended=false,frame=0,last=0,hue=195,hits=0;
   let x=0,y=0,vx=0,vy=0,width=0,height=0,angle=0,heading=0,blocks=[];
+  let returnFlight=null;
   let deploy=0,target=0,from=0,transformTime=0,idle=0;
   let turbo=0,turboUntil=0,lastDirection='',lastPress=-Infinity,joyDirection='';
   const OPEN_SECONDS=1.55,CLOSE_SECONDS=1.45;
@@ -53,7 +54,7 @@
     node.classList.toggle('ship-moving',target===1&&Math.hypot(vx,vy)>12);
     node.classList.toggle('ship-turbo',target===1&&turbo>0);
     node.setAttribute('aria-pressed',String(target===1));
-    window.dispatchEvent(new CustomEvent('jk:ship-move',{detail:{...shape(),vx,vy,flightActive:armed&&target===1&&deploy>.04}}));
+    window.dispatchEvent(new CustomEvent('jk:ship-move',{detail:{...shape(),vx,vy,flightActive:(armed||Boolean(returnFlight))&&target===1&&deploy>.04}}));
     publishJoy();
   }
   function measure(){
@@ -87,7 +88,7 @@
     if(!next)releaseJoystick();
     wake();
   }
-  function requestFlight(){if(!armed||!surface())return false;setTarget(1);idle=0;wake();return true;}
+  function requestFlight(){if(!armed||!surface())return false;returnFlight=null;setTarget(1);idle=0;wake();return true;}
   function directionalPress(dx,dy){
     const direction=`${dx},${dy}`,now=performance.now();
     if(direction===lastDirection&&now-lastPress<=320){turbo=.85;turboUntil=now+850;lastDirection='';lastPress=-Infinity;}
@@ -95,12 +96,28 @@
   }
   function tick(now){
     frame=0;if(!surface())return;
-    const dt=Math.min(.04,(now-(last||now))/1000);last=now;
+    const elapsed=Math.min(.25,(now-(last||now))/1000),dt=Math.min(.04,elapsed);last=now;
     turbo=Math.max(0,(turboUntil-now)/1000);
     if(deploy!==target){
-      transformTime+=dt;const t=Math.min(1,transformTime/(reduced.matches?.16:target?OPEN_SECONDS:CLOSE_SECONDS));
+      transformTime+=elapsed;const t=Math.min(1,transformTime/(reduced.matches?.16:target?OPEN_SECONDS:CLOSE_SECONDS));
       const ease=t*t*t*(10+t*(-15+t*6));deploy=from+(target-from)*ease;
       if(t===1)deploy=target;
+    }
+    if(returnFlight){
+      const f=returnFlight;f.elapsed+=elapsed;
+      const t=clamp(f.elapsed/f.duration,0,1),ease=t*t*t*(10+t*(-15+t*6));
+      const home={x:innerWidth-width-(innerWidth<600?16:26),y:innerWidth<600?18:23};
+      const dx=home.x-f.x,dy=home.y-f.y,distance=Math.hypot(dx,dy)||1;
+      const bend=Math.sin(Math.PI*t)**2*Math.min(85,distance*.16);
+      const nx=f.x+dx*ease-dy/distance*bend,ny=f.y+dy*ease+dx/distance*bend;
+      vx=elapsed?(nx-x)/elapsed:0;vy=elapsed?(ny-y)/elapsed:0;x=nx;y=ny;
+      if(Math.hypot(vx,vy)>2)heading=Math.atan2(vy,vx);
+      const dock=clamp((t-.78)/.22,0,1);heading*=1-dock*dock*(3-2*dock);
+      const turn=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle));
+      angle+=turn*(reduced.matches?1:1-Math.exp(-dt*8));
+      // The return is kinematic and never bounces away from the docking point.
+      if(t===1){x=home.x;y=home.y;vx=vy=angle=heading=0;returnFlight=null;setTarget(0);}
+      publish();if(!frame)frame=requestAnimationFrame(tick);return;
     }
     let ax=0,ay=0;
     if(armed&&target===1){
@@ -169,14 +186,23 @@
     node.setAttribute('aria-label',armed?'Reloj nave disponible · activar y pilotar':'Reloj · nave bloqueada hasta máxima velocidad del Yin Yang');
     if(!armed){turbo=turboUntil=0;lastDirection='';keys.clear();releaseJoystick();setTarget(0);}publish();
   });
+  window.addEventListener('jk:orb-command',event=>{
+    if(event.detail?.action!=='home'||!launched)return;
+    keys.clear();releaseJoystick();turbo=turboUntil=0;
+    const homeX=innerWidth-width-(innerWidth<600?16:26),homeY=innerWidth<600?18:23;
+    const distance=Math.hypot(x-homeX,y-homeY);
+    if(distance<2){returnFlight=null;vx=vy=0;setTarget(0);return;}
+    returnFlight={x,y,elapsed:0,duration:reduced.matches?.16:clamp(1.5+distance/700,1.5,3.2)};
+    setTarget(1);wake();
+  });
   window.addEventListener('jk:launch',()=>{launched=true;measure();});
-  window.addEventListener('jk:app-focus',e=>{appOpen=Boolean(e.detail?.open);if(appOpen)stop();else{publish();if(target||deploy!==target)wake();}});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(target||deploy!==target)wake();});
+  window.addEventListener('jk:app-focus',e=>{appOpen=Boolean(e.detail?.open);if(appOpen)stop();else{publish();if(returnFlight||target||deploy!==target)wake();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(returnFlight||target||deploy!==target)wake();});
   window.addEventListener('blur',stop);
-  window.addEventListener('focus',()=>{if(target||deploy!==target)wake();});
-  window.addEventListener('resize',()=>{stop();measure();if(target||deploy!==target)wake();});
+  window.addEventListener('focus',()=>{if(returnFlight||target||deploy!==target)wake();});
+  window.addEventListener('resize',()=>{stop();measure();if(returnFlight||target||deploy!==target)wake();});
   window.addEventListener('pagehide',()=>{suspended=true;stop();});
-  window.addEventListener('pageshow',()=>{suspended=false;measure();if(target||deploy!==target)wake();});
+  window.addEventListener('pageshow',()=>{suspended=false;measure();if(returnFlight||target||deploy!==target)wake();});
   document.fonts?.ready.then(measure);measure();
-  window.JKClockShip={get available(){return available();},snapshot:()=>({launched,armed,active:available(),mode:controls.phase(deploy,target),deploy,sequence:sequence(),openSeconds:OPEN_SECONDS,closeSeconds:CLOSE_SECONDS,idle,turbo,x,y,width,height,vx,vy,hue,hits,angle,heading,hull:shape(),joystick:{visible:pad?!pad.hidden:false,x:joy.x,y:joy.y,inputX:joy.inputX,inputY:joy.inputY,held:joy.pointer!==null}})};
+  window.JKClockShip={get available(){return available();},snapshot:()=>({launched,armed,active:available(),mode:controls.phase(deploy,target),deploy,sequence:sequence(),openSeconds:OPEN_SECONDS,closeSeconds:CLOSE_SECONDS,returning:Boolean(returnFlight),idle,turbo,x,y,width,height,vx,vy,hue,hits,angle,heading,hull:shape(),joystick:{visible:pad?!pad.hidden:false,x:joy.x,y:joy.y,inputX:joy.inputX,inputY:joy.inputY,held:joy.pointer!==null}})};
 })();

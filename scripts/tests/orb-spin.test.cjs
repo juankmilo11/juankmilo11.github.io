@@ -6,3 +6,13 @@ test('a short native drag retains its impulse even when release precedes the nex
 test('a head-on impact introduces no artificial torque without tangential slip',()=>{const s=spin.create(),before=[...s.w];spin.impact(s,{vx:300,vy:0,r:40,mass:1},{x:1,y:0});assert.deepEqual(s.w,before);});
 
 test('pulling down the right-hand side turns clockwise in world coordinates',()=>{const s=spin.create();s.grabX=.8;spin.drag(s,0,5,.02,40,1);assert.ok(s.w[2]<0);});
+test('right rotation responds to gesture speed, has finite inertia and settles within seconds',()=>{
+ const slow=spin.create(),fast=spin.create();
+ for(let i=0;i<8;i++){spin.rotate(slow,1,1,.03,40);spin.rotate(fast,7,5,.03,40);}
+ assert.ok(Math.hypot(...fast.w)>Math.hypot(...slow.w)*2);
+ const initial=Math.hypot(...fast.w),q=[...fast.q];
+ for(let i=0;i<30;i++)spin.step(fast,{x:100,y:100,r:40},1/30);
+ assert.notDeepEqual(fast.q,q);assert.ok(Math.hypot(...fast.w)<initial*.4);assert.ok(fast.manual);
+ for(let i=0;i<180;i++)spin.step(fast,{x:100,y:100,r:40},1/30);
+ assert.equal(fast.manual,false);assert.ok(Math.hypot(...fast.w)<.1);
+});

@@ -270,7 +270,7 @@ function shownGif(page) {
   return page.document.body.style.getPropertyValue('--gif-fondo') || page.document.documentElement.style.getPropertyValue('--gif-fondo');
 }
 
-test('backgrounds are loaded before swapping and retain one second of blackout plus six seconds until the next blackout', async () => {
+test('backgrounds are loaded before swapping and retain one second of blackout and 25 full seconds between fades', async () => {
   const page = browser();
   await page.advance(999);
   assert.equal(shownGif(page), '', 'Initial GIF must wait for the blackout loading interval');
@@ -279,7 +279,7 @@ test('backgrounds are loaded before swapping and retain one second of blackout p
   const first = shownGif(page);
   assert.match(first, /gif[1-9]\.gif/);
   assert.equal(page.document.body.classList.contains('fondo-oscurecido'), false, 'The reveal transition starts after the swap');
-  await page.advance(5999);
+  await page.advance(25999);
   assert.equal(shownGif(page), first);
   assert.equal(page.document.body.classList.contains('fondo-oscurecido'), false);
   await page.advance(1);
@@ -296,7 +296,7 @@ test('one shuffled rotation visits every GIF and never immediately repeats acros
   await page.advance(1000);
   const shown = [shownGif(page)];
   for (let index = 1; index < count*2+1; index++) {
-    await page.advance(7000);
+    await page.advance(27000);
     shown.push(shownGif(page));
   }
   assert.equal(new Set(shown.slice(0, count)).size, count);
@@ -349,7 +349,7 @@ test('hidden tabs pause background rotation and resume without skipping prepared
   assert.equal(page.images.length, loaded, 'No new GIF downloads while hidden');
   page.document.hidden = false;
   page.document.dispatch('visibilitychange');
-  await page.advance(6000);
+  await page.advance(26000);
   assert.equal(shownGif(page), `url("${prepared}")`);
 });
 

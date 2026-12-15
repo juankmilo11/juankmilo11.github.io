@@ -45,5 +45,12 @@
     const angle = -Math.PI / 2 + index / layout.count * Math.PI * 2 + phase;
     return {x: layout.x + Math.cos(angle) * layout.rx, y: layout.y + Math.sin(angle) * layout.ry};
   }
-  return {fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};
+  function returnPoint(layout,index,start,t){
+    t=Math.max(0,Math.min(1,t));
+    const smooth=v=>v*v*v*(10+v*(-15+v*6));
+    const gather=smooth(Math.min(1,t/.24));
+    const point=orbitPoint(layout,index,Math.PI*4*smooth(t));
+    return{x:start.x+(point.x-start.x)*gather,y:start.y+(point.y-start.y)*gather};
+  }
+  return {returnPoint,fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};
 });

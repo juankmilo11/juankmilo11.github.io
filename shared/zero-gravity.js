@@ -8,6 +8,7 @@
   const organizeButton = document.querySelector('.pausa-orbitas');
   const bodies = [];
   const grabs = new Map();
+  const spinLocks=new Set();
   const blockedClicks = new WeakMap();
   const hues = [49, 215, 332, 145, 30, 309, 200];
   let bounds, frame = 0, last = 0, ready = false, appOpen = false, suspended = false;
@@ -234,6 +235,7 @@
     orbitRequested = true; orbitPhase = 0;
     marchLevel = marchStep = 0;
     cancelGrabs();
+    for(const body of spinLocks)body.held=false;spinLocks.clear();
     for(let i=bodies.length-1;i>=nodes.length;i--){bodies[i].node.remove();bodies.splice(i,1);}
     collisionTimes.clear();
     for (const body of bodies) {
@@ -252,7 +254,7 @@
     const slots = bodies.map(body => physics.createBody({x:body.baseHomeX,y:body.baseHomeY,r:body.r,mass:body.mass}));
     physics.step(slots,1/60,physicalOptions());
     bodies.forEach((body,index)=>{body.homeX=slots[index].x;body.homeY=slots[index].y;});
-    bodies.forEach((body, index) => { body.flight = flightFor(body, index); body.vx = body.vy = 0; });
+    bodies.forEach((body, index) => { body.flight = {...flightFor(body, index, index===nodes.length-1?1.5:5.4),orbital:!reduced.matches&&index<nodes.length-1,delay:0}; body.vx = body.vy = 0; });
     setMotion('returning');
     window.dispatchEvent(new CustomEvent('jk:orb-command', { detail: { action: 'home' } }));
     sync();
@@ -289,7 +291,7 @@
     }
     const returning = [];
     if (motion !== 'returning') return returning;
-    for (const body of bodies) {
+    for (const [index,body] of bodies.entries()) {
       const flight = body.flight;
       if (!flight) continue;
       flight.elapsed += dt;
@@ -298,8 +300,9 @@
       const dx = body.homeX - flight.x, dy = body.homeY - flight.y;
       const distance = Math.hypot(dx, dy) || 1;
       const arc = Math.sin(Math.PI * t) ** 2 * flight.bend;
-      const x = clamp(flight.x + dx * ease - dy / distance * arc, body.r, bounds.width - body.r);
-      const y = clamp(flight.y + dy * ease + dx / distance * arc, bounds.top + body.r, bounds.bottom - body.r);
+      const orbital=flight.orbital?life.returnPoint(orbitLayout,index,flight,t):null;
+      const x = clamp(orbital?.x ?? (flight.x + dx * ease - dy / distance * arc), body.r, bounds.width - body.r);
+      const y = clamp(orbital?.y ?? (flight.y + dy * ease + dx / distance * arc), bounds.top + body.r, bounds.bottom - body.r);
       body.vx = dt ? (x - body.x) / dt : 0;
       body.vy = dt ? (y - body.y) / dt : 0;
       body.x = x; body.y = y;
@@ -477,6 +480,12 @@
     });
   }
   function cancelGrabs() { for (const body of [...grabs.keys()]) release(body, null, true); }
+  window.addEventListener('jk:orb-spin-lock',event=>{
+    const body=bodies.find(b=>b.id===event.detail?.id);if(!body)return;
+    if(event.detail.active){release(body,null,true);wake(body);spinLocks.add(body);body.held=true;body.vx=body.vy=0;}
+    else{spinLocks.delete(body);body.held=false;body.vx=body.vy=0;}
+    paint();sync();
+  });
   organizeButton?.addEventListener('click', () => { if (ready) { returnHome(); } });
   document.addEventListener('keydown', event => { if (event.key === 'Tab') bodies.forEach(body => body.node.classList.remove('orb-pointer')); });
   reduced.addEventListener('change', () => {

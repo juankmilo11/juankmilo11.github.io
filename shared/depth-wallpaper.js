@@ -28,7 +28,7 @@
   let fallbackSource,fallbackSourceContext,sourceFrame=-1,sourceCopies=0;
   let sceneDrawCalls = 0, scenePointCount = 0, waterRenderCount = 0;
   const WATER_SOURCES = 4, WATER_LIFE = 1.8, WATER_PIXELS = 9;
-  const WATER_RADIUS_SCALE = Math.SQRT1_2; // Half the footprint area, on both backends.
+  const WATER_RADIUS_SCALE = .5; // Compact footprint: half the radius / quarter of the original area.
   const viewport = { width: Math.max(1, innerWidth), height: Math.max(1, innerHeight) };
   const latestPointer = { x: .5, y: .5, active: false, sequence: 0 };
   let pendingTap = null, tapRipples = 0;
@@ -675,7 +675,7 @@
       activeRipples: ripples.filter(source => source.age < WATER_LIFE && source.strength > 0).length,
       fallbackPixels:fallbackCanvas?fallbackCanvas.width*fallbackCanvas.height:0,fallbackCopies,sourceCopies,
       media:!colorMode&&fallbackVideo?.getAttribute('src')?{format:videoFailed?'gif':'mp4',src:fallbackVideo.src,paused:fallbackVideo.paused,readyState:fallbackVideo.readyState}:null,
-      maxSources: WATER_SOURCES, maxAmplitude: WATER_PIXELS, renderCount: waterRenderCount, tapRipples,
+      radiusScale:WATER_RADIUS_SCALE,maxRadius:(18+WATER_LIFE*155)*WATER_RADIUS_SCALE,maxSources: WATER_SOURCES, maxAmplitude: WATER_PIXELS, renderCount: waterRenderCount, tapRipples,
       targetSize: renderTarget ? { width: renderTarget.width, height: renderTarget.height } : null,
       pointer: { x: waterPointer.x, y: waterPointer.y, active: latestPointer.active },
       sources: ripples.map(source => ({ ...source })),
