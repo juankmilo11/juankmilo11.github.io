@@ -1,0 +1,22 @@
+[
+  {
+    "id": "asad",
+    "image": "projects/divina-esencia/art/references/asad.jpg",
+    "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/Asad-01.jpg"
+  },
+  {
+    "id": "khamrah",
+    "image": "projects/divina-esencia/art/references/khamrah.jpg",
+    "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-60.jpg"
+  },
+  {
+    "id": "yara",
+    "image": "projects/divina-esencia/art/references/yara.jpg",
+    "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-78.jpg"
+  },
+  {
+    "id": "yara-candy",
+    "image": "projects/divina-esencia/art/references/yara-candy.png",
+    "imageSource": "https://lattafa.com/wp-content/uploads/2024/09/Yara-Candy-Bottle-507x1024.png"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "store": "https://divinaesenciaco.principalwebsite.com/",
+  "inspiration": "https://celsius-960.pages.dev/",
+  "contact": "https://wa.me/573138938692",
+  "references": [
+    {
+      "id": "asad",
+      "image": "projects/divina-esencia/art/references/asad.jpg",
+      "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/Asad-01.jpg"
+    },
+    {
+      "id": "khamrah",
+      "image": "projects/divina-esencia/art/references/khamrah.jpg",
+      "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-60.jpg"
+    },
+    {
+      "id": "yara",
+      "image": "projects/divina-esencia/art/references/yara.jpg",
+      "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-78.jpg"
+    },
+    {
+      "id": "yara-candy",
+      "image": "projects/divina-esencia/art/references/yara-candy.png",
+      "imageSource": "https://lattafa.com/wp-content/uploads/2024/09/Yara-Candy-Bottle-507x1024.png"
+    }
+  ],
+  "modeling": "Aproximaciones visuales de referencias Lattafa; dimensiones estimadas a partir de fotos, no especificaciones comerciales DVE.",
+  "materials": "Vidrio IOR 1.5 aproximado; acabados metálicos metallic 1 roughness 0.25 estimados visualmente, no composición de fabricante."
+}
