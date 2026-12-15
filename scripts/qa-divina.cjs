@@ -1,14 +1,14 @@
 const assert=require('node:assert/strict');const{chromium}=require('playwright');
 const base=process.env.DIVINA_QA_URL||'http://127.0.0.1:3000/pages/divina-esencia/';
-const ids=['asad','khamrah','yara','yara-candy'];
+const ids=['asad','khamrah','yara','yara-candy'];let activePage;
 async function snapshot(p){return p.evaluate(()=>DEExperience.snapshot())}
-async function ready(p,id='asad'){await p.waitForFunction(id=>{const s=window.DEExperience?.snapshot();return s?.assetsSettled&&s.active===id&&s.rendered===id&&s.requested===id&&!s.transitioning},id,{timeout:60000});}
-async function scroll(p,progress){await p.evaluate(t=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*t),progress);await p.waitForFunction(t=>Math.abs(DEExperience.snapshot().progress-t)<.004,progress,{timeout:12000});await p.waitForTimeout(150);}
+async function ready(p,id='asad'){await p.waitForFunction(id=>{const s=window.DEExperience?.snapshot();return s?.assetsSettled&&!s.intro.active&&s.active===id&&s.rendered===id&&s.requested===id&&!s.transitioning},id,{timeout:60000});}
+async function scroll(p,progress){await p.evaluate(t=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*t),progress);await p.waitForFunction(t=>Math.abs(DEExperience.snapshot().progress-t)<.004,progress,{timeout:30000});await p.waitForTimeout(150);}
 function fit(s){assert.ok(s.modelReady,s.active+' GLB loaded');assert.equal(s.modelId,s.active);assert.ok(s.photo.includes(s.active+'.webp'));assert.ok(s.fit.left>-.99&&s.fit.right<.99&&s.fit.top<.99&&s.fit.bottom>-.99,JSON.stringify(s.fit));}
 async function touch(c,p,x,y,dx,dy){const dev=await c.newCDPSession(p);await dev.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});for(let i=1;i<=12;i++){await dev.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/12,y:y+dy*i/12}]});await p.waitForTimeout(18);}await dev.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await dev.detach();}
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});try{
- for(const[width,height]of[[1440,900],[390,844],[390,650]]){
-  console.log('START',width,height);const mobile=width<700,c=await b.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base);await ready(p);console.log('LOADED',width,height);
+ for(const[width,height]of(process.env.DIVINA_QA_SIZES?JSON.parse(process.env.DIVINA_QA_SIZES):[[1440,900],[390,844],[390,650]])){
+  console.log('START',width,height);const mobile=width<700,c=await b.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base);await ready(p);activePage=p;console.log('LOADED',width,height);assert.equal(await p.locator('#intro').isVisible(),false);assert.ok((await p.locator('link[rel=icon]').getAttribute('href')).endsWith('favicon.png'));assert.ok(await p.locator('.brand-seal').evaluate(e=>e.complete&&e.naturalWidth>0));if(!mobile)assert.ok((await p.locator('#stage').evaluate(e=>getComputedStyle(e).cursor)).includes('perfume.svg'));
   assert.equal((await snapshot(p)).models,4);assert.equal(await p.locator('#menu-fragrances button[data-id]').count(),4);assert.equal(await p.locator('.fragrance,.story,.collection-card').count(),0);assert.ok((await snapshot(p)).headerHeight<=(mobile?44:52));
   console.log('CHECK selection');for(const id of ids){await p.evaluate(id=>DEExperience.select(id),id);await ready(p,id);fit(await snapshot(p));}
   await p.evaluate(()=>DEExperience.select('asad'));await ready(p);
@@ -18,7 +18,7 @@ async function touch(c,p,x,y,dx,dy){const dev=await c.newCDPSession(p);await dev
   // Actual click on a neighbouring GLB, rather than an HTML selection card.
   if(!mobile){await p.mouse.click(width*.78,height*.42);await ready(p,'khamrah');await p.evaluate(()=>DEExperience.select('asad'));await ready(p);}
   if(mobile)await touch(c,p,width*.75,height*.43,-155,0);else{await p.mouse.move(width*.63,height*.44);await p.mouse.down();await p.mouse.move(width*.63-245,height*.44,{steps:12});await p.mouse.up();}
-  await p.waitForFunction(()=>!DEExperience.snapshot().transitioning);console.log('DRAG',await snapshot(p));assert.notEqual((await snapshot(p)).active,'asad','horizontal drag chooses a different bottle');
+  await p.waitForFunction(()=>!DEExperience.snapshot().transitioning);console.log('DRAG', (await snapshot(p)).active);assert.notEqual((await snapshot(p)).active,'asad','horizontal drag chooses a different bottle');
   await p.evaluate(()=>DEExperience.select('asad'));await ready(p);
   if(mobile){await touch(c,p,195,height*.6,0,-180);await p.waitForTimeout(350);assert.ok(await p.evaluate(()=>scrollY>30),'native vertical touch scroll retained');}
   console.log('CHECK scroll chapters');for(const progress of[0,.30,.63,1]){await scroll(p,progress);fit(await snapshot(p));assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));if(height!==650)await p.screenshot({path:`/tmp/divina-immersive-${width}-${Math.round(progress*100)}.png`});}
@@ -39,4 +39,4 @@ async function touch(c,p,x,y,dx,dy){const dev=await c.newCDPSession(p);await dev
   for(const id of['asad','yara','yara-candy']){await p.evaluate(id=>DEExperience.select(id),id);await ready(p,id);assert.ok(await p.locator('.fallback-product:not([hidden]) img').evaluateAll((imgs,id)=>imgs.some(img=>img.src.includes(id+'.webp')&&img.complete&&img.naturalWidth>0),id));}
   await scroll(p,.63);assert.ok((await p.locator('#notes-top').textContent()).includes('Mandarina'));await scroll(p,1);console.log('PASS local photographs and full navigation after',failure,'failure');await c.close();
  }
-}catch(error){console.error('QA FAILURE',error);throw error}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+}catch(error){console.error('QA FAILURE',error);if(activePage)console.error('FAIL SNAPSHOT',await activePage.evaluate(()=>({snapshot:DEExperience.snapshot(),scrollY,max:document.documentElement.scrollHeight-innerHeight})).catch(()=>null));throw error}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

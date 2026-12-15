@@ -40,20 +40,24 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
-- Divina Esencia conserva su aplicación y enlace directo. Su burbuja está temporalmente
-  oculta dentro de template#divina-esencia-pending mientras se desarrolla;
-  JUANKA mantiene siete controles activos. Para reactivarla, extraer el enlace del template. Fuente
+- Divina Esencia conserva su aplicación y enlace directo. Las burbujas de Divina Esencia y VACATÁ están temporalmente
+  ocultas dentro de template#divina-esencia-pending y template#vacata-pending;
+  JUANKA mantiene seis controles activos. Para reactivarlas, extraer el enlace de su template. Fuente
   Vite en projects/divina-esencia, publicación en pages/divina-esencia. Cuatro
   referencias con fotos reales y modelos editables creados con Blender MCP.
   Three.js y GSAP ScrollTrigger: un carrusel 3D continuo se convierte, al deslizar,
   en el recorrido del perfume elegido y se recompone sobre el cierre. Cabecera
-  de 52/44px, arrastre/teclado, selección cancelable, scroll táctil nativo,
+  de 52/44px, monograma DVE, introducción breve por carga, paleta pastel,
+  cursor de frasco en PC, arrastre/teclado, selección cancelable, scroll táctil nativo,
   movimiento reducido y foto alternativa ante fallo. Render 30Hz con resolución
   limitada y pausa al abrir el menú o esconder la pestaña. Las notas de cada
   referencia proceden de sus fichas oficiales; venta y presentación DVE por
   consulta en el WhatsApp real. No se inventan precios, tamaños ni disponibilidad.
   Ver projects/divina-esencia/README.md para fuentes, GLBs, editable y reproducción.
 
+- El título de la pestaña principal es JUANKA. El clic derecho sobre las
+  burbujas no abre el menú del navegador, incluso si falla WebGL; el giro
+  en su eje con ratón sigue activo.
 - Las esferas usan giro 3D en tres ejes con inercia, respuesta al arrastre y
   torque por impactos; conservan su forma esférica. Los nombres se orientan hacia
   el usuario al seleccionarlos; una etiqueta discreta identifica las apps cuando

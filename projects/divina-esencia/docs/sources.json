@@ -48,5 +48,12 @@
       "license": "SIL OFL 1.1",
       "localLicense": "public/fonts/dm-sans-OFL.txt"
     }
-  ]
+  ],
+  "brand": {
+    "reference": "Monograma DVE de 150×150 adjunto por el usuario en el chat",
+    "preparation": "Versión de alta resolución preparada con imagegen a partir de esa referencia, conservando letras, círculo e identidad negra y dorada.",
+    "sourceFile": "art/references/dve-monogram-prepared.png",
+    "webAsset": "public/images/dve-monogram.webp",
+    "usage": "Icono de pestaña, icono Apple, cabecera, menú e introducción"
+  }
 }

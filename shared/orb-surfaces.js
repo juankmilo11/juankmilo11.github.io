@@ -493,9 +493,6 @@
     window.dispatchEvent(new CustomEvent('jk:orb-spin-lock',{detail:{id:g.model.displayedBody.id,active:false}}));
     dirty=true;schedule();
   }
-  document.addEventListener('contextmenu',event=>{
-    if(finePointer.matches&&renderer&&event.target.closest('.boton_color,.enlace,.red-instagram,.escenario'))event.preventDefault();
-  });
   document.addEventListener('lostpointercapture',event=>{if(rotationGrab?.id===event.pointerId)releaseRotation(true);},true);
   function releasePress(event){if(!event||event.type==='blur'||rotationGrab?.id===event.pointerId)releaseRotation(event?.type!=='pointerup');pressed.clear();dirty=true;schedule();}
   document.addEventListener('pointerup',releasePress,true);document.addEventListener('pointercancel',releasePress,true);

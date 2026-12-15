@@ -31,8 +31,16 @@ El desplazamiento vertical nativo controla una coreografía con GSAP ScrollTrigg
 
 La cabecera mide 52px en escritorio y 44px en móvil. El arrastre horizontal no captura el desplazamiento vertical táctil. En el recorrido, arrastrar horizontalmente o pulsar las flechas gira el frasco. Movimiento reducido elimina la flotación, la inercia y los giros automáticos, y aplica directamente la selección y los cambios de capítulo. Los fallos de WebGL o de un GLB muestran la fotografía local correspondiente; el menú permite elegir voluntariamente la vista fotográfica.
 
-El render se limita a 30 Hz, pixel ratio máximo 1,35 y unos 1,25 millones de píxeles, con reducción adaptativa si los fotogramas son lentos. Las cargas usan dos turnos concurrentes. El renderer se pausa con el menú abierto y en pestaña oculta. Sólo se dibujan los miembros próximos del carrusel. Fuentes Barlow Condensed y DM Sans empaquetadas localmente.
+El render se limita a 30 Hz, pixel ratio máximo 1,35 y unos 1,25 millones de píxeles, con reducción adaptativa si los fotogramas son lentos, atendiendo también al intervalo real entre dibujos. Los cambios de fragancia conservan su duración real cuando el dispositivo pierde fotogramas. Las cargas usan dos turnos concurrentes. El renderer se pausa con el menú abierto y en pestaña oculta. Sólo se dibujan los miembros próximos del carrusel. Fuentes Barlow Condensed y DM Sans empaquetadas localmente.
 
 Prueba de navegador: `node scripts/qa-divina.cjs` desde la raíz del repositorio, con Playwright disponible. Comprueba 1440×900, 390×844 y 390×650: cuatro GLB, encuadre en cada capítulo, carrusel real, selección por teclado/arrastre, scroll táctil, menú, selección rápida, regreso de la colección, presupuesto de render y fotografías ante fallos de GLB/WebGL. `DIVINA_QA_URL` permite apuntar al build estático o a producción.
 
 Dependencias: Three.js (MIT), Vite (MIT), fuentes Barlow Condensed y DM Sans (OFL), GSAP (licencia estándar GSAP). Fotos y marcas pertenecen a sus respectivos titulares; se registran sus URLs originales como referencias del catálogo solicitado. No se copió código de Celsius.
+
+## Identidad y entrada
+
+El monograma DVE adjunto por el usuario se preparó en alta resolución conservando el círculo y las letras negras/doradas; editable de referencia en `art/references/dve-monogram-prepared.png`. La web sirve una versión WebP de 512px y favicons PNG de 32/180px. Se utiliza en la cabecera, el menú y la introducción. La paleta cambia a crema, dorado suave y rosas pastel según la referencia.
+
+`src/intro.js` presenta la marca al cargar, muestra el progreso de los intentos de carga y revela la colección con GSAP. La espera está acotada: se puede entrar inmediatamente; las conexiones lentas pueden empezar con las fotos locales. Movimiento reducido entra sin desplazamientos de la pantalla. La página comienza en la colección al recargar. El cursor de frasco es un SVG local de 32px, sólo para ratón de precisión, sin seguimiento ni trabajo por fotograma.
+
+La prueba `scripts/qa-divina-intro.cjs` comprueba también la regresión de cambiar fragancia y luego hacer scroll: cancelar el giro horizontal debe conservar la animación vertical de ScrollTrigger. El selector cancela únicamente las propiedades que controla.

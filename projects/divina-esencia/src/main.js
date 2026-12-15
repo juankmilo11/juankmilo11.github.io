@@ -10,17 +10,22 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {catalog,latestOnly} from './catalog.js';
+import {createIntro} from './intro.js';
 import {clamp,smooth,wrap,shortestTarget,poseFor,journeyWeight} from './choreography.js';
 gsap.registerPlugin(ScrollTrigger);
+// Keep transitions on elapsed time when a device misses frames; otherwise a
+// short selection can stretch into many seconds on a software renderer.
+gsap.ticker.lagSmoothing(0);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const stage=$('#stage'),host=$('#canvas-host'),photoLayer=$('#photo-layer'),labels=$('#product-labels'),range=$('#fragrance-range'),ui=$('#carousel-ui'),status=$('#selection-status'),menu=$('#site-menu'),menuToggle=$('#menu-toggle');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobileQuery=matchMedia('(max-width:700px)'),gate=latestOnly();
 const state={cursor:0,progress:0,rawProgress:0,active:0,requested:0,transitioning:false,ready:false,assetsSettled:false,photoMode:false,yaw:0,velocity:0};
 let renderer,scene,camera,environment,frame=0,last=0,lastPaint=0,frames=0,updates=0,contextFailed=false,suspended=false,visible=true,cursorTween=null,drag=null,progressTween,scrollController,manualTween,resizeTimer;
 let dirty=true,paintedActive=null;
-let width=1,height=1,elapsed=0,lastHud=-1,lastActive=-1,slowFrames=0,pixelLimit=1.35;
+let width=1,height=1,elapsed=0,lastHud=-1,lastActive=-1,slowFrames=0,pixelLimit=1.35,lastRenderDuration=0;
 const cache=new Map(),members=[],raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),screenPoint=new THREE.Vector3(),box=new THREE.Box3();
 const chapterLinks=$$('.journey-nav a'),profileCopy=$('.chapter-profile .chapter-copy'),notesCopy=$('.notes-copy'),noteRows=$$('.note-row');
+const intro=createIntro({reduced,onEnter:()=>{resize();ScrollTrigger.refresh();wake();}});
 const menuButtons=[];
 function makeChoices(){
  for(const v of catalog){
@@ -62,8 +67,8 @@ async function loadAsset(v){
 }
 async function loadCollection(){
  // Two network/decode lanes keep the initial collection responsive on phones.
- let next=0;await Promise.all([0,1].map(async()=>{while(next<catalog.length){const v=catalog[next++];await loadAsset(v)}}));
- state.assetsSettled=true;status.textContent=catalog[state.active].name+'. Colección lista. Arrastra para elegir y desliza para descubrir.';wake();
+ let next=0,settled=0;await Promise.all([0,1].map(async()=>{while(next<catalog.length){const v=catalog[next++];await loadAsset(v);intro.progress(++settled/catalog.length)}}));
+ state.assetsSettled=true;intro.ready();status.textContent=catalog[state.active].name+'. Colección lista. Arrastra para elegir y desliza para descubrir.';wake();
 }
 function resize(){
  const r=stage.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);
@@ -119,25 +124,32 @@ function renderScene(dt){
  }
  scene.updateMatrixWorld(true);paintedActive=catalog[state.active].id;updates++;
  if(renderer&&!contextFailed&&visible&&!document.hidden&&!suspended&&!state.photoMode){
-  const start=performance.now();renderer.render(scene,camera);frames++;
-  if(performance.now()-start>52)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);
-  if(slowFrames>35&&pixelLimit>.85){pixelLimit=Math.max(.85,pixelLimit-.12);slowFrames=0;resize();}
+  const start=performance.now();renderer.render(scene,camera);frames++;lastRenderDuration=performance.now()-start;
  }
 }
 function tick(now){
  frame=0;if(document.hidden||suspended||!visible||!menu.hidden)return;
  const dt=lastPaint?Math.min(.15,(now-lastPaint)/1000):0;last=now;
- if(now-lastPaint>=1000/30){elapsed+=dt;lastPaint=now;renderScene(dt);dirty=false;}
+ if(now-lastPaint>=1000/30){
+  if(!reduced.matches&&state.assetsSettled&&lastPaint&&renderer&&!contextFailed&&!state.photoMode){
+   slowFrames=now-lastPaint>110||lastRenderDuration>52?slowFrames+1:Math.max(0,slowFrames-1);
+   if(slowFrames>=6){
+    const current=renderer.getPixelRatio(),next=Math.max(.65,current*.82);slowFrames=0;
+    if(next<current-.03){pixelLimit=next;renderer.setPixelRatio(next);renderer.setSize(width,height,false);}
+   }
+  }
+  elapsed+=dt;lastPaint=now;renderScene(dt);dirty=false;
+ }
  if(!reduced.matches||state.transitioning||drag||Math.abs(state.progress-state.rawProgress)>.0003||dirty)frame=requestAnimationFrame(tick);
 }
 function wake(){dirty=true;if(!frame&&!document.hidden&&!suspended&&visible&&menu.hidden)frame=requestAnimationFrame(tick);}
-function stop(){cancelAnimationFrame(frame);frame=0;last=0;}
+function stop(){cancelAnimationFrame(frame);frame=0;last=0;lastPaint=0;slowFrames=0;}
 function select(index,options={}){
  const targetIndex=wrap(Math.round(index),catalog.length),token=gate.next();state.requested=targetIndex;cursorTween?.kill();state.velocity=0;manualTween?.kill();state.yaw=0;state.transitioning=true;
  const target=shortestTarget(state.cursor,targetIndex,catalog.length);
  if(reduced.matches){state.cursor=target;state.transitioning=false;updateActive();wake();return Promise.resolve();}
  return new Promise(resolve=>{
-  cursorTween=gsap.to(state,{cursor:target,duration:options.duration||.8,ease:'power3.inOut',overwrite:true,onUpdate:()=>{updateActive();wake()},onComplete:()=>{if(gate.isCurrent(token)){state.cursor=wrap(target,catalog.length);state.transitioning=false;updateActive();wake()}resolve();},onInterrupt:resolve});wake();
+  cursorTween=gsap.to(state,{cursor:target,duration:options.duration||.8,ease:'power3.inOut',overwrite:'auto',onUpdate:()=>{updateActive();wake()},onComplete:()=>{if(gate.isCurrent(token)){state.cursor=wrap(target,catalog.length);state.transitioning=false;updateActive();wake()}resolve();},onInterrupt:resolve});wake();
  });
 }
 function goTo(hash){
@@ -181,7 +193,10 @@ function pointerEnd(e,cancelled=false){
  if(reduced.matches)state.velocity=0;wake();
 }
 stage.addEventListener('pointerdown',pointerDown);stage.addEventListener('pointermove',pointerMove,{passive:false});
-document.addEventListener('pointerup',e=>pointerEnd(e),true);document.addEventListener('pointercancel',e=>pointerEnd(e,true),true);stage.addEventListener('lostpointercapture',e=>pointerEnd(e,true));
+document.addEventListener('pointerup',e=>pointerEnd(e),true);document.addEventListener('pointercancel',e=>pointerEnd(e,true),true);
+// Touch starts with implicit capture on the canvas/photo. Its loss bubbles when
+// capture moves to the stage and must not cancel that newly acquired drag.
+stage.addEventListener('lostpointercapture',e=>{if(e.target===stage)pointerEnd(e,true)});
 stage.addEventListener('keydown',e=>{const direction=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(direction){e.preventDefault();if(journeyWeight(state.progress)<.3)select(state.requested+direction);else{state.yaw+=direction*.22;wake()}}else if(e.key==='Enter'){e.preventDefault();goTo('#perfil')}else if(e.key==='Home'){e.preventDefault();state.yaw=0;goTo('#coleccion');wake()}});
 $('#previous').addEventListener('click',()=>select(state.requested-1));$('#next').addEventListener('click',()=>select(state.requested+1));range.addEventListener('input',()=>select(Number(range.value),{duration:.55}));
 menuToggle.addEventListener('click',()=>{if(!menu.hidden){closeMenu();return;}menu.hidden=false;menuToggle.setAttribute('aria-expanded','true');document.body.classList.add('menu-open');$('#experience').inert=true;stop();menu.querySelector('a').focus();});
@@ -197,5 +212,5 @@ function fit(){
  const m=currentMember();if(!m?.model||!camera)return null;scene.updateMatrixWorld(true);box.setFromObject(m.model);const points=[];for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])points.push(new THREE.Vector3(x,y,z).project(camera));
  return{left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.max(...points.map(p=>p.y)),bottom:Math.min(...points.map(p=>p.y))};
 }
-window.DEExperience=Object.freeze({select:id=>select(catalog.findIndex(v=>v.id===id)),snapshot:()=>({ready:state.ready,rendered:paintedActive,assetsSettled:state.assetsSettled,active:catalog[state.active].id,requested:catalog[state.requested].id,title:$('#product-name').textContent,selected:catalog[state.active].id,photo:catalog[state.active].photo,modelReady:Boolean(currentMember()?.model),modelId:currentMember()?.model?catalog[state.active].id:null,transitioning:state.transitioning,models:[...cache.values()].filter(Boolean).length,count:catalog.length,webgl:Boolean(renderer&&!contextFailed),progress:state.progress,rawProgress:state.rawProgress,phase:document.body.dataset.phase,carouselWeight:1-journeyWeight(state.progress),cursor:state.cursor,yaw:state.yaw,reduced:reduced.matches,frames,updates,pixelRatio:renderer?.getPixelRatio()||0,drawCalls:renderer?.info.render.calls||0,visibleModels:members.filter(m=>m.holder.visible).map(m=>({id:m.v.id,distance:m.d,position:m.holder.position.toArray(),scale:m.pose.s,loaded:Boolean(m.model)})),fit:fit(),headerHeight:$('.header').getBoundingClientRect().height})});
+window.DEExperience=Object.freeze({select:id=>select(catalog.findIndex(v=>v.id===id)),snapshot:()=>({ready:state.ready,intro:intro.snapshot(),rendered:paintedActive,assetsSettled:state.assetsSettled,active:catalog[state.active].id,requested:catalog[state.requested].id,title:$('#product-name').textContent,selected:catalog[state.active].id,photo:catalog[state.active].photo,modelReady:Boolean(currentMember()?.model),modelId:currentMember()?.model?catalog[state.active].id:null,transitioning:state.transitioning,models:[...cache.values()].filter(Boolean).length,count:catalog.length,webgl:Boolean(renderer&&!contextFailed),progress:state.progress,rawProgress:state.rawProgress,phase:document.body.dataset.phase,carouselWeight:1-journeyWeight(state.progress),cursor:state.cursor,yaw:state.yaw,reduced:reduced.matches,frames,updates,pixelRatio:renderer?.getPixelRatio()||0,drawCalls:renderer?.info.render.calls||0,visibleModels:members.filter(m=>m.holder.visible).map(m=>({id:m.v.id,distance:m.d,position:m.holder.position.toArray(),scale:m.pose.s,loaded:Boolean(m.model)})),fit:fit(),headerHeight:$('.header').getBoundingClientRect().height})});
 makeChoices();initScene();state.ready=true;updateActive(true);installScroll();renderScene(0);void loadCollection();wake();

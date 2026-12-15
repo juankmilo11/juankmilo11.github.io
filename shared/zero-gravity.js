@@ -93,7 +93,7 @@
         const body = physics.createBody({ id: node.className, x: homeX, y: homeY, r, mass: heavy ? 40 : 1, vx: 0, vy: 0 });
         body.homeX = homeX; body.homeY = homeY;
         body.baseHomeX = homeX; body.baseHomeY = homeY;
-        body.node = node; body.hue = heavy ? 200 : node.classList.contains('red-instagram') ? 309 : (hues[index] ?? index*137.5%360); body.wallHits = 0; body.obstacleHits = 0;
+        body.node = node; body.hue = heavy ? 200 : node.classList.contains('red-instagram') ? 309 : node.classList.contains('enlace-paca') ? 332 : node.classList.contains('enlace-fct') ? 145 : node.classList.contains('enlace-admin') ? 30 : (hues[index] ?? index*137.5%360); body.wallHits = 0; body.obstacleHits = 0;
         body.damage = 0; body.broken = false; body.reform = 1;
         node.dataset.orbId=body.id;
         node.style.setProperty('--neon-offset',String(index*.137));
