@@ -71,6 +71,7 @@ async function loadCollection(){
  state.assetsSettled=true;intro.ready();status.textContent=catalog[state.active].name+'. Colección lista. Arrastra para elegir y desliza para descubrir.';wake();
 }
 function resize(){
+ lastHud=-1;
  const r=stage.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);
  camera.aspect=width/height;camera.position.set(0,0,mobileQuery.matches?7.7:7.5);camera.lookAt(0,0,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  if(renderer&&!contextFailed){const ratio=Math.min(devicePixelRatio||1,pixelLimit,Math.sqrt(1250000/(width*height)));renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);}
@@ -102,6 +103,7 @@ function updateHud(){
  const note=clamp(Math.floor((p-.50)/.125),0,2);noteRows.forEach((el,i)=>el.classList.toggle('is-active',i===note));
  document.documentElement.style.setProperty('--progress',String(p));document.documentElement.style.setProperty('--wash',(20+w*47)+'%');
  ui.style.setProperty('--arrow-y',(48-smooth((p-.85)/.15)*19)+'%');
+ ui.style.setProperty('--closing-lift',(smooth((p-.85)/.15)*(mobileQuery.matches?(height<=700?60:25):(height<=650?30:0)))+'px');
 }
 function projectMember(item){
  screenPoint.copy(item.holder.position).project(camera);const factor=height/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*(camera.position.z-item.pose.z));
