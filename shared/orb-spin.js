@@ -10,10 +10,11 @@
   s.w=[finite(dy)/r/dt*.8*weight,finite(dx)/r/dt*.8*weight,-(s.grabX*finite(dy)-s.grabY*finite(dx))/r/dt*.5*weight];s.inputPending=true;cap(s);
  }
  function step(s,b,dt,reduced=false){
-  dt=Math.max(0,Math.min(.05,finite(dt)));const x=finite(b.x),y=finite(b.y),r=Math.max(1,finite(b.r,1));
+  dt=Math.max(0,Math.min(.25,finite(dt)));const x=finite(b.x),y=finite(b.y),r=Math.max(1,finite(b.r,1));
   if(reduced){s.lastX=x;s.lastY=y;return s;}
   const weight=1/Math.sqrt(Math.max(1,finite(b.mass,1)));
   if(s.inputPending){s.inputPending=false;}
+  else if(s.manual){const decay=Math.exp(-dt*1.05);s.w=s.w.map(v=>v*decay);if(Math.hypot(...s.w)<.025){s.w=[0,0,0];s.manual=false;}}
   else if(b.held&&s.lastX!==null&&dt){const dx=x-s.lastX,dy=y-s.lastY;s.w=[dy/r/dt*.8*weight,dx/r/dt*.8*weight,-(s.grabX*dy-s.grabY*dx)/r/dt*.5*weight];}
   else {const decay=Math.exp(-dt*.32),target=[finite(b.vy)/r*.12,.07+finite(b.vx)/r*.12,.018];s.w=s.w.map((v,i)=>finite(v)*decay+target[i]*(1-decay));}
   s.lastX=x;s.lastY=y;cap(s);
@@ -26,5 +27,10 @@
  function impact(s,b,n){const r=Math.max(1,finite(b.r,1)),vx=finite(b.vx),vy=finite(b.vy),weight=1/Math.sqrt(Math.max(1,finite(b.mass,1))),speed=Math.abs(finite(n.x)*vy-finite(n.y)*vx);
   s.w[0]+=-finite(n.y)*speed/r*.07*weight;s.w[1]+=finite(n.x)*speed/r*.07*weight;s.w[2]-=(finite(n.x)*vy-finite(n.y)*vx)/r*.14*weight;cap(s);
  }
- return{create,step,impact,drag};
+ function rotate(s,dx,dy,dt,r){
+  const previous=[...s.w];drag(s,dx,dy,dt,r,1);
+  const blend=1-Math.exp(-Math.max(.008,Math.min(.05,finite(dt,.016)))/.035);
+  s.w=s.w.map((v,i)=>previous[i]+(v-previous[i])*blend);s.manual=true;cap(s);
+ }
+ return{create,step,impact,drag,rotate};
 });

@@ -44,11 +44,24 @@ La configuración de identidad existente se conserva en los archivos del servici
   torque por impactos; conservan su forma esférica. Los nombres se orientan hacia
   el usuario al seleccionarlos; una etiqueta discreta identifica las apps cuando
   el texto gira hacia atrás. Se conserva el renderizador Three.js existente.
-- Las ondas de agua del mouse abarcan la mitad del área anterior en WebGL y en
-  el respaldo de vídeo: radios y ancho de propagación escalados por √½.
+- El yin yang usa un patrón esférico continuo, meridianos complementarios y ojos
+  geodésicos: conserva 50–50 de blanco/negro sin repetir la proyección plana en
+  ambas caras. Malla 96×64 y material de reflejos moderados, sin tinte de hover.
+- Con ratón de PC, mantener clic derecho y arrastrar gira la esfera en su sitio.
+  La rapidez del gesto determina el impulso; frena exponencialmente en unos
+  segundos (máximo seis), sin que el hover fuerce la cara durante ese intervalo.
+  Se cancela con pérdida de captura/foco, suspensión o reorganización. Se excluye
+  en móviles; movimiento reducido permite giro directo sin inercia automática.
+- El retorno de las caras al pasar el cursor es más lento: amortiguación 1,25/s.
+- Las ondas de agua se compactan de nuevo: radio y banda a 0,5 del original,
+  un cuarto del área original, tanto en WebGL como en el respaldo de vídeo.
+- Cada fondo permanece visible 25 segundos, además de sus transiciones de fundido.
+- Reorganizar reúne los satélites, completa dos vueltas suaves en 5,4 segundos y
+  vuelve a su órbita lenta. El cohete regresa volando a su posición inicial y se
+  pliega de nuevo en reloj. Movimiento reducido conserva un retorno breve.
 
 - La portada recupera burbujas sin nudos, cuerdas, átomos de hover ni cubo.
-  Al entrar y reorganizar, seis satélites giran lentamente alrededor del yin yang;
+  Al entrar, seis satélites giran lentamente alrededor del yin yang;
   arrastrar permite volver a la física libre. El yin yang tiene corona y destellos
   suaves, las ondas del fondo son más discretas y el cursor rojo mide 6 px.
 - La introducción usa un JK de trazos caligráficos japoneses y vidrio translúcido,
@@ -86,6 +99,8 @@ La configuración de identidad existente se conserva en los archivos del servici
 - `scripts/qa-home-solar.cjs`: entrada breve, órbitas, arrastre con ratón/táctil,
   reorganización, pausa por ventana y movimiento reducido a 1440/390/844/320 px.
   Con `--visual` comprueba las superficies 3D reales; las luces no crean otro canvas.
+- `scripts/qa-home-spheres.cjs`: WebGL real, giro derecho sin traslación, inercia,
+  cancelación, vuelo de regreso, continuidad del giro del núcleo y exclusión móvil.
 - `verify:published` y `verify:standalone` pasan con la API nueva, sin crear
   usuarios ni pedidos de producción.
 

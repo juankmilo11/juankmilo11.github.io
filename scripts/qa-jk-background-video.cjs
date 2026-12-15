@@ -16,7 +16,7 @@ const base=process.env.JK_QA_URL||'http://127.0.0.1:3000';
   for(let i=0;i<14;i++)await p.mouse.move(300+i*70,500+Math.sin(i)*100);
   await p.waitForFunction(()=>JKDepthWallpaper.water.activeRipples>0&&JKDepthWallpaper.water.fallbackCopies>0);
   const water=await p.evaluate(()=>JKDepthWallpaper.water);
-  assert.equal(water.backend,'canvas');assert.ok(water.fallbackPixels<=550000);assert.ok(water.fallbackCopies<=4);assert.ok(water.sourceCopies<=1);
+  assert.equal(water.backend,'canvas');assert.equal(water.radiusScale,.5);assert.equal(water.maxRadius,148.5);assert.ok(water.fallbackPixels<=550000);assert.ok(water.fallbackCopies<=4);assert.ok(water.sourceCopies<=1);
   await p.screenshot({path:'/tmp/jk-native-background-water.png'});
   await p.waitForFunction(()=>JKDepthWallpaper.water.activeRipples===0,null,{timeout:8000});
   const count=await p.evaluate(()=>JKDepthWallpaper.water.renderCount);await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>JKDepthWallpaper.water.renderCount),count,'water loop sleeps when ripples finish');

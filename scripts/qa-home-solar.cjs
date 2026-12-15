@@ -73,7 +73,7 @@ function assertOrbit(s){
     assert.equal((await page.evaluate(()=>JKZeroGravity.snapshot())).motion,'free');
    }
    const organizer=page.locator('.pausa-orbitas');if(touch)await organizer.tap();else await organizer.click();
-   await page.waitForFunction(reduced=>JKZeroGravity.snapshot().motion===(reduced?'resting':'orbiting'),reduced,{timeout:6000});
+   await page.waitForFunction(reduced=>JKZeroGravity.snapshot().motion===(reduced?'resting':'orbiting'),reduced,{timeout:10000});
    if(!reduced){
     assertOrbit(await page.evaluate(()=>JKZeroGravity.snapshot()));
     // Keyboard activation catches the moving bubble without a pointer race.
