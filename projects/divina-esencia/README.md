@@ -1,6 +1,6 @@
 # Divina Esencia
 
-Vite, Three.js, GSAP y carrusel Embla. La web representa referencias de inspiración de la tienda; no presenta las botellas originales como producto comercial DVE. Las notas, volúmenes, precios y disponibilidad no confirmados no se afirman. El pedido se consulta en el WhatsApp real de la tienda.
+Vite, Three.js y GSAP ScrollTrigger. La web representa referencias de inspiración de la tienda; no presenta las botellas originales como producto comercial DVE. Las notas de las referencias originales se consultaron en sus fichas oficiales y se identifican como tales. Volúmenes, precios y disponibilidad DVE se consultan con la tienda. El pedido se consulta en el WhatsApp real de la tienda.
 
 - `npm ci` y `npm run dev`: puerto 3000, ruta `/pages/divina-esencia/`.
 - `npm test` y `npm run build`: compila en `../../pages/divina-esencia/`, publicado por GitHub Pages junto con JUANKA.
@@ -25,8 +25,14 @@ Ejecutar desde esta carpeta. `review-views.py` agrega el estudio sólo al editab
 
 ## Interacción y recuperación
 
-La última selección gana mediante un contador de solicitudes; GSAP cancela la transición anterior, gira ocho vueltas en un segundo, sustituye a 0,5s y revela el nombre desde 0,7s. La rotación manual no se superpone. Movimiento reducido cambia directamente. WebGL/GLB fallidos conservan la fotografía local correspondiente. El render se limita a 30 Hz y pixel ratio 1,5, y se pausa fuera del visor o en pestaña oculta. Las cuatro referencias se cargan bajo demanda y se reutilizan.
+La colección es un carrusel 3D horizontal continuo: los cuatro GLB comparten una escena y cada copia reutiliza geometrías, materiales y texturas. Se navega por arrastre, flechas, teclado o una línea de selección. La última selección cancela la anterior y mantiene sincronizados el frasco, el nombre, las notas y la consulta de pedido. Las opciones también están disponibles en el menú.
 
-Prueba de navegador: `node scripts/qa-divina.cjs` desde la raíz del repositorio, con Playwright disponible. Comprueba escritorio/móvil, coincidencia de modelo/nombre/miniatura tras selección rápida, teclado, arrastre, scroll táctil, movimiento reducido y fotografía alternativa.
+El desplazamiento vertical nativo controla una coreografía con GSAP ScrollTrigger: el frasco elegido sale de la colección, pasa por su perfil y pirámide olfativa, gira y vuelve a reunirse con los demás sobre el cierre de contacto. `src/choreography.js` contiene las poses e interpolación independientes del renderizador. Se puede recorrer en ambos sentidos. No hay un carrusel HTML separado, una sección genérica de marca ni un bloque extra de contacto.
 
-Dependencias: Three.js y Embla (MIT), Vite (MIT), GSAP (licencia estándar GSAP). Fotos y marcas pertenecen a sus respectivos titulares; se registran sus URLs originales como referencias del catálogo solicitado. No se copió código de Celsius.
+La cabecera mide 52px en escritorio y 44px en móvil. El arrastre horizontal no captura el desplazamiento vertical táctil. En el recorrido, arrastrar horizontalmente o pulsar las flechas gira el frasco. Movimiento reducido elimina la flotación, la inercia y los giros automáticos, y aplica directamente la selección y los cambios de capítulo. Los fallos de WebGL o de un GLB muestran la fotografía local correspondiente; el menú permite elegir voluntariamente la vista fotográfica.
+
+El render se limita a 30 Hz, pixel ratio máximo 1,35 y unos 1,25 millones de píxeles, con reducción adaptativa si los fotogramas son lentos. Las cargas usan dos turnos concurrentes. El renderer se pausa con el menú abierto y en pestaña oculta. Sólo se dibujan los miembros próximos del carrusel. Fuentes Barlow Condensed y DM Sans empaquetadas localmente.
+
+Prueba de navegador: `node scripts/qa-divina.cjs` desde la raíz del repositorio, con Playwright disponible. Comprueba 1440×900, 390×844 y 390×650: cuatro GLB, encuadre en cada capítulo, carrusel real, selección por teclado/arrastre, scroll táctil, menú, selección rápida, regreso de la colección, presupuesto de render y fotografías ante fallos de GLB/WebGL. `DIVINA_QA_URL` permite apuntar al build estático o a producción.
+
+Dependencias: Three.js (MIT), Vite (MIT), fuentes Barlow Condensed y DM Sans (OFL), GSAP (licencia estándar GSAP). Fotos y marcas pertenecen a sus respectivos titulares; se registran sus URLs originales como referencias del catálogo solicitado. No se copió código de Celsius.
