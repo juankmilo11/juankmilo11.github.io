@@ -18,6 +18,8 @@
     "build:jk": "node scripts/build-jk.mjs",
     "validate:jk": "node scripts/validate-standalone.mjs jk",
     "validate:vacata": "node scripts/validate-standalone.mjs vacata",
-    "test:lbds": "node --test scripts/tests/lbds*.test.mjs"
+    "test:lbds": "node --test scripts/tests/lbds*.test.mjs",
+    "build:divina": "npm --prefix projects/divina-esencia run build",
+    "validate:divina": "npm --prefix projects/divina-esencia test && npm run build:divina"
   }
 }

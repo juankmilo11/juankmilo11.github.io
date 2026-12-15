@@ -10,7 +10,7 @@
   const grabs = new Map();
   const spinLocks=new Set();
   const blockedClicks = new WeakMap();
-  const hues = [49, 215, 332, 145, 30, 309, 200];
+  const hues = [49, 215, 332, 145, 30, 32, 309, 200];
   let bounds, frame = 0, last = 0, ready = false, appOpen = false, suspended = false;
   let obstacles = [];
   const contactAnimations = new Map();
@@ -77,14 +77,15 @@
     const previous = bounds;
     bounds = measure();
     readObstacles();
-    // Separate initial positions make all seven controls visible, including phones.
-    const seeds = [[.74, .88], [.18, .2], [.82, .2], [.2, .66], [.8, .66], [.26, .88], [.5, .42]];
+    // Seed every control before the shared orbit layout is measured.
+    // The number of applications can grow without an undefined seed.
     nodes.forEach((node, index) => {
       const heavy = node.classList.contains('escenario');
       const small = node.matches('.boton_color, .red-instagram');
       let r = heavy ? (bounds.width < 600 ? clamp(bounds.width * .14, 44, 72) : clamp(bounds.width * .09, 66, 108)) : small ? clamp(bounds.width * .035, 29, 43) : clamp(bounds.width * .045, 37, 64);
       r = Math.min(r, bounds.height * (bounds.height < 480 ? (heavy ? .12 : .1) : (heavy ? .25 : .16)));
-      const seed = seeds[index];
+      const seedAngle=-Math.PI/2+index/Math.max(1,nodes.length-1)*Math.PI*2;
+      const seed=heavy?[.5,.42]:[.5+Math.cos(seedAngle)*.32,.5+Math.sin(seedAngle)*.32];
       const homeX = r + seed[0] * (bounds.width - 2 * r);
       const homeY = bounds.top + r + seed[1] * (bounds.bottom - bounds.top - 2 * r);
       node.style.setProperty('--orb-size', `${r * 2}px`);

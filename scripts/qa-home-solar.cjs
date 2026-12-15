@@ -15,7 +15,7 @@ async function drag(page,context,body,touch){
  }else{await page.mouse.move(body.x,body.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:8});await page.mouse.up();}
 }
 function assertOrbit(s){
- assert.equal(s.motion,'orbiting');assert.equal(s.bodies.length,7);
+ assert.equal(s.motion,'orbiting');assert.equal(s.bodies.length,s.orbitLayout.count+1);
  s.bodies.forEach((b,i)=>{
   const p=life.orbitPoint(s.orbitLayout,i,s.orbitPhase);
   assert.ok(Math.hypot(b.x-p.x,b.y-p.y)<.8,`${b.id} should follow its shared orbital phase`);
@@ -62,7 +62,7 @@ function assertOrbit(s){
     const before=await page.evaluate(()=>JKZeroGravity.snapshot());assertOrbit(before);
     await page.waitForTimeout(700);const after=await page.evaluate(()=>JKZeroGravity.snapshot());assertOrbit(after);
     assert.ok(after.orbitPhase>before.orbitPhase);
-    assert.equal(after.bodies[6].x,before.bodies[6].x);assert.equal(after.bodies[6].y,before.bodies[6].y);
+    assert.equal(after.bodies.at(-1).x,before.bodies.at(-1).x);assert.equal(after.bodies.at(-1).y,before.bodies.at(-1).y);
     assert.ok(after.bodies.every(b=>Math.hypot(b.vx,b.vy)<35),'automatic orbits should remain slow');
     assert.equal(await page.locator('.solar-light > i').count(),5);
     const bubble=after.bodies.find(b=>b.id.includes('enlace-paca'));

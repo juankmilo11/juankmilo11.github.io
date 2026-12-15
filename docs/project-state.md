@@ -40,6 +40,14 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
+- Divina Esencia añade una quinta aplicación y octava esfera de JUANKA. Fuente
+  Vite en projects/divina-esencia, publicación en pages/divina-esencia. Cuatro
+  referencias con fotos reales y modelos editables creados con Blender MCP.
+  Three.js, GSAP, carrusel Embla, arrastre/teclado, selección cancelable, movimiento
+  reducido y foto alternativa ante fallo. Venta por consulta en el WhatsApp real
+  de la tienda. No se inventan notas, precios, tamaños ni disponibilidad.
+  Ver projects/divina-esencia/README.md para fuentes, GLBs, editable y reproducción.
+
 - Las esferas usan giro 3D en tres ejes con inercia, respuesta al arrastre y
   torque por impactos; conservan su forma esférica. Los nombres se orientan hacia
   el usuario al seleccionarlos; una etiqueta discreta identifica las apps cuando

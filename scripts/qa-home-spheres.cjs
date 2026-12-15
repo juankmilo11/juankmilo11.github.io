@@ -35,15 +35,15 @@ const assert=require('node:assert/strict');const{chromium}=require('playwright')
  await p.screenshot({path:'/tmp/juanka-refined-reset.png'});
  // Core keeps orientation when switching from its automatic turn to manual rotation.
  await p.emulateMedia({reducedMotion:'reduce'});await p.waitForTimeout(400);
- const core=await p.evaluate(()=>JKZeroGravity.snapshot().bodies[6]);
+ const core=await p.evaluate(()=>JKZeroGravity.snapshot().bodies.at(-1));
  await p.mouse.move(core.x+core.r*.2,core.y);
- const facing=await p.evaluate(()=>JKOrbSurfaces.snapshot().angularStates[6].orientation);
+ const facing=await p.evaluate(()=>JKOrbSurfaces.snapshot().angularStates.at(-1).orientation);
  await p.mouse.down({button:'right'});await p.waitForTimeout(200);
- const grabbed=await p.evaluate(()=>JKOrbSurfaces.snapshot().angularStates[6].orientation);
+ const grabbed=await p.evaluate(()=>JKOrbSurfaces.snapshot().angularStates.at(-1).orientation);
  assert.ok(Math.abs(facing.reduce((sum,v,i)=>sum+v*grabbed[i],0))>.999,'core should not snap when picked up');
  await p.mouse.move(core.x+core.r*.6,core.y+30,{steps:4});await p.mouse.up({button:'right'});await p.waitForTimeout(350);
- const turned=await p.evaluate(()=>JKOrbSurfaces.snapshot().angularStates[6]);assert.notDeepEqual(turned.orientation,grabbed);assert.equal(turned.manual,false);
- await p.waitForTimeout(200);assert.deepEqual(await p.evaluate(()=>JKOrbSurfaces.snapshot().angularStates[6].orientation),turned.orientation);
+ const turned=await p.evaluate(()=>JKOrbSurfaces.snapshot().angularStates.at(-1));assert.notDeepEqual(turned.orientation,grabbed);assert.equal(turned.manual,false);
+ await p.waitForTimeout(200);assert.deepEqual(await p.evaluate(()=>JKOrbSurfaces.snapshot().angularStates.at(-1).orientation),turned.orientation);
  assert.deepEqual(errors,[]);console.log(JSON.stringify({desktop:true,mapping:initial.yinMapping,pinned:true,inertia:true,drawCalls:initial.drawCalls,shipDock:{x:dock.x,y:dock.y},responsiveOrbits:true}));await c.close();}
  // Mobile must retain native touches and never engage desktop rotation.
  const mobile=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});await mobile.route(/\/shared\/depth-wallpaper\.js/,r=>r.abort());const m=await mobile.newPage();await m.goto((process.env.JK_QA_URL||'http://127.0.0.1:4173/'));await m.waitForFunction(()=>JKExperience.snapshot().entered&&JKOrbSurfaces.snapshot().framesRendered>0,null,{timeout:45000});

@@ -13,7 +13,9 @@ const fctBundles = (await readdir(new URL('FCT/assets/', root)))
   .filter(name => /\.(?:js|css)$/.test(name)).sort().map(name => 'FCT/assets/' + name);
 const orbFallbackAssets=(await readdir(new URL('shared/assets/orb-fallback/',root))).filter(name=>/\.(webp|svg)$/.test(name)).map(name=>'shared/assets/orb-fallback/'+name);
 const vacataFiles=(await readdir(new URL('pages/sura/',root))).filter(n=>/\.(js|css|html|webmanifest)$/.test(n)).map(n=>'pages/sura/'+n);
+const divinaFiles=(await readdir(new URL('pages/divina-esencia/',root),{recursive:true})).filter(n=>/\.(?:html|js|css|glb|webp|svg)$/.test(n)).map(n=>'pages/divina-esencia/'+n);
 const files = [
+  ...divinaFiles.map(path=>[home,path,path]),
   ...[...vacataFiles,'pages/sura/assets/donation-qr.svg','pages/sura/assets/vacata-cursor.svg','pages/sura/assets/vacata-pointer.svg','pages/admin/index.html','pages/admin/admin.js','pages/admin/admin.css'].map(path=>[home,path,path]),
   ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/orb-spin.js', 'shared/yin-sphere.js', 'shared/zero-gravity.js',
     'shared/zero-gravity.css', 'shared/desktop-depth.css', 'shared/tag-title.css', 'shared/clock-cinema.css', 'shared/cinematic-intro.css', 'shared/tag-title.js', 'shared/orb-life.js', 'shared/orb-effects.js', 'shared/clock-ship.js', 'shared/ship-controls.js', 'shared/pixel-visitors.js', 'shared/jk-experience.js', 'shared/orb-surfaces.js', 'shared/orb-surfaces.css',
