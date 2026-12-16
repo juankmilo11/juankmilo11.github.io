@@ -1,3 +1,4 @@
+import '@fontsource/allura/latin-400.css';
 import '@fontsource/cormorant-garamond/latin-500.css';
 import '@fontsource/cormorant-garamond/latin-600-italic.css';
 import '@fontsource/dm-sans/latin-400.css';

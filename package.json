@@ -20,6 +20,7 @@
     "validate:vacata": "node scripts/validate-standalone.mjs vacata",
     "test:lbds": "node --test scripts/tests/lbds*.test.mjs",
     "build:divina": "npm --prefix projects/divina-esencia run build",
-    "validate:divina": "npm --prefix projects/divina-esencia test && npm run build:divina"
+    "validate:divina": "npm --prefix projects/divina-esencia test && npm run build:divina",
+    "build:divina:cloudflare": "npm --prefix projects/divina-esencia ci && npm --prefix projects/divina-esencia run build -- --base=/ --outDir=../../dist/divina-cloudflare"
   }
 }

@@ -205,6 +205,22 @@
       const platinum = material(new THREE.MeshStandardMaterial({color: '#f1f7ff', metalness: .12, roughness: .3, envMapIntensity:.2}));
       const core = new THREE.Mesh(index===nodes.length-1?yinSphere:sphere,coreMaterial);
       sculpture.add(core);
+      if(node.classList.contains('escenario')){
+        // Two complementary sleeping faces hug the curved ink boundary. Fine
+        // spherical strokes preserve the original silhouette and equal ink.
+        for(const sign of[-1,1]){
+          const cx=.28,cy=.40;
+          const head=Array.from({length:33},(_,i)=>[cx+Math.cos(i/32*Math.PI*2)*.19,cy+Math.sin(i/32*Math.PI*2)*.17]);
+          const paths=[head,[[cx-.16,cy+.10],[cx-.17,cy+.29],[cx-.04,cy+.17]],[[cx+.04,cy+.17],[cx+.16,cy+.28],[cx+.16,cy+.08]],
+            [[cx-.12,cy+.015],[cx-.08,cy-.01],[cx-.04,cy+.015]],[[cx+.04,cy+.015],[cx+.08,cy-.01],[cx+.12,cy+.015]],
+            [[cx-.025,cy-.055],[cx,cy-.075],[cx+.025,cy-.055]],
+            [[.42,-.02],[.54,-.20],[.52,-.41],[.38,-.55],[.20,-.52],[.16,-.40],[.24,-.35]]];
+          const fur=material(new THREE.MeshStandardMaterial({color:sign>0?'#17202c':'#d6e0eb',roughness:.42,metalness:.15}));
+          const tailFur=material(new THREE.MeshStandardMaterial({color:sign>0?'#d6e0eb':'#17202c',roughness:.42,metalness:.15}));
+          sculpture.add(new THREE.Mesh(pathsGeometry([paths.at(-1).map(([x,y])=>[x*sign,y*sign])],.012,.018,true),tailFur));
+          sculpture.add(new THREE.Mesh(pathsGeometry(paths.slice(0,-1).map(path=>path.map(([x,y])=>[x*sign,y*sign])),.012,.018,true),fur));
+        }
+      }
       const auraMaterial=material(new THREE.SpriteMaterial({map:auraTexture,color:'#72dbff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
       const aura=new THREE.Sprite(auraMaterial);aura.position.z=-1.1;aura.scale.set(3.5,3.5,1);root.add(aura);
       if (node.classList.contains('enlace')) {
@@ -230,7 +246,7 @@
       }
       root.add(sculpture);
       const halos = [];
-      if (sculpture.children[1]) {
+      if (sculpture.children[1]&&!node.classList.contains('escenario')) {
         for (const [scale,glow] of [[1.025,.7],[1.06,.3],[1.1,.12]]) {
           const haloMaterial=material(new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
           const halo=new THREE.Mesh(sculpture.children[1].geometry,haloMaterial);
@@ -281,7 +297,12 @@
       const manual = model.spin.manual;
       const held = body.held || pressed.has(model.node);
       // Show at least one painted contact even on a slow first frame.
-      if(model.impactFresh){
+      if(!reduced.matches&&model.impactPeak){
+        model.impactAge=(model.impactAge||0)+dt;
+        const rise=clamp(model.impactAge/.085,0,1),fall=clamp((model.impactAge-.085)/.52,0,1);
+        model.impact=model.impactPeak*rise*rise*(3-2*rise)*(1-fall*fall*(3-2*fall));
+        if(fall===1)model.impactPeak=0;
+      }else if(model.impactFresh){
         model.impactFresh=false;
       }else if(!reduced.matches)model.impact = Math.max(0,model.impact-dt*3);
       model.root.position.set(body.x-width/2,height/2-body.y,index*.02);
@@ -440,7 +461,9 @@
     if(rotor&&event.detail.normal&&!reduced.matches)spinPhysics.impact(rotor.spin,body,event.detail.normal);
     const model=rotor;if(!model)return;
     clearTimeout(model.impactTimer);model.impactTimer=0;model.impactFresh=true;
-    model.flash=reduced.matches?.12:.25;model.impact=Math.max(model.impact,reduced.matches?.18:(event.detail?.obstacleId==='clock'?.65:event.detail?.obstacleId?.startsWith('title-')?.5:.45));
+    model.flash=reduced.matches?.12:0;
+    if(reduced.matches)model.impact=.18;
+    else{model.impactPeak=Math.max(model.impact,.82);model.impactAge=.012;}
     model.impactX=Number(event.detail?.normal?.x)||0;model.impactY=Number(event.detail?.normal?.y)||0;
     dirty=true;schedule();
   });

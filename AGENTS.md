@@ -31,7 +31,7 @@ publicación para ese alcance. Respetar confirmaciones y controles de la platafo
 | Aplicación | Fuente y build | Producción |
 | --- | --- | --- |
 | Portada | `index.html`, `script.js`, `styles.css`, `shared/` | `https://juankmilo11.github.io/` |
-| Divina Esencia | `projects/divina-esencia/` → `npm run build:divina` → `pages/divina-esencia/` | `https://juankmilo11.github.io/pages/divina-esencia/` |
+| Divina Esencia | `projects/divina-esencia/` → `npm run build:divina` → `pages/divina-esencia/` | `https://divina-esencia-juankmilo.pages.dev/` y GitHub Pages |
 | PACA y su ADMIN | `pages/paula/`, `pages/admin/`; `validate:paca` → `dist/paca` | `https://paca-paula-daniela.pages.dev/` |
 | FCT | `projects/FCT/` → compilar/versionar `FCT/`; `scripts/build-fct-cloudflare.mjs` → `dist/fct-cloudflare` | `https://fct-juankmilo.pages.dev/FCT/` y GitHub Pages |
 | JK completo | `pages/admin/`; `validate:jk` → `dist/jk` | `https://jk-juankmilo.pages.dev/` |

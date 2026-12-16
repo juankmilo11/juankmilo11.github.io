@@ -3,13 +3,13 @@ import gsap from 'gsap';
 // A fresh, bounded entrance on each page load. The percentage follows actual
 // asset attempts; a slow connection can reveal the photographic collection early.
 export function createIntro({reduced,onEnter}) {
- const overlay=document.querySelector('#intro'),button=document.querySelector('#intro-enter'),counter=document.querySelector('#intro-percent'),line=document.querySelector('.intro-progress i');
+ const overlay=document.querySelector('#intro'),counter=document.querySelector('#intro-percent'),line=document.querySelector('.intro-progress i');
  const header=document.querySelector('.header'),experience=document.querySelector('#experience');
  let active=true,leaving=false,value=0,minimumTimer,watchdog,timeline;
  const started=performance.now();
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  window.scrollTo(0,0);
- document.body.classList.add('intro-open');header.inert=true;experience.inert=true;
+ overlay.focus({preventScroll:true});document.body.classList.add('intro-open');header.inert=true;experience.inert=true;
  function release(){
   if(!active)return;active=false;overlay.hidden=true;document.body.classList.remove('intro-open');header.inert=false;experience.inert=false;window.scrollTo(0,0);
   gsap.set([header,document.querySelector('.scene-shell')],{clearProps:'transform,opacity'});
@@ -21,7 +21,7 @@ export function createIntro({reduced,onEnter}) {
   if(leaving)return;leaving=true;window.scrollTo(0,0);clearTimeout(watchdog);clearTimeout(minimumTimer);timeline?.kill();
   if(reduced.matches){release();return;}
   timeline=gsap.timeline({onComplete:release,defaults:{ease:'power3.inOut'}})
-   .to('.intro-bottom,#intro-enter',{opacity:0,duration:.2},0)
+   .to('.intro-bottom',{opacity:0,duration:.2},0)
    .to('.intro-identity',{y:-12,opacity:0,scale:1.015,duration:.5,ease:'power2.in'},0)
    .to('.intro-halo',{opacity:0,duration:.65},0)
    .to(overlay,{opacity:0,duration:.8,ease:'sine.inOut'},.12)
@@ -30,10 +30,10 @@ export function createIntro({reduced,onEnter}) {
  function keys(event){
   if(!active)return;
   if(event.key==='Escape'||event.key==='Enter'){event.preventDefault();event.stopImmediatePropagation();enter();}
-  else if(event.key==='Tab'){event.preventDefault();button.focus({preventScroll:true});}
+  else if(event.key==='Tab'){event.preventDefault();overlay.focus({preventScroll:true});}
  }
  function motionChanged(){if(reduced.matches)enter();}
- button.addEventListener('click',enter);document.addEventListener('keydown',keys,true);reduced.addEventListener('change',motionChanged);
+ document.addEventListener('keydown',keys,true);reduced.addEventListener('change',motionChanged);
  if(!reduced.matches){timeline=gsap.timeline({defaults:{ease:'power3.out'}})
   .fromTo('.intro-seal',{opacity:0,scale:.94,rotationY:-9},{opacity:1,scale:1,rotationY:0,duration:.95,ease:'sine.out'},0)
   .fromTo('.intro-wordmark i',{yPercent:102},{yPercent:0,duration:.9,stagger:.07,ease:'power2.out'},.12)

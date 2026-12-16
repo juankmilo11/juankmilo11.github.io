@@ -450,3 +450,12 @@ button { cursor: pointer; font: inherit; }
 .ventana .cerrar-ventana{color:#fff;text-shadow:0 1px 1px var(--action-dark,#45698e)}
 
 html,body,.ventana,.escenario{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}img,a,button{-webkit-user-drag:none}input,textarea,[contenteditable=true]{user-select:text;-webkit-user-select:text}
+
+/* App windows fill the viewport while retaining their close/new-tab controls. */
+.ventana,.ventana-fct,.ventana-paca,.ventana-lbds,.ventana-admin{inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;min-width:0;border-radius:0;transform:none}
+.barra-ventana,.barra-ventana:active{cursor:default}
+.ventana-divina{--action-light:#fff1b0;--action-mid:#c69a36;--action-dark:#75501d;border-color:#d8b45d;box-shadow:inset 0 0 1px #fff3b8,0 0 25px #c49b4540}
+.ventana-divina .barra-ventana{color:#fff3ce;border-top-color:#fff0ad;background:linear-gradient(115deg,#73501e,#c59a3e 26%,#f4da86 46%,#aa7a24 61%,#654318);background-size:220% 100%;animation:frame-gold 9s ease-in-out infinite;box-shadow:inset 0 1px #fff1b5,inset 0 -1px #684513}
+.ventana-divina .barra-ventana h2{text-shadow:0 1px 2px #3c240c}
+@keyframes frame-gold{0%,100%{background-position:0 0}50%{background-position:100% 0}}@media(prefers-reduced-motion:reduce){.ventana-divina .barra-ventana{animation:none}}
+.ventana.ventana-admin,.ventana.ventana-admin.admin-abierto{width:100vw;height:100dvh}

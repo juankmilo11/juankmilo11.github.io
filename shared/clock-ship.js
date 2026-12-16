@@ -116,7 +116,11 @@
       node.classList.add('ship-returning');
       vx=elapsed?(nx-x)/elapsed:0;vy=elapsed?(ny-y)/elapsed:0;x=nx;y=ny;
       if(Math.hypot(vx,vy)>2)heading=Math.atan2(vy,vx);
-      const dock=clamp((t-.78)/.22,0,1);heading*=1-dock*dock*(3-2*dock);
+      const dock=clamp((t-.66)/.34,0,1);
+      // Unwrap before easing toward the dock: multiplying a wrapped angle
+      // directly can cause an abrupt turn at the -PI/PI boundary.
+      heading=angle+Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle));
+      heading+=(Math.atan2(Math.sin(-heading),Math.cos(-heading)))*(dock*dock*(3-2*dock));
       const turn=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle));
       angle+=turn*(reduced.matches?1:1-Math.exp(-dt*8));
       // The return is kinematic and never bounces away from the docking point.

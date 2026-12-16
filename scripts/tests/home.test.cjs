@@ -483,15 +483,15 @@ test('PACA language messages require the matching iframe and origin, and size co
   assert.equal(paca.classList.contains('ventana-ampliada'),false);
 });
 
-test('windows open and reopen centered on desktop and mobile', async () => {
+test('windows open and reopen anchored to the viewport on desktop and mobile', async () => {
   for (const [width, height] of [[1280, 900], [375, 667], [812, 375]]) {
     const page = browser();
     await page.advance(5000);
     page.window.innerWidth = width;
     page.window.innerHeight = height;
     const assertCentered = popup => {
-      assert.equal(parseFloat(popup.style.left), (width - popup.offsetWidth) / 2);
-      assert.equal(parseFloat(popup.style.top), (height - popup.offsetHeight) / 2);
+      assert.equal(parseFloat(popup.style.left), 0);
+      assert.equal(parseFloat(popup.style.top), 0);
       assert.equal(popup.style.transform, 'none');
     };
     for (const link of page.links.slice(0, 2)) {

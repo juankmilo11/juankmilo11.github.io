@@ -14,7 +14,9 @@ const fctBundles = (await readdir(new URL('FCT/assets/', root)))
 const orbFallbackAssets=(await readdir(new URL('shared/assets/orb-fallback/',root))).filter(name=>/\.(webp|svg)$/.test(name)).map(name=>'shared/assets/orb-fallback/'+name);
 const vacataFiles=(await readdir(new URL('pages/sura/',root))).filter(n=>/\.(js|css|html|webmanifest)$/.test(n)).map(n=>'pages/sura/'+n);
 const divinaFiles=(await readdir(new URL('pages/divina-esencia/',root),{recursive:true})).filter(n=>/\.(?:html|js|css|glb|webp|png|svg|woff2?)$/.test(n)).map(n=>'pages/divina-esencia/'+n);
+const divinaCloudFiles=(await readdir(new URL('dist/divina-cloudflare/',root),{recursive:true})).filter(n=>/\.(?:html|js|css|glb|png|svg|woff2?)$/.test(n));
 const files = [
+  ...divinaCloudFiles.map(path=>['https://divina-esencia-juankmilo.pages.dev/',path,'dist/divina-cloudflare/'+path]),
   ...divinaFiles.map(path=>[home,path,path]),
   ...[...vacataFiles,'pages/sura/assets/donation-qr.svg','pages/sura/assets/vacata-cursor.svg','pages/sura/assets/vacata-pointer.svg','pages/admin/index.html','pages/admin/admin.js','pages/admin/admin.css'].map(path=>[home,path,path]),
   ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/orb-spin.js', 'shared/yin-sphere.js', 'shared/zero-gravity.js',
