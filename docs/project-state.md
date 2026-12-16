@@ -1,6 +1,6 @@
 # Contexto breve para continuar
 
-Estado revisado el 13 de diciembre de 2026, hora de Colombia. GitHub `main` es
+Estado revisado el 15 de diciembre de 2026, hora de Colombia. GitHub `main` es
 la fuente común y el desarrollo se realiza en Cloud. Leer `AGENTS.md` antes de
 trabajar; conserva el alcance autorizado y los cuidados de los datos existentes.
 
@@ -9,6 +9,7 @@ trabajar; conserva el alcance autorizado y los cuidados de los datos existentes.
 | Aplicación | URL | Fuente y build |
 | --- | --- | --- |
 | JUANKA | https://juankmilo11.github.io/ | Raíz del repositorio; GitHub Pages |
+| Divina Esencia | https://juankmilo11.github.io/pages/divina-esencia/ | `build:divina` → `pages/divina-esencia` |
 | PACA | https://paca-paula-daniela.pages.dev/ | `validate:paca` → `dist/paca` |
 | FCT | https://fct-juankmilo.pages.dev/FCT/ | `scripts/build-fct-cloudflare.mjs` → `dist/fct-cloudflare` |
 | JK | https://jk-juankmilo.pages.dev/ | `validate:jk` → `dist/jk` |
@@ -117,7 +118,7 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Validación
 
-- Validación general: 215 pruebas; Vacatá: 39; servicio existente: 61.
+- Validación general: 237 pruebas; Vacatá: 39; servicio existente: 61.
 - QA sintética con navegador: cofres separados, entregas, lectura completa,
   visitante, movimientos en JK y dos usuarios conectados.
 - Mundo, Sara y sesiones a 1440/390 px; diálogos a 1440/390/844 px.
@@ -125,6 +126,14 @@ La configuración de identidad existente se conserva en los archivos del servici
 - `scripts/qa-home-solar.cjs`: entrada breve, órbitas, arrastre con ratón/táctil,
   reorganización, pausa por ventana y movimiento reducido a 1440/390/844/320 px.
   Con `--visual` comprueba las superficies 3D reales; las luces no crean otro canvas.
+- `scripts/qa-divina.cjs`: GLB y PNG reales, encuadre, selección rápida, teclado,
+  arrastre, ciclos hacia delante/atrás y gesto táctil en 1440×900 y 390×844/650;
+  fotografías y recorrido conservados ante fallos simulados de GLB/WebGL.
+  `qa-divina-loop.cjs` comprueba que el viaje animado nunca retrocede al cruzar
+  la unión del bucle con movimiento normal. `qa-divina-intro.cjs` verifica
+  entrada, recarga, omisión y cambio de preferencia de movimiento.
+- `scripts/qa-home-divina.cjs`: nombres construidos en las mallas y enlaces
+  correspondientes, impactos suaves, láseres finitos, ocultación y clic derecho.
 - `scripts/qa-home-spheres.cjs`: WebGL real, giro derecho sin traslación, inercia,
   cancelación, vuelo de regreso, continuidad del giro del núcleo y exclusión móvil.
 - `verify:published` y `verify:standalone` pasan con la API nueva, sin crear
