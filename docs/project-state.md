@@ -1,6 +1,6 @@
 # Contexto breve para continuar
 
-Estado revisado el 15 de diciembre de 2026, hora de Colombia. GitHub `main` es
+Estado revisado el 16 de diciembre de 2026, hora de Colombia. GitHub `main` es
 la fuente común y el desarrollo se realiza en Cloud. Leer `AGENTS.md` antes de
 trabajar; conserva el alcance autorizado y los cuidados de los datos existentes.
 
@@ -47,7 +47,9 @@ La configuración de identidad existente se conserva en los archivos del servici
   del template. Fuente
   Vite en projects/divina-esencia, publicación en pages/divina-esencia. Cuatro
   referencias con fotos reales y modelos editables creados con Blender MCP.
-  Three.js y GSAP: carrusel, perfil, notas y regreso continuo al mismo carrusel.
+  Three.js y GSAP: entrada con un frasco sobre fondo oscuro que forma el carrusel,
+  inclinación suave y respuesta amortiguada a ratón/toque, perfil, notas y regreso
+  continuo al mismo carrusel. La pestaña se titula «Divina Esencia».
   La distancia animada admite ciclos ilimitados en ambos sentidos conservando la
   selección y el scroll vertical nativo. Sin barra lateral ni cierre finito.
   Cabecera de 54/46px con ícono de fotografía y logo moneda giratorio; sin línea

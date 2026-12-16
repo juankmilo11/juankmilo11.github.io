@@ -22,10 +22,10 @@ export function createIntro({reduced,onEnter}) {
   if(reduced.matches){release();return;}
   timeline=gsap.timeline({onComplete:release,defaults:{ease:'power3.inOut'}})
    .to('.intro-bottom,#intro-enter',{opacity:0,duration:.2},0)
-   .to('.intro-identity',{y:-28,opacity:0,scale:1.035,duration:.45},0)
-   .to(overlay,{yPercent:-100,duration:.85},.12)
-   .fromTo('.scene-shell',{y:42,scale:1.025},{y:0,scale:1,duration:1,ease:'power3.out'},.16)
-   .fromTo(header,{y:-40,opacity:0},{y:0,opacity:1,duration:.65,ease:'power3.out'},.35);
+   .to('.intro-identity',{y:-12,opacity:0,scale:1.015,duration:.5,ease:'power2.in'},0)
+   .to('.intro-halo',{opacity:0,duration:.65},0)
+   .to(overlay,{opacity:0,duration:.8,ease:'sine.inOut'},.12)
+   .fromTo(header,{y:-12,opacity:0},{y:0,opacity:1,duration:.7,ease:'sine.out'},.35);
  }
  function keys(event){
   if(!active)return;
@@ -35,14 +35,14 @@ export function createIntro({reduced,onEnter}) {
  function motionChanged(){if(reduced.matches)enter();}
  button.addEventListener('click',enter);document.addEventListener('keydown',keys,true);reduced.addEventListener('change',motionChanged);
  if(!reduced.matches){timeline=gsap.timeline({defaults:{ease:'power3.out'}})
-  .fromTo('.intro-seal',{opacity:0,scale:.86,rotationY:-16},{opacity:1,scale:1,rotationY:0,duration:1.05},0)
-  .fromTo('.intro-wordmark i',{yPercent:110},{yPercent:0,duration:.8,stagger:.09},.16)
+  .fromTo('.intro-seal',{opacity:0,scale:.94,rotationY:-9},{opacity:1,scale:1,rotationY:0,duration:.95,ease:'sine.out'},0)
+  .fromTo('.intro-wordmark i',{yPercent:102},{yPercent:0,duration:.9,stagger:.07,ease:'power2.out'},.12)
 ;
  }
  watchdog=setTimeout(enter,reduced.matches?150:3200);
  return Object.freeze({
   progress(next){value=Math.max(value,Math.min(1,next));counter.textContent=Math.round(value*100)+'%';line.style.transform='scaleX('+value+')';},
-  ready(){const delay=Math.max(0,(reduced.matches?0:1150)-(performance.now()-started));minimumTimer=setTimeout(enter,delay);},
+  ready(){const delay=Math.max(0,(reduced.matches?0:1000)-(performance.now()-started));minimumTimer=setTimeout(enter,delay);},
   snapshot:()=>({active,leaving,progress:value})
  });
 }
