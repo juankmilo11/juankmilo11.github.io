@@ -7,9 +7,10 @@ const escenario = document.querySelector(".escenario");
 const enlaces = [...document.querySelectorAll(".enlace")];
 const navegacion = document.querySelector(".enlaces");
 
-// Keep right-drag rotation free of the browser menu, including the WebGL fallback.
+// The whole landing page is a manipulation surface: release can land outside
+// the original sphere. Embedded applications retain their own document menus.
 document.addEventListener('contextmenu', event => {
-  if (event.pointerType !== 'touch' && event.target?.closest?.('.boton_color,.enlace,.red-instagram,.escenario')) event.preventDefault();
+  if (event.pointerType !== 'touch') event.preventDefault();
 }, {capture:true});
 
 const fondosGif = [

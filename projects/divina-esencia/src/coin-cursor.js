@@ -1,7 +1,7 @@
 export function createCoinCursor({reduced,asset}) {
  const fine=matchMedia('(hover:hover) and (pointer:fine)'),cursor=document.createElement('div');
  cursor.className='coin-cursor';cursor.setAttribute('aria-hidden','true');cursor.hidden=true;
- cursor.innerHTML='<i class="coin-hotspot"></i><div class="coin-perspective"><div class="coin-spin">'+Array.from({length:7},(_,i)=>'<i class="coin-edge" style="--slice:'+i+'"></i>').join('')+'<img class="coin-face coin-front" alt="" src="'+asset+'"><img class="coin-face coin-back" alt="" src="'+asset+'"></div></div>';
+ cursor.innerHTML='<i class="coin-hotspot"></i><div class="coin-perspective"><div class="coin-spin">'+Array.from({length:7},(_,i)=>'<i class="coin-edge" style="--slice:'+i+'"></i>').join('')+'<img class="coin-face coin-front" alt="" src="'+asset+'"><img class="coin-face coin-back" alt="" src="'+asset+'"><i class="coin-polish coin-polish-front"><b></b></i><i class="coin-polish coin-polish-back"><b></b></i></div></div>';
  document.body.append(cursor);
  function hide(){cursor.hidden=true;document.body.classList.remove('coin-cursor-on');}
  document.addEventListener('pointermove',event=>{

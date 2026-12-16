@@ -41,17 +41,20 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
-- Divina Esencia conserva su aplicación y enlace directo. Las burbujas de Divina Esencia y VACATÁ están temporalmente
-  ocultas dentro de template#divina-esencia-pending y template#vacata-pending;
-  JUANKA mantiene seis controles activos. Para reactivarlas, extraer el enlace de su template. Fuente
+- Divina Esencia conserva su aplicación y enlace directo. La burbuja Divina Esencia está nuevamente visible.
+  Sólo VACATÁ permanece oculta en template#vacata-pending; JUANKA mantiene siete
+  esferas y cuatro aplicativos visibles. Para reactivar VACATÁ, extraer su enlace
+  del template. Fuente
   Vite en projects/divina-esencia, publicación en pages/divina-esencia. Cuatro
   referencias con fotos reales y modelos editables creados con Blender MCP.
   Three.js y GSAP: carrusel, perfil, notas y regreso continuo al mismo carrusel.
   La distancia animada admite ciclos ilimitados en ambos sentidos conservando la
   selección y el scroll vertical nativo. Sin barra lateral ni cierre finito.
-  Cabecera de 54/46px con Vista fotográfica directa. PNG transparentes, logo con
+  Cabecera de 54/46px con ícono de fotografía y logo moneda giratorio; sin línea
+  inferior numerada ni texto de arrastre. PNG transparentes, logo con
   relieve y cursor moneda CSS 3D en PC; paleta amarillo oro, Cormorant Garamond
-  y DM Sans locales. Modelos refinados mediante Blender MCP en una escena nueva;
+  y DM Sans locales. Modelos reconstruidos mediante Blender MCP desde perfiles fotográficos, bandas
+  y medallones con espesor, UV de detalle y cristal en espiga;
   sin cámaras, luces ni Cube de prueba en los GLB. Render 30Hz, resolución
   adaptativa y pausa al ocultar pestaña o pasar a fotografía. Movimiento reducido,
   teclado, gestos y último perfume solicitado sincronizados. Notas oficiales de
@@ -64,8 +67,8 @@ La configuración de identidad existente se conserva en los archivos del servici
   de fragmentos resuelven su propio modelo. Los estallidos disparan láseres neón
   radiales finitos y acotados. La nave regresa por una curva con salida tangente,
   frenado y alineación al atraque, con impulso visual del propulsor.
-- El título de la pestaña principal es JUANKA. El clic derecho sobre las
-  burbujas no abre el menú del navegador, incluso si falla WebGL; el giro
+- El título de la pestaña principal es JUANKA. El clic derecho queda bloqueado en toda
+  la portada de PC, incluso al soltar fuera de una burbuja o si falla WebGL; el giro
   en su eje con ratón sigue activo.
 - Las esferas usan giro 3D en tres ejes con inercia, respuesta al arrastre y
   torque por impactos; conservan su forma esférica. Los nombres se orientan hacia
@@ -118,7 +121,7 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Validación
 
-- Validación general: 237 pruebas; Vacatá: 39; servicio existente: 61.
+- Validación general: 239 pruebas; Vacatá: 39; servicio existente: 61.
 - QA sintética con navegador: cofres separados, entregas, lectura completa,
   visitante, movimientos en JK y dos usuarios conectados.
 - Mundo, Sara y sesiones a 1440/390 px; diálogos a 1440/390/844 px.

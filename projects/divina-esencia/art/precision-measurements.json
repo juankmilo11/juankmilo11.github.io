@@ -1,0 +1,35 @@
+{
+  "asad": {
+    "height": 0.14,
+    "capFraction": 0.21803977272727273,
+    "photoBounds": [
+      565,
+      1973
+    ],
+    "meshes": 15
+  },
+  "yara": {
+    "height": 0.145,
+    "capFraction": 0.21673003802281368,
+    "photoBounds": [
+      611,
+      2189
+    ],
+    "meshes": 15
+  },
+  "yara-candy": {
+    "height": 0.145,
+    "capFraction": 0.21707060063224448,
+    "photoBounds": [
+      42,
+      991
+    ],
+    "meshes": 15
+  },
+  "khamrah": {
+    "height": 0.12,
+    "widthToHeight": 0.6,
+    "capFraction": 0.4,
+    "meshes": 11
+  }
+}
