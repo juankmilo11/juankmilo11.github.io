@@ -37,7 +37,7 @@ export function createIntro({reduced,onEnter}) {
  if(!reduced.matches){timeline=gsap.timeline({defaults:{ease:'power3.out'}})
   .fromTo('.intro-seal',{opacity:0,scale:.86,rotationY:-16},{opacity:1,scale:1,rotationY:0,duration:1.05},0)
   .fromTo('.intro-wordmark i',{yPercent:110},{yPercent:0,duration:.8,stagger:.09},.16)
-  .fromTo('.intro-overline,.intro-tagline',{opacity:0,y:8},{opacity:1,y:0,duration:.6,stagger:.1},.4);
+;
  }
  watchdog=setTimeout(enter,reduced.matches?150:3200);
  return Object.freeze({

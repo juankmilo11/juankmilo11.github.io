@@ -15,7 +15,7 @@ export default defineConfig({
     outDir:'../../pages/divina-esencia',emptyOutDir:true,chunkSizeWarningLimit:650,
     rollupOptions:{output:{manualChunks:{
       three:['three','three/addons/loaders/GLTFLoader.js','three/addons/environments/RoomEnvironment.js'],
-      motion:['gsap','gsap/ScrollTrigger']
+      motion:['gsap']
     }}}
   }
 });

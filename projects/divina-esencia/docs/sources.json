@@ -8,39 +8,47 @@
       "image": "projects/divina-esencia/art/references/asad.jpg",
       "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/Asad-01.jpg",
       "profileSource": "https://lattafa.com/product/asad/",
-      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE."
+      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE.",
+      "webPhoto": "public/images/asad.png",
+      "photoPreparation": "Recorte transparente preparado con imagegen a partir de la fotografía de referencia; puede reconstruir detalles finos. Las etiquetas de los GLB conservan los recortes de las fotos originales."
     },
     {
       "id": "khamrah",
       "image": "projects/divina-esencia/art/references/khamrah.jpg",
       "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-60.jpg",
       "profileSource": "https://lattafa.com/product/khamrah/",
-      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE."
+      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE.",
+      "webPhoto": "public/images/khamrah.png",
+      "photoPreparation": "Recorte transparente preparado con imagegen a partir de la fotografía de referencia; puede reconstruir detalles finos. Las etiquetas de los GLB conservan los recortes de las fotos originales."
     },
     {
       "id": "yara",
       "image": "projects/divina-esencia/art/references/yara.jpg",
       "imageSource": "https://lattafa.com/wp-content/uploads/2024/05/2-78.jpg",
       "profileSource": "https://lattafa.com/product/yara/",
-      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE."
+      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE.",
+      "webPhoto": "public/images/yara.png",
+      "photoPreparation": "Recorte transparente preparado con imagegen a partir de la fotografía de referencia; puede reconstruir detalles finos. Las etiquetas de los GLB conservan los recortes de las fotos originales."
     },
     {
       "id": "yara-candy",
       "image": "projects/divina-esencia/art/references/yara-candy.png",
       "imageSource": "https://lattafa.com/wp-content/uploads/2024/09/Yara-Candy-Bottle-507x1024.png",
       "profileSource": "https://lattafa.com/product/yara-candy/",
-      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE."
+      "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE.",
+      "webPhoto": "public/images/yara-candy.png",
+      "photoPreparation": "PNG alfa original del fabricante, sin fondo añadido."
     }
   ],
   "modeling": "Aproximaciones visuales de referencias Lattafa; dimensiones estimadas a partir de fotos, no especificaciones comerciales DVE.",
-  "materials": "Vidrio IOR 1.5 aproximado; acabados metálicos metallic 1 roughness 0.25 estimados visualmente, no composición de fabricante.",
+  "materials": "Materiales estimados visualmente: vidrio IOR 1.5, volumen óptico glTF de 2.5 mm; metal metallic 1, roughness 0.16–0.19, coat 0.28. El líquido ámbar interior usa una aproximación opaca para evitar refracción anidada en WebGL; no son especificaciones de fabricación.",
   "interactionReference": "Se estudió la composición, el carrusel y el recorrido al desplazar de Celsius; coreografía y código propios. No se incorporó código de esa web.",
   "fonts": [
     {
-      "family": "Barlow Condensed",
-      "source": "https://github.com/jpt/barlow",
+      "family": "Cormorant Garamond",
+      "source": "https://github.com/CatharsisFonts/Cormorant",
       "license": "SIL OFL 1.1",
-      "localLicense": "public/fonts/barlow-condensed-OFL.txt"
+      "localLicense": "public/fonts/cormorant-garamond-OFL.txt"
     },
     {
       "family": "DM Sans",
@@ -51,9 +59,9 @@
   ],
   "brand": {
     "reference": "Monograma DVE de 150×150 adjunto por el usuario en el chat",
-    "preparation": "Versión de alta resolución preparada con imagegen a partir de esa referencia, conservando letras, círculo e identidad negra y dorada.",
-    "sourceFile": "art/references/dve-monogram-prepared.png",
-    "webAsset": "public/images/dve-monogram.webp",
-    "usage": "Icono de pestaña, icono Apple, cabecera, menú e introducción"
+    "preparation": "Emblema de aspecto tridimensional preparado con imagegen a partir del monograma adjunto. PNG con canal alfa; conserva las letras DVE y el aro negro/dorado. El cursor lo presenta como una moneda CSS 3D de dos caras y siete capas de canto.",
+    "sourceFile": "art/references/dve-coin-source.png",
+    "webAsset": "public/images/dve-coin.png",
+    "usage": "Favicon PNG, icono Apple, cabecera, introducción y cursor moneda en PC"
   }
 }

@@ -25,15 +25,13 @@ export function focusPose(progress,mobile=false,reduced=false){
  if(reduced){pose.rx=0;pose.ry=-.12;pose.rz=0;}
  return pose;
 }
-export function journeyWeight(progress){return smooth((progress-.10)/.16)*(1-smooth((progress-.80)/.20))}
+export function journeyWeight(progress){return smooth((progress-.10)/.16)*(1-smooth((progress-.78)/.16))}
 export function poseFor(distance,progress,mobile=false,reduced=false){
  const base=carouselPose(distance,mobile),focus=focusPose(progress,mobile,reduced),w=journeyWeight(progress),selected=1-smooth(Math.abs(distance)/.85),pose={};
  const departed={...base,x:base.x*(1+w*2.3*(1-selected)),y:base.y+w*.45*(1-selected),z:base.z-w*12*(1-selected),s:base.s*(1-w*.55*(1-selected)),ry:base.ry+w*.7};
  for(const k of Object.keys(base))pose[k]=mix(departed[k],focus[k],w*selected);
  pose.ry=mix(departed.ry,focus.ry,selected*smooth(progress/.10));
- // Re-form the same collection at a smaller studio distance above the contact copy.
+ // One complete turn is optically identical; both seam endpoints are equal.
  if(progress>=1&&selected>.999)pose.ry=base.ry;
- const closing=smooth((progress-.85)/.15);
- pose.x*=1-closing*.18;pose.y+=closing*.8;pose.z-=closing*.2;pose.s*=1-closing*.32;
  return pose;
 }

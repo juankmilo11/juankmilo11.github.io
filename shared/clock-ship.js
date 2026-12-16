@@ -88,7 +88,7 @@
     if(!next)releaseJoystick();
     wake();
   }
-  function requestFlight(){if(!armed||!surface())return false;returnFlight=null;setTarget(1);idle=0;wake();return true;}
+  function requestFlight(){if(!armed||!surface())return false;returnFlight=null;node.classList.remove('ship-returning');setTarget(1);idle=0;wake();return true;}
   function directionalPress(dx,dy){
     const direction=`${dx},${dy}`,now=performance.now();
     if(direction===lastDirection&&now-lastPress<=320){turbo=.85;turboUntil=now+850;lastDirection='';lastPress=-Infinity;}
@@ -108,15 +108,19 @@
       const t=clamp(f.elapsed/f.duration,0,1),ease=t*t*t*(10+t*(-15+t*6));
       const home={x:innerWidth-width-(innerWidth<600?16:26),y:innerWidth<600?18:23};
       const dx=home.x-f.x,dy=home.y-f.y,distance=Math.hypot(dx,dy)||1;
-      const bend=Math.sin(Math.PI*t)**2*Math.min(85,distance*.16);
-      const nx=f.x+dx*ease-dy/distance*bend,ny=f.y+dy*ease+dx/distance*bend;
+      const c1={x:clamp(f.x+f.launchX,0,innerWidth-width),y:clamp(f.y+f.launchY,0,innerHeight-height)};
+      const c2={x:home.x-Math.min(180,distance*.4),y:home.y+Math.min(48,distance*.08)};
+      const u=1-ease;
+      const nx=u*u*u*f.x+3*u*u*ease*c1.x+3*u*ease*ease*c2.x+ease**3*home.x;
+      const ny=u*u*u*f.y+3*u*u*ease*c1.y+3*u*ease*ease*c2.y+ease**3*home.y;
+      node.classList.add('ship-returning');
       vx=elapsed?(nx-x)/elapsed:0;vy=elapsed?(ny-y)/elapsed:0;x=nx;y=ny;
       if(Math.hypot(vx,vy)>2)heading=Math.atan2(vy,vx);
       const dock=clamp((t-.78)/.22,0,1);heading*=1-dock*dock*(3-2*dock);
       const turn=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle));
       angle+=turn*(reduced.matches?1:1-Math.exp(-dt*8));
       // The return is kinematic and never bounces away from the docking point.
-      if(t===1){x=home.x;y=home.y;vx=vy=angle=heading=0;returnFlight=null;setTarget(0);}
+      if(t===1){x=home.x;y=home.y;vx=vy=angle=heading=0;returnFlight=null;node.classList.remove('ship-returning');setTarget(0);}
       publish();if(!frame)frame=requestAnimationFrame(tick);return;
     }
     let ax=0,ay=0;
@@ -192,7 +196,8 @@
     const homeX=innerWidth-width-(innerWidth<600?16:26),homeY=innerWidth<600?18:23;
     const distance=Math.hypot(x-homeX,y-homeY);
     if(distance<2){returnFlight=null;vx=vy=0;setTarget(0);return;}
-    returnFlight={x,y,elapsed:0,duration:reduced.matches?.16:clamp(1.5+distance/700,1.5,3.2)};
+    const speed=Math.hypot(vx,vy),launch=Math.min(180,distance*.35);
+    returnFlight={x,y,launchX:speed>15?vx/speed*launch:Math.min(100,distance*.25),launchY:speed>15?vy/speed*launch:Math.min(90,distance*.25),elapsed:0,duration:reduced.matches?.16:clamp(1.8+distance/650,1.8,3.5)};
     setTarget(1);wake();
   });
   window.addEventListener('jk:launch',()=>{launched=true;measure();});

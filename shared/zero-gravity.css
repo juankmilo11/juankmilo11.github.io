@@ -144,3 +144,5 @@ body:not(.orb-surfaces-ready) .escenario {background:radial-gradient(ellipse at 
 
 /* The background module owns its media; never decode a GIF behind video/WebGL. */
 body.depth-managed.fondo-gif .fondo-pantalla {background-image:none;}
+
+#reloj.ship-returning .ship-thruster{opacity:1;filter:drop-shadow(0 0 9px #bdf7ff);transform:scaleX(1.45)}
