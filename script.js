@@ -218,11 +218,9 @@ window.addEventListener('message', evento => {
 });
 
 function centrarVentana(ventana) {
-  const maxLeft = Math.max(0, window.innerWidth - ventana.offsetWidth);
-  const maxTop = Math.max(0, window.innerHeight - ventana.offsetHeight);
-  ventana.style.left = `${maxLeft / 2}px`;
-  ventana.style.top = `${maxTop / 2}px`;
-  ventana.style.transform = "none";
+  ventana.style.left = '0px';
+  ventana.style.top = '0px';
+  ventana.style.transform = 'none';
 }
 
 function habilitarArrastre(ventana, encabezado) {
@@ -289,7 +287,9 @@ function crearVentana(enlace) {
     'pages/paula/index.html': 'https://paca-paula-daniela.pages.dev/',
     '/FCT/': 'https://fct-juankmilo.pages.dev/FCT/',
     'pages/sura/index.html': 'https://vacata-juankmilo.pages.dev/',
-    'pages/admin/index.html': 'https://jk-juankmilo.pages.dev/'
+    'pages/admin/index.html': 'https://jk-juankmilo.pages.dev/',
+    'pages/divina-esencia/index.html': 'https://divina-esencia-juankmilo.pages.dev/',
+    '/pages/divina-esencia/': 'https://divina-esencia-juankmilo.pages.dev/'
   }[ruta];
   abrirPestana.href = destinoIndependiente || urlVentana.href;
   abrirPestana.setAttribute('aria-label', `Abrir ${nombreVentana} en una pestaña nueva`);
@@ -308,6 +308,7 @@ function crearVentana(enlace) {
   }
   if (ruta === 'pages/admin/index.html') ventana.classList.add('ventana-admin');
   if (ruta === '/FCT/') ventana.classList.add('ventana-fct');
+  if (enlace.classList.contains('enlace-divina')) ventana.classList.add('ventana-divina');
   iframe.addEventListener('load',actualizarActividadFct);
   iframe.src = urlVentana.href;
   document.body.append(ventana);
@@ -318,7 +319,7 @@ function crearVentana(enlace) {
 
   ventana.addEventListener("pointerdown", () => enfocarVentana(ventana));
   ventana.querySelector(".cerrar-ventana").addEventListener("click", () => cerrarVentana(ventana));
-  habilitarArrastre(ventana, encabezado);
+  // Fullscreen app frames stay anchored to the viewport.
   return ventana;
 }
 
@@ -402,9 +403,7 @@ document.addEventListener("keydown", (evento) => {
 // Keep every open window inside the visible screen after resizing.
 window.addEventListener("resize", () => {
   ventanasAbiertas.forEach((ventana) => {
-    const rect = ventana.getBoundingClientRect();
-    ventana.style.left = `${Math.max(0, Math.min(rect.left, window.innerWidth - ventana.offsetWidth))}px`;
-    ventana.style.top = `${Math.max(0, Math.min(rect.top, window.innerHeight - ventana.offsetHeight))}px`;
+    centrarVentana(ventana);
   });
 });
 

@@ -3,6 +3,7 @@
 const account = process.env.CLOUDFLARE_ACCOUNT_ID || '47378767684d1d28be021cf5649e1952';
 if (!/^[a-f\d]{32}$/.test(account)) throw new Error('Invalid Cloudflare account ID');
 const projects = [
+  { name: 'divina-esencia-juankmilo', command: 'npm run build:divina:cloudflare', output: 'dist/divina-cloudflare' },
   { name: 'jk-juankmilo', command: 'npm run validate:jk', output: 'dist/jk' },
   { name: 'vacata-juankmilo', command: 'npm run validate:vacata', output: 'dist/lbds' }
 ].map(app => ({

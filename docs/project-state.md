@@ -41,6 +41,15 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
+- Divina Esencia también se publica en https://divina-esencia-juankmilo.pages.dev/
+  mediante GitHub main, build:divina:cloudflare a dist/divina-cloudflare con base /.
+  La pestaña nueva desde JUANKA usa ese destino. Las ventanas ocupan todo el viewport;
+  Divina tiene marco oro animado. Cursor moneda pequeño centrado, firma Allura
+  local en intro sin botón visible, destellos suaves. Yin yang con dos rostros
+  de gatos dormidos, impactos más luminosos con envolvente suave y nave alineada
+  sin salto al cruzar el ángulo -PI/PI.
+
+
 - Divina Esencia conserva su aplicación y enlace directo. La burbuja Divina Esencia está nuevamente visible.
   Sólo VACATÁ permanece oculta en template#vacata-pending; JUANKA mantiene siete
   esferas y cuatro aplicativos visibles. Para reactivar VACATÁ, extraer su enlace

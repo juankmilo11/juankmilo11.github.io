@@ -41,3 +41,9 @@ Render máximo de 30 Hz, pixel ratio máximo 1,35 y unos 1,25 millones de píxel
 Desde la raíz, `node scripts/qa-divina.cjs` con Playwright comprueba escritorio 1440×900, móviles 390×844/650, encuadre, selección rápida, navegación, ciclos en ambos sentidos, gestos reales, PNG alternativos, cursor, movimiento reducido y presupuesto de render. `DIVINA_QA_URL` permite apuntar al build estático o producción. `scripts/qa-divina-arrival.cjs` comprueba el frasco inicial, formación del carrusel, inclinación, respuesta amortiguada y gestos. `scripts/qa-divina-intro.cjs` revisa entrada, recarga, omisión y la regresión de seleccionar una fragancia y luego desplazar. `scripts/qa-divina-loop.cjs` muestrea el viaje animado durante los cruces del bucle en ambos sentidos con movimiento normal, verificando que nunca rebobine.
 
 Dependencias: Three.js/Vite (MIT), GSAP (licencia estándar), Cormorant Garamond/DM Sans (OFL). Fotos y marcas pertenecen a sus respectivos titulares, registradas como referencias del catálogo solicitado.
+
+## Publicación Cloudflare y acabado oro
+
+Cloudflare Pages `divina-esencia-juankmilo` sigue GitHub main. `npm run build:divina:cloudflare` desde la raíz genera `dist/divina-cloudflare` con base `/`; GitHub Pages conserva su build con base `/pages/divina-esencia/`. La pestaña independiente desde JUANKA abre https://divina-esencia-juankmilo.pages.dev/. No requiere cambios de API: Divina no consume datos privados.
+
+Allura (OFL, Fontsource) aporta la firma de la introducción; licencia en `public/Allura-OFL.txt`. Destellos discretos y brillo de texto se desactivan con movimiento reducido. La entrada no tiene botón visible; Escape/Enter permiten omitirla. Cursor moneda centrado22px, sin punto ni desplazamiento diagonal. JUANKA abre todas las apps a pantalla completa, manteniendo cerrar/abrir pestaña y marco dorado para Divina.
