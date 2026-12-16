@@ -192,13 +192,29 @@ function actualizarActividadFct(){
 }
 document.addEventListener('visibilitychange',actualizarActividadFct);
 
+const transicionesVentana = new WeakMap();
+const ventanasCerrando = new Set();
+function animarVentana(ventana, entrada) {
+  if(typeof ventana.animate !== 'function'||typeof window.getComputedStyle !== 'function')return null;
+  const estilo=window.getComputedStyle(ventana),desde={opacity:estilo.opacity,transform:estilo.transform};
+  transicionesVentana.get(ventana)?.cancel();
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+  const animation=ventana.animate(entrada?[{opacity:0,transform:'translateY(12px) scale(.975)'},{opacity:1,transform:'none'}]:[desde,{opacity:0,transform:'translateY(8px) scale(.985)'}],{duration:entrada?320:210,easing:'cubic-bezier(.2,.75,.2,1)',fill:'none'});
+  transicionesVentana.set(ventana,animation);return animation;
+}
 function cerrarVentana(ventana) {
+  if(ventanasCerrando.has(ventana))return;
   const devolverFoco = document.activeElement === ventana.querySelector('iframe') || ventana.contains(document.activeElement);
-  ventana.querySelector("iframe").src = "about:blank";
-  ventana.remove();
-  ventanasAbiertas.delete(ventana);
-  actualizarActividadFct();
-  if (devolverFoco) enlacesOrigen.get(ventana)?.focus({ preventScroll: true });
+  ventanasCerrando.add(ventana);ventana.inert=true;
+  const terminar=()=>{
+    if(!ventanasCerrando.has(ventana))return;
+    ventanasCerrando.delete(ventana);
+    ventana.querySelector('iframe').src='about:blank';ventana.remove();
+    ventanasAbiertas.delete(ventana);actualizarActividadFct();
+    if(devolverFoco&&(document.activeElement===document.body||ventana.contains(document.activeElement)))enlacesOrigen.get(ventana)?.focus({preventScroll:true});
+  };
+  const animation=animarVentana(ventana,false);
+  if(animation)animation.finished.then(terminar).catch(()=>{});else terminar();
 }
 
 function idiomaVentanaPaca(ventana, idioma) {
@@ -262,6 +278,7 @@ function habilitarArrastre(ventana, encabezado) {
 function crearVentana(enlace) {
   const existente = [...ventanasAbiertas].find((ventana) => enlacesOrigen.get(ventana) === enlace);
   if (existente) {
+    if(ventanasCerrando.has(existente)){ventanasCerrando.delete(existente);existente.inert=false;animarVentana(existente,true);}
     centrarVentana(existente);
     enfocarVentana(existente);
     return existente;
@@ -316,6 +333,7 @@ function crearVentana(enlace) {
   enfocarVentana(ventana);
 
   centrarVentana(ventana);
+  animarVentana(ventana,true);
 
   ventana.addEventListener("pointerdown", () => enfocarVentana(ventana));
   ventana.querySelector(".cerrar-ventana").addEventListener("click", () => cerrarVentana(ventana));

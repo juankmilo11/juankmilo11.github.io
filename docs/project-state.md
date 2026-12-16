@@ -164,3 +164,12 @@ de actualizarla. No usar `reset --hard` para sincronizarla.
 Si la cache predeterminada de npm no es escribible, usar una cache temporal en
 `/tmp`. Para retomar: comprobar HEAD y cambios locales, editar la fuente indicada
 en `AGENTS.md`, probar y completar integración/publicación de lo afectado.
+
+La esfera yin yang usa ahora dos cuerpos tridimensionales cerrados y acolchados,
+con cabezas, orejas suaves, mejillas, patitas y colas de geometría real. Fuente
+procedural reproducible `shared/yin-cats.js`, agrupada por materiales para reducir
+llamadas de dibujo. Conserva el giro/inercia y la forma esférica de colisión.
+Las ventanas abren/cierran por escala y opacidad con Web Animations; los cierres
+son idempotentes e interrumpibles y movimiento reducido los hace inmediatos.
+La firma de Divina espera a `document.fonts.load(Allura)` antes de mostrarse,
+evitando la tipografía provisional sin bloquear la entrada si falla la descarga.

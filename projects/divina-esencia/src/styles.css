@@ -20,3 +20,6 @@
 .intro-sparks{position:absolute;inset:0;pointer-events:none}.intro-sparks i{position:absolute;left:34%;top:35%;width:12px;height:12px;background:#fff1bf;clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);animation:intro-glint 2.6s ease-in-out infinite;opacity:0}.intro-sparks i:nth-child(2){left:66%;top:42%;animation-delay:.65s;width:8px;height:8px}.intro-sparks i:nth-child(3){left:45%;top:65%;animation-delay:1.3s;width:6px;height:6px}.intro-sparks i:nth-child(4){left:59%;top:29%;animation-delay:1.9s;width:5px;height:5px}
 @keyframes signature-shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}@keyframes intro-glint{0%,70%,100%{opacity:0;transform:scale(.4) rotate(-15deg)}82%{opacity:.65;transform:scale(1) rotate(0deg)}}
 @media(max-width:700px){.intro-wordmark{font-size:85px;line-height:.95}}@media(prefers-reduced-motion:reduce){.intro-sparks{display:none}}
+
+/* Never paint a cursive fallback while the signature font is downloading. */
+.intro-wordmark{visibility:hidden}.signature-ready .intro-wordmark{visibility:visible}
