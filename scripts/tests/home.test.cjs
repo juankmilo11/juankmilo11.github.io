@@ -592,10 +592,10 @@ test('all bubbles including FCT open embedded windows with a new-tab action', as
 });
 
 
-test('right-click on an orb never opens the browser menu, including fallback; other content keeps it', () => {
+test('desktop context menu stays suppressed across the landing page, including release outside a sphere', () => {
   const page=browser();
   assert.equal(page.document.dispatch('contextmenu',{target:page.links[0],pointerType:'mouse'}).defaultPrevented,true);
   assert.equal(page.document.dispatch('contextmenu',{target:page.controls['.escenario'],pointerType:'mouse'}).defaultPrevented,true);
-  assert.equal(page.document.dispatch('contextmenu',{target:page.document.body,pointerType:'mouse'}).defaultPrevented,undefined);
+  assert.equal(page.document.dispatch('contextmenu',{target:page.document.body,pointerType:'mouse'}).defaultPrevented,true);
   assert.equal(page.document.dispatch('contextmenu',{target:page.links[0],pointerType:'touch'}).defaultPrevented,undefined);
 });

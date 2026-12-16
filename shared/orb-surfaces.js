@@ -283,7 +283,6 @@
       // Show at least one painted contact even on a slow first frame.
       if(model.impactFresh){
         model.impactFresh=false;
-        if(reduced.matches)model.impactTimer=setTimeout(()=>{model.impact=0;model.flash=0;dirty=true;schedule();},180);
       }else if(!reduced.matches)model.impact = Math.max(0,model.impact-dt*3);
       model.root.position.set(body.x-width/2,height/2-body.y,index*.02);
       const reform=body.reform??1;
@@ -330,6 +329,11 @@
     try {
       updateModels(dt);
       renderer.render(scene,camera);
+      // Start the static pulse hold after the draw completes. A slow shader
+      // compilation must not consume its visible lifetime before the first paint.
+      if(reduced.matches)for(const model of [...models,...descendants.values()]){
+        if(model.impact>0&&!model.impactTimer)model.impactTimer=setTimeout(()=>{model.impact=0;model.flash=0;model.impactTimer=0;dirty=true;schedule();},180);
+      }
       framesRendered++;
       canvas.hidden = false;
       canvas.style.display = 'block';
@@ -435,7 +439,7 @@
     const body=latest.find(b=>b.id===event.detail.id),rotor=body&&(models.find(m=>m.node.dataset.orbId===body.id)||descendants.get(body.id));
     if(rotor&&event.detail.normal&&!reduced.matches)spinPhysics.impact(rotor.spin,body,event.detail.normal);
     const model=rotor;if(!model)return;
-    clearTimeout(model.impactTimer);model.impactFresh=true;
+    clearTimeout(model.impactTimer);model.impactTimer=0;model.impactFresh=true;
     model.flash=reduced.matches?.12:.25;model.impact=Math.max(model.impact,reduced.matches?.18:(event.detail?.obstacleId==='clock'?.65:event.detail?.obstacleId?.startsWith('title-')?.5:.45));
     model.impactX=Number(event.detail?.normal?.x)||0;model.impactY=Number(event.detail?.normal?.y)||0;
     dirty=true;schedule();

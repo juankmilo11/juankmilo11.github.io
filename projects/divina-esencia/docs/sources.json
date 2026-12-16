@@ -10,7 +10,8 @@
       "profileSource": "https://lattafa.com/product/asad/",
       "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE.",
       "webPhoto": "public/images/asad.png",
-      "photoPreparation": "Recorte transparente preparado con imagegen a partir de la fotografía de referencia; puede reconstruir detalles finos. Las etiquetas de los GLB conservan los recortes de las fotos originales."
+      "photoPreparation": "Recorte transparente preparado con imagegen a partir de la fotografía de referencia; puede reconstruir detalles finos. Las etiquetas de los GLB conservan los recortes de las fotos originales.",
+      "additionalGallery": "https://lattafa-usa.com/products/asad"
     },
     {
       "id": "khamrah",
@@ -19,7 +20,8 @@
       "profileSource": "https://lattafa.com/product/khamrah/",
       "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE.",
       "webPhoto": "public/images/khamrah.png",
-      "photoPreparation": "Recorte transparente preparado con imagegen a partir de la fotografía de referencia; puede reconstruir detalles finos. Las etiquetas de los GLB conservan los recortes de las fotos originales."
+      "photoPreparation": "Recorte transparente preparado con imagegen a partir de la fotografía de referencia; puede reconstruir detalles finos. Las etiquetas de los GLB conservan los recortes de las fotos originales.",
+      "additionalGallery": "https://lattafa-usa.com/products/khamrah"
     },
     {
       "id": "yara",
@@ -28,7 +30,8 @@
       "profileSource": "https://lattafa.com/product/yara/",
       "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE.",
       "webPhoto": "public/images/yara.png",
-      "photoPreparation": "Recorte transparente preparado con imagegen a partir de la fotografía de referencia; puede reconstruir detalles finos. Las etiquetas de los GLB conservan los recortes de las fotos originales."
+      "photoPreparation": "Recorte transparente preparado con imagegen a partir de la fotografía de referencia; puede reconstruir detalles finos. Las etiquetas de los GLB conservan los recortes de las fotos originales.",
+      "additionalGallery": "https://lattafa-usa.com/products/yara"
     },
     {
       "id": "yara-candy",
@@ -37,11 +40,12 @@
       "profileSource": "https://lattafa.com/product/yara-candy/",
       "profileUsage": "Notas de la referencia original, traducidas de su ficha oficial; no se atribuyen como fórmula confirmada de la presentación DVE.",
       "webPhoto": "public/images/yara-candy.png",
-      "photoPreparation": "PNG alfa original del fabricante, sin fondo añadido."
+      "photoPreparation": "PNG alfa original del fabricante, sin fondo añadido.",
+      "additionalGallery": "https://lattafa-usa.com/products/yara-candy"
     }
   ],
-  "modeling": "Aproximaciones visuales de referencias Lattafa; dimensiones estimadas a partir de fotos, no especificaciones comerciales DVE.",
-  "materials": "Materiales estimados visualmente: vidrio IOR 1.5, volumen óptico glTF de 2.5 mm; metal metallic 1, roughness 0.16–0.19, coat 0.28. El líquido ámbar interior usa una aproximación opaca para evitar refracción anidada en WebGL; no son especificaciones de fabricación.",
+  "modeling": "Perfiles fotográficos, bandas y medallones con espesor, inscripciones UV originales, Khamrah con tapa al 40 % y cristal en espiga. Proporciones observadas, sin cotas CAD certificadas.",
+  "materials": "Metalness 1, roughness 0.18–0.22 en adornos; laca 0.25–0.32; cristal IOR 1.5 y volumen óptico estimado 2/12 mm. Aproximaciones visuales, no composición de fabricante.",
   "interactionReference": "Se estudió la composición, el carrusel y el recorrido al desplazar de Celsius; coreografía y código propios. No se incorporó código de esa web.",
   "fonts": [
     {
@@ -63,5 +67,18 @@
     "sourceFile": "art/references/dve-coin-source.png",
     "webAsset": "public/images/dve-coin.png",
     "usage": "Favicon PNG, icono Apple, cabecera, introducción y cursor moneda en PC"
-  }
+  },
+  "precisionResearch": "docs/model-research.md",
+  "supplementalImages": [
+    {
+      "id": "khamrah-angle",
+      "local": "art/references/khamrah-angle.png",
+      "source": "https://cdn.shopify.com/s/files/1/0754/4936/8799/files/Khamrah-1_0ffa4f52-30e3-4dea-9399-9bae4b8cb4af.png?v=1747421472"
+    },
+    {
+      "id": "candy-highres",
+      "local": "art/references/yara-candy-highres.png",
+      "source": "https://lattafa.com/wp-content/uploads/2024/09/Yara-Candy-Bottle.png"
+    }
+  ]
 }
