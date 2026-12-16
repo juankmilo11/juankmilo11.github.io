@@ -17,8 +17,9 @@ gsap.ticker.lagSmoothing(0);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const stage=$('#stage'),host=$('#canvas-host'),photoLayer=$('#photo-layer'),labels=$('#product-labels'),ui=$('#carousel-ui'),status=$('#selection-status'),photoToggle=$('#photo-toggle');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobileQuery=matchMedia('(max-width:700px)'),fine=matchMedia('(hover:hover) and (pointer:fine)'),gate=latestOnly();
-const state={cursor:0,travel:0,rawTravel:0,progress:0,rawProgress:0,active:0,requested:0,transitioning:false,ready:false,assetsSettled:false,photoMode:false,photoBlend:0,yaw:0,velocity:0,hoverId:-1,pointerX:0,pointerY:0,lookX:0,lookY:0,lookGain:1,arrival:reduced.matches?1:0};
+const state={interactive:false,entered:false,cursor:0,travel:0,rawTravel:0,progress:0,rawProgress:0,active:0,requested:0,transitioning:false,ready:false,assetsSettled:false,photoMode:false,photoBlend:0,yaw:0,velocity:0,hoverId:-1,pointerX:0,pointerY:0,lookX:0,lookY:0,lookGain:1,arrival:reduced.matches?1:0};
 let arrivalTween;
+stage.setAttribute('aria-busy','true');
 let renderer,scene,camera,key,rim,backdrop,frame=0,lastPaint=0,frames=0,updates=0,contextFailed=false,suspended=false,cursorTween=null,drag=null,resizeTimer;
 let dirty=true,paintedActive=null,width=1,height=1,elapsed=0,lastActive=-1,slowFrames=0,pixelLimit=1.35,lastRenderDuration=0,lastHit=0,hoverChanges=0;
 const assetErrors=new Map(),assetFetchAttempts=new Map();
@@ -27,13 +28,22 @@ const profileCopy=$('.chapter-profile .chapter-copy'),notesCopy=$('.notes-copy')
 const applyTravel=()=>{state.progress=cycleProgress(state.travel);wake()};
 const driveTravel=gsap.quickTo(state,'travel',{duration:.65,ease:'power2.out',onUpdate:applyTravel});
 const loop=createLoopScroll({reduced,onTravel:value=>{
- if(Math.abs(value)>.002)finishArrival();
+ if(!state.interactive&&Math.abs(value)>.002){window.scrollTo(0,0);return;}
  state.rawTravel=value;state.rawProgress=cycleProgress(value);
  if(reduced.matches){driveTravel.tween.pause();state.travel=value;applyTravel()}else driveTravel(value);
 }});
-const intro=createIntro({reduced,onEnter:()=>{loop.start();resize();if(reduced.matches)finishArrival();else arrivalTween=gsap.to(state,{arrival:1,duration:2.1,ease:'none',onUpdate:wake});wake()}});
+const intro=createIntro({reduced,onEnter:()=>{state.entered=true;loop.start();resize();if(reduced.matches)finishArrival();else arrivalTween=gsap.to(state,{arrival:1,duration:2.1,ease:'none',onUpdate:wake,onComplete:()=>{renderScene(0);updateInteraction()}});wake()}});
 const coin=createCoinCursor({reduced,asset:import.meta.env.BASE_URL+'images/dve-coin.png'});
-function finishArrival(){arrivalTween?.kill();state.arrival=1;wake();}
+function updateInteraction(){state.interactive=state.entered&&state.arrival>=1;$('.header').inert=$('#experience').inert=!state.interactive;stage.setAttribute('aria-busy',String(!state.interactive));if(state.interactive&&(document.activeElement===document.body||$('#intro').contains(document.activeElement)))stage.focus({preventScroll:true});wake();}
+function finishArrival(){arrivalTween?.kill();state.arrival=1;if(scene&&camera)renderScene(0);updateInteraction();}
+// Capture input before stage, link and loop-scroll handlers. Discard early gestures
+// rather than replaying them after the collection has settled.
+for(const type of['pointerdown','click','dblclick','dragstart','wheel','touchmove','keydown'])window.addEventListener(type,event=>{
+ if(state.interactive)return;
+ if((type==='wheel'||type==='keydown')&&(event.ctrlKey||event.metaKey))return;
+ if(type==='keydown'&&intro.snapshot().active&&['Escape','Enter'].includes(event.key))return;
+ if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();
+},{capture:true,passive:false});
 function initScene(){
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(30,1,.02,100);
  // Real geometry behind the glass is essential: Three's transparent canvas
@@ -154,13 +164,13 @@ function tick(now){
 function wake(){dirty=true;if(!frame&&!document.hidden&&!suspended)frame=requestAnimationFrame(tick)}
 function stop(){cancelAnimationFrame(frame);frame=0;lastPaint=0;slowFrames=0;}
 function select(index,options={}){
- finishArrival();
+ if(!state.interactive)return Promise.resolve();
  const next=wrap(Math.round(index),catalog.length),token=gate.next();state.requested=next;cursorTween?.kill();state.velocity=0;state.yaw=0;state.transitioning=true;const target=shortestTarget(state.cursor,next,catalog.length);
  if(reduced.matches){state.cursor=wrap(target,catalog.length);state.transitioning=false;updateActive();wake();return Promise.resolve();}
  return new Promise(resolve=>{cursorTween=gsap.to(state,{cursor:target,duration:options.duration||1,ease:'power3.inOut',overwrite:'auto',onUpdate:()=>{updateActive();wake()},onComplete:()=>{if(gate.isCurrent(token)){state.cursor=wrap(target,catalog.length);state.transitioning=false;updateActive();wake()}resolve()},onInterrupt:resolve});wake()});
 }
 function updatePhotoToggle(){photoToggle.disabled=!renderer||contextFailed;photoToggle.setAttribute('aria-pressed',String(state.photoMode));const label=state.photoMode&&!contextFailed?'Vista 3D':'Vista fotográfica';photoToggle.setAttribute('aria-label',label);photoToggle.title=label;}
-photoToggle.addEventListener('click',()=>{state.photoMode=!state.photoMode;updatePhotoToggle();gsap.to(state,{photoBlend:state.photoMode?1:0,duration:reduced.matches?0:.65,ease:'power2.inOut',overwrite:'auto',onUpdate:wake});wake()});
+photoToggle.addEventListener('click',()=>{if(!state.interactive)return;state.photoMode=!state.photoMode;updatePhotoToggle();gsap.to(state,{photoBlend:state.photoMode?1:0,duration:reduced.matches?0:.65,ease:'power2.inOut',overwrite:'auto',onUpdate:wake});wake()});
 function hitIndex(event){
  const photo=event.target.closest?.('.fallback-product');if(photo)return Number(photo.dataset.index);if(!renderer||contextFailed||state.photoBlend>.8)return null;
  const r=stage.getBoundingClientRect();pointer.set((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);scene.updateMatrixWorld(true);
@@ -168,8 +178,9 @@ function hitIndex(event){
 }
 function pointAt(event){const r=stage.getBoundingClientRect();state.pointerX=clamp((event.clientX-r.left)/width*2-1,-1,1);state.pointerY=clamp((event.clientY-r.top)/height*2-1,-1,1);wake();}
 function restPointer(){state.pointerX=0;state.pointerY=0;state.hoverId=-1;wake();}
-function pointerDown(event){if(event.button!==0||!event.isPrimary||!state.ready||drag)return;finishArrival();pointAt(event);state.velocity=0;drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,time:event.timeStamp,startCursor:state.cursor,axis:null,carousel:journeyWeight(state.progress)<.3,velocity:0};}
+function pointerDown(event){if(event.button!==0||!event.isPrimary||!state.ready||!state.interactive||drag)return;pointAt(event);state.velocity=0;drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,time:event.timeStamp,startCursor:state.cursor,axis:null,carousel:journeyWeight(state.progress)<.3,velocity:0};}
 function pointerMove(event){
+ if(!state.interactive)return;
  if(event.pointerType==='mouse'||drag)pointAt(event);
  if(!drag){if(fine.matches&&event.pointerType==='mouse'&&event.timeStamp-lastHit>55){lastHit=event.timeStamp;const hovered=hitIndex(event)??-1;if(hovered!==state.hoverId){state.hoverId=hovered;hoverChanges++;wake()}}return;}
  if(drag.id!==event.pointerId)return;const d=drag,dx=event.clientX-d.startX,dy=event.clientY-d.startY;
@@ -188,7 +199,7 @@ function pointerEnd(event,cancelled=false){
 }
 stage.addEventListener('pointerdown',pointerDown);stage.addEventListener('pointermove',pointerMove,{passive:false});stage.addEventListener('pointerleave',restPointer);
 document.addEventListener('pointerup',event=>pointerEnd(event),true);document.addEventListener('pointercancel',event=>pointerEnd(event,true),true);stage.addEventListener('lostpointercapture',event=>{if(event.target===stage)pointerEnd(event,true)});
-stage.addEventListener('keydown',event=>{const direction=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;if(direction){event.preventDefault();if(journeyWeight(state.progress)<.3)select(state.requested+direction);else if(!state.photoMode){state.yaw+=direction*.22;wake()}}else if(event.key==='Enter'){event.preventDefault();loop.goTo(.29,{duration:2.2})}else if(event.key==='Home'){event.preventDefault();loop.goTo(0,{duration:3.1})}});
+stage.addEventListener('keydown',event=>{if(!state.interactive)return;const direction=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;if(direction){event.preventDefault();if(journeyWeight(state.progress)<.3)select(state.requested+direction);else if(!state.photoMode){state.yaw+=direction*.22;wake()}}else if(event.key==='Enter'){event.preventDefault();loop.goTo(.29,{duration:2.2})}else if(event.key==='Home'){event.preventDefault();loop.goTo(0,{duration:3.1})}});
 $('#previous').addEventListener('click',()=>select(state.requested-1));$('#next').addEventListener('click',()=>select(state.requested+1));
 $$('a[href^="#"]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();loop.goTo(link.hash==='#perfil'?.29:0,{duration:link.classList.contains('brand')?3.1:2.2})}));
 document.addEventListener('visibilitychange',()=>document.hidden?stop():wake());window.addEventListener('blur',()=>{restPointer();pointerEnd(null,true)});window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{resize();loop.refresh();wake()},120)},{passive:true});
@@ -196,5 +207,5 @@ reduced.addEventListener('change',()=>{if(reduced.matches)finishArrival();restPo
 window.addEventListener('pagehide',()=>{suspended=true;stop()});window.addEventListener('pageshow',()=>{suspended=false;wake()});
 function currentMember(){return members.filter(m=>m.v.index===state.active).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d))[0]}
 function fit(){const m=currentMember();if(!m?.model||!camera)return null;scene.updateMatrixWorld(true);box.setFromObject(m.model);const points=[];for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])points.push(new THREE.Vector3(x,y,z).project(camera));return{left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.max(...points.map(p=>p.y)),bottom:Math.min(...points.map(p=>p.y))}}
-window.DEExperience=Object.freeze({select:id=>select(catalog.findIndex(v=>v.id===id)),navigate:progress=>loop.goTo(progress),snapshot:()=>({ready:state.ready,arrival:state.arrival,look:{x:state.lookX,y:state.lookY,targetX:state.pointerX,targetY:state.pointerY},intro:intro.snapshot(),rendered:paintedActive,assetsSettled:state.assetsSettled,active:catalog[state.active].id,requested:catalog[state.requested].id,title:$('#product-name').textContent,photo:catalog[state.active].photo,photoMode:state.photoMode,photoBlend:state.photoBlend,modelReady:Boolean(currentMember()?.model),modelId:currentMember()?.model?catalog[state.active].id:null,transitioning:state.transitioning,models:[...cache.values()].filter(Boolean).length,count:catalog.length,assets:[...cache].map(([id,model])=>({id,loaded:Boolean(model),attempts:assetFetchAttempts.get(id)||0,error:assetErrors.get(id)||null})),webgl:Boolean(renderer&&!contextFailed),progress:state.progress,rawProgress:state.rawProgress,travel:state.travel,loop:loop.snapshot(),phase:document.body.dataset.phase,carouselWeight:1-journeyWeight(state.progress),cursor:state.cursor,yaw:state.yaw,reduced:reduced.matches,frames,updates,pixelRatio:renderer?.getPixelRatio()||0,drawCalls:renderer?.info.render.calls||0,hover:state.hoverId,hoverChanges,coin:coin.snapshot(),visibleModels:members.filter(m=>m.holder.visible).map(m=>({id:m.v.id,distance:m.d,position:m.holder.position.toArray(),scale:m.pose.s,tilt:m.tilt.rotation.toArray().slice(0,3),spin:m.spin.rotation.y,loaded:Boolean(m.model)})),fit:fit(),headerHeight:$('.header').getBoundingClientRect().height})});
+window.DEExperience=Object.freeze({select:id=>select(catalog.findIndex(v=>v.id===id)),navigate:progress=>{if(state.interactive)loop.goTo(progress)},snapshot:()=>({interactive:state.interactive,ready:state.ready,arrival:state.arrival,look:{x:state.lookX,y:state.lookY,targetX:state.pointerX,targetY:state.pointerY},intro:intro.snapshot(),rendered:paintedActive,assetsSettled:state.assetsSettled,active:catalog[state.active].id,requested:catalog[state.requested].id,title:$('#product-name').textContent,photo:catalog[state.active].photo,photoMode:state.photoMode,photoBlend:state.photoBlend,modelReady:Boolean(currentMember()?.model),modelId:currentMember()?.model?catalog[state.active].id:null,transitioning:state.transitioning,models:[...cache.values()].filter(Boolean).length,count:catalog.length,assets:[...cache].map(([id,model])=>({id,loaded:Boolean(model),attempts:assetFetchAttempts.get(id)||0,error:assetErrors.get(id)||null})),webgl:Boolean(renderer&&!contextFailed),progress:state.progress,rawProgress:state.rawProgress,travel:state.travel,loop:loop.snapshot(),phase:document.body.dataset.phase,carouselWeight:1-journeyWeight(state.progress),cursor:state.cursor,yaw:state.yaw,reduced:reduced.matches,frames,updates,pixelRatio:renderer?.getPixelRatio()||0,drawCalls:renderer?.info.render.calls||0,hover:state.hoverId,hoverChanges,coin:coin.snapshot(),visibleModels:members.filter(m=>m.holder.visible).map(m=>({id:m.v.id,distance:m.d,position:m.holder.position.toArray(),scale:m.pose.s,tilt:m.tilt.rotation.toArray().slice(0,3),spin:m.spin.rotation.y,loaded:Boolean(m.model)})),fit:fit(),headerHeight:$('.header').getBoundingClientRect().height})});
 initScene();state.ready=true;updateActive(true);renderScene(0);void loadCollection();wake();

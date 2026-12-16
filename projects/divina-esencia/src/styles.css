@@ -23,3 +23,5 @@
 
 /* Never paint a cursive fallback while the signature font is downloading. */
 .intro-wordmark{visibility:hidden}.signature-ready .intro-wordmark{visibility:visible}
+
+.intro-wordmark i{will-change:clip-path}@media(prefers-reduced-motion:reduce){.intro-wordmark i{clip-path:none!important;will-change:auto}}
