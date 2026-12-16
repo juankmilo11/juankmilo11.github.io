@@ -94,3 +94,13 @@ body.ship-touch-pilot {touch-action:none;}
 .reloj.clock-lit .clock-digits {color:#eaffff;text-shadow:0 0 3px white,0 0 8px #67ebff;}
 @media(max-width:600px){.reloj{width:41px;height:22px;padding:3px 4px;font-size:.45rem;letter-spacing:.5px;}.clock-digits{line-height:15px;}.clock-case-joint{top:6.5px;height:7.5px;}.clock-shutter{height:9px;}.cadillac-ship{width:41px;height:23px;}.reloj .ship-thruster{transform:translate(-50%,-50%) rotate(var(--thrust-angle,0rad)) translateX(-21px);}}
 @media(prefers-reduced-motion:reduce){.reloj{transition:none}}
+
+/* Jets live in the same SVG coordinate system as the hull and engine ports.
+   No velocity-relative angle or absolute CSS translation can detach them. */
+.cruiser-jets{opacity:0;transition:opacity .16s;pointer-events:none}
+.reloj.ship-moving .cruiser-jets,.reloj.ship-returning .cruiser-jets{opacity:var(--deploy-ignition)}
+.jet-plume{transform-box:fill-box;transform-origin:100% 50%;animation:anchored-jet .22s ease-in-out infinite alternate;filter:drop-shadow(-1px 0 2px #69ddff80)}
+.cruiser-jets>g:nth-child(2) .jet-plume{animation-delay:-.11s}
+.ship-returning .cruiser-jets{--jet-boost:1.25}.ship-turbo .cruiser-jets{--jet-boost:1.65}
+@keyframes anchored-jet{from{transform:scaleX(calc(var(--jet-boost,1)*.88))}to{transform:scaleX(var(--jet-boost,1))}}
+@media(prefers-reduced-motion:reduce){.jet-plume{animation:none}.cruiser-jets{transition:none}}

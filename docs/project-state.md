@@ -173,3 +173,11 @@ Las ventanas abren/cierran por escala y opacidad con Web Animations; los cierres
 son idempotentes e interrumpibles y movimiento reducido los hace inmediatos.
 La firma de Divina espera a `document.fonts.load(Allura)` antes de mostrarse,
 evitando la tipografía provisional sin bloquear la entrada si falla la descarga.
+
+Los propulsores comparten SVG y transformaciones con el casco; sus dos orígenes
+coinciden con el centro de cada tobera durante todo el regreso, sin desplazamientos
+CSS separados. Los gatitos tienen rostros/orejas más proporcionados, unión más
+fina y acabado mate suave; el respaldo se renderiza de esas mismas mallas.
+Divina mantiene controles y navegación inertes hasta terminar y pintar la entrada
+del carrusel. Los gestos tempranos se descartan. La firma se escribe de izquierda
+a derecha y la salida normal espera a que termine, respetando movimiento reducido.
