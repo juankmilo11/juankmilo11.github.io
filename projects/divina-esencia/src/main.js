@@ -94,7 +94,7 @@ async function loadCollection(){
 }
 
 function resize(){
- const r=stage.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);camera.aspect=width/height;camera.position.set(0,0,mobileQuery.matches?7.7:7.5);camera.lookAt(0,0,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ const r=stage.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);camera.aspect=width/height;camera.position.set(0,0,mobileQuery.matches?8.1:7.5);camera.lookAt(0,0,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  backdrop.scale.set(40*Math.tan(THREE.MathUtils.degToRad(15))*camera.aspect,40*Math.tan(THREE.MathUtils.degToRad(15)),1);
  if(renderer&&!contextFailed){const ratio=Math.min(devicePixelRatio||1,pixelLimit,Math.sqrt(1250000/(width*height)));renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);}renderScene(0);
 }
