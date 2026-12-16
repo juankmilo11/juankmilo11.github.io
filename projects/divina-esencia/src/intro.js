@@ -6,6 +6,8 @@ export function createIntro({reduced,onEnter}) {
  const overlay=document.querySelector('#intro'),counter=document.querySelector('#intro-percent'),line=document.querySelector('.intro-progress i');
  const header=document.querySelector('.header'),experience=document.querySelector('#experience');
  let active=true,leaving=false,value=0,minimumTimer,watchdog,timeline;
+ let fontReady=false;
+ const fontLoaded=document.fonts.load('400 100px "Allura"').then(()=>{fontReady=true;overlay.classList.add('signature-ready');});
  const started=performance.now();
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  window.scrollTo(0,0);
@@ -34,15 +36,18 @@ export function createIntro({reduced,onEnter}) {
  }
  function motionChanged(){if(reduced.matches)enter();}
  document.addEventListener('keydown',keys,true);reduced.addEventListener('change',motionChanged);
+ function revealIdentity(){if(leaving||!active)return;
  if(!reduced.matches){timeline=gsap.timeline({defaults:{ease:'power3.out'}})
   .fromTo('.intro-seal',{opacity:0,scale:.94,rotationY:-9},{opacity:1,scale:1,rotationY:0,duration:.95,ease:'sine.out'},0)
   .fromTo('.intro-wordmark i',{yPercent:102},{yPercent:0,duration:.9,stagger:.07,ease:'power2.out'},.12)
 ;
  }
+ }
+ fontLoaded.then(revealIdentity).catch(()=>{});
  watchdog=setTimeout(enter,reduced.matches?150:3200);
  return Object.freeze({
   progress(next){value=Math.max(value,Math.min(1,next));counter.textContent=Math.round(value*100)+'%';line.style.transform='scaleX('+value+')';},
   ready(){const delay=Math.max(0,(reduced.matches?0:1000)-(performance.now()-started));minimumTimer=setTimeout(enter,delay);},
-  snapshot:()=>({active,leaving,progress:value})
+  snapshot:()=>({active,leaving,progress:value,fontReady})
  });
 }

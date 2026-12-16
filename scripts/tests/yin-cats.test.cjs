@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict'),{bodyPoint}=require('../../shared/yin-cats.js');
+test('curled body surfaces remain finite and leave a fine spherical seam',()=>{for(let j=0;j<=100;j++)for(let i=0;i<=100;i++){const p=bodyPoint(i/100,j/100);assert.ok(p.every(Number.isFinite));const r=Math.hypot(...p);assert.ok(r>=.889&&r<.96);const mirror=[-p[0],-p[1],p[2]];assert.ok(Math.abs(Math.hypot(...mirror)-r)<1e-10);}});

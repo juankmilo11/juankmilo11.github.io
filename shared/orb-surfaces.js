@@ -190,7 +190,6 @@
 
   function buildModels() {
     const sphere = geometry(new THREE.SphereGeometry(1,32,24));
-    const yinSphere = geometry(new THREE.SphereGeometry(1,96,64));
     const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=96;
     const glowContext=glowCanvas.getContext('2d');
     const glow=glowContext.createRadialGradient(48,48,0,48,48,48);
@@ -201,25 +200,14 @@
     models = nodes.map((node,index) => {
       const root = new THREE.Group(), sculpture = new THREE.Group();
       const labelText=node.classList.contains('enlace')?(node.querySelector('span')?.textContent.trim()||node.dataset.windowTitle||'').toLocaleUpperCase('es'):'';
-      const coreMaterial = index === nodes.length - 1 ? yinMaterial() : node.classList.contains('red-instagram') ? instagramMaterial() : glassMaterial();
+      let coreMaterial = index === nodes.length - 1 ? yinMaterial() : node.classList.contains('red-instagram') ? instagramMaterial() : glassMaterial();
       const platinum = material(new THREE.MeshStandardMaterial({color: '#f1f7ff', metalness: .12, roughness: .3, envMapIntensity:.2}));
-      const core = new THREE.Mesh(index===nodes.length-1?yinSphere:sphere,coreMaterial);
+      const core = new THREE.Mesh(sphere,coreMaterial);
       sculpture.add(core);
       if(node.classList.contains('escenario')){
-        // Two complementary sleeping faces hug the curved ink boundary. Fine
-        // spherical strokes preserve the original silhouette and equal ink.
-        for(const sign of[-1,1]){
-          const cx=.28,cy=.40;
-          const head=Array.from({length:33},(_,i)=>[cx+Math.cos(i/32*Math.PI*2)*.19,cy+Math.sin(i/32*Math.PI*2)*.17]);
-          const paths=[head,[[cx-.16,cy+.10],[cx-.17,cy+.29],[cx-.04,cy+.17]],[[cx+.04,cy+.17],[cx+.16,cy+.28],[cx+.16,cy+.08]],
-            [[cx-.12,cy+.015],[cx-.08,cy-.01],[cx-.04,cy+.015]],[[cx+.04,cy+.015],[cx+.08,cy-.01],[cx+.12,cy+.015]],
-            [[cx-.025,cy-.055],[cx,cy-.075],[cx+.025,cy-.055]],
-            [[.42,-.02],[.54,-.20],[.52,-.41],[.38,-.55],[.20,-.52],[.16,-.40],[.24,-.35]]];
-          const fur=material(new THREE.MeshStandardMaterial({color:sign>0?'#17202c':'#d6e0eb',roughness:.42,metalness:.15}));
-          const tailFur=material(new THREE.MeshStandardMaterial({color:sign>0?'#d6e0eb':'#17202c',roughness:.42,metalness:.15}));
-          sculpture.add(new THREE.Mesh(pathsGeometry([paths.at(-1).map(([x,y])=>[x*sign,y*sign])],.012,.018,true),tailFur));
-          sculpture.add(new THREE.Mesh(pathsGeometry(paths.slice(0,-1).map(path=>path.map(([x,y])=>[x*sign,y*sign])),.012,.018,true),fur));
-        }
+        sculpture.remove(core);
+        const cats=window.JKYinCats.build(THREE,{geometry,material,mergeParts});
+        sculpture.add(cats);coreMaterial=cats.children[0].children[0].material;
       }
       const auraMaterial=material(new THREE.SpriteMaterial({map:auraTexture,color:'#72dbff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
       const aura=new THREE.Sprite(auraMaterial);aura.position.z=-1.1;aura.scale.set(3.5,3.5,1);root.add(aura);
@@ -536,6 +524,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;releaseRotation(true);clearTimeout(retryTimer);retryTimer=0;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;manualStop=false;retryCount=0;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
   void initialize();
 })();
