@@ -51,6 +51,7 @@
    const mouth=new T.CatmullRomCurve3([new T.Vector3(-.035,-.092,.251),new T.Vector3(0,-.11,.254),new T.Vector3(.035,-.092,.251)]);
    add(new T.TubeGeometry(mouth,10,.006,5,false),features[cat],[0,0,0],[1,1,1],0,true);
    const tailPoints=[[-.54,.42],[-.73,.18],[-.70,-.18],[-.47,-.47],[-.20,-.48],[-.13,-.31],[-.25,-.23]].map(([x,y])=>new T.Vector3(x,y,Math.sqrt(Math.max(.05,.94**2-x*x-y*y))));
+   tailPoints[0].multiplyScalar(.86); // Root is buried in the haunch, never a cut-off tube.
    const curve=new T.CatmullRomCurve3(tailPoints),tail=new T.TubeGeometry(curve,48,.065,10,false),tp=tail.attributes.position;
    // Taper the final curled tip rather than leaving a cut-off tube.
    for(let j=0;j<=48;j++){const center=curve.getPointAt(j/48),t=j/48,f=1-.72*Math.max(0,(t-.6)/.4)**2;for(let i=0;i<=10;i++){const k=j*11+i;tp.setXYZ(k,center.x+(tp.getX(k)-center.x)*f,center.y+(tp.getY(k)-center.y)*f,center.z+(tp.getZ(k)-center.z)*f);}}
