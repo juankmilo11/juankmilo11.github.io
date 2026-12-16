@@ -196,8 +196,9 @@
       const damage=life.damageAfterShipImpact(0);
       if(damage)damageQueue.set(body,damage);
     }
-    if (now - (contactTimes.get(obstacle.id) || -Infinity) < 90) return;
-    contactTimes.set(obstacle.id, now);
+    const impactKey=body.id+'|'+obstacle.id;
+    if (now - (contactTimes.get(impactKey) || -Infinity) < 90) return;
+    contactTimes.set(impactKey, now);
     window.dispatchEvent(new CustomEvent('jk:orb-impact', { detail: { id: body.id, hue: body.hue, normal, obstacleId: obstacle.id } }));
     if (document.hidden || obstacle.id === 'clock') return;
     const node = obstacle.node;

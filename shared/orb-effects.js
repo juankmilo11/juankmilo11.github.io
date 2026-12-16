@@ -7,10 +7,10 @@
   const context = canvas.getContext('2d');
   if (!context) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const sparks = [], pops = [];
-  const MAX_POPS = 5, MAX_SPARKS = 120;
+  const sparks = [], pops = [], lasers=[];
+  const MAX_POPS = 5, MAX_SPARKS = 120, MAX_LASERS=120;
   let frame = 0, last = 0, appOpen = false, suspended = false;
-  let width = innerWidth, height = innerHeight, collisions = 0, popCount = 0;
+  let width = innerWidth, height = innerHeight, collisions = 0, popCount = 0, laserBursts=0;
   function resize() {
     width = innerWidth; height = innerHeight;
     const ratio = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(800000 / (width * height)));
@@ -18,7 +18,7 @@
     context.setTransform(ratio, 0, 0, ratio, 0, 0); wake();
   }
   function available() { return !document.hidden && !appOpen && !suspended; }
-  function wake() { if (!frame && available() && (sparks.length || pops.length)) { last = 0; frame = requestAnimationFrame(tick); } }
+  function wake() { if (!frame && available() && (sparks.length || pops.length || lasers.length)) { last = 0; frame = requestAnimationFrame(tick); } }
   function stop() { cancelAnimationFrame(frame); frame = 0; last = 0; }
   function burst({x, y, hue, speed = 120}) {
     const count = reduced.matches ? 3 : 12;
@@ -31,7 +31,13 @@
     wake();
   }
   function pop(detail){
-    const {x,y,r,hue}=detail;popCount++;
+    const {x,y,r,hue}=detail;popCount++;laserBursts++;
+    const rays=reduced.matches?6:24;
+    for(let i=0;i<rays;i++){
+      if(lasers.length>=MAX_LASERS)lasers.shift();
+      const angle=i/rays*Math.PI*2+(Math.random()-.5)*.06,speed=reduced.matches?0:280+Math.random()*240;
+      lasers.push({x,y,dx:Math.cos(angle),dy:Math.sin(angle),speed,length:reduced.matches?8:9+Math.random()*12,age:0,life:reduced.matches?.16:.48+Math.random()*.3,hue:(hue+i*7)%360});
+    }
     if(pops.length>=MAX_POPS)pops.shift();
     const count=reduced.matches?4:14;
     pops.push({x,y,r,hue,age:0,life:reduced.matches?.28:.88,shards:Array.from({length:count},(_,i)=>{
@@ -83,8 +89,19 @@
       context.shadowColor = `hsl(${p.hue} 100% 55%)`; context.shadowBlur = 8;
       context.beginPath(); context.moveTo(p.x, p.y); context.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); context.stroke();
     }
+    context.save();context.globalCompositeOperation='lighter';
+    for(let i=lasers.length-1;i>=0;i--){
+      const ray=lasers[i];ray.age+=dt;if(ray.age>=ray.life){lasers.splice(i,1);continue;}
+      ray.x+=ray.dx*ray.speed*dt;ray.y+=ray.dy*ray.speed*dt;
+      context.globalAlpha=(1-ray.age/ray.life)**1.5;
+      context.shadowColor=`hsl(${ray.hue} 100% 65%)`;context.shadowBlur=10;
+      context.strokeStyle=`hsl(${ray.hue} 100% 70%)`;context.lineWidth=2.1;
+      context.beginPath();context.moveTo(ray.x,ray.y);context.lineTo(ray.x-ray.dx*ray.length,ray.y-ray.dy*ray.length);context.stroke();
+      context.shadowBlur=0;context.strokeStyle='#f4ffff';context.lineWidth=.7;context.stroke();
+    }
+    context.restore();
     context.shadowBlur = 0; context.globalAlpha = 1;
-    if (sparks.length || pops.length) frame = requestAnimationFrame(tick);
+    if (sparks.length || pops.length || lasers.length) frame = requestAnimationFrame(tick);
     else context.clearRect(0, 0, width, height);
   }
   window.addEventListener('jk:orb-collision', event => { collisions++; burst(event.detail); });
@@ -95,6 +112,6 @@
   window.addEventListener('pageshow', () => { suspended = false; wake(); });
   window.addEventListener('resize', resize);
   resize();
-  window.JKOrbEffects = {snapshot: () => ({sparks:sparks.length, pops:pops.length, popCount, maxPops:MAX_POPS, shards:pops.reduce((n,p)=>n+p.shards.length,0), maxSparks:MAX_SPARKS, collisions,
+  window.JKOrbEffects = {snapshot: () => ({lasers:lasers.length,laserBursts,maxLasers:MAX_LASERS,sparks:sparks.length, pops:pops.length, popCount, maxPops:MAX_POPS, shards:pops.reduce((n,p)=>n+p.shards.length,0), maxSparks:MAX_SPARKS, collisions,
     strings:0, stringSegments:0, stringMoving:false, stringBodies:[], hovering:null, orbitParticles:0, orbitalPlanes:0, orbitAssemblies:0, active:Boolean(frame)})};
 })();

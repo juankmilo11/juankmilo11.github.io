@@ -45,16 +45,24 @@ La configuración de identidad existente se conserva en los archivos del servici
   JUANKA mantiene seis controles activos. Para reactivarlas, extraer el enlace de su template. Fuente
   Vite en projects/divina-esencia, publicación en pages/divina-esencia. Cuatro
   referencias con fotos reales y modelos editables creados con Blender MCP.
-  Three.js y GSAP ScrollTrigger: un carrusel 3D continuo se convierte, al deslizar,
-  en el recorrido del perfume elegido y se recompone sobre el cierre. Cabecera
-  de 52/44px, monograma DVE, introducción breve por carga, paleta pastel,
-  cursor de frasco en PC, arrastre/teclado, selección cancelable, scroll táctil nativo,
-  movimiento reducido y foto alternativa ante fallo. Render 30Hz con resolución
-  limitada y pausa al abrir el menú o esconder la pestaña. Las notas de cada
-  referencia proceden de sus fichas oficiales; venta y presentación DVE por
-  consulta en el WhatsApp real. No se inventan precios, tamaños ni disponibilidad.
+  Three.js y GSAP: carrusel, perfil, notas y regreso continuo al mismo carrusel.
+  La distancia animada admite ciclos ilimitados en ambos sentidos conservando la
+  selección y el scroll vertical nativo. Sin barra lateral ni cierre finito.
+  Cabecera de 54/46px con Vista fotográfica directa. PNG transparentes, logo con
+  relieve y cursor moneda CSS 3D en PC; paleta amarillo oro, Cormorant Garamond
+  y DM Sans locales. Modelos refinados mediante Blender MCP en una escena nueva;
+  sin cámaras, luces ni Cube de prueba en los GLB. Render 30Hz, resolución
+  adaptativa y pausa al ocultar pestaña o pasar a fotografía. Movimiento reducido,
+  teclado, gestos y último perfume solicitado sincronizados. Notas oficiales de
+  referencia y pedido por consulta en WhatsApp; no se inventan datos de venta.
   Ver projects/divina-esencia/README.md para fuentes, GLBs, editable y reproducción.
 
+- Las etiquetas 3D de las burbujas se construyen desde el nombre real del enlace,
+  conservando PACA/FCT/JK al ocultar otras apps. Los choques con paredes, otras
+  burbujas, letras y nave iluminan con menor intensidad que el hover; los impactos
+  de fragmentos resuelven su propio modelo. Los estallidos disparan láseres neón
+  radiales finitos y acotados. La nave regresa por una curva con salida tangente,
+  frenado y alineación al atraque, con impulso visual del propulsor.
 - El título de la pestaña principal es JUANKA. El clic derecho sobre las
   burbujas no abre el menú del navegador, incluso si falla WebGL; el giro
   en su eje con ratón sigue activo.
