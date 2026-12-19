@@ -200,22 +200,20 @@ function browser({ imageDelay = 0, imageFailure = false, reducedMotion = false }
   };
 }
 
-test('loading the homepage starts GIFs without opening windows or choosing a random color', async () => {
+test('loading the homepage starts the unique park without opening windows or choosing a random color', async () => {
   const page = browser();
   assert.equal(page.document.documentElement.style.getPropertyValue('--page-bg'), '');
   await page.advance(15000);
   assert.equal(page.windows().length, 0);
-  assert.ok(page.images.length >= 2, 'GIF rotation should keep loading subsequent backgrounds');
+  assert.equal(page.images.length, 1, 'A continuous park must not preload an archived GIF');
   for (const image of page.images) assert.ok(fs.existsSync(path.join(root,image.src)), 'Only request available backgrounds');
 });
 
-test('the configured backgrounds exactly match the GIFs on disk', () => {
+test('the unique park uses an available static poster without loading the downloadable GIF', () => {
   const page = browser();
-  const configured = Array.from(page.read('fondosGif')).sort();
-  const actual = fs.readdirSync(path.join(root, 'img/fondos'))
-    .filter(name => name.endsWith('.gif')).map(name => `img/fondos/${name}`).sort();
-  assert.ok(configured.length > 0);
-  assert.deepEqual(configured, actual);
+  const configured = Array.from(page.read('fondosGif'));
+  assert.deepEqual(configured, ['img/fondos/fontana/poster.webp']);
+  for (const image of configured) assert.ok(fs.existsSync(path.join(root, image)));
 });
 
 test('startup stays calm and blocks controls until the shorter intro exit', async () => {
@@ -270,44 +268,24 @@ function shownGif(page) {
   return page.document.body.style.getPropertyValue('--gif-fondo') || page.document.documentElement.style.getPropertyValue('--gif-fondo');
 }
 
-test('backgrounds are loaded before swapping and retain one second of blackout and 25 full seconds between fades', async () => {
+test('the park reveals after loading and never blacks out or reloads at its loop boundary', async () => {
   const page = browser();
   await page.advance(999);
-  assert.equal(shownGif(page), '', 'Initial GIF must wait for the blackout loading interval');
+  assert.equal(shownGif(page), '');
   assert.equal(page.document.body.classList.contains('fondo-oscurecido'), true);
   await page.advance(1);
   const first = shownGif(page);
-  assert.match(first, /gif[1-9]\.gif/);
-  assert.equal(page.document.body.classList.contains('fondo-oscurecido'), false, 'The reveal transition starts after the swap');
-  await page.advance(25999);
+  assert.match(first, /fontana\/poster\.webp/);
+  assert.equal(page.document.body.classList.contains('fondo-oscurecido'), false);
+  await page.advance(120000);
   assert.equal(shownGif(page), first);
   assert.equal(page.document.body.classList.contains('fondo-oscurecido'), false);
-  await page.advance(1);
-  assert.equal(page.document.body.classList.contains('fondo-oscurecido'), true);
-  assert.equal(shownGif(page), first, 'Keep the old image until the blackout finishes');
-  await page.advance(1000);
-  assert.notEqual(shownGif(page), first);
-  assert.equal(page.document.body.classList.contains('fondo-oscurecido'), false);
+  assert.equal(page.images.length, 1, 'No repeat downloads over three complete loops');
 });
 
-test('one shuffled rotation visits every GIF and never immediately repeats across cycles', async () => {
-  const page = browser();
-  const count=page.read('fondosGif.length');
-  await page.advance(1000);
-  const shown = [shownGif(page)];
-  for (let index = 1; index < count*2+1; index++) {
-    await page.advance(27000);
-    shown.push(shownGif(page));
-  }
-  assert.equal(new Set(shown.slice(0, count)).size, count);
-  assert.equal(new Set(shown.slice(count, count*2)).size, count);
-  for (let index = 1; index < shown.length; index++) assert.notEqual(shown[index], shown[index - 1]);
-});
-
-test('the rotation remains valid if only one GIF is retained later',()=>{
+test('the single background selection remains stable for repeated Yin Yang activations',()=>{
   const page=browser();
-  page.read('fondosGif.splice(1);colaFondos=[];ultimoGifElegido=0');
-  for(let i=0;i<4;i++)assert.equal(page.read('elegirSiguienteGif()'),0);
+  for(let i=0;i<6;i++)assert.equal(page.read('elegirSiguienteGif()'),0);
 });
 
 test('color mode persists until Yin Yang resumes GIFs without opening windows', async () => {
@@ -336,11 +314,11 @@ test('unavailable GIFs leave the page visible and retry without opening windows'
   assert.ok(page.images.length >= 2, 'Failures must not stop the rotation permanently');
 });
 
-test('hidden tabs pause background rotation and resume without skipping prepared images', async () => {
+test('hidden tabs retain the unique park and resume without another blackout or download', async () => {
   const page = browser();
   await page.advance(5000);
   const first = shownGif(page);
-  const prepared = page.images[1].src;
+  const prepared = page.images[0].src;
   const loaded = page.images.length;
   page.document.hidden = true;
   page.document.dispatch('visibilitychange');
@@ -351,6 +329,8 @@ test('hidden tabs pause background rotation and resume without skipping prepared
   page.document.dispatch('visibilitychange');
   await page.advance(26000);
   assert.equal(shownGif(page), `url("${prepared}")`);
+  assert.equal(page.images.length, loaded);
+  assert.equal(page.document.body.classList.contains('fondo-oscurecido'), false);
 });
 
 test('hiding during initial image loading prevents stale swaps and allows resuming', async () => {

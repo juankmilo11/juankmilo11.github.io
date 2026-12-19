@@ -54,7 +54,7 @@
   let veil=null,veilTimer=0,closingTimer=0;
   areas.forEach(area=>{area.inert=true;});
   document.fonts?.ready.then(()=>{fontsReady=true;});
-  function assetsReady(){return fontsReady&&(!window.JKTagTitle||window.JKTagTitle.status!=='loading')&&(!window.JKOrbSurfaces||['ready','fallback'].includes(window.JKOrbSurfaces.status))&&(!window.JKDepthWallpaper||['ready','fallback','color'].includes(window.JKDepthWallpaper.status));}
+  function assetsReady(){return fontsReady&&(!window.JKTagTitle||window.JKTagTitle.status!=='loading')&&(!window.JKOrbSurfaces||['ready','fallback'].includes(window.JKOrbSurfaces.status))&&(!window.JKDepthWallpaper||['ready','fallback','color','poster'].includes(window.JKDepthWallpaper.status));}
   function prepareVeil(){
     if(!focusMilliseconds||veil)return;
     veil=document.createElement('div');veil.className='desktop-focus-veil';veil.setAttribute('aria-hidden','true');document.body.append(veil);
