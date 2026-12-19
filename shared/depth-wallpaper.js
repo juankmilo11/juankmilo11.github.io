@@ -1,11 +1,13 @@
-/* Procedural, local-only counterparts of the two selected JK GIF wallpapers. */
+/* Fontana: photographic layers, bounded animation and a compact media fallback. */
 (() => {
   "use strict";
 
   const scriptUrl = document.currentScript?.src || new URL("shared/depth-wallpaper.js", document.baseURI).href;
   const threeUrl = new URL("../pages/paula/js/vendor/three.module.js", scriptUrl).href;
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const sceneNames = ["night-drive", "spiral-galaxy"];
+  const sceneNames = ["fontana-park"];
+  const parkUrl = new URL("fontana-park.js?v=2026-12-20-fontana", scriptUrl).href;
+  let parkFactory = null, parkScene = null;
   let THREE, renderer, canvas, scene, camera, animateScene;
   let sceneIndex = null, requestedIndex = null, colorMode = true;
   let frame = 0, previousTime = 0, elapsed = 0, lastRendered = 0;
@@ -22,8 +24,10 @@
   }
   let resourceTextures = [];
   let renderTarget, waterScene, waterCamera, waterMaterial, waterGeometry;
-  const mediaUrls=['night-drive.mp4','spiral-galaxy.mp4'].map(name=>new URL('../img/fondos/'+name,scriptUrl).href);
+  const mediaUrls=[new URL('../img/fondos/fontana/fontana-park.mp4',scriptUrl).href];
+  let posterUrl=new URL('../img/fondos/fontana/'+(innerWidth/innerHeight<.9?'poster-mobile.webp':'poster.webp'),scriptUrl).href;
   let fallbackLayer,fallbackVideo,fallbackCanvas,fallbackContext,playingPromise=null;
+  let fallbackStartTimer=0,fallbackAllowed=false;
   let fallbackVideoIndex=null,videoFailed=false,fallbackRatio=1,fallbackCopies=0;
   let fallbackSource,fallbackSourceContext,sourceFrame=-1,sourceCopies=0;
   let sceneDrawCalls = 0, scenePointCount = 0, waterRenderCount = 0;
@@ -178,20 +182,20 @@
     if(fallbackLayer)return;
     const host=document.querySelector('.fondo-pantalla');if(!host)return;
     fallbackLayer=document.createElement('div');fallbackLayer.className='depth-gif-water';fallbackLayer.setAttribute('aria-hidden','true');
-    Object.assign(fallbackLayer.style,{position:'absolute',inset:'0',pointerEvents:'none',display:'none',backgroundPosition:'center',backgroundSize:'cover'});
+    Object.assign(fallbackLayer.style,{position:'absolute',inset:'0',pointerEvents:'none',display:'none',backgroundPosition:innerWidth/innerHeight<.9?'40.5% 45%':'50% 45%',backgroundSize:'cover'});
     fallbackVideo=document.createElement('video');fallbackVideo.className='depth-background-video';
     fallbackVideo.muted=true;fallbackVideo.defaultMuted=true;fallbackVideo.loop=true;fallbackVideo.playsInline=true;fallbackVideo.preload='auto';
     fallbackVideo.setAttribute('playsinline','');fallbackVideo.setAttribute('disablepictureinpicture','');fallbackVideo.setAttribute('aria-hidden','true');
-    Object.assign(fallbackVideo.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover'});
+    Object.assign(fallbackVideo.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',objectPosition:innerWidth/innerHeight<.9?'40.5% 45%':'50% 45%'});
     fallbackCanvas=document.createElement('canvas');fallbackCanvas.className='depth-water-canvas';fallbackCanvas.setAttribute('aria-hidden','true');
     Object.assign(fallbackCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});
     fallbackContext=fallbackCanvas.getContext('2d',{alpha:true});resizeFallbackWater();
-    const shade=document.createElement('div');Object.assign(shade.style,{position:'absolute',inset:'0',background:'linear-gradient(#05122545,#02081670)',pointerEvents:'none'});
+    const shade=document.createElement('div');Object.assign(shade.style,{position:'absolute',inset:'0',background:'linear-gradient(#05122525,#02081645)',pointerEvents:'none'});
     const media=fallbackVideo;
     fallbackVideo.addEventListener('error',()=>{
       if(fallbackVideo!==media||!media.getAttribute('src'))return;
-      videoFailed=true;fallbackVideo.style.display='none';shade.style.display='none';
-      fallbackLayer.style.backgroundImage='linear-gradient(#05122545,#02081670), var(--gif-fondo)';clearFallbackWater();
+      videoFailed=true;fallbackVideo.pause();playingPromise=null;fallbackVideo.style.display='none';shade.style.display='none';
+      fallbackLayer.style.backgroundImage=`linear-gradient(#05122525,#02081645),url("${posterUrl}")`;clearFallbackWater();
     });
     fallbackLayer.append(fallbackVideo,fallbackCanvas,shade);host.prepend(fallbackLayer);
     document.body.classList.add('depth-managed');
@@ -201,11 +205,24 @@
     const visible=!colorMode&&!renderer;
     fallbackLayer.style.display=visible?'block':'none';
     if(!visible){releaseFallbackMedia();fallbackLayer.style.backgroundImage='none';return;}
+    if(motionPreference.matches||navigator.connection?.saveData){
+      releaseFallbackMedia();fallbackVideo.style.display='none';fallbackLayer.lastElementChild.style.display='none';
+      fallbackLayer.style.backgroundImage=`linear-gradient(#05122525,#02081645),url("${posterUrl}")`;return;
+    }
     if(requestedIndex===null||appOpen||document.hidden||pageSuspended)return;
+    if(videoFailed&&fallbackVideoIndex===requestedIndex){
+      fallbackLayer.style.backgroundImage=`linear-gradient(#05122525,#02081645),url("${posterUrl}")`;return;
+    }
+    if(!failed&&!fallbackAllowed){
+      fallbackVideo.style.display='none';fallbackLayer.lastElementChild.style.display='none';
+      fallbackLayer.style.backgroundImage=`linear-gradient(#05122525,#02081645),url("${posterUrl}")`;
+      if(!fallbackStartTimer)fallbackStartTimer=setTimeout(()=>{fallbackStartTimer=0;fallbackAllowed=true;if(!renderer)showFallback();},1500);
+      return;
+    }
     if(fallbackVideoIndex!==requestedIndex){
       fallbackVideoIndex=requestedIndex;videoFailed=false;playingPromise=null;sourceFrame=-1;fallbackVideo.style.display='block';
       fallbackLayer.lastElementChild.style.display='block';
-      fallbackLayer.style.backgroundImage='none';fallbackVideo.src=mediaUrls[requestedIndex];fallbackVideo.load();
+      fallbackLayer.style.backgroundImage=`url("${posterUrl}")`;fallbackVideo.poster=posterUrl;fallbackVideo.src=mediaUrls[requestedIndex];fallbackVideo.load();
     }
     if(introOpen||motionPreference.matches){fallbackVideo.pause();return;}
     if(!videoFailed&&fallbackVideo.paused&&!playingPromise){
@@ -233,7 +250,7 @@
         // Refract only a narrow annulus; no full-screen turbulence or SVG reparsing.
         ctx.save();ctx.beginPath();ctx.arc(x,y,radius+9*WATER_RADIUS_SCALE,0,Math.PI*2);ctx.arc(x,y,Math.max(0,radius-9*WATER_RADIUS_SCALE),0,Math.PI*2,true);ctx.clip('evenodd');
         ctx.globalAlpha=fade*.28;ctx.translate(x,y);ctx.scale(1.018,1.018);ctx.translate(-x,-y);
-        ctx.drawImage(fallbackSource,(viewport.width-w)/2,(viewport.height-h)/2,w,h);ctx.restore();fallbackCopies++;
+        ctx.drawImage(fallbackSource,(viewport.width-w)*(viewport.width/viewport.height<.9?.405:.5),(viewport.height-h)*.45,w,h);ctx.restore();fallbackCopies++;
       }
       ctx.globalAlpha=fade*.10;ctx.strokeStyle='#a5e1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
       ctx.globalAlpha=fade*.045;ctx.strokeStyle='#6f9fff';ctx.beginPath();ctx.arc(x,y,radius+12*WATER_RADIUS_SCALE,0,Math.PI*2);ctx.stroke();
@@ -241,14 +258,7 @@
     ctx.globalAlpha=1;waterRenderCount++;
   }
 
-  // A deterministic seed keeps a wallpaper recognizable when selected again.
-  function randomGenerator(seed) {
-    return () => {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-  }
-
+  // The texture set is owned by this scene and released with its context.
   function releaseScene() {
     if (!scene) return;
     const geometries = new Set(), materials = new Set();
@@ -261,6 +271,7 @@
     materials.forEach(material => material.dispose());
     resourceTextures.forEach(texture => texture.dispose());
     resourceTextures = [];
+    parkFactory = parkScene = null;
     scene = null;
     camera = null;
     animateScene = null;
@@ -270,6 +281,7 @@
   function stop() {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
+    clearTimeout(fallbackStartTimer);fallbackStartTimer=0;
     previousTime = 0;
     waterPreviousTime = 0;
     fallbackVideo?.pause();playingPromise=null;clearFallbackWater();
@@ -288,218 +300,29 @@
 
   function fallback(error) {
     failed = true;lastFailure=error?.message||'WebGL context lost';
+    if(!scene && parkFactory){parkFactory.textures.forEach(texture=>texture.dispose());parkFactory=null;}
     disposeRenderer();
     showFallback();
     resume();scheduleRecovery();
-    // The original GIF remains the CSS background throughout, including errors.
+    // The static park poster remains available through engine and media errors.
     window.dispatchEvent(new CustomEvent("jk:wallpaper-fallback", {detail: {index: requestedIndex}}));
-    if (error) console.warn("JK: fondo 3D no disponible; se conserva el GIF original.", error);
+    if (error) console.warn("JK: capas del parque no disponibles; se conserva el vídeo o la foto.", error);
   }
 
-  function glowTexture() {
-    const image = document.createElement("canvas");
-    image.width = image.height = 48;
-    const context = image.getContext("2d");
-    const gradient = context.createRadialGradient(24, 24, 0, 24, 24, 24);
-    gradient.addColorStop(0, "rgba(255,255,255,1)");
-    gradient.addColorStop(0.14, "rgba(255,255,255,.85)");
-    gradient.addColorStop(0.4, "rgba(255,255,255,.19)");
-    gradient.addColorStop(1, "rgba(255,255,255,0)");
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 48, 48);
-    const texture = new THREE.CanvasTexture(image);
-    resourceTextures.push(texture);
-    return texture;
-  }
-
-  function pointCloud(positions, colors, size, opacity = 0.9) {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    const material = new THREE.PointsMaterial({
-      size, vertexColors: true, map: glowTexture(), transparent: true,
-      opacity, depthWrite: false, blending: THREE.AdditiveBlending,
-    });
-    return new THREE.Points(geometry, material);
-  }
-
-  function standard(color, options = {}) {
-    return new THREE.MeshStandardMaterial({color, roughness: 0.38, metalness: 0.45, ...options});
-  }
-
-  // Small generated light panels give metal real reflected shapes, rather than
-  // painting highlights on a flat image or loading an HDR environment.
-  function studioEnvironment() {
-    const faces = Array.from({length: 6}, (_, face) => {
-      const image = document.createElement("canvas");
-      image.width = image.height = 64;
-      const context = image.getContext("2d");
-      const gradient = context.createLinearGradient(0, 0, 64, 64);
-      gradient.addColorStop(0, "#38245d");
-      gradient.addColorStop(0.5, face % 2 ? "#9182b9" : "#b078bf");
-      gradient.addColorStop(1, "#201741");
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, 64, 64);
-      context.fillStyle = face % 2 ? "#c1baff" : "#ffe2ff";
-      context.fillRect(8 + face * 3, 6, 7, 46);
-      context.fillStyle = "#794ed0";
-      context.fillRect(0, 49, 64, 6);
-      return image;
-    });
-    const texture = new THREE.CubeTexture(faces);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
-    resourceTextures.push(texture);
-    return texture;
-  }
-
-  function baseScene(background, fieldOfView = 48) {
-    const nextScene = new THREE.Scene();
-    nextScene.background = new THREE.Color(background);
-    const nextCamera = new THREE.PerspectiveCamera(fieldOfView, 1, 0.1, 150);
-    return {scene: nextScene, camera: nextCamera};
-  }
-
-  function makeGalaxy() {
-    const result = baseScene("#01030c", 49);
-    const {scene: world, camera: view} = result;
-    const random = randomGenerator(409), positions = [], colors = [];
-    for (let i = 0; i < 350; i++) {
-      const radius = Math.pow(random(), 0.64) * 10;
-      const angle = i % 4 * Math.PI / 2 + radius * 0.9 + (random() - 0.5) * 0.45;
-      positions.push(Math.cos(angle) * radius, (random() - 0.5) * (0.15 + radius * 0.11), Math.sin(angle) * radius);
-      const color = new THREE.Color().setHSL(0.58 + (1 - radius / 10) * 0.2, 0.9, 0.48 + random() * 0.2);
-      colors.push(color.r, color.g, color.b);
-    }
-    const galaxy = pointCloud(positions, colors, 0.88, 1);
-    world.add(galaxy);
-    for (let arm = 0; arm < 4; arm++) {
-      const path = [];
-      for (let sample = 1; sample <= 90; sample++) {
-        const radius = sample / 90 * 9.8;
-        const angle = arm * Math.PI / 2 + radius * 0.9;
-        path.push(new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
-      }
-      const filament = new THREE.Mesh(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 90, 0.035, 4, false),
-        new THREE.MeshBasicMaterial({color: arm % 2 ? "#3950ff" : "#9b2fdc", transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending}),
-      );
-      galaxy.add(filament);
-    }
-    const haze = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshBasicMaterial({
-      color: "#164dff", map: glowTexture(), transparent: true, opacity: 0.6,
-      depthWrite: false, blending: THREE.AdditiveBlending,
-    }));
-    haze.rotation.x = -Math.PI / 2;
-    haze.position.y = -0.15;
-    world.add(haze);
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), new THREE.MeshBasicMaterial({color: "#f8cbff"}));
-    world.add(core);
-    const rings = new THREE.Group();
-    for (let i = 0; i < 5; i++) {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(1.3 + i * 1.55, 0.025 + i * 0.007, 4, 100),
-        new THREE.MeshBasicMaterial({color: i < 2 ? "#be46ed" : "#0756c7", transparent: true, opacity: 0.16 - i * 0.015, depthWrite: false, blending: THREE.AdditiveBlending}),
-      );
-      ring.rotation.x = Math.PI / 2;
-      ring.scale.x = 1 + i * 0.025;
-      rings.add(ring);
-    }
-    world.add(rings);
-    const stars = [], starColors = [];
-    for (let i = 0; i < 75; i++) {
-      stars.push((random() - 0.5) * 45, (random() - 0.5) * 24, (random() - 0.5) * 35);
-      starColors.push(0.2, 0.45, 0.8);
-    }
-    world.add(pointCloud(stars, starColors, 0.18, 0.8));
-    result.animate = time => {
-      galaxy.rotation.y = time * 0.045;
-      rings.rotation.y = time * 0.025;
-      core.scale.setScalar(1 + Math.sin(time * 0.8) * 0.1);
-      view.position.set(Math.sin(time * 0.07) * 2, 10 + Math.sin(time * 0.12), 18.5);
-      view.lookAt(0, 0, 0);
-    };
-    return result;
-  }
-
-  function makeRoad() {
-    const result = baseScene("#03050b", 60);
-    const {scene: world, camera: view} = result;
-    world.environment = studioEnvironment();
-    world.fog = new THREE.FogExp2("#05060d", 0.033);
-    world.add(new THREE.AmbientLight("#65718a", 0.8));
-    const moon = new THREE.DirectionalLight("#8fa7ca", 0.5);
-    moon.position.set(5, 15, 0);
-    world.add(moon);
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 150), standard("#111722", {metalness: 0.94, roughness: 0.21}));
-    road.rotation.x = -Math.PI / 2;
-    road.position.set(0, -0.05, -48);
-    world.add(road);
-    const lanes = new THREE.Group(), posts = new THREE.Group();
-    const lineMaterial = new THREE.MeshBasicMaterial({color: "#d0c262"});
-    const railMaterial = standard("#5e697b", {metalness: 0.82});
-    for (let i = 0; i < 17; i++) {
-      const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 2), lineMaterial);
-      dash.rotation.x = -Math.PI / 2;
-      dash.position.set(0, 0, -i * 7);
-      lanes.add(dash);
-    }
-    world.add(lanes);
-    const lampTexture = glowTexture();
-    const lampGlow = new THREE.SpriteMaterial({map: lampTexture, color: "#ffefc9", transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending});
-    [-1, 1].forEach(side => {
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.1, 145), railMaterial);
-      edge.position.set(side * 4.5, 0.1, -48);
-      world.add(edge);
-      const whiteLine = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 145), new THREE.MeshBasicMaterial({color: "#747983"}));
-      whiteLine.rotation.x = -Math.PI / 2;
-      whiteLine.position.set(side * 3.95, 0.006, -48);
-      world.add(whiteLine);
-      for (let i = 0; i < 7; i++) {
-        const lamp = new THREE.Group();
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 7, 5), railMaterial);
-        pole.position.set(side * 5.3, 3.5, 0);
-        lamp.add(pole);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.09, 0.1), railMaterial);
-        arm.position.set(side * 4.85, 6.95, 0);
-        lamp.add(arm);
-        const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.035, 0.25), new THREE.MeshBasicMaterial({color: i % 3 ? "#efdb9e" : "#c0c8dd"}));
-        bulb.position.set(side * 4.5, 6.86, 0);
-        lamp.add(bulb);
-        const halo = new THREE.Sprite(lampGlow);
-        halo.position.copy(bulb.position);
-        halo.scale.set(1.6, 1.6, 1);
-        lamp.add(halo);
-        // Long translucent pools suggest wet asphalt reflections without render targets.
-        const pool = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 7), new THREE.MeshBasicMaterial({color: "#c1aa70", map: lampTexture, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending}));
-        pool.rotation.x = -Math.PI / 2;
-        pool.position.set(side * 3.7, 0.015, 2.5);
-        lamp.add(pool);
-        lamp.position.z = -i * 18;
-        posts.add(lamp);
-      }
-    });
-    world.add(posts);
-    const headlights = new THREE.PointLight("#e6e7ff", 40, 24, 2);
-    headlights.position.set(0, 1, 3);
-    world.add(headlights);
-    result.animate = time => {
-      lanes.position.z = (time * 7) % 7;
-      posts.position.z = (time * 7) % 18;
-      view.position.set(Math.sin(time * 0.18) * 0.42, 1.45 + Math.sin(time * 1.3) * 0.02, 8);
-      view.lookAt(Math.sin(time * 0.1) * 0.5, 2.0, -45);
-    };
-    return result;
-  }
-
-  const constructors = [makeRoad, makeGalaxy];
+  const constructors = [() => {
+    const next = parkFactory.create();
+    resourceTextures = parkFactory.textures;
+    parkScene = next;
+    return next;
+  }];
 
   function render(time = performance.now()) {
     if (colorMode || pageSuspended || document.hidden || appOpen) return;
     updateWater(time);
     if (!renderer || !scene || !camera) { showFallback(); renderFallbackWater(); return; }
     try {
-      animateScene?.(elapsed);
+      animateScene?.(elapsed, { x: latestPointer.x, y: latestPointer.y,
+        active: latestPointer.active, reduced: motionPreference.matches, dt: 1 / 30 });
       for (let index = 0; index < WATER_SOURCES; index++) {
         const source = ripples[index];
         waterMaterial.uniforms.sources.value[index].set(source.x, source.y, source.age, source.strength);
@@ -551,21 +374,21 @@
     if (!motionPreference.matches) frame = requestAnimationFrame(tick);
   }
 
-  function resize() {
+  function resize(draw = true) {
     const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
     viewport.width = width; viewport.height = height;resizeFallbackWater();
-    if (!renderer) { if (!document.hidden && !appOpen) render(); return; }
+    posterUrl=new URL('../img/fondos/fontana/'+(width/height<.9?'poster-mobile.webp':'poster.webp'),scriptUrl).href;
+    if(fallbackVideo)fallbackVideo.style.objectPosition=width/height<.9?'40.5% 45%':'50% 45%';
+    if(fallbackLayer)fallbackLayer.style.backgroundPosition=width/height<.9?'40.5% 45%':'50% 45%';
+    if (!renderer) { if (draw && !document.hidden && !appOpen) render(); return; }
     const ratio = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1200000 / (width * height)));
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     const targetScale = Math.min(1, Math.sqrt(1200000 / (width * height * ratio * ratio)));
     renderTarget.setSize(Math.max(1, Math.round(width * ratio * targetScale)), Math.max(1, Math.round(height * ratio * targetScale)));
     waterMaterial.uniforms.resolution.value.set(width, height);
-    if (camera) {
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-    }
-    if (!document.hidden && !appOpen) render();
+    parkScene?.resize(width,height);
+    if (draw && !document.hidden && !appOpen) render();
   }
 
   function select(index) {
@@ -580,13 +403,14 @@
     camera = next.camera;
     animateScene = next.animate;
     sceneIndex = index;
-    resize();
-    render();
+    // Resize once, then let resume perform the single first draw. Repeating
+    // three full warm-up draws is particularly expensive on software GPUs.
+    resize(false);
     resume();
   }
 
   async function ensureRenderer() {
-    if (renderer || loading || failed || colorMode || pageSuspended || appOpen || document.hidden) return loading;
+    if (renderer || loading || failed || colorMode || pageSuspended || appOpen || document.hidden || motionPreference.matches || navigator.connection?.saveData) return loading;
     loading = (async () => {
       try {
         // Always yield once, including cached-module restores, so the outer
@@ -594,8 +418,14 @@
         const engineUrl=new URL(threeUrl);if(retryCount)engineUrl.searchParams.set('jk-retry',String(retryCount));
         THREE = await (THREE || import(engineUrl.href));
         if (colorMode || pageSuspended || failed || appOpen || document.hidden) return;
+        const parkModuleUrl=new URL(parkUrl);if(retryCount)parkModuleUrl.searchParams.set('jk-retry',String(retryCount));
+        const parkModule = await import(parkModuleUrl.href);
+        parkFactory = await parkModule.loadFontanaPark(THREE);
+        if (colorMode || pageSuspended || appOpen || document.hidden || motionPreference.matches) {
+          parkFactory.textures.forEach(texture=>texture.dispose());parkFactory=null;return;
+        }
         const host = document.querySelector(".fondo-pantalla");
-        if (!host) return;
+        if (!host) {parkFactory.textures.forEach(texture=>texture.dispose());parkFactory=null;return;}
         renderer = new THREE.WebGLRenderer({antialias: true, alpha: false, powerPreference: "low-power"});
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -662,19 +492,20 @@
 
   document.body.classList.add('depth-managed');
   window.JKDepthWallpaper = Object.freeze({
+    get park(){return parkScene?.snapshot() ?? null;},
     get recovery(){return {retryCount,retryPending:Boolean(retryTimer),lastFailure};},
     get sceneIndex() { return sceneIndex; },
     get sceneName() { return sceneIndex === null ? null : sceneNames[sceneIndex]; },
-    get status() { return failed ? "fallback" : colorMode ? "color" : renderer ? "ready" : "waiting"; },
-    get paused() { return document.hidden || appOpen || pageSuspended || motionPreference.matches || colorMode || (!renderer&&(!fallbackVideo||fallbackVideo.paused)); },
-    get drawCalls() { return renderer ? sceneDrawCalls + (renderer.info.render.calls || 0) : 0; },
+    get status() { return colorMode ? 'color' : failed ? 'fallback' : renderer ? 'ready' : motionPreference.matches || navigator.connection?.saveData ? 'poster' : 'waiting'; },
+    get paused() { return introOpen || document.hidden || appOpen || pageSuspended || motionPreference.matches || Boolean(navigator.connection?.saveData) || colorMode || (!renderer&&(!fallbackVideo||fallbackVideo.paused)); },
+    get drawCalls() { return renderer ? sceneDrawCalls + (ripples.some(source=>source.age<WATER_LIFE&&source.strength>0)?1:0) : 0; },
     get pointCount() { return scenePointCount; },
     get water() { return {
-      enabled: !colorMode && !document.hidden && !appOpen && !pageSuspended && !motionPreference.matches,
+      enabled: !introOpen && !colorMode && !document.hidden && !appOpen && !pageSuspended && !motionPreference.matches,
       backend: renderer && renderTarget ? 'webgl' : fallbackLayer && !colorMode ? 'canvas' : 'none',
       activeRipples: ripples.filter(source => source.age < WATER_LIFE && source.strength > 0).length,
       fallbackPixels:fallbackCanvas?fallbackCanvas.width*fallbackCanvas.height:0,fallbackCopies,sourceCopies,
-      media:!colorMode&&fallbackVideo?.getAttribute('src')?{format:videoFailed?'gif':'mp4',src:fallbackVideo.src,paused:fallbackVideo.paused,readyState:fallbackVideo.readyState}:null,
+      media:!colorMode&&fallbackVideo?.getAttribute('src')?{format:videoFailed?'poster':'mp4',src:fallbackVideo.src,paused:fallbackVideo.paused,readyState:fallbackVideo.readyState}:null,
       radiusScale:WATER_RADIUS_SCALE,maxRadius:(18+WATER_LIFE*155)*WATER_RADIUS_SCALE,maxSources: WATER_SOURCES, maxAmplitude: WATER_PIXELS, renderCount: waterRenderCount, tapRipples,
       targetSize: renderTarget ? { width: renderTarget.width, height: renderTarget.height } : null,
       pointer: { x: waterPointer.x, y: waterPointer.y, active: latestPointer.active },

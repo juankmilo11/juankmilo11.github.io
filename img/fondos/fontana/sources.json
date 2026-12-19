@@ -1,0 +1,94 @@
+{
+  "name": "Fontana · parque vivo",
+  "reference": "Fotografía aportada por el usuario; Fontana Grande Reservado II, Bogotá",
+  "playground": "Reconstrucción creativa abierta autorizada por el usuario; no verificación del equipo real",
+  "assets": [
+    {
+      "file": "poster.webp",
+      "source": "Fotograma 0 de la composición por capas; scripts/render-fontana.cjs",
+      "referenceBase": "exec-d05be8c1-15e1-4181-bfcc-0d7b6ade043f.png",
+      "conversion": "WebP quality 90"
+    },
+    {
+      "file": "terrain.webp",
+      "source": "OpenAI imagegen nativo",
+      "original": "exec-6992998f-c4ad-4f85-b56f-38dbceb724c2.png",
+      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
+    },
+    {
+      "file": "foreground.webp",
+      "source": "OpenAI imagegen nativo",
+      "original": "exec-79d7741f-9e25-4e47-a761-f61cef069262.png",
+      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
+    },
+    {
+      "file": "sky.webp",
+      "source": "OpenAI imagegen nativo",
+      "original": "exec-bc779911-9bbb-41c3-84ba-205c403fc00b.png",
+      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
+    },
+    {
+      "file": "people.webp",
+      "source": "OpenAI imagegen nativo",
+      "original": "exec-37be1cb2-1908-4052-864e-b1227cac31dd.png",
+      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
+    },
+    {
+      "file": "vehicles.webp",
+      "source": "OpenAI imagegen nativo",
+      "original": "exec-354f07a4-5b56-4790-9caa-0ab4eb1fe699.png",
+      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
+    },
+    {
+      "file": "poster-mobile.webp",
+      "source": "Fotograma 0 de la composición vertical 720×1280; scripts/render-fontana.cjs",
+      "conversion": "WebP quality 88"
+    }
+  ],
+  "motion": {
+    "author": "JUANKA / Codex",
+    "source": "shared/fontana-park.js",
+    "seconds": 40,
+    "liveFpsLimit": 30,
+    "videoFps": 20,
+    "gifFps": 10,
+    "audio": false,
+    "actors": "Generados, sin identidades reales; atlas fotográficos de cuatro pasos"
+  },
+  "research": {
+    "provider": "OpenStreetMap / Nominatim",
+    "query": "Fontana Grande Reservado II Bogotá",
+    "object": "way/544699183",
+    "url": "https://www.openstreetmap.org/way/544699183",
+    "licence": "ODbL 1.0 — © OpenStreetMap contributors",
+    "verified": "Nombre y contexto urbano de Suba; no equipamiento oculto ni actividad real"
+  },
+  "deliverables": [
+    {
+      "file": "fontana-park.mp4",
+      "bytes": 11276669,
+      "sha256": "5d0579fb596ac04de37b8ecbb62e4c2cfa29868e5559d31399969cc967851253",
+      "width": 1280,
+      "height": 706,
+      "fps": "20/1",
+      "frames": 800,
+      "duration": 40,
+      "audio": false,
+      "source": "scripts/render-fontana.cjs + scripts/encode-fontana.cjs"
+    },
+    {
+      "file": "fontana-park.gif",
+      "bytes": 43966001,
+      "sha256": "9a2518f5e6b990dd6da73767c122440993b22baf7b6baa28b41d14056b5fb69f",
+      "width": 960,
+      "height": 530,
+      "fps": "10/1",
+      "frames": 400,
+      "duration": 40,
+      "audio": false,
+      "colors": 256,
+      "palette": "full",
+      "source": "scripts/render-fontana.cjs + scripts/encode-fontana.cjs"
+    }
+  ]
+}

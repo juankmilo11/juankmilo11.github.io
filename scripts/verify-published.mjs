@@ -12,6 +12,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const fctBundles = (await readdir(new URL('FCT/assets/', root)))
   .filter(name => /\.(?:js|css)$/.test(name)).sort().map(name => 'FCT/assets/' + name);
 const orbFallbackAssets=(await readdir(new URL('shared/assets/orb-fallback/',root))).filter(name=>/\.(webp|svg)$/.test(name)).map(name=>'shared/assets/orb-fallback/'+name);
+const parkFiles=(await readdir(new URL('img/fondos/fontana/',root))).filter(name=>/\.(webp|mp4|gif|json)$/.test(name)).map(name=>'img/fondos/fontana/'+name);
 const vacataFiles=(await readdir(new URL('pages/sura/',root))).filter(n=>/\.(js|css|html|webmanifest)$/.test(n)).map(n=>'pages/sura/'+n);
 const divinaFiles=(await readdir(new URL('pages/divina-esencia/',root),{recursive:true})).filter(n=>/\.(?:html|js|css|glb|webp|png|svg|woff2?)$/.test(n)).map(n=>'pages/divina-esencia/'+n);
 const divinaCloudFiles=(await readdir(new URL('dist/divina-cloudflare/',root),{recursive:true})).filter(n=>/\.(?:html|js|css|glb|png|svg|woff2?)$/.test(n));
@@ -21,7 +22,7 @@ const files = [
   ...[...vacataFiles,'pages/sura/assets/donation-qr.svg','pages/sura/assets/vacata-cursor.svg','pages/sura/assets/vacata-pointer.svg','pages/admin/index.html','pages/admin/admin.js','pages/admin/admin.css'].map(path=>[home,path,path]),
   ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/orb-spin.js', 'shared/yin-sphere.js', 'shared/yin-cats.js', 'shared/zero-gravity.js',
     'shared/zero-gravity.css', 'shared/desktop-depth.css', 'shared/tag-title.css', 'shared/clock-cinema.css', 'shared/cinematic-intro.css', 'shared/tag-title.js', 'shared/orb-life.js', 'shared/orb-effects.js', 'shared/clock-ship.js', 'shared/ship-controls.js', 'shared/pixel-visitors.js', 'shared/jk-experience.js', 'shared/orb-surfaces.js', 'shared/orb-surfaces.css',
-    'shared/assets/PermanentMarker-Regular.woff2', 'shared/assets/JK-Spray.woff', 'shared/assets/juanka-overspray.svg', 'shared/assets/juanka-tag.png', 'shared/assets/xp-pixel-landscape.png', 'shared/assets/permanent-marker-outlines.json', ...orbFallbackAssets, 'img/fondos/night-drive.mp4', 'img/fondos/spiral-galaxy.mp4',
+    'shared/assets/PermanentMarker-Regular.woff2', 'shared/assets/JK-Spray.woff', 'shared/assets/juanka-overspray.svg', 'shared/assets/juanka-tag.png', 'shared/assets/xp-pixel-landscape.png', 'shared/assets/permanent-marker-outlines.json', ...orbFallbackAssets, ...parkFiles, 'shared/fontana-park.js',
     'shared/orb-feedback.js', 'shared/depth-wallpaper.js', 'pages/paula/js/vendor/three.module.js', 'pages/paula/index.html',
     'pages/paula/css/motion.css', 'FCT/index.html', 'FCT/tactics.html', ...fctBundles].map(path => [home, path, path]),
   ...['FCT/index.html','FCT/tactics.html',...fctBundles].map(path=>[fct, path, path]),

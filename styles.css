@@ -56,6 +56,14 @@ body.fondo-gif .fondo-pantalla {
   transition: opacity 1s ease-in-out;
 }
 body.fondo-oscurecido .fondo-pantalla::after { opacity: 1; }
+/* A light veil keeps white controls readable without flattening the park layers. */
+body.depth-ready .fondo-pantalla::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(#07131e14, #02081638); pointer-events: none;
+}
+.fondo-pantalla::after { z-index: 2; }
+@media (max-aspect-ratio: 9/10) { .fondo-pantalla { background-position: 40.5% 45%; } }
+
 
 button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; font: inherit; }

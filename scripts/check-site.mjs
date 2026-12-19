@@ -48,13 +48,11 @@ if (!backgroundList) {
   errors.push('script.js: no se encontró el inventario fondosGif.');
 } else {
   const backgrounds = JSON.parse(backgroundList[1]);
-  const onDisk = readdirSync(path.join(root, 'img/fondos'))
-    .filter(name => name.endsWith('.gif')).map(name => `img/fondos/${name}`);
   for (const background of backgrounds) checkReference(path.join(root, 'script.js'), background);
   if (backgrounds.length !== new Set(backgrounds).size) errors.push('fondosGif contiene duplicados.');
-  for (const background of onDisk) {
-    if (!backgrounds.includes(background)) errors.push(`Fondo sin registrar: ${background}`);
-  }
+  // Legacy GIFs remain archived on disk; only the unique park is active.
+  for (const asset of ['poster.webp','sky.webp','terrain.webp','foreground.webp','people.webp','vehicles.webp','fontana-park.mp4','fontana-park.gif'])
+    checkReference(path.join(root, 'script.js'), 'img/fondos/fontana/' + asset);
 }
 if (errors.length) {
   console.error(`Referencias o estructura inválidas:\n${errors.join('\n')}`);

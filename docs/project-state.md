@@ -41,6 +41,14 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
+- Fondo exclusivo de Fontana: escena fotográfica por capas, parque infantil
+  abierto como reconstrucción creativa autorizada, viento suave en vegetación,
+  nubes, familia/caminante, bicicleta/coche ocasionales y aves en los cables.
+  Bucle continuo de 40 segundos sin apagones periódicos. Encuadre vertical y
+  póster móvil propios, pausa con ventanas/pestaña oculta, foto con movimiento
+  reducido/ahorro de datos y MP4/foto ante fallos. El GIF descargable no se
+  decodifica detrás de la escena. Ver [diseño, fuentes y reproducción](fontana-park.md).
+
 - Divina Esencia también se publica en https://divina-esencia-juankmilo.pages.dev/
   mediante GitHub main, build:divina:cloudflare a dist/divina-cloudflare con base /.
   La pestaña nueva desde JUANKA usa ese destino. Las ventanas ocupan todo el viewport;
@@ -96,7 +104,8 @@ La configuración de identidad existente se conserva en los archivos del servici
 - El retorno de las caras al pasar el cursor es más lento: amortiguación 1,25/s.
 - Las ondas de agua se compactan de nuevo: radio y banda a 0,5 del original,
   un cuarto del área original, tanto en WebGL como en el respaldo de vídeo.
-- Cada fondo permanece visible 25 segundos, además de sus transiciones de fundido.
+- Los fondos antiguos se conservan como archivo; la escena activa de Fontana es
+  única y continua. El selector de color y el yin yang siguen funcionando.
 - Reorganizar reúne los satélites, completa dos vueltas suaves en 5,4 segundos y
   vuelve a su órbita lenta. El cohete regresa volando a su posición inicial y se
   pliega de nuevo en reloj. Movimiento reducido conserva un retorno breve.
@@ -132,7 +141,13 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Validación
 
-- Validación general: 239 pruebas; Vacatá: 39; servicio existente: 61.
+- `scripts/qa-fontana.cjs`: escena WebGL junto a las burbujas en 1440/390,
+  límites de resolución/draw calls, encuadre, agua compacta, pausa por ventana y
+  visibilidad, foto con movimiento reducido, recuperación MP4/póster. Las pruebas
+  de dominio verifican recorridos continuos, intervalos sin tráfico y encuadres.
+  `render-fontana.cjs` y `encode-fontana.cjs` reproducen las entregas GIF/MP4.
+
+- Validación general: 243 pruebas; Vacatá: 39; servicio existente: 61.
 - QA sintética con navegador: cofres separados, entregas, lectura completa,
   visitante, movimientos en JK y dos usuarios conectados.
 - Mundo, Sara y sesiones a 1440/390 px; diálogos a 1440/390/844 px.

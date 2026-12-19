@@ -14,8 +14,7 @@ document.addEventListener('contextmenu', event => {
 }, {capture:true});
 
 const fondosGif = [
-  "img/fondos/gif6.gif",
-  "img/fondos/gif4.gif"
+  "img/fondos/fontana/poster.webp"
 ];
 const velocidades = ["7s", "2s", "0.5s", "30s"];
 let velocidadActual = 0;
@@ -122,10 +121,8 @@ function elegirSiguienteGif() {
 
 function prepararSiguienteGif() {
   const indice = elegirSiguienteGif();
-  // Start the procedural scene without waiting for a GIF download. A slow or
-  // blocked GIF must not prevent the independent 3D background from loading.
-  // The background module owns the compact video backup; only a missing module
-  // or unsupported video playback needs the original GIF.
+  // The layered scene owns its textures and video backup. Only a missing
+  // module needs the static poster loaded here; never download the large GIF.
   if (window.JKDepthWallpaper) return Promise.resolve({ indice });
   return new Promise((resolve) => {
     const imagen = new Image();
@@ -161,7 +158,7 @@ async function cambiarFondoGif() {
   if (document.hidden) return;
   const version = ++versionFondo;
   document.body.classList.add("fondo-oscurecido");
-  // Load only the next image, behind the blackout, then reveal a decoded GIF.
+  // Reveal the unique park over a decoded poster if the module is unavailable.
   fondoPreparado ||= prepararSiguienteGif();
   const [siguiente] = await Promise.all([
     fondoPreparado,
@@ -175,10 +172,11 @@ async function cambiarFondoGif() {
     document.body.classList.add("fondo-gif");
     window.dispatchEvent(new CustomEvent('jk:wallpaper', { detail: { index: indiceGif } }));
   }
-  // On failure, keep the current background and try the next file next cycle.
+  // A failed poster must leave the controls usable and permit a later retry.
   document.body.classList.remove("fondo-oscurecido");
-  fondoPreparado = prepararSiguienteGif();
-  programarFondo(TIEMPOS_FONDO.aclarar + TIEMPOS_FONDO.mostrar);
+  // A single continuous scene must never black out and reload every 25 seconds.
+  // Retry a failed initial poster; successful playback loops inside the module.
+  if (!siguiente) programarFondo(TIEMPOS_FONDO.aclarar + TIEMPOS_FONDO.mostrar);
 }
 
 function enfocarVentana(ventana) {
@@ -456,7 +454,7 @@ document.addEventListener("visibilitychange", () => {
     document.body.classList.remove("fondo-oscurecido");
   } else if (botonColor.getAttribute("aria-pressed") !== "true") {
     if (indiceGif < 0) cambiarFondoGif();
-    else programarFondo(TIEMPOS_FONDO.mostrar);
+    // The unique park resumes in place, without a second fade or download.
   }
   if (!document.hidden && velocidadMaxima) animarTitulo(Infinity);
 });
