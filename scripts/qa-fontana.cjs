@@ -34,7 +34,7 @@ const snapshot = page => page.evaluate(() => ({ status: JKDepthWallpaper.status,
       console.log('Animated scene ready', viewport);
       const active = await snapshot(page);
       assert.equal(await page.evaluate(() => JKDepthWallpaper.sceneName), 'fontana-park');
-      if(active.quality.mode==='3d'){assert.equal(active.park.representation,'modeled-3d');assert.equal(active.park.usesPhotograph,false);assert.ok(active.park.layers>=27);assert.ok(active.draws<=150);assert.ok(active.park.actors.every(a=>/^(cyclist|car-|walker-)/.test(a.name)));}else assert.equal(active.quality.mode,'video');
+      if(active.quality.mode==='3d'){assert.equal(active.park.representation,'modeled-3d');assert.equal(active.park.usesPhotograph,false);assert.ok(active.park.layers>=27);assert.ok(active.draws<=180);assert.ok(active.park.actors.every(a=>/^(cyclist|car-|family|couple|friends|grandparents)/.test(a.name)));}else assert.equal(active.quality.mode,'video');
       if(active.water.targetSize)assert.ok(active.water.targetSize.width * active.water.targetSize.height <= 1202000);
       if(active.park)assert.ok(active.park.crop.left < .34 && active.park.crop.left + active.park.crop.x > .34);
       assert.equal(await page.locator('.enlace').count(), 4);await page.waitForFunction(()=>JKYinCats.assetStatus==='ready'&&JKOrbSurfaces.snapshot().framesRendered>0,null,{timeout:90000});assert.equal(await page.evaluate(()=>JKOrbSurfaces.snapshot().yinAsset),'ready');

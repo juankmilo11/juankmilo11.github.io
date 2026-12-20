@@ -365,23 +365,10 @@ test('visibility changes preserve manual color mode', async () => {
   assert.equal(page.images.length, loaded);
 });
 
-test('the clock updates at minute boundaries, pauses while hidden and refreshes on return', async () => {
-  const page = browser();
-  let updates = 0;
-  Object.defineProperty(page.controls['#reloj'], 'textContent', {
-    set() { updates++; }
-  });
-  await page.advance(59999);
-  assert.equal(updates, 0);
-  await page.advance(1);
-  assert.equal(updates, 1);
-  page.document.hidden = true;
-  page.document.dispatch('visibilitychange');
-  await page.advance(300000);
-  assert.equal(updates, 1);
-  page.document.hidden = false;
-  page.document.dispatch('visibilitychange');
-  assert.equal(updates, 2);
+test('the homepage has no clock, ship controls or clock timer', () => {
+  const markup=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.doesNotMatch(markup,/id="reloj"|class="ship-joystick"|src="shared\/(?:clock-ship|ship-controls)\.js/);
+  assert.doesNotMatch(source,/actualizarHora|temporizadorReloj/);
 });
 
 test('Yin Yang changes speed without opening windows or disturbing an active GIF cycle', async () => {

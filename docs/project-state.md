@@ -41,16 +41,18 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
-- Fontana con 35 grupos originales: horizonte de tres montañas y referencia
-  artística a Monserrate; transformador/aisladores/cables conectados, graffiti
-  JUANKA en el poste, alcorques, edificios y canecas detallados. Dos coches,
-  dos peatones y ciclista con recorridos periódicos; palomas gris azulado con
-  cuello verde/violeta, perchas visibles y vuelo en ambos sentidos. El fondo
-  queda definido y fijo frente al mouse, sin refracción ni paralaje interactivo.
-  Intro del graffiti original con relieve y luz; favicon yin yang con acabado 3D
-  SVG/PNG. Reloj esmaltado más juguetón. Diámetro físico/visual del yin yang al
-  25 % anterior y cursor coche al 50 % (6×10,5 px); sin cursor decorativo en móvil.
-  Los carritos Road Fighter del HUD continúan desactivados.
+- Fontana conserva 35 grupos y añade once vecinos articulados: familia con dos
+  niños, pareja, amigos y pareja mayor. Caminata con pies apoyados sin deslizamiento
+  y pedaleo en el sentido del avance. Cristales delanteros/traseros independientes
+  de las carrocerías, reflejos y doce variantes de cortinas/persianas en las casas.
+  Canecas cilíndricas de acero perforado según la referencia, pasamanos separado de
+  las casas, ventanas de torre sin piezas flotantes y poste sin franjas blancas.
+  El árbol del césped tiene raíces enterradas y carece de alcorque.
+  Conserva montañas/Monserrate, palomas y cámara estable sin efecto del puntero.
+  Intro con el graffiti original en vidrio con relieve, reflejos, luz y panorama
+  pixelado atenuado. Reloj y nave retirados de la portada. Organizador visual al
+  50 % (16/15 px), zona táctil de 44 px. Yin yang y cursor conservan su tamaño
+  compacto. Los carritos Road Fighter del HUD continúan desactivados.
 
 - Yin yang con dos gatos anatómicos creados en Blender MCP: cráneo/hocico,
   párpados, orejas, patas recogidas, colas y cuerpos curvados con volumen envolvente.
@@ -61,9 +63,8 @@ La configuración de identidad existente se conserva en los archivos del servici
   mediante GitHub main, build:divina:cloudflare a dist/divina-cloudflare con base /.
   La pestaña nueva desde JUANKA usa ese destino. Las ventanas ocupan todo el viewport;
   Divina tiene marco oro animado. Cursor moneda pequeño centrado, firma Allura
-  local en intro sin botón visible, destellos suaves. Yin yang con dos rostros
-  de gatos dormidos, impactos más luminosos con envolvente suave y nave alineada
-  sin salto al cruzar el ángulo -PI/PI.
+  local en intro sin botón visible y destellos suaves. Yin yang con dos gatos
+  dormidos de volumen real e impactos luminosos con envolvente suave.
 
 
 - Divina Esencia conserva su aplicación y enlace directo. La burbuja Divina Esencia está nuevamente visible.
@@ -90,10 +91,9 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 - Las etiquetas 3D de las burbujas se construyen desde el nombre real del enlace,
   conservando PACA/FCT/JK al ocultar otras apps. Los choques con paredes, otras
-  burbujas, letras y nave iluminan con menor intensidad que el hover; los impactos
+  burbujas y letras iluminan con menor intensidad que el hover; los impactos
   de fragmentos resuelven su propio modelo. Los estallidos disparan láseres neón
-  radiales finitos y acotados. La nave regresa por una curva con salida tangente,
-  frenado y alineación al atraque, con impulso visual del propulsor.
+  radiales finitos y acotados. La función de nave/reloj está retirada.
 - El título de la pestaña principal es JUANKA. El clic derecho queda bloqueado en toda
   la portada de PC, incluso al soltar fuera de una burbuja o si falla WebGL; el giro
   en su eje con ratón sigue activo.
@@ -115,8 +115,8 @@ La configuración de identidad existente se conserva en los archivos del servici
 - Los fondos antiguos se conservan como archivo; la escena activa de Fontana es
   única y continua. El selector de color y el yin yang siguen funcionando.
 - Reorganizar reúne los satélites, completa dos vueltas suaves en 5,4 segundos y
-  vuelve a su órbita lenta. El cohete regresa volando a su posición inicial y se
-  pliega de nuevo en reloj. Movimiento reducido conserva un retorno breve.
+  vuelve a su órbita lenta. Movimiento reducido conserva un retorno breve. El reloj y la nave ya no se
+  cargan ni intervienen en la física.
 
 - La portada recupera burbujas sin nudos, cuerdas, átomos de hover ni cubo.
   Al entrar, seis satélites giran lentamente alrededor del yin yang;
@@ -135,8 +135,8 @@ La configuración de identidad existente se conserva en los archivos del servici
   y conserva una luz estática si el usuario pide movimiento reducido.
 - JUANKA abre JK y Vacatá en Cloudflare al elegir otra pestaña. Los iframes
   mantienen su funcionamiento integrado.
-- El organizador de burbujas tiene una insignia vectorial de 32 px en escritorio
-  y 30 px en móvil, con objetivo táctil transparente de 44 px.
+- El organizador de burbujas tiene una insignia vectorial de 16 px en escritorio
+  y 15 px en móvil, con objetivo táctil transparente de 44 px.
 - Ariel ofrece los tres cuentos completos originales de Pombo sin preguntas
   intermedias. Elena empieza directamente; los vecinos tienen humor y reflexiones.
 - Sara muestra Verde, Blanco y Azul conservando la compatibilidad de pedidos.

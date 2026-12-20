@@ -11,21 +11,23 @@
       "cyclist",
       "car-ochre",
       "car-blue",
-      "walker-sage",
-      "walker-terracotta"
+      "family",
+      "couple",
+      "friends",
+      "grandparents"
     ],
     "pedestrians": true,
     "cars": true,
     "geometry": "Ground, architecture, vegetation, utility fittings, playground, bicycle and birds authored in code. New generated material textures are not the user photograph.",
-    "sourceSha256": "0378d78d2d178036028e6fa05501ccec70e0a5aee3b49ea03700b762f613f837",
+    "sourceSha256": "92e0983c6f8736a3e4d4379b9dc29ad7fc7425b04efa3d12377e52883776ec76",
     "modules": [
       {
         "file": "shared/fontana-park.js",
-        "sha256": "0378d78d2d178036028e6fa05501ccec70e0a5aee3b49ea03700b762f613f837"
+        "sha256": "92e0983c6f8736a3e4d4379b9dc29ad7fc7425b04efa3d12377e52883776ec76"
       },
       {
         "file": "shared/fontana-architecture.js",
-        "sha256": "7f68838fdedfea5f45fac3100b30be39865a0034dcdc31326c31ce4245544c7b"
+        "sha256": "eda42219c8750fe209151456f86200d6a5f3c23b3c35c4d8d41f1ef90aa80493"
       },
       {
         "file": "shared/fontana-wildlife.js",
@@ -33,17 +35,26 @@
       },
       {
         "file": "shared/fontana-street-life.js",
-        "sha256": "fc4219c0b8edbe7948fc46bbdec3ff57bc78f5c6645219a5aebdcf34f231b78b"
+        "sha256": "99da61a5990a867061b521932c3ed730cb5a3f7fe93bf6f99dca61e9ca249089"
       }
     ],
-    "refinement": "Layered distant mountains and a creative church/cross reference to Monserrate; connected transformer, porcelain insulators and sagging cables; original JUANKA tag wrapped on the near pole; planted tree/palm beds; detailed building fittings and open supported bins. Actual asphalt remains above the lawn. Modelled compact cars and walking neighbours, articulated wheels/limbs and bicycle. Blue-grey pigeons with green/plum necks, amber eyes and pink gripping feet, visible varied perches and flight in both directions. Camera and backdrop remain defined without pointer refraction or parallax.",
+    "refinement": "Cylindrical perforated stainless bins with black bands and shared frame, following the user photo. Monkey bars moved inside the safety pad away from houses. Tower side windows bounded by lower-wing height. Smooth near concrete pole with original JUANKA graffiti, no white stripes. Lawn trees have buried roots without exposed radial curves or grass-only planting rings. Twelve window variants with curtains/blinds and procedural reflected environment. Actual front/rear car glazing independent of body paint. Eleven skinned neighbours in family, couple, friends and older-couple groups; world-speed planted-foot gait and forward bicycle pedalling. Prior distant Monserrate reference, blue-grey pigeons and fixed camera preserved.",
     "graffitiArtwork": {
       "file": "shared/assets/juanka-tag.png",
       "sha256": "c90ca28a6730b29e25d88144462ce009ee77f504310c42b077c524dcec0497b1",
       "source": "Existing original JUANKA title artwork"
     },
     "pigeonColorReference": "User-provided pigeon photograph used only to guide plumage colour, not used as texture or scene image.",
-    "landmarkScope": "Artistic reference only; hill position/scale and church details are not a surveyed view or digital twin."
+    "landmarkScope": "Artistic reference only; hill position/scale and church details are not a surveyed view or digital twin.",
+    "walkingPeople": 11,
+    "walkingGroups": [
+      "family",
+      "couple",
+      "friends",
+      "grandparents"
+    ],
+    "binReference": "User-provided real litter-bin photograph used as a modeling guide only; not rendered as a background or sampled texture.",
+    "motionValidation": "Exact byte-identical deterministic PNG samples at 0/40 seconds in desktop and portrait. CPU tests verify planted feet, swing direction, floor contact, finite skeletal transforms, loop poses and bicycle rolling direction."
   },
   "assets": [
     {
@@ -106,7 +117,7 @@
     "poster.webp": "Rendered from original 3D scene at t=0; desktop camera",
     "poster-mobile.webp": "Rendered from original 3D scene at t=0; mobile camera"
   },
-  "outputStatus": "Validated complete 40-second mountain/street-life reconstruction: desktop, portrait and downloadable GIF.",
+  "outputStatus": "Validated complete 40-second refined family/street-life reconstruction: desktop, portrait and downloadable GIF.",
   "research": {
     "object": "https://www.openstreetmap.org/way/544699183",
     "attribution": "© OpenStreetMap contributors, ODbL 1.0",
@@ -116,8 +127,8 @@
   "outputs": [
     {
       "file": "fontana-park.mp4",
-      "bytes": 8218316,
-      "sha256": "2eaccacb31991053eb48e99e970c68e0f2814aac2a91a04aa89467d2ea01a840",
+      "bytes": 9065109,
+      "sha256": "f71baf37440a6d55b5640e2deff9b9b12426906e9c191568da740dba00aa5aaf",
       "width": 960,
       "height": 530,
       "fps": "15/1",
@@ -127,8 +138,8 @@
     },
     {
       "file": "fontana-park.gif",
-      "bytes": 43519509,
-      "sha256": "0e9acd31b799422562c69b1ffb4d5347c573c361b402f5baa09fbec155b9329c",
+      "bytes": 43294935,
+      "sha256": "30250d504fd353a292367953aeffe95e3bb1bc7593a4f651ac704af2b3104994",
       "width": 960,
       "height": 530,
       "fps": "10/1",
@@ -138,8 +149,8 @@
     },
     {
       "file": "fontana-park-mobile.mp4",
-      "bytes": 6161343,
-      "sha256": "1e789227ff2856bd45940a8b54f5a3ba93d357cdef88b44885bb159310a30d34",
+      "bytes": 6547334,
+      "sha256": "dcdf1363c2caa8a46aea59445704b05f8efb6aa9b925b236b28f4475500b643e",
       "width": 390,
       "height": 844,
       "fps": "15/1",
