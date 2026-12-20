@@ -37,7 +37,11 @@ function assertOrbit(s){
    const intro=await page.evaluate(()=>JKExperience.snapshot());
    assert.equal(intro.style,'juanka-graffiti-3d');assert.ok(intro.totalMilliseconds<=4350,'intro must take less than half the previous 8.7 seconds');
    assert.equal(await page.locator('.tag-intro-face').getAttribute('src').then(s=>s.endsWith('/shared/assets/juanka-tag.png')),true);
-   assert.equal(await page.locator('.tag-intro-layer').count(),5);
+   assert.equal(await page.locator('.tag-intro-layer').count(),width<=600?8:12);
+   assert.equal(await page.locator('#reloj,.ship-joystick').count(),0);
+   assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/clock-ship\.js|ship-controls\.js|clock-cinema\.css/.test(r.name))),false);
+   const organizerSize=await page.locator('.pausa-orbitas').evaluate(n=>({width:n.getBoundingClientRect().width,icon:n.querySelector('.launch-bezel').getBoundingClientRect().width}));
+   assert.equal(organizerSize.icon,width<=600?15:16);assert.ok(organizerSize.width>=(touch?44:27));
    if(visual){await page.waitForTimeout(900);await page.screenshot({path:`/tmp/juanka-metal-intro-${width}.png`});}
    await page.waitForFunction(()=>JKExperience.snapshot().entered,null,{timeout:15000});
    const entered=await page.evaluate(()=>JKExperience.snapshot().enteredMilliseconds);

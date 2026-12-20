@@ -47,11 +47,10 @@
       next.push({ id: `title-${index}`, x: title.offsetLeft + letter.offsetLeft + 1, y: title.offsetTop + letter.offsetTop + height * .12,
         width: Math.max(1, letter.offsetWidth - 2), height: height * (tagged?.76:.83), radius: 3, node: letter });
     });
-    for (const [id, selector] of [['clock', '#reloj'], ['pause', '.pausa-orbitas'], ['joystick', '.ship-joystick']]) {
+    for (const [id, selector] of [['pause', '.pausa-orbitas']]) {
       const node = document.querySelector(selector);
       if (!node) continue;
-      const hull = id === 'clock' ? window.JKClockShip?.snapshot().hull : null;
-      const rect = hull ? {...hull,left:hull.x,top:hull.y} : node.getBoundingClientRect();
+      const rect = node.getBoundingClientRect();
       if(node.hidden)continue;
       if (!rect.width || !rect.height) continue;
       next.push({ id, x: rect.left, y: rect.top, width: rect.width, height: rect.height, radius: parseFloat(getComputedStyle(node).borderRadius) || 0, node });
@@ -475,7 +474,6 @@
       node.classList.remove('orb-pointer');
       const vector = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] }[event.key];
       if (!ready || body.broken || !vector) return;
-      if (window.JKClockShip?.available && !event.shiftKey) return;
       event.preventDefault();
       wake(body);
       if (paused) { body.x += vector[0] * 12; body.y += vector[1] * 12; physics.projectBody(body, physicalOptions()); paint(); }
@@ -510,28 +508,13 @@
   window.addEventListener('jk:rotation', paint);
   window.addEventListener('jk:wallpaper', event => { world = ['road', 'galaxy'][event.detail?.index] || 'road'; });
   window.addEventListener('jk:wallpaper-color', () => { world = 'road'; });
-  window.addEventListener('jk:ship-move', event => {
-    const clock = obstacles.find(obstacle => obstacle.id === 'clock');
-    if (!clock) return;
-    Object.assign(clock, event.detail);
-    physics.step(liveBodies(), 0, { ...physicalOptions(), onObstacle: obstacleContact });
-    flushDamage();
-    if (!paused && motion === 'resting' && bodies.some(body => Math.hypot(body.vx, body.vy) > .1)) { setMotion('free'); sync(); }
-    paint();
-  });
-  window.addEventListener('jk:joystick-move',event=>{
-    const data=event.detail,existing=obstacles.find(o=>o.id==='joystick');
-    if(!data.visible){if(existing)obstacles=obstacles.filter(o=>o!==existing);return;}
-    if(existing)Object.assign(existing,data);
-    else obstacles.push({id:'joystick',node:document.querySelector('.ship-joystick'),...data});
-  });
   if (window.ResizeObserver) {
     let pendingLayout = 0;
     const observer = new ResizeObserver(() => {
       if (pendingLayout) return;
       pendingLayout = requestAnimationFrame(() => { pendingLayout = 0; cancelGrabs(); resize(); });
     });
-    document.querySelectorAll('.titulo, #reloj, .pausa-orbitas').forEach(node => observer.observe(node));
+    document.querySelectorAll('.titulo, .pausa-orbitas').forEach(node => observer.observe(node));
   }
   document.fonts?.ready.then(() => resize());
   // Read-only diagnostics also help validate mobile layouts and elastic motion.

@@ -52,9 +52,18 @@ export function buildParkArchitecture(T,h){
  brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;brickTex.repeat.set(4,4.5);
  const bricks=['#c6b19e','#bca58f','#cebaa6'].map(color=>material(color,.94,{map:brickTex,bumpMap:brickTex,bumpScale:.025}));
  const trim=material('#b7b9b1'),sill=material('#d2cfc1'),base=material('#736c61'),door=material('#526062',.65,{metalness:.25});
- const glassMats=Array.from({length:3},(_,k)=>{
-  const tex=canvasTexture(64,128,(c,w,hh)=>{const g=c.createLinearGradient(0,0,w,hh);g.addColorStop(0,['#91a9ae','#a6b6b6','#8d9da2'][k]);g.addColorStop(.48,'#71898e');g.addColorStop(.52,'#566769');g.addColorStop(1,'#323f40');c.fillStyle=g;c.fillRect(0,0,w,hh);c.fillStyle='#d0d0bf31';c.fillRect(8+k*8,0,13,hh);c.fillStyle='#e1e9df30';c.fillRect(0,20,w,2);});
-  return material('#c2d1d1',.24,{map:tex,metalness:.22});
+ const glassMats=Array.from({length:12},(_,k)=>{
+  const tex=canvasTexture(128,192,(c,w,hh)=>{
+   c.fillStyle=['#253534','#303b39','#324043'][k%3];c.fillRect(0,0,w,hh);
+   if(k%4===0||k%4===1){
+    for(const side of[-1,1]){const width=k%4===0?25:38;const g=c.createLinearGradient(side<0?0:w-width,0,side<0?width:w,0);g.addColorStop(0,['#a9a58f','#667d7c','#978b8d'][k%3]);g.addColorStop(.5,'#c3bda8');g.addColorStop(1,'#655e55');c.fillStyle=g;c.fillRect(side<0?0:w-width,0,width,hh);for(let x=0;x<width;x+=8){c.fillStyle='#34454028';c.fillRect((side<0?0:w-width)+x,0,2,hh);}}
+   }else if(k%4===2){for(let y=8;y<hh-18;y+=10){c.fillStyle=k%2?'#899f9e':'#b0b09e';c.fillRect(4,y,w-8,6);c.fillStyle='#1e393747';c.fillRect(4,y+6,w-8,3);}}
+   else {c.fillStyle='#9c9989';c.fillRect(0,0,w,hh*(.42+(k%3)*.16));c.fillStyle='#756e5c';c.fillRect(0,hh*(.42+(k%3)*.16),w,4);}
+   // A cool, translucent sky/tree reflection stays over the interior treatment.
+   const sky=c.createLinearGradient(0,0,w,hh);sky.addColorStop(0,'#b9d8e277');sky.addColorStop(.45,'#97b6bd30');sky.addColorStop(.52,'#3b70602a');sky.addColorStop(1,'#25443a18');c.fillStyle=sky;c.fillRect(0,0,w,hh);
+   c.fillStyle='#d4e7e53a';c.beginPath();c.moveTo(4,0);c.lineTo(22,0);c.lineTo(104,hh);c.lineTo(90,hh);c.fill();c.fillStyle='#efffff24';c.fillRect(0,30+k*3,w,2);
+  });
+  return material('#b7ced1',.18,{map:tex,metalness:.12,envMapIntensity:.75});
  });
  const roofTex=canvasTexture(128,128,(c,w)=>{c.fillStyle='#777a72';c.fillRect(0,0,w,w);for(let x=0;x<w;x+=8){c.fillStyle='#acaca388';c.fillRect(x,0,2,w);c.fillStyle='#3f46484d';c.fillRect(x+3,0,1,w);}for(let y=0;y<w;y+=32){c.fillStyle='#434a444f';c.fillRect(0,y,w,1);}});roofTex.wrapS=roofTex.wrapT=T.RepeatWrapping;roofTex.repeat.set(5,4);
  const roofing=material('#aaa89c',.88,{map:roofTex,bumpMap:roofTex,bumpScale:.025});
@@ -78,15 +87,15 @@ export function buildParkArchitecture(T,h){
   function windowAt(cx,cy,cz,angle,variant){
    const wm=new T.Matrix4().compose(new T.Vector3(cx,cy,cz),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),angle),new T.Vector3(1,1,1));
    const win=(p,s,m)=>{const g=new T.BoxGeometry(...s);g.translate(...p);g.applyMatrix4(wm);g.applyMatrix4(frame);batch('08 · inset glazing and architectural frames',g,m);};
-   win([0,0,-.035],[1.48,1.55,.045],base);win([0,0,.012],[1.28,1.37,.035],glassMats[variant%3]);
+   win([0,0,-.035],[1.48,1.55,.045],base);win([0,0,.012],[1.28,1.37,.035],glassMats[variant%12]);
    for(const xx of[-.69,.69])win([xx,0,.045],[.07,1.55,.11],trim);
    for(const yy of[-.74,.74])win([0,yy,.045],[1.45,.07,.11],trim);
    win([0,0,.08],[.035,1.42,.07],zinc);win([0,-.82,.11],[1.63,.11,.34],sill);
    win([0,.81,.05],[1.65,.1,.25],trim);
   }
-  for(let f=0;f<3;f++)for(const side of[-1,1])windowAt(side*2.15,1.4+f*2.55,d/2+.045,0,index+f+(side>0?1:0));
+  for(let f=0;f<3;f++)for(const side of[-1,1])windowAt(side*2.15,1.4+f*2.55,d/2+.045,0,index*3+f+(side>0?1:0));
   // Side faces stay architectural when the wings advance towards the viewer.
-  for(const side of[-1,1])for(let f=0;f<3;f++)for(const dz of[-1.8,1.8])windowAt(side*(w/2+.025),1.4+f*2.55,dz,side*Math.PI/2,index+f);
+  for(const side of[-1,1])for(let f=0;f<3;f++)for(const dz of[-1.8,1.8])windowAt(side*(w/2+.025),1.4+f*2.55,dz,side*Math.PI/2,index*2+f+(side>0?3:0));
   b('08 · inset glazing and architectural frames',[0,1.05,d/2+.04],[1.03,2.1,.08],base);b('08 · inset glazing and architectural frames',[0,1.03,d/2+.095],[.88,1.98,.055],door);
   b('08 · inset glazing and architectural frames',[.29,1.05,d/2+.14],[.035,.18,.04],zinc);b('07 · receding brick housing',[0,.08,d/2+.38],[1.6,.16,.65],concrete);
   for(const side of[-1,1]){b('09 · pitched corrugated roofs',[side*(w/2-.22),H/2,d/2+.16],[.07,H,.07],zinc);for(let y=1;y<H;y+=2)b('09 · pitched corrugated roofs',[side*(w/2-.22),y,d/2+.12],[.13,.045,.18],steel);}
@@ -101,9 +110,9 @@ export function buildParkArchitecture(T,h){
  box('10 · articulated distant cream building',[5.8,8.9,towerZ-.7],[2.3,17.8,6.2],plaster);
  for(let f=0;f<11;f++){
   const y=1.2+f*2.35;
-  for(const x of[-.55,1.8,4.15]){box('10 · articulated distant cream building',[x,y,towerZ+3.82],[.94,1.14,.045],base);box('10 · articulated distant cream building',[x,y,towerZ+3.87],[.8,1.0,.03],glassMats[f%3]);box('10 · articulated distant cream building',[x,y-.65,towerZ+3.93],[1.1,.1,.2],sill);}
+  for(const x of[-.55,1.8,4.15]){box('10 · articulated distant cream building',[x,y,towerZ+3.82],[.94,1.14,.045],base);box('10 · articulated distant cream building',[x,y,towerZ+3.87],[.8,1.0,.03],glassMats[(f*2)%12]);box('10 · articulated distant cream building',[x,y-.65,towerZ+3.93],[1.1,.1,.2],sill);}
   box('10 · articulated distant cream building',[1.8,y+1.02,towerZ+3.85],[7.25,.07,.16],trim);
-  box('10 · articulated distant cream building',[7.0,y,towerZ],[.04,.85,.55],glassMats[0]);
+  if(y+.43<17.8)box('10 · articulated distant cream building',[7.0,y,towerZ],[.04,.85,.55],glassMats[0]);
  }
  for(const x of[-1.85,5.45])box('10 · articulated distant cream building',[x,towerH/2,towerZ+3.88],[.14,towerH,.15],trim);
  for(const x of[-1.72,5.32])box('10 · articulated distant cream building',[x,towerH/2,towerZ+3.98],[.07,towerH,.07],zinc);
@@ -139,10 +148,10 @@ export function buildParkArchitecture(T,h){
   for(const x of[-.24,.24]){const rod=new T.CylinderGeometry(.009,.009,2.12,5);rod.translate(x,-1.06,0);cp.push(rod);for(let j=0;j<28;j++){const ring=new T.TorusGeometry(.018,.004,3,6);if(j%2)ring.rotateY(Math.PI/2);ring.translate(x,-.04-j*.075,0);cp.push(ring);}}
   g.add(new T.Mesh(merge(cp),zinc));const seat=new T.Mesh(new T.BoxGeometry(.59,.075,.30),rubber);seat.position.y=-2.13;g.add(seat);layer('14 · independent swing seats').add(g);swings.push(g);
  }
- for(const x of[7.1,10.5])for(const z of[-24.55,-23.45])beam('31 · playground safety surfacing and monkey bars',[x,.04,z],[x,2.1,z],.055,.055,blue);
- for(const z of[-24.55,-23.45])beam('31 · playground safety surfacing and monkey bars',[7.1,2.1,z],[10.5,2.1,z],.045,.045,blue);
- for(let x=7.1;x<10.6;x+=.34)beam('31 · playground safety surfacing and monkey bars',[x,2.1,-24.55],[x,2.1,-23.45],.024,.024,yellow);
- for(const x of[7.1,10.5])for(let y=.3;y<2;y+=.3)beam('31 · playground safety surfacing and monkey bars',[x,y,-24.55],[x,y,-23.45],.023,.023,yellow);
+ for(const x of[5.9,8.8])for(const z of[-22.8,-21.7])beam('31 · playground safety surfacing and monkey bars',[x,.04,z],[x,2.1,z],.055,.055,blue);
+ for(const z of[-22.8,-21.7])beam('31 · playground safety surfacing and monkey bars',[5.9,2.1,z],[8.8,2.1,z],.045,.045,blue);
+ for(let x=5.9;x<8.9;x+=.34)beam('31 · playground safety surfacing and monkey bars',[x,2.1,-22.8],[x,2.1,-21.7],.024,.024,yellow);
+ for(const x of[5.9,8.8])for(let y=.3;y<2;y+=.3)beam('31 · playground safety surfacing and monkey bars',[x,y,-22.8],[x,y,-21.7],.023,.023,yellow);
 
  // Masonry footing, capped posts and rails give the fence a coherent section.
  box('15 · framed metal perimeter fence',[0,.12,-17.5],[100,.24,.22],bricks[1]);box('15 · framed metal perimeter fence',[0,.255,-17.5],[100,.06,.28],sill);
@@ -170,7 +179,7 @@ export function buildParkArchitecture(T,h){
  const wireY=x=>9.55-.7*Math.abs(Math.sin((x-.35)/50*Math.PI)),wireMat=new T.MeshBasicMaterial({color:'#394542'});
  for(let i=0;i<4;i++)curved('23 · overhead cables',Array.from({length:51},(_,j)=>{const x=-50+j*2;return[x,wireY(x),-8.7-i*.22];}),.018,wireMat,80);
  const nearName='29 · foreground concrete pole';
- batch(nearName,new T.CylinderGeometry(.11,.18,12,16),poleMat,[-4.4,6,5.2]);beam(nearName,[-4.4,.02,5.2],[-4.4,1.7,5.2],.184,.174,material('#c5cbc0',.95));
+ batch(nearName,new T.CylinderGeometry(.11,.18,12,28),poleMat,[-4.4,6,5.2]);
  box(nearName,[-4.4,.018,5.2],[.46,.09,.46],concrete);
  // Graffiti is the same original tag used by the title, wrapped on the pole.
  if(maps.tag){const ink=new T.MeshBasicMaterial({color:'#304750',map:maps.tag,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide});
@@ -178,31 +187,31 @@ export function buildParkArchitecture(T,h){
  }
  // Proper planted beds open the pavement around the palms and tree roots.
  const soil=material('#655d45',.98),mulch=material('#807255',1);
- for(const[x,z,r]of[[-3.7,-8.1,.72],[2.5,-25,.65],[6.7,2,1.05],[-18,-25,.65],[-10,-29,.65],[-.8,-31,.65],[9,-27,.75]]){
+ for(const[x,z,r]of[[-3.7,-8.1,.72],[2.5,-25,.65],[9,-27,.75]]){
   batch('35 · planted tree and palm beds',new T.CylinderGeometry(r,r,.12,28),soil,[x,.10,z],undefined,undefined,false);
   const rim=new T.RingGeometry(r,r+.09,32);batch('35 · planted tree and palm beds',rim,concrete,[x,.165,z],[1,1,1],[-Math.PI/2,0,0],false);
   for(let i=0;i<18;i++){const a=i*TAU/18,rr=r*(.45+.44*rand());sphere('35 · planted tree and palm beds',[x+Math.cos(a)*rr,.17,z+Math.sin(a)*rr],[.045,.018,.025],mulch);}
  }
  const connecting=[];for(let i=0;i<3;i++){const m=new T.Mesh(new T.BufferGeometry(),wireMat);layer('30 · perspective cable connections').add(m);connecting.push(m);}
 
- // Two supported wire baskets with rims, base plates and darker inner liners.
- const meshTex=canvasTexture(32,32,c=>{c.clearRect(0,0,32,32);c.strokeStyle='#aeb4a8';c.lineWidth=2;for(let i=-32;i<64;i+=8){c.beginPath();c.moveTo(i,0);c.lineTo(i+32,32);c.stroke();c.beginPath();c.moveTo(i,32);c.lineTo(i+32,0);c.stroke();}});meshTex.wrapS=meshTex.wrapT=T.RepeatWrapping;meshTex.repeat.set(2,3);
- const meshMat=material('#acb1a6',.78,{map:meshTex,alphaTest:.4,side:T.DoubleSide}),liner=material('#4e5a50');
- for(const x of[3.3,4.8]){beam('24 · supported litter baskets',[x,.12,-8.85],[x,1.24,-8.85],.027,.027,zinc);box('24 · supported litter baskets',[x,.125,-8.85],[.20,.025,.20],steel);for(const dx of[-.06,.06])sphere('24 · supported litter baskets',[x+dx,.145,-8.85],[.016,.008,.016],zinc);}
- beam('24 · supported litter baskets',[3.3,1.16,-8.85],[4.8,1.16,-8.85],.025,.025,zinc);
- for(const x of[3.7,4.4]){
-  const y=.75,z=-8.85;box('24 · supported litter baskets',[x,.425,z],[.43,.025,.36],steel);
-  for(const side of[-1,1]){batch('24 · supported litter baskets',new T.PlaneGeometry(.43,.62),meshMat,[x,y,z+side*.18],[0,side<0?Math.PI:0,0]);batch('24 · supported litter baskets',new T.PlaneGeometry(.36,.62),meshMat,[x+side*.215,y,z],[0,side*Math.PI/2,0]);for(const yy of[.44,1.07]){beam('24 · supported litter baskets',[x-.22,yy,z+side*.18],[x+.22,yy,z+side*.18],.014,.014,zinc);beam('24 · supported litter baskets',[x+side*.22,yy,z-.18],[x+side*.22,yy,z+.18],.014,.014,zinc);}}
-  for(const dx of[-.215,.215])for(const dz of[-.18,.18])beam('24 · supported litter baskets',[x+dx,.44,z+dz],[x+dx,1.07,z+dz],.012,.012,zinc);
-  for(const dz of[-.145,.145])box('24 · supported litter baskets',[x,.71,z+dz],[.35,.54,.012],liner);for(const dx of[-.175,.175])box('24 · supported litter baskets',[x+dx,.71,z],[.012,.54,.3],liner);
+ // Three open, cylindrical stainless litter bins, matching the photo reference.
+ const binName='24 · cylindrical perforated steel litter bins';
+ const brushed=canvasTexture(128,256,(c,w,hh)=>{c.fillStyle='#aeb9b8';c.fillRect(0,0,w,hh);for(let i=0;i<5000;i++){c.fillStyle=i%2?'#f5ffff16':'#273b3d12';c.fillRect(rand()*w,rand()*hh,1,range(4,28));}});
+ const perforations=canvasTexture(512,768,(c,w,hh)=>{c.fillStyle='#c0c9c6';c.fillRect(0,0,w,hh);c.globalCompositeOperation='destination-out';for(let y=7;y<hh;y+=10)for(let x=5+(y%20?5:0);x<w;x+=10){c.beginPath();c.arc(x,y,1.65,0,TAU);c.fill();}c.globalCompositeOperation='source-over';});
+ const stainless=material('#c5d1d0',.32,{metalness:.72,map:brushed,envMapIntensity:.9}),shell=material('#c9d2cf',.38,{metalness:.65,map:perforations,alphaTest:.45,side:T.DoubleSide,envMapIntensity:.9}),inside=material('#273533',.98),band=material('#202b2a',.8);
+ for(const x of[3.16,5.04]){beam(binName,[x,.12,-8.82],[x,1.38,-8.82],.033,.033,zinc);box(binName,[x,.125,-8.82],[.22,.03,.23],steel);for(const dx of[-.07,.07])sphere(binName,[x+dx,.148,-8.82],[.012,.008,.012],zinc);}
+ for(const y of[.28,1.3])beam(binName,[3.16,y,-8.82],[5.04,y,-8.82],.024,.024,zinc);
+ for(let i=0;i<3;i++){const x=3.48+i*.62,z=-8.78;
+  batch(binName,new T.CylinderGeometry(.235,.225,.76,40,1,true),shell,[x,.78,z]);
+  // Inner wall lies well behind the holes and below the open lip.
+  batch(binName,new T.CylinderGeometry(.209,.202,.63,32,1,true),inside,[x,.735,z]);batch(binName,new T.CylinderGeometry(.208,.208,.02,32),inside,[x,.425,z]);
+  for(const y of[.405,1.17])batch(binName,new T.TorusGeometry(.232,.015,6,40),stainless,[x,y,z],[1,1,1],[Math.PI/2,0,0]);
+  batch(binName,new T.CylinderGeometry(.24,.24,.13,40,1,true),band,[x,1.075,z]);
+  batch(binName,new T.CylinderGeometry(.232,.232,.025,40),stainless,[x,.408,z]);
+  for(const side of[-1,1]){beam(binName,[x+side*.18,.82,z-.14],[x+side*.18,1.12,z-.14],.012,.012,zinc);sphere(binName,[x+side*.18,1.12,z-.15],[.016,.016,.009],stainless);}
+  if(i===1){const labelTex=canvasTexture(512,64,(c,w,hh)=>{c.clearRect(0,0,w,hh);c.fillStyle='#eeeede';c.textAlign='center';c.textBaseline='middle';c.font='600 41px sans-serif';c.fillText('RECICLABLES',w/2,hh/2);});const labelMat=new T.MeshBasicMaterial({map:labelTex,transparent:true,depthWrite:false,side:T.DoubleSide});batch(binName,new T.CylinderGeometry(.243,.243,.10,32,1,true,-1.02,2.04),labelMat,[x,1.075,z]);}
  }
- // Folded rims, drain holes, brackets and a bolted concrete mounting pad.
- for(const x of[3.7,4.4]){
-  for(const side of[-1,1]){box('24 · supported litter baskets',[x,1.07,-8.85+side*.19],[.49,.045,.03],zinc);box('24 · supported litter baskets',[x+side*.23,1.07,-8.85],[.03,.045,.38],zinc);}
-  box('24 · supported litter baskets',[x,.46,-8.85],[.38,.009,.30],liner);
-  for(const side of[-1,1]){box('24 · supported litter baskets',[x+side*.20,.92,-8.66],[.04,.26,.05],steel);sphere('24 · supported litter baskets',[x+side*.20,1.01,-8.62],[.012,.012,.008],zinc);}
- }
- box('24 · supported litter baskets',[4.05,.115,-8.85],[1.84,.035,.69],concrete);
+ box(binName,[4.10,.115,-8.82],[2.17,.035,.71],concrete);
  let lastPortrait=null;
  return{swings,wireY,resize(portrait){
   if(lastPortrait===portrait)return false;lastPortrait=portrait;

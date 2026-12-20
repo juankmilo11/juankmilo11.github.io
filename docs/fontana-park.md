@@ -13,19 +13,21 @@ interpretación creativa autorizada; no un levantamiento exacto del conjunto.
 relieve, sombras de contacto, calzada, aceras/bordillos, fachadas de ladrillo,
 ventanas retranqueadas, tejados con hastiales, torre distante, plataforma infantil,
 escalera/tobogán, estructura de columpios y asientos independientes, cerramiento,
-árboles lejanos, árbol cercano/raíces, follaje cercano/lejano, troncos/frondas de
+árboles lejanos, árbol cercano con raíces enterradas, follaje cercano/lejano, troncos/frondas de
 palma, poste/herrajes, cables, papeleras, sendero de salida, bicicleta, aves y hojas caídas, además del poste
 cercano, cables de conexión, superficie de seguridad/pasamanos, tres relieves de
 montaña con una referencia artística a Monserrate, tránsito vecinal y alcorques.
 
 - Hojas y hierba se flexionan mediante shaders, con fases según posición. Los
-  troncos, raíces y edificios quedan anclados. Las frondas tienen bases fijas y
+  troncos y edificios quedan anclados. Las frondas tienen bases fijas y
   puntas más flexibles; los dos columpios llevan oscilaciones suaves desfasadas.
-- Circulan una bicicleta con su ciclista, dos coches de sentidos opuestos y dos
-  peatones por las aceras. Las entradas y salidas ocurren fuera de cuadro. Los
+- Circulan una bicicleta con su ciclista, dos coches de sentidos opuestos y once
+  vecinos repartidos en familia con niños, pareja, amigos y pareja mayor. Las entradas y salidas ocurren fuera de cuadro. Los
   coches y la bicicleta no coinciden en sus intervalos de circulación. Ruedas
   ligadas a la velocidad, pedales y piernas del ciclista con dos segmentos;
-  brazos/piernas de los vecinos se balancean al caminar.
+  cada vecino usa una malla articulada de 14 huesos. La cadencia depende de la
+  velocidad y escala; durante el apoyo el pie queda fijo sobre la acera. El
+  pedaleo y las ruedas giran en el sentido del avance.
 - Las aves tienen vuelo en ambos sentidos, aterrizaje amortiguado y perchas
   separadas de la copa de la palmera. Plumaje gris azulado, bandas oscuras, cuello
   verde/violeta, ojos ámbar y patas rosadas siguiendo la referencia del usuario.
@@ -42,8 +44,10 @@ Lambert para superficies mates y PBR donde aporta relieve/reflexión; sombras VS
 calculadas una vez, con sombras de contacto suaves. Evita recalcular sombras de
 miles de hojas cada fotograma. PC: unas 16.000 briznas y 11.000 tarjetas de ramaje;
 móvil reduce el número cercano. El cielo es una textura nueva independiente.
-Una muestra con bicicleta, peatones y aves a t=30 s usa 137 llamadas de dibujo
-y unos 335.000 triángulos; es una medida de complejidad, no un benchmark de FPS.
+La vegetación, el metal perforado y los vecinos comparten materiales y geometría
+cuando es posible. El presupuesto de QA es de 180 llamadas de dibujo; no es un
+benchmark de FPS de hardware. Las ventanas y el metal reflejan un entorno
+procedural de baja resolución, calculado una sola vez.
 
 Pausa al abrir una ventana, ocultar la pestaña o suspender la página. Movimiento
 reducido y ahorro de datos usan un póster renderizado de esta reconstrucción. Si
@@ -72,10 +76,10 @@ de la entrega anterior se conservan como archivo y no se usan en la escena activ
 node scripts/render-fontana.cjs
 node scripts/render-fontana.cjs --mobile
 # Secuencia del fondo: JPEG de alta calidad para limitar el coste del readback.
-PARK_RENDER_WIDTH=960 PARK_RENDER_HEIGHT=530 PARK_RENDER_DIR=/workspace/research/fontana-monserrate/desktop-master node scripts/render-fontana.cjs --frames
-PARK_RENDER_DIR=/workspace/research/fontana-monserrate/desktop-master node scripts/encode-fontana.cjs
-PARK_RENDER_WIDTH=390 PARK_RENDER_HEIGHT=844 PARK_RENDER_DIR=/workspace/research/fontana-monserrate/mobile-master node scripts/render-fontana.cjs --frames --mobile
-PARK_RENDER_DIR=/workspace/research/fontana-monserrate/mobile-master node scripts/encode-fontana.cjs --mobile
+PARK_RENDER_WIDTH=960 PARK_RENDER_HEIGHT=530 PARK_RENDER_DIR=/workspace/research/fontana-families/desktop-master node scripts/render-fontana.cjs --frames
+PARK_RENDER_DIR=/workspace/research/fontana-families/desktop-master node scripts/encode-fontana.cjs
+PARK_RENDER_WIDTH=390 PARK_RENDER_HEIGHT=844 PARK_RENDER_DIR=/workspace/research/fontana-families/mobile-master node scripts/render-fontana.cjs --frames --mobile
+PARK_RENDER_DIR=/workspace/research/fontana-families/mobile-master node scripts/encode-fontana.cjs --mobile
 ```
 
 Bucle 40 s, vídeo 15 fps (600 cuadros) y GIF 10 fps (400 cuadros, paleta completa
@@ -115,7 +119,7 @@ Calzada de asfalto oscuro, cunetas, sumideros y aceras elevadas con juntas y
 bordillos distinguen las superficies. El sendero curvo tiene pavimento y bordes.
 El recinto infantil conecta plataforma, barandas, escalera y rodadero apoyado;
 columpios con cadenas y asientos, pasamanos y superficie de seguridad. Las rejas
-llevan basamento y postes; las dos canecas, bastidor, cestas perforadas y bases.
+llevan basamento y postes; las tres canecas, bastidor, cilindros perforados y bases.
 Se retiraron los cuatro bolardos amarillos.
 
 `shared/fontana-wildlife.js` modela palomas con cuello, pico/cera, ojos, bandas de
@@ -142,8 +146,14 @@ verificada. Los postes llevan un transformador cilíndrico, ménsulas, abrazader
 aisladores de porcelana y derivaciones que conectan con los cables combados.
 El poste cercano incorpora el mismo graffiti de la cabecera, envuelto sobre su
 superficie. Alcorques con suelo, acolchado y borde separan árboles y palmeras del
-pavimento. Las canecas añaden rebordes, soportes y tornillos; las fachadas, remates,
-ventilación y bajantes.
+pavimento. Las canecas siguen la referencia: tres cilindros abiertos de acero perforado,
+bandas negras, rebordes redondeados, herrajes y soporte común. El rótulo central
+dice RECICLABLES. El pasamanos queda dentro de la plataforma infantil, separado
+de las casas. Las fachadas tienen remates, ventilación, bajantes y doce variantes
+de cristales con reflejos, cortinas parciales y persianas. Las ventanas laterales
+de la torre quedan limitadas a la altura real de cada ala; no hay piezas flotantes.
+El poste cercano es liso, con graffiti y sin franjas blancas. El árbol sobre césped
+no tiene alcorque ni raíces radiales expuestas.
 
 `shared/fontana-street-life.js` conserva carrocería, cristales, ruedas y brazos/
 piernas como grupos identificables. Comparte materiales y agrupa geometría para
@@ -151,10 +161,12 @@ limitar las llamadas. Los recorridos y poses son periódicos: la frontera 0/40 s
 conserva el mismo estado visible, incluso cuando un peatón cruza esa frontera.
 
 La introducción usa el PNG original `shared/assets/juanka-tag.png` en capas de
-relieve, con asentamiento de cámara y una pasada de luz, sin monograma JK ni
-paisaje pixelado. La esfera central conserva los modelos editables de los gatos,
-con diámetro y radio físico al 25 % de la escala anterior. El reloj tiene acabado
-de juguete esmaltado; el mecanismo de nave conserva sus dimensiones y atraque.
+relieve de vidrio translúcido con perspectiva, reflejo en el suelo, una pasada
+de luz y el paisaje pixelado anterior, atenuado como contexto. No usa el antiguo
+monograma JK. Dura aproximadamente 2,65 s (0,8 s con movimiento reducido). La esfera central conserva los modelos editables de los gatos,
+con diámetro y radio físico al 25 % de la escala anterior. El reloj y la nave ya no se cargan en la portada: tampoco su temporizador ni
+sus controles. El organizador tiene insignia de 16 px en PC y 15 px en móvil,
+la mitad de la anterior; conserva una zona táctil transparente de 44 px.
 El favicon propio `img/juanka-yin-3d.svg` y su PNG de 256 px representan un yin yang
 con volumen mediante bordes, luces y sombras. Son dibujo vectorial reproducible,
 no un modelo 3D adicional descargado al abrir la pestaña.

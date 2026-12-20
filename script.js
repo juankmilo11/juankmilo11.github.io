@@ -1,7 +1,6 @@
 // Select the page controls once so each handler can stay small and focused.
 const botonColor = document.querySelector(".boton_color");
 const titulo = document.querySelector(".titulo");
-const reloj = document.querySelector("#reloj");
 const plantillaVentana = document.querySelector("#plantilla-ventana");
 const escenario = document.querySelector(".escenario");
 const enlaces = [...document.querySelectorAll(".enlace")];
@@ -14,7 +13,7 @@ document.addEventListener('contextmenu', event => {
 }, {capture:true});
 
 const fondosGif = [
-  "img/fondos/fontana/poster.webp?v=2026-12-23-monserrate"
+  "img/fondos/fontana/poster.webp?v=2026-12-26-families"
 ];
 const velocidades = ["7s", "2s", "0.5s", "30s"];
 let velocidadActual = 0;
@@ -35,21 +34,6 @@ let versionFondo = 0;
 let temporizadorGlitch;
 let finGlitch;
 let velocidadMaxima = false;
-let temporizadorReloj;
-const formatoHora = new Intl.DateTimeFormat("es-CO", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false
-});
-
-function actualizarHora() {
-  clearTimeout(temporizadorReloj);
-  if (document.hidden) return;
-  (reloj.querySelector('.clock-digits') || reloj).textContent = formatoHora.format(new Date());
-  // The display has no seconds; update only at the next minute boundary.
-  temporizadorReloj = setTimeout(actualizarHora, 60000 - Date.now() % 60000);
-}
-
 const COLOR_RANGES = { hue: [0, 359], saturation: [70, 89], lightness: [15, 34] };
 let ultimoColorFondo = "";
 
@@ -445,7 +429,6 @@ setTimeout(() => {
 }, DURACION_INICIO);
 
 document.addEventListener("visibilitychange", () => {
-  actualizarHora();
   if (document.hidden) {
     clearInterval(temporizadorGlitch);
     // Invalidate any fade in progress, retaining the single prepared image.
@@ -460,7 +443,6 @@ document.addEventListener("visibilitychange", () => {
 });
 
 cambiarFondoGif();
-actualizarHora();
 
 window.addEventListener('message', evento => {
   if (evento.origin !== location.origin || evento.data?.type !== 'paca:theme' || !['light','dark'].includes(evento.data.theme)) return;

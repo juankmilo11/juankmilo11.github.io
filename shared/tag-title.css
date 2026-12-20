@@ -67,3 +67,10 @@ body.orbits-returning .launch-bezel{animation:organizer-recall 1s ease-in-out in
 @media(max-width:600px){.pausa-orbitas .launch-bezel{width:30px;height:30px;}}
 @media(pointer:coarse){.pausa-orbitas{width:44px;height:44px;min-height:44px;}}
 @media(prefers-reduced-motion:reduce){.pausa-orbitas .launch-bezel{transition:none;}body.orbits-returning .launch-bezel{animation:none;}}
+
+/* Half the visible organizer; preserve a finger-sized transparent control. */
+.pausa-orbitas .launch-bezel{width:16px;height:16px;}
+@media(max-width:600px){.pausa-orbitas .launch-bezel{width:15px;height:15px;}}
+
+.pausa-orbitas{width:27px;height:27px;min-height:27px;padding:3px;}
+@media(pointer:coarse){.pausa-orbitas{width:44px;height:44px;min-height:44px;}}

@@ -10,14 +10,15 @@
     const tag=new URL('assets/juanka-tag.png',document.currentScript?.src||new URL('shared/jk-experience.js',document.baseURI)).href;
     intro.classList.add('intro-cinematic','intro-graffiti');
     intro.classList.toggle('intro-paused',document.hidden);
-    intro.innerHTML=`<div class="tag-intro-halo" aria-hidden="true"></div><div class="tag-intro-perspective" aria-hidden="true"><div class="tag-intro-sculpture">${Array.from({length:5},(_,i)=>`<img class="tag-intro-layer" src="${tag}" alt="" style="--depth:${i}" decoding="sync">`).join('')}<img class="tag-intro-face" src="${tag}" alt="" decoding="sync"><div class="tag-intro-light"></div></div><div class="tag-intro-shadow"></div></div><div class="tag-intro-dust" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--dust:${i}"></i>`).join('')}</div>`;
+    const layers=matchMedia('(max-width:600px)').matches?8:12;
+    intro.innerHTML=`<div class="tag-intro-panorama" aria-hidden="true"></div><div class="tag-intro-halo" aria-hidden="true"></div><div class="tag-intro-grid" aria-hidden="true"></div><div class="tag-intro-perspective" aria-hidden="true"><div class="tag-intro-sculpture">${Array.from({length:layers},(_,i)=>`<span class="tag-intro-layer" style="--depth:${i}"></span>`).join('')}<img class="tag-intro-face" src="${tag}" alt="" decoding="sync"><span class="tag-intro-glass"></span><div class="tag-intro-light"></div></div><div class="tag-intro-reflection"></div><div class="tag-intro-shadow"></div></div><div class="tag-intro-lens" aria-hidden="true"></div><div class="tag-intro-dust" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--dust:${i}"></i>`).join('')}</div>`;
   }
   let enteredAt=null;
   let ready=false,fontsReady=!document.fonts,done=false,poll=0,closed=false;
   const started=performance.now();
   const focusMilliseconds=0;
   const closingMilliseconds=reduced.matches?150:450;
-  const minimumPresentation=(reduced.matches?650:1500)+focusMilliseconds;
+  const minimumPresentation=(reduced.matches?650:2200)+focusMilliseconds;
   let closingTimer=0;
   areas.forEach(area=>{area.inert=true;});
   document.fonts?.ready.then(()=>{fontsReady=true;});
@@ -70,5 +71,5 @@
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();});
   window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(closingTimer);hide();});
   window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();else if(!document.body.classList.contains('jk-entered'))revealDesktop();}});
-  window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'juanka-graffiti-3d',lettering:'original-juanka-tag',optics:'layered-ink-and-light',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
+  window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'juanka-graffiti-3d',lettering:'original-juanka-tag',optics:'refracted-panorama-and-extruded-ink',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
 })();

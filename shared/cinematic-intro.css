@@ -1,22 +1,28 @@
-/* The actual JUANKA graffiti, layered as a small dimensional ink sculpture. */
-.jk-intro.intro-cinematic{display:block;overflow:hidden;isolation:isolate;background:#142a31;color:#fff;transition:opacity .45s ease,visibility .45s;}
+/* The original graffiti cut into translucent glass, with ink, depth and a finite light pass. */
+.jk-intro.intro-cinematic{display:block;overflow:hidden;isolation:isolate;background:#081820;color:#fff;transition:opacity .45s ease,visibility .45s;}
 .jk-intro.intro-cinematic[hidden]{display:none;}
-.intro-graffiti{background:radial-gradient(ellipse at 48% 43%,#355653 0%,#1b353a 43%,#10202b 100%)!important;}
-.tag-intro-halo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,#f8ddb421,transparent 48%);animation:tag-halo 1.5s ease-out both;}
-.tag-intro-perspective{position:absolute;inset:0;display:grid;place-items:center;perspective:900px;}
-.tag-intro-sculpture{position:relative;width:min(68vw,480px);aspect-ratio:1.65;transform-style:preserve-3d;animation:tag-arrival 1.5s cubic-bezier(.16,.75,.25,1) both;}
-.tag-intro-layer,.tag-intro-face{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;}
-.tag-intro-layer{filter:brightness(.35) sepia(.35) drop-shadow(0 1px 1px #0007);transform:translate3d(calc(var(--depth)*.65px),calc(var(--depth)*1px),calc(-2px - var(--depth)*2px));}
-.tag-intro-face{transform:translateZ(1px);filter:drop-shadow(0 1px #fff8) drop-shadow(0 9px 16px #06171a66);}
-.tag-intro-light{position:absolute;inset:0;mask:url("assets/juanka-tag.png") center/contain no-repeat;background:linear-gradient(110deg,transparent 32%,#fff5c8 46%,#fff 50%,transparent 62%);background-size:300% 100%;mix-blend-mode:screen;transform:translateZ(2px);animation:tag-light 1.65s ease-in-out both;pointer-events:none;}
-.tag-intro-shadow{position:absolute;top:65%;left:33%;width:35%;height:4%;border-radius:50%;background:#05161944;filter:blur(12px);animation:tag-halo 1.5s both;}
+.tag-intro-panorama{position:absolute;inset:-3%;background:linear-gradient(155deg,#102331aa,#04151bd9),url("assets/xp-pixel-landscape.png") center/cover;filter:saturate(.6) blur(1px);animation:panorama-arrive 2.2s ease-out both;}
+.tag-intro-halo{position:absolute;inset:0;background:radial-gradient(ellipse at 48% 44%,#7cc4cf35,transparent 51%),radial-gradient(ellipse at 69% 45%,#c3a5b42b,transparent 39%);animation:tag-halo 2.1s ease-out both;}
+.tag-intro-grid{position:absolute;left:-30%;right:-30%;top:66%;height:70%;transform:perspective(400px) rotateX(68deg);transform-origin:50% 0;background:repeating-linear-gradient(0deg,transparent 0 42px,#9ed4db13 43px 44px),repeating-linear-gradient(90deg,transparent 0 65px,#9ed4db0d 66px 67px);mask-image:radial-gradient(ellipse,#0008,transparent 65%);}
+.tag-intro-perspective{position:absolute;inset:0;display:grid;place-items:center;perspective:1050px;}
+.tag-intro-sculpture{position:relative;width:min(72vw,540px);aspect-ratio:1.65;transform-style:preserve-3d;animation:tag-arrival 2.1s cubic-bezier(.16,.75,.25,1) both;}
+.tag-intro-layer,.tag-intro-face,.tag-intro-glass{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;}
+.tag-intro-layer{mask:url("assets/juanka-tag.png") center/contain no-repeat;background:linear-gradient(135deg,#b2e9eb8a,#163c5299 32%,#9bbfc9b0 48%,#233248a0 61%,#9bcecf8c);filter:drop-shadow(.7px .4px .1px #d9ffff8c);transform:translate3d(calc(var(--depth)*.22px),calc(var(--depth)*.25px),calc(-2px - var(--depth)*3.4px));}
+.tag-intro-face{transform:translateZ(1px);opacity:.72;filter:drop-shadow(0 1px #eeffffaa) drop-shadow(0 8px 15px #03121b88);}
+.tag-intro-glass{transform:translateZ(2px);mask:url("assets/juanka-tag.png") center/contain no-repeat;background-image:linear-gradient(125deg,#e3ffffb8,#70b8ca4d 25%,#f0ffffa1 46%,#335e7933 54%,#d5f5f0b8),url("assets/xp-pixel-landscape.png");background-position:center;background-size:cover;mix-blend-mode:screen;opacity:.78;}
+.tag-intro-light{position:absolute;inset:0;mask:url("assets/juanka-tag.png") center/contain no-repeat;background:linear-gradient(110deg,transparent 35%,#d5fff1 47%,#fff 50%,transparent 62%);background-size:300% 100%;mix-blend-mode:screen;transform:translateZ(3px);animation:tag-light 2.1s ease-in-out both;pointer-events:none;}
+.tag-intro-reflection{position:absolute;top:63%;left:calc(50% - min(36vw,270px));width:min(72vw,540px);aspect-ratio:1.65;mask:url("assets/juanka-tag.png") center/contain no-repeat;background:linear-gradient(#bfe6df4d,transparent);opacity:.24;filter:blur(1px);transform:perspective(600px) rotateX(66deg) scaleY(-.55);transform-origin:center top;}
+.tag-intro-shadow{position:absolute;top:66%;left:30%;width:40%;height:3%;border-radius:50%;background:#010a14aa;filter:blur(14px);animation:tag-halo 2.1s both;}
+.tag-intro-lens{position:absolute;top:49%;left:10%;width:80%;height:1px;background:linear-gradient(90deg,transparent,#defdf45c,transparent);animation:tag-lens 2s ease-in-out both;pointer-events:none;}
 .tag-intro-dust{position:absolute;inset:0;pointer-events:none;}
-.tag-intro-dust i{position:absolute;left:calc(21% + var(--dust)*9%);top:calc(34% + var(--dust)*5%);width:2px;height:2px;border-radius:50%;background:#ebd8ac;animation:tag-dust 1.6s ease-out both;animation-delay:calc(var(--dust)*.035s);}
-@keyframes tag-arrival{0%{opacity:0;transform:translate3d(0,20px,-160px) rotateX(12deg) rotateY(-24deg) scale(.82)}35%{opacity:1}75%{transform:translate3d(0,-2px,5px) rotateX(-3deg) rotateY(3deg)}100%{opacity:1;transform:translateZ(0) rotateY(-4deg) rotateX(2deg)}}
-@keyframes tag-light{0%,18%{opacity:0;background-position:130% 0}35%{opacity:.55}90%,100%{opacity:0;background-position:-30% 0}}
+.tag-intro-dust i{position:absolute;left:calc(21% + var(--dust)*9%);top:calc(32% + var(--dust)*5%);width:2px;height:2px;border-radius:50%;background:#d9f5ed;box-shadow:0 0 5px #a3d7e288;animation:tag-dust 2s ease-out both;animation-delay:calc(var(--dust)*.025s);}
+@keyframes tag-arrival{0%{opacity:0;transform:translate3d(0,22px,-250px) rotateX(13deg) rotateY(-42deg) scale(.8)}24%{opacity:1}68%{transform:translate3d(0,-3px,9px) rotateX(7deg) rotateY(-17deg)}100%{opacity:1;transform:translateZ(0) rotateY(-13deg) rotateX(7deg)}}
+@keyframes panorama-arrive{from{transform:scale(1.01);opacity:.4}to{transform:scale(1.055);opacity:.8}}
+@keyframes tag-light{0%,16%{opacity:0;background-position:140% 0}40%{opacity:.72}90%,100%{opacity:0;background-position:-35% 0}}
 @keyframes tag-halo{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
-@keyframes tag-dust{0%,100%{opacity:0}35%{opacity:.6}100%{translate:8px -28px}}
+@keyframes tag-lens{0%,100%{opacity:0;scale:.6 1}44%{opacity:.55;scale:1 1}}
+@keyframes tag-dust{0%,100%{opacity:0}35%{opacity:.6}100%{translate:10px -29px}}
 .jk-intro.intro-cinematic.intro-leaving{opacity:0;visibility:hidden;}
 .intro-paused *{animation-play-state:paused!important;}
-@media(max-width:600px){.tag-intro-sculpture{width:80vw;}}
-@media(prefers-reduced-motion:reduce){.tag-intro-sculpture{animation:none;transform:none}.tag-intro-halo{animation:none}.tag-intro-light,.tag-intro-dust{display:none}.jk-intro.intro-cinematic{transition-duration:.15s}}
+@media(max-width:600px){.tag-intro-sculpture{width:84vw}.tag-intro-reflection{width:84vw;left:8%;top:60%}}
+@media(prefers-reduced-motion:reduce){.tag-intro-sculpture{animation:none;transform:rotateY(-8deg) rotateX(4deg)}.tag-intro-halo,.tag-intro-panorama{animation:none}.tag-intro-light,.tag-intro-dust,.tag-intro-lens{display:none}.jk-intro.intro-cinematic{transition-duration:.15s}}
