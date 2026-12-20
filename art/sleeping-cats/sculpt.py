@@ -46,7 +46,9 @@ def tube(name,ps,radii,material,steps=64,sides=12):
 for cat in range(2):
  start=len(objects);f=fur[cat]
  torso=tube('Curled ribcage and haunch',[(.02,.47,.04),(-.30,.50,.01),(-.53,.28,0),(-.58,-.05,-.035),(-.43,-.39,-.02),(-.12,-.56,.015),(.18,-.51,.06)],[.14,.24,.285,.30,.29,.23,.14],f,96,20)
- ball('Tucked soft belly',(-.235,-.025,.025),(.325,.38,.53),f,32)
+ ball('Tucked soft belly',(-.25,-.005,-.03),(.42,.59,.59),f,32)
+ ball('Rounded shoulder back',(.01,.43,-.025),(.21,.23,.31),f,28)
+ ball('Rounded tucked thigh',(.10,-.48,-.015),(.22,.20,.32),f,28)
  ball('Rounded haunch',(-.32,-.40,.07),(.265,.26,.45),f,28)
  head=ball('Rounded feline skull',(.035,.40,.285),(.252,.229,.224),f,32)
  ball('Cheek left',(-.125,.328,.37),(.115,.12,.12),f);ball('Cheek right',(.18,.328,.37),(.105,.12,.12),f)
@@ -65,6 +67,14 @@ for cat in range(2):
  rem=torso.modifiers.new('Unified anatomical volume','REMESH');rem.mode='VOXEL';rem.voxel_size=.014;rem.use_smooth_shade=True;bpy.ops.object.modifier_apply(modifier=rem.name)
  smooth=torso.modifiers.new('Relaxed fur silhouette','SMOOTH');smooth.factor=.65;smooth.iterations=3;bpy.ops.object.modifier_apply(modifier=smooth.name)
  dec=torso.modifiers.new('Web topology','DECIMATE');dec.ratio=.48;bpy.ops.object.modifier_apply(modifier=dec.name)
+ # Blend only the dorsal surface into a continuous rounded envelope. Front anatomy is unchanged.
+ for v in torso.data.vertices:
+  x,y,z=v.co.x,v.co.z,-v.co.y
+  w=max(0.0,min(1.0,(-z-.03)/.22));w=w*w*(3-2*w)
+  back=-.72*math.sqrt(max(0.0,1-(x/.93)**2-(y/.96)**2))
+  v.co.y=-(z+(back-z)*.85*w)
+ torso.data.update()
+ polish=torso.modifiers.new('Continuous rounded back polish','SMOOTH');polish.factor=.4;polish.iterations=4;bpy.ops.object.modifier_apply(modifier=polish.name)
  for polygon in torso.data.polygons:polygon.use_smooth=True
  objects=objects[:start]+[torso]
  tail=tube('Natural tapering curled tail',[(-.30,-.55,.07),(-.04,-.66,.12),(.29,-.58,.20),(.42,-.35,.27),(.37,-.15,.28),(.26,-.12,.30)],[.085,.077,.065,.052,.037,.009],f,72,12)

@@ -1,9 +1,10 @@
-/* A finite cinematic monogram reveal and a red cursor marker. */
+/* A finite cinematic monogram reveal and a small yellow pixel-car cursor. */
 (() => {
   'use strict';
   const intro=document.querySelector('.jk-intro');
   const areas=[...document.querySelectorAll('.pagina,.redes,.footer,.ship-joystick')];
   const dot=document.querySelector('.cursor-dot');
+  const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let opticalCopy=null;
   const focusAnimations=new Set();
@@ -114,12 +115,12 @@
   }
   document.addEventListener('pointermove',event=>{
     if(!dot)return;
-    if(event.pointerType==='touch'){hide();return;}
+    if(event.pointerType!=='mouse'||!finePointer.matches){hide();return;}
     targetX=event.clientX;targetY=event.clientY;
-    if(!visible){x=targetX;y=targetY;visible=true;dot.hidden=false;dot.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;document.body.classList.add('red-cursor-active');}
+    if(!visible){x=targetX;y=targetY;visible=true;dot.hidden=false;dot.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;document.body.classList.add('road-cursor-active');}
     if(!frame)frame=requestAnimationFrame(move);
   },{passive:true});
-  function hide(){document.body.classList.remove('red-cursor-active');visible=false;if(dot)dot.hidden=true;cancelAnimationFrame(frame);frame=0;last=0;}
+  function hide(){document.body.classList.remove('road-cursor-active');visible=false;if(dot)dot.hidden=true;cancelAnimationFrame(frame);frame=0;last=0;}
   document.addEventListener('pointerout',event=>{if(!event.relatedTarget||event.relatedTarget.tagName==='IFRAME')hide();});
   window.addEventListener('blur',hide);
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();for(const animation of focusAnimations){if(document.hidden)animation.pause();else animation.play();}});

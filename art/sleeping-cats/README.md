@@ -12,7 +12,7 @@ no un patrón facial sobre una esfera. El volumen es envolvente, no un medallón
   conservadas). Script con semilla fija, unidades normalizadas para esfera de radio1.
 - Navegador: `shared/assets/sleeping-cats/sleeping-cats.glb`, una escena, dos raíces
   de gato. Sólo mallas/materiales; sin Cube, cámaras, luces, animaciones ni recursos
-  externos. Aproximadamente 102.420 triángulos y menos de 3 MB.
+  externos. Aproximadamente 103.748 triángulos y menos de 3 MB.
 - `JKYinCats.prepare()` carga con GLTFLoader oficial; `build()` agrupa por material
   dentro de cada gato. Microrelieve mate, brillo de pelaje moderado y respiración
   menor al 0,3%, desactivada con movimiento reducido. Giro e inercia usan el mismo
@@ -28,7 +28,11 @@ Ejecutar el script en Blender por MCP después de consultar la escena. No requie
 plugins de generación pagada, claves ni servicios de modelos externos.
 
 LOD interactivo: `sleeping-cats-lite.glb` conserva las mismas piezas y materiales
-con 38.532 triángulos (unos 902 KB), adecuados para el tamaño del control. El
-modelo de estudio conserva 102.420 triángulos. `export-interactive-lod.py` deriva
+con 38.864 triángulos (menos de 1 MB), adecuados para el tamaño del control. El
+modelo de estudio conserva 103.748 triángulos. `export-interactive-lod.py` deriva
 la copia reduciendo sólo los torsos y no altera el escultórico. La web carga el
 LOD; las vistas de estudio usan el modelo detallado explícitamente.
+
+El lomo y las ancas posteriores se fusionan con masas más amplias y se redondean
+con una envolvente dorsal continua y un pulido suave. No se añade una tapa plana;
+las caras, patas y proporción opuesta de los gatos se conservan.

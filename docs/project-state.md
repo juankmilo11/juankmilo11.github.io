@@ -1,6 +1,6 @@
 # Contexto breve para continuar
 
-Estado revisado el 19 de diciembre de 2026, hora de Colombia. GitHub `main` es
+Estado revisado el 20 de diciembre de 2026, hora de Colombia. GitHub `main` es
 la fuente común y el desarrollo se realiza en Cloud. Leer `AGENTS.md` antes de
 trabajar; conserva el alcance autorizado y los cuidados de los datos existentes.
 
@@ -41,12 +41,16 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
-- Fontana se recreó como escena 3D original, usando la foto sólo como referencia.
-  28 grupos con terreno, arquitectura, vegetación, parque infantil abierto,
-  mobiliario, poste/cables, bicicleta y aves modelados. Materiales nuevos locales,
-  miles de hojas/briznas con viento GPU, cámara móvil propia y sombras estáticas
-  VSM. Sólo circula la bicicleta; no hay peatones ni coches. Nuevos pósteres y
-  medios se renderizan de esta escena, no de la fotografía. Ver [diseño y fuentes](fontana-park.md).
+- Refinamiento Fontana desde la referencia completa: poste cercano/cables diagonales
+  y sendero de salida; viviendas centrales más lejanas y alas laterales en perspectiva,
+  torre detallada, calzada/aceras elevadas, rejas y canecas con estructura. 31 grupos
+  modelados, sin fotografía como escena. Recinto
+  infantil conectado con rodadero, escalera, columpios y pasamanos. Sin bolardos
+  amarillos. Palomas, ciclista, copas y terreno detallados. Cursor Road Fighter
+  amarillo pequeño sólo PC; tráfico de carritos desactivado. Reflejos del puntero
+  cálidos. Dorso de los gatos redondeado: LOD 38.864 y estudio 103.748 triángulos.
+
+
 - Yin yang con dos gatos anatómicos creados en Blender MCP: cráneo/hocico,
   párpados, orejas, patas recogidas, colas y cuerpos curvados con volumen envolvente.
   GLB de una escena/dos gatos, pelaje mate con fibras y respiración sutil; agrupado
@@ -185,8 +189,8 @@ en `AGENTS.md`, probar y completar integración/publicación de lo afectado.
 
 La esfera yin yang usa dos gatos anatómicos modelados en Blender MCP, con cráneo,
 hocico, párpados, patas recogidas y colas de geometría real. Fuente reproducible
-`art/sleeping-cats/sculpt.py` y editable `.blend`; LOD interactivo de 38.532
-triángulos y modelo de estudio de 102.420. `shared/yin-cats.js` carga y agrupa las
+`art/sleeping-cats/sculpt.py` y editable `.blend`; LOD interactivo de 38.864
+triángulos y modelo de estudio de 103.748. `shared/yin-cats.js` carga y agrupa las
 mallas por material, con respaldo procedural ante fallo. Conserva el giro/inercia
 y la forma esférica de colisión.
 Las ventanas abren/cierran por escala y opacidad con Web Animations; los cierres

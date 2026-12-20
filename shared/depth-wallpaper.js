@@ -6,7 +6,7 @@
   const threeUrl = new URL("../pages/paula/js/vendor/three.module.js", scriptUrl).href;
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const sceneNames = ["fontana-park"];
-  const parkUrl = new URL("fontana-park.js?v=2026-12-21-rebuilt", scriptUrl).href;
+  const parkUrl = new URL("fontana-park.js?v=2026-12-22-depth", scriptUrl).href;
   let parkFactory = null, parkScene = null, loadStage='idle';
   let preferVideo=false,qualityReason=null,qualityScale=1,slowFrames=0,frameInterval=33;
   let THREE, renderer, canvas, scene, camera, animateScene;
@@ -26,8 +26,8 @@
   }
   let resourceTextures = [];
   let renderTarget, waterScene, waterCamera, waterMaterial, waterGeometry;
-  const mediaUrls={desktop:new URL('../img/fondos/fontana/fontana-park.mp4?v=2026-12-21-rebuilt',scriptUrl).href,mobile:new URL('../img/fondos/fontana/fontana-park-mobile.mp4?v=2026-12-21-rebuilt',scriptUrl).href};
-  let posterUrl=new URL('../img/fondos/fontana/'+(innerWidth/innerHeight<.9?'poster-mobile.webp?v=2026-12-21-rebuilt':'poster.webp?v=2026-12-21-rebuilt'),scriptUrl).href;
+  const mediaUrls={desktop:new URL('../img/fondos/fontana/fontana-park.mp4?v=2026-12-22-depth',scriptUrl).href,mobile:new URL('../img/fondos/fontana/fontana-park-mobile.mp4?v=2026-12-22-depth',scriptUrl).href};
+  let posterUrl=new URL('../img/fondos/fontana/'+(innerWidth/innerHeight<.9?'poster-mobile.webp?v=2026-12-22-depth':'poster.webp?v=2026-12-22-depth'),scriptUrl).href;
   let fallbackLayer,fallbackVideo,fallbackCanvas,fallbackContext,playingPromise=null;
   let fallbackStartTimer=0,fallbackAllowed=false;
   let fallbackVideoIndex=null,videoFailed=false,fallbackRatio=1,fallbackCopies=0;
@@ -135,6 +135,7 @@
           vec2 pixel = screenUv * resolution;
           vec2 offset = vec2(0.0);
           float shimmer = 0.0;
+          float warmth = 0.0;
           for (int i = 0; i < ${WATER_SOURCES}; i++) {
             vec4 source = sources[i];
             float life = clamp(1.0 - source.z / ${WATER_LIFE.toFixed(2)}, 0.0, 1.0);
@@ -144,12 +145,13 @@
             float envelope = exp(-band * band / ${(1250*WATER_RADIUS_SCALE**2).toFixed(1)}) * life * life * source.w;
             float wave = sin(band * 0.085) * envelope;
             shimmer += abs(wave) * .055;
+            warmth += exp(-distance*distance/6500.0)*life*life*source.w*.16;
             offset += delta / max(distance, 1.0) * wave * 8.0;
           }
           offset *= min(1.0, ${WATER_PIXELS.toFixed(1)} / max(length(offset), 0.001));
           vec2 sampleUv = clamp(screenUv + offset / resolution, vec2(0.001), vec2(0.999));
           vec3 refracted = texture2D(sceneTexture, sampleUv).rgb;
-          gl_FragColor = vec4(refracted + vec3(.32,.65,.95) * min(shimmer,.08), 1.0);
+          gl_FragColor = vec4(refracted + vec3(1.0,.78,.26) * (min(shimmer,.08)+min(warmth,.12)), 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -260,8 +262,9 @@
         ctx.globalAlpha=fade*.28;ctx.translate(x,y);ctx.scale(1.018,1.018);ctx.translate(-x,-y);
         ctx.drawImage(fallbackSource,(viewport.width-w)*.5,(viewport.height-h)*.45,w,h);ctx.restore();fallbackCopies++;
       }
-      ctx.globalAlpha=fade*.10;ctx.strokeStyle='#a5e1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
-      ctx.globalAlpha=fade*.045;ctx.strokeStyle='#6f9fff';ctx.beginPath();ctx.arc(x,y,radius+12*WATER_RADIUS_SCALE,0,Math.PI*2);ctx.stroke();
+      const light=ctx.createRadialGradient(x,y,0,x,y,110*WATER_RADIUS_SCALE+35);light.addColorStop(0,'rgba(255,220,105,.65)');light.addColorStop(.45,'rgba(255,209,65,.24)');light.addColorStop(1,'rgba(255,178,40,0)');ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=fade*.38;ctx.fillStyle=light;ctx.fillRect(x-110,y-110,220,220);ctx.restore();
+      ctx.globalAlpha=fade*.10;ctx.strokeStyle='#ffe1a1';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=fade*.045;ctx.strokeStyle='#d9a64b';ctx.beginPath();ctx.arc(x,y,radius+12*WATER_RADIUS_SCALE,0,Math.PI*2);ctx.stroke();
     }
     ctx.globalAlpha=1;waterRenderCount++;
   }
@@ -404,7 +407,7 @@
   function resize(draw = true) {
     const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
     viewport.width = width; viewport.height = height;resizeFallbackWater();
-    posterUrl=new URL('../img/fondos/fontana/'+(width/height<.9?'poster-mobile.webp?v=2026-12-21-rebuilt':'poster.webp?v=2026-12-21-rebuilt'),scriptUrl).href;
+    posterUrl=new URL('../img/fondos/fontana/'+(width/height<.9?'poster-mobile.webp?v=2026-12-22-depth':'poster.webp?v=2026-12-22-depth'),scriptUrl).href;
     if(fallbackVideo)fallbackVideo.style.objectPosition='50% 45%';
     if(fallbackLayer)fallbackLayer.style.backgroundPosition='50% 45%';
     if (!renderer) { if (draw && !document.hidden && !appOpen) render(); return; }

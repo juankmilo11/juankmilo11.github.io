@@ -2,10 +2,10 @@
   "name": "Fontana · original 3D recreation",
   "representation": "modeled-3d",
   "usesOriginalPhotograph": false,
-  "reference": "User-provided view of a Bogotá park, used only for layout and atmosphere. Open playground is a creative reconstruction.",
+  "reference": "Uncropped user-provided park photograph used only as a visual composition guide. New geometry, no photograph rendered as background. Open playground is a creative reconstruction.",
   "scene": {
     "source": "shared/fontana-park.js",
-    "groups": 28,
+    "groups": 31,
     "seconds": 40,
     "actors": [
       "cyclist"
@@ -13,7 +13,22 @@
     "pedestrians": false,
     "cars": false,
     "geometry": "Ground, architecture, vegetation, utility fittings, playground, bicycle and birds authored in code. New generated material textures are not the user photograph.",
-    "sourceSha256": "cee37bd43454b0edd78fe51c5bc7c1eedf77c10d0b653e726756852ee33c47b2"
+    "sourceSha256": "524c15d8a48caaba339d4510643024b924eb27e6da03bbf1c04da8a863c6b0ff",
+    "modules": [
+      {
+        "file": "shared/fontana-park.js",
+        "sha256": "524c15d8a48caaba339d4510643024b924eb27e6da03bbf1c04da8a863c6b0ff"
+      },
+      {
+        "file": "shared/fontana-architecture.js",
+        "sha256": "66d4ab82e3e88c9a575f79df7395bc239bfd9ecc983f60018d1955f0327022ee"
+      },
+      {
+        "file": "shared/fontana-wildlife.js",
+        "sha256": "43c074e0e6221ee552efbe28786a55e1c75ef5b1d856839947bc09db28161d8c"
+      }
+    ],
+    "refinement": "Near left pole and perspective wires, curved exit path, distant central housing with approaching side wings, articulated cream tower, raised modular pavements/curbs/drains/asphalt, framed fence, supported perforated bins, coherent deck/slide/stairs/swings/monkey bars/safety surface. Pigeons with anatomy and blended flight/perch poses, detailed cyclist, clustered trees and contoured lawn. No yellow bollards, cars or pedestrians."
   },
   "assets": [
     {
@@ -76,7 +91,7 @@
     "poster.webp": "Rendered from original 3D scene at t=0; desktop camera",
     "poster-mobile.webp": "Rendered from original 3D scene at t=0; mobile camera"
   },
-  "outputStatus": "Validated complete 40-second original-3D exports; no user photograph, pedestrians or cars.",
+  "outputStatus": "Validated original-3D depth/architecture refinement, complete 40-second exports.",
   "research": {
     "object": "https://www.openstreetmap.org/way/544699183",
     "attribution": "© OpenStreetMap contributors, ODbL 1.0",
@@ -86,8 +101,8 @@
   "outputs": [
     {
       "file": "fontana-park.mp4",
-      "bytes": 9258304,
-      "sha256": "4a4b3b34da63daf0a7b7854811f1e03a64a98925d41f441eedfef66921eed487",
+      "bytes": 7986898,
+      "sha256": "1115d708ea94fc8ff9720f191b9c8ba68bbedab4c1227416cad25dee97819ef4",
       "width": 960,
       "height": 530,
       "fps": "15/1",
@@ -97,8 +112,8 @@
     },
     {
       "file": "fontana-park.gif",
-      "bytes": 49281022,
-      "sha256": "d0d977ff0eb78ac115e759eb2fcd6456812f94bb45f72e91074d7a0a6f2cd1e2",
+      "bytes": 42551609,
+      "sha256": "0d6b41bec817b8635d4c91106736468af803ada6f90dd022c9ad0c5b39f3e71e",
       "width": 960,
       "height": 530,
       "fps": "10/1",
@@ -108,8 +123,8 @@
     },
     {
       "file": "fontana-park-mobile.mp4",
-      "bytes": 5791213,
-      "sha256": "70486d12cc33d0a8150667ad91f5a38f37c6f7d08221afa1581e30a90e1ffff5",
+      "bytes": 5488058,
+      "sha256": "9b01d37ca976f223fa905d3c3fa0fd43ea6446a17a3a3a0052102b0a08aa8dfc",
       "width": 390,
       "height": 844,
       "fps": "15/1",
@@ -122,6 +137,6 @@
     "desktop": "fontana-park.mp4",
     "portrait": "fontana-park-mobile.mp4",
     "downloadableGIF": "fontana-park.gif",
-    "runtime": "Interactive 3D on hardware; rendered video on software or sustained low frame budget; static rendered poster for reduced motion/data saving."
+    "runtime": "Adaptive interactive 3D or pre-rendered video; static poster with reduced motion/data saving. Both live cameras keep a foreground pole and exit path; pointer refraction is warm amber/gold."
   }
 }

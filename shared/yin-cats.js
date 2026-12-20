@@ -8,8 +8,8 @@
   pending=(async()=>{try{
    const base=new URL('shared/',document.baseURI),{GLTFLoader}=await import(new URL('vendor/GLTFLoader.js',base));
    const filename=detail==='studio'?'sleeping-cats.glb':'sleeping-cats-lite.glb';
-   let response=await fetch(new URL('assets/sleeping-cats/'+filename+'?v=2026-12-21-anatomy',base),{signal:AbortSignal.timeout(15000)});
-   if(!response.ok&&detail!=='studio')response=await fetch(new URL('assets/sleeping-cats/sleeping-cats.glb?v=2026-12-21-anatomy',base),{signal:AbortSignal.timeout(15000)});
+   let response=await fetch(new URL('assets/sleeping-cats/'+filename+'?v=2026-12-22-rounded',base),{signal:AbortSignal.timeout(15000)});
+   if(!response.ok&&detail!=='studio')response=await fetch(new URL('assets/sleeping-cats/sleeping-cats.glb?v=2026-12-22-rounded',base),{signal:AbortSignal.timeout(15000)});
    if(!response.ok)throw Error('Sleeping cats HTTP '+response.status);
    const gltf=await new GLTFLoader().parseAsync(await response.arrayBuffer(),base.href);
    source=gltf.scene;assetStatus='ready';assetDetail=response.url.includes('-lite.glb')?'interactive':'studio';return true;
