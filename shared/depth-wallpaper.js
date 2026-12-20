@@ -196,6 +196,9 @@
     fallbackContext=fallbackCanvas.getContext('2d',{alpha:true});resizeFallbackWater();
     const shade=document.createElement('div');Object.assign(shade.style,{position:'absolute',inset:'0',background:'linear-gradient(#05122525,#02081645)',pointerEvents:'none'});
     const media=fallbackVideo;
+    fallbackVideo.addEventListener('timeupdate',()=>{
+      if(media.getAttribute('src')&&(motionPreference.matches||navigator.connection?.saveData))resume();
+    });
     fallbackVideo.addEventListener('error',()=>{
       if(fallbackVideo!==media||!media.getAttribute('src'))return;
       videoFailed=true;fallbackVideo.pause();playingPromise=null;fallbackVideo.style.display='none';shade.style.display='none';
@@ -351,7 +354,8 @@
 
   function tick(time) {
     frame = 0;
-    if ((!renderer && !fallbackLayer) || introOpen || colorMode || document.hidden || appOpen || pageSuspended || motionPreference.matches) return;
+    if ((!renderer && !fallbackLayer) || introOpen || colorMode || document.hidden || appOpen || pageSuspended) return;
+    if(motionPreference.matches){resume();return;}
     if (!previousTime) previousTime = time;
     if (time - lastRendered >= 1000 / 30) {
       if(renderer&&lastRendered){

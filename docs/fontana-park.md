@@ -47,6 +47,8 @@ Al recuperar el foco o interactuar se revalida la preferencia de movimiento. Si
 el navegador demora su notificación, el póster visible comprueba sólo esa
 preferencia cada dos segundos, sin renderizar ni descargar animaciones. La
 comprobación se cancela con ventanas, pestaña oculta o fondo de color.
+Los eventos de reproducción del vídeo revalidan también la preferencia para
+detener y descargar el medio si cambia a movimiento reducido o ahorro de datos.
 El GIF es descargable y no se decodifica detrás de la escena. Las imágenes/atlas
 de la entrega anterior se conservan como archivo y no se usan en la escena activa.
 

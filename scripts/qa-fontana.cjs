@@ -71,6 +71,12 @@ const snapshot = page => page.evaluate(() => ({ status: JKDepthWallpaper.status,
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.waitForFunction(()=>{const v=document.querySelector('.depth-background-video');return !v?.getAttribute('src')||v.paused;},null,{timeout:10000});
       assert.equal((await snapshot(page)).paused, true);
+      // Repeat within this same document: a cached video must also stop when
+      // the compositor delays MediaQueryList notifications on a later cycle.
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.waitForFunction(()=>!JKDepthWallpaper.paused&&['3d','video'].includes(JKDepthWallpaper.quality.mode),null,{timeout:30000});
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.waitForFunction(()=>{const v=document.querySelector('.depth-background-video');return !v?.getAttribute('src')||v.paused;},null,{timeout:10000});
       assert.equal(await page.locator('body.fondo-oscurecido').count(), 0);
       assert.equal(media.some(name => name.includes('.gif')), false, 'Never decode the downloadable GIF behind the scene');
       assert.deepEqual(errors, []);
