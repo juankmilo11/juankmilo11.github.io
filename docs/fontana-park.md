@@ -58,6 +58,10 @@ preferencia cada dos segundos, sin renderizar ni descargar animaciones. La
 comprobación se cancela con ventanas, pestaña oculta o fondo de color.
 Los eventos de reproducción del vídeo revalidan también la preferencia para
 detener y descargar el medio si cambia a movimiento reducido o ahorro de datos.
+Si el navegador bloquea autoplay, un toque/clic o una tecla de confianza vuelve
+a intentar el vídeo dentro de ese gesto, sin alterar cámara/luz ni activar
+efectos del puntero. Movimiento reducido y ahorro de datos se respetan.
+`scripts/qa-fontana-autoplay.cjs` simula el bloqueo y verifica la recuperación.
 El GIF es descargable y no se decodifica detrás de la escena. Las imágenes/atlas
 de la entrega anterior se conservan como archivo y no se usan en la escena activa.
 
