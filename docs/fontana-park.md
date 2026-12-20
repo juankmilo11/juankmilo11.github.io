@@ -9,22 +9,28 @@ interpretación creativa autorizada; no un levantamiento exacto del conjunto.
 
 ## Elementos y movimiento
 
-`shared/fontana-park.js` genera 31 grupos: cielo/nubes, césped/terreno, hierba en
+`shared/fontana-park.js` genera 35 grupos: cielo/nubes, césped/terreno, hierba en
 relieve, sombras de contacto, calzada, aceras/bordillos, fachadas de ladrillo,
 ventanas retranqueadas, tejados con hastiales, torre distante, plataforma infantil,
 escalera/tobogán, estructura de columpios y asientos independientes, cerramiento,
 árboles lejanos, árbol cercano/raíces, follaje cercano/lejano, troncos/frondas de
 palma, poste/herrajes, cables, papeleras, sendero de salida, bicicleta, aves y hojas caídas, además del poste
-cercano, cables de conexión y superficie de seguridad/pasamanos.
+cercano, cables de conexión, superficie de seguridad/pasamanos, tres relieves de
+montaña con una referencia artística a Monserrate, tránsito vecinal y alcorques.
 
 - Hojas y hierba se flexionan mediante shaders, con fases según posición. Los
   troncos, raíces y edificios quedan anclados. Las frondas tienen bases fijas y
   puntas más flexibles; los dos columpios llevan oscilaciones suaves desfasadas.
-- Sólo circula **una bicicleta con su ciclista**. Ruedas ligadas a la velocidad,
-  pedales y piernas con articulación de dos segmentos. No hay peatones ni coches.
-- Las aves tienen vuelo, aterrizaje amortiguado, descanso en cables y salida.
-- Bucle de 40 segundos sin apagón entre ciclos. Movimiento del ratón/toque aporta
-  un paralaje pequeño y amortiguado desde una cámara de altura sentada.
+- Circulan una bicicleta con su ciclista, dos coches de sentidos opuestos y dos
+  peatones por las aceras. Las entradas y salidas ocurren fuera de cuadro. Los
+  coches y la bicicleta no coinciden en sus intervalos de circulación. Ruedas
+  ligadas a la velocidad, pedales y piernas del ciclista con dos segmentos;
+  brazos/piernas de los vecinos se balancean al caminar.
+- Las aves tienen vuelo en ambos sentidos, aterrizaje amortiguado y perchas
+  separadas de la copa de la palmera. Plumaje gris azulado, bandas oscuras, cuello
+  verde/violeta, ojos ámbar y patas rosadas siguiendo la referencia del usuario.
+- Bucle de 40 segundos sin apagón entre ciclos. La cámara permanece anclada a
+  altura sentada. El puntero y los toques no cambian el fondo, su luz ni su enfoque.
 - El móvil usa otra posición de cámara para conservar el parque infantil y el
   encuadre del árbol, con menor número de instancias cercanas.
 
@@ -36,6 +42,8 @@ Lambert para superficies mates y PBR donde aporta relieve/reflexión; sombras VS
 calculadas una vez, con sombras de contacto suaves. Evita recalcular sombras de
 miles de hojas cada fotograma. PC: unas 16.000 briznas y 11.000 tarjetas de ramaje;
 móvil reduce el número cercano. El cielo es una textura nueva independiente.
+Una muestra con bicicleta, peatones y aves a t=30 s usa 137 llamadas de dibujo
+y unos 335.000 triángulos; es una medida de complejidad, no un benchmark de FPS.
 
 Pausa al abrir una ventana, ocultar la pestaña o suspender la página. Movimiento
 reducido y ahorro de datos usan un póster renderizado de esta reconstrucción. Si
@@ -60,10 +68,10 @@ de la entrega anterior se conservan como archivo y no se usan en la escena activ
 node scripts/render-fontana.cjs
 node scripts/render-fontana.cjs --mobile
 # Secuencia del fondo: JPEG de alta calidad para limitar el coste del readback.
-PARK_RENDER_WIDTH=960 PARK_RENDER_HEIGHT=530 PARK_RENDER_DIR=/workspace/research/rebuilt-park/desktop-master node scripts/render-fontana.cjs --frames
-PARK_RENDER_DIR=/workspace/research/rebuilt-park/desktop-master node scripts/encode-fontana.cjs
-PARK_RENDER_WIDTH=390 PARK_RENDER_HEIGHT=844 PARK_RENDER_DIR=/workspace/research/rebuilt-park/mobile-master node scripts/render-fontana.cjs --frames --mobile
-PARK_RENDER_DIR=/workspace/research/rebuilt-park/mobile-master node scripts/encode-fontana.cjs --mobile
+PARK_RENDER_WIDTH=960 PARK_RENDER_HEIGHT=530 PARK_RENDER_DIR=/workspace/research/fontana-monserrate/desktop-master node scripts/render-fontana.cjs --frames
+PARK_RENDER_DIR=/workspace/research/fontana-monserrate/desktop-master node scripts/encode-fontana.cjs
+PARK_RENDER_WIDTH=390 PARK_RENDER_HEIGHT=844 PARK_RENDER_DIR=/workspace/research/fontana-monserrate/mobile-master node scripts/render-fontana.cjs --frames --mobile
+PARK_RENDER_DIR=/workspace/research/fontana-monserrate/mobile-master node scripts/encode-fontana.cjs --mobile
 ```
 
 Bucle 40 s, vídeo 15 fps (600 cuadros) y GIF 10 fps (400 cuadros, paleta completa
@@ -72,12 +80,15 @@ Bucle 40 s, vídeo 15 fps (600 cuadros) y GIF 10 fps (400 cuadros, paleta comple
 selecciona la carpeta. `SIGUSR2` pausa/reanuda la captura entre cuadros manteniendo
 el tiempo de animación determinista. Los PNG/JPEG intermedios son reproducibles;
 conservar el código, texturas, metadatos y archivos finales.
+Para revisar detalles sin cambiar la escena, `PARK_RENDER_CAMERA` acepta seis
+números JSON: posición XYZ y objetivo XYZ; usa FOV 40 sólo en esa captura.
+
 El GIF conserva 960 px y tiene un presupuesto de 50 MiB, sólo para descarga;
 los vídeos que sí usa la página tienen un límite de 16 MiB cada uno. La opción
 `--reuse-mp4` permite ajustar la paleta reutilizando el vídeo del mismo render;
 `--verify-only` vuelve a comprobar los archivos existentes sin recodificarlos.
 
-`scripts/qa-fontana.cjs` revisa PC/móvil, geometría nueva, sólo bicicleta, límites,
+`scripts/qa-fontana.cjs` revisa PC/móvil, geometría nueva, actores, límites,
 pausas, controles, reducido y fallos. En Cloud con GPU por software usa DPR 0,6
 manteniendo viewport 1440×900/390×844; no es una medición de FPS de hardware real.
 `PARK_QA_SCENE_ONLY=1` y `PARK_QA_FALLBACK_ONLY=1` separan la prueba de escena y medios.
@@ -110,10 +121,36 @@ radios, frenos, guardabarros y transmisión. Las piezas estáticas se agrupan pa
 limitar llamadas de dibujo. Árboles con copas por racimos y sotobosque; terreno
 con relieve suave y hierba que deja libre el sendero.
 
-El efecto del puntero usa reflejos ámbar y oro con una mancha de luz acotada, tanto
-en WebGL como en vídeo. No activa una capa de niebla en toda la pantalla.
-Los carritos Road Fighter que atravesaban la pantalla están desactivados; el
-cursor fino de PC es un pequeño coche amarillo de 12×21 px, sin bloquear clics.
-El tacto conserva su interacción nativa. `scripts/qa-fontana-depth.cjs` verifica
-el cursor, ausencia de tráfico y el shader cálido mediante una ruta de prueba
-a resolución pequeña que fuerza ese código en la GPU por software de Cloud.
+Los reflejos y la refracción ligados al puntero se retiraron. No se reserva un
+render target ni un canvas 2D adicional para ese efecto: la escena se dibuja
+directamente y el vídeo mantiene su nitidez. Los carritos Road Fighter del HUD
+siguen desactivados; el tránsito nuevo es geometría del parque. El cursor fino de
+PC es un coche amarillo de 6×10,5 px sin bloquear clics, y no aparece en táctil.
+`scripts/qa-fontana-depth.cjs` verifica ambos casos y compila la escena real con
+una ruta de prueba pequeña en la GPU por software de Cloud.
+
+## Horizonte y detalles vecinales
+
+Tres mallas con variación de color por relieve aportan profundidad detrás de las
+viviendas. La iglesia de dos torres y cruz alude a Monserrate; su posición y escala
+son una interpretación para esta composición, no una orientación topográfica
+verificada. Los postes llevan un transformador cilíndrico, ménsulas, abrazaderas,
+aisladores de porcelana y derivaciones que conectan con los cables combados.
+El poste cercano incorpora el mismo graffiti de la cabecera, envuelto sobre su
+superficie. Alcorques con suelo, acolchado y borde separan árboles y palmeras del
+pavimento. Las canecas añaden rebordes, soportes y tornillos; las fachadas, remates,
+ventilación y bajantes.
+
+`shared/fontana-street-life.js` conserva carrocería, cristales, ruedas y brazos/
+piernas como grupos identificables. Comparte materiales y agrupa geometría para
+limitar las llamadas. Los recorridos y poses son periódicos: la frontera 0/40 s
+conserva el mismo estado visible, incluso cuando un peatón cruza esa frontera.
+
+La introducción usa el PNG original `shared/assets/juanka-tag.png` en capas de
+relieve, con asentamiento de cámara y una pasada de luz, sin monograma JK ni
+paisaje pixelado. La esfera central conserva los modelos editables de los gatos,
+con diámetro y radio físico al 25 % de la escala anterior. El reloj tiene acabado
+de juguete esmaltado; el mecanismo de nave conserva sus dimensiones y atraque.
+El favicon propio `img/juanka-yin-3d.svg` y su PNG de 256 px representan un yin yang
+con volumen mediante bordes, luces y sombras. Son dibujo vectorial reproducible,
+no un modelo 3D adicional descargado al abrir la pestaña.

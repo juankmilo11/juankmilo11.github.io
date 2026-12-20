@@ -3,7 +3,7 @@ export function exitPathX(z){const t=Math.max(0,Math.min(1,(18-z)/26.45)),u=1-t;
 export function lawnHeight(x,z){return z< -7?0:.025*Math.sin(x*.31+z*.17)+.018*Math.sin(z*.63-x*.13);}
 
 export function buildParkArchitecture(T,h){
- const {box,batch,beam,curved,sphere,material,canvasTexture,layer,merge,range,rand,steel,zinc,concrete,blue,yellow,rubber,bark}=h;
+ const {box,batch,beam,curved,sphere,material,canvasTexture,layer,merge,range,rand,maps,steel,zinc,concrete,blue,yellow,rubber,bark}=h;
  const TAU=Math.PI*2;
  const stone=canvasTexture(256,256,(c,w)=>{c.fillStyle='#87887e';c.fillRect(0,0,w,w);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const v=range(151,178)|0;c.fillStyle=`rgb(${v+5},${v+4},${v-2})`;c.fillRect(x*64+1,y*64+1,62,62);}for(let i=0;i<15000;i++){c.fillStyle=rand()<.5?'#ffffff12':'#252b2411';c.fillRect(rand()*w,rand()*w,1,1);}});
  stone.wrapS=stone.wrapT=T.RepeatWrapping;stone.repeat.set(62,1);
@@ -29,6 +29,23 @@ export function buildParkArchitecture(T,h){
  }
  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(pv,3));pg.setAttribute('uv',new T.Float32BufferAttribute(pu,2));pg.setIndex(pi);pg.computeVertexNormals();batch('25 · curved exit path',pg,pathMat);
  for(const s of[-1,1]){const points=Array.from({length:81},(_,i)=>{const z=18-26.45*i/80;return[exitPathX(z)+s*.87,.063,z];});curved('25 · curved exit path',points,.045,curbMats[1],80);}
+
+ // Layered eastern hills: a creative geographic reference, not a surveyed view.
+ const hillHeight=(x,back=0)=>34+back*4+12*Math.sin(x*.028+.7+back*.9)+5*Math.sin(x*.073+1.8+back*2)+2.4*Math.sin(x*.17+back)+32*Math.exp(-(((x+71+back*17)/20)**2));
+ for(let ridge=2;ridge>=0;ridge--){
+  const pos=[],col=[],idx=[],colour=new T.Color(),nx=220,nz=24;
+  for(let z=0;z<=nz;z++)for(let i=0;i<=nx;i++){
+   const x=-210+i*420/nx,depth=-139-ridge*32-z*27.9/nz,top=hillHeight(x,ridge),y=-2+(top+2)*Math.sin(z/nz*Math.PI*.5);
+   pos.push(x,y,depth);const slope=(hillHeight(x+.2,ridge)-hillHeight(x-.2,ridge))/.4,light=.86-.13*slope/Math.sqrt(1+slope*slope)+.07*Math.sin(x*.49+z*.8)+.03*Math.sin(x*1.5-z*.53);colour.set(['#5d756d','#7a8f8b','#93a6a4'][ridge]).multiplyScalar(light);col.push(colour.r,colour.g,colour.b);
+   if(z<nz&&i<nx){const a=z*(nx+1)+i;idx.push(a,a+1,a+nx+1,a+1,a+nx+2,a+nx+1);}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();batch('32 · eastern mountains and Monserrate reference',g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false}),undefined,undefined,undefined,false);
+ }
+ const churchX=-71,churchY=hillHeight(churchX),churchZ=-166.9,ivory=material('#dddcd0'),churchRoof=material('#7b665d');
+ box('32 · eastern mountains and Monserrate reference',[churchX,churchY+.56,churchZ],[2.7,1.12,1.5],ivory);
+ for(const side of[-1,1]){box('32 · eastern mountains and Monserrate reference',[churchX+side*1.16,churchY+1.12,churchZ+.58],[.44,2.24,.51],ivory);batch('32 · eastern mountains and Monserrate reference',new T.ConeGeometry(.34,.44,4),churchRoof,[churchX+side*1.16,churchY+2.44,churchZ+.58],[1,1,1],[0,Math.PI/4,0],false);}
+ box('32 · eastern mountains and Monserrate reference',[churchX,churchY+.51,churchZ+.76],[.39,.85,.025],churchRoof);
+ beam('32 · eastern mountains and Monserrate reference',[churchX,churchY+1.2,churchZ],[churchX,churchY+2.5,churchZ],.055,.055,ivory,false);beam('32 · eastern mountains and Monserrate reference',[churchX-.36,churchY+2.13,churchZ],[churchX+.36,churchY+2.13,churchZ],.045,.045,ivory,false);
 
  // Masonry in staggered courses, varied glazing and full roof/gable volumes.
  const brickTex=canvasTexture(512,512,(c,w)=>{c.fillStyle='#9b9587';c.fillRect(0,0,w,w);for(let r=0;r<32;r++)for(let col=-1;col<9;col++){c.fillStyle=`hsl(${range(19,27)} 29% ${range(39,51)}%)`;c.fillRect(col*64+(r%2)*32+1,r*16+1,62,14);}for(let i=0;i<33000;i++){c.fillStyle=rand()<.5?'#ffffff0a':'#20170e13';c.fillRect(rand()*w,rand()*w,1,1);}});
@@ -56,6 +73,7 @@ export function buildParkArchitecture(T,h){
    b('09 · pitched corrugated roofs',[s*(w/2+.15),H-.02,0],[.15,.13,d+.7],zinc);
    b('07 · receding brick housing',[s*(w/2-.09),H/2,d/2+.06],[.18,H,.15],trim);
   }
+  for(const side of[-1,1]){b('07 · receding brick housing',[side*(w/2-.16),.52,d/2+.11],[.30,.08,.16],sill);b('08 · inset glazing and architectural frames',[side*2.15,.55,d/2+.11],[1.43,.08,.22],sill);}
   b('09 · pitched corrugated roofs',[0,H+1.32,0],[.13,.1,d+.7],zinc);
   function windowAt(cx,cy,cz,angle,variant){
    const wm=new T.Matrix4().compose(new T.Vector3(cx,cy,cz),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),angle),new T.Vector3(1,1,1));
@@ -88,6 +106,8 @@ export function buildParkArchitecture(T,h){
   box('10 · articulated distant cream building',[7.0,y,towerZ],[.04,.85,.55],glassMats[0]);
  }
  for(const x of[-1.85,5.45])box('10 · articulated distant cream building',[x,towerH/2,towerZ+3.88],[.14,towerH,.15],trim);
+ for(const x of[-1.72,5.32])box('10 · articulated distant cream building',[x,towerH/2,towerZ+3.98],[.07,towerH,.07],zinc);
+ for(const x of[.2,2.3,4.4]){box('10 · articulated distant cream building',[x,towerH+.6,towerZ+2.1],[1.4,.55,.16],trim);box('10 · articulated distant cream building',[x,towerH+.6,towerZ+2.18],[1.1,.27,.025],base);}
  box('10 · articulated distant cream building',[1.8,towerH+.18,towerZ],[7.5,.36,7.9],sill);box('10 · articulated distant cream building',[2.5,towerH+.55,towerZ-.5],[2.4,.6,2.2],plaster);
 
  // A connected play structure: guarded deck, supported slide and inclined stairs.
@@ -133,15 +153,36 @@ export function buildParkArchitecture(T,h){
  // Far pole and a much closer, independently placed foreground pole.
  const poleMat=material('#c8c8bb',.94,{map:stucco,bumpMap:stucco,bumpScale:.003});
  beam('22 · distant utility pole and fittings',[.35,0,-8.7],[.35,10,-8.7],.17,.1,poleMat);
- beam('22 · distant utility pole and fittings',[-.45,9.3,-8.7],[1.1,9.3,-8.7],.04,.04,zinc);
- for(const x of[-.35,.05,.5,.95]){batch('22 · distant utility pole and fittings',new T.CylinderGeometry(.055,.055,.23,7),rubber,[x,9.55,-8.7]);}
- box('22 · distant utility pole and fittings',[.35,9.7,-8.5],[.35,.45,.25],zinc);
- const wireY=x=>9.55-.55*Math.sin(Math.abs(x-.35)/40*Math.PI),wireMat=new T.MeshBasicMaterial({color:'#394542'});
- for(let i=0;i<4;i++)curved('23 · overhead cables',Array.from({length:51},(_,j)=>{const x=-50+j*2;return[x,wireY(x)+i*.24,-8.7-i*.16];}),.018,wireMat,80);
+ const utility='22 · distant utility pole and fittings',porcelain=material('#716d58',.36),label=material('#c4ba94');
+ beam(utility,[.35,9.2,-8.4],[.35,9.2,-9.65],.045,.045,zinc);
+ for(const side of[-1,1])beam(utility,[.35,8.85,-8.7],[.35,9.2,-8.7+side*.7],.018,.018,steel);
+ for(let i=0;i<4;i++){const z=-8.7-i*.22;
+  beam(utility,[.35,9.18,z],[.35,9.58,z],.013,.013,zinc);
+  for(let j=0;j<4;j++)batch(utility,new T.CylinderGeometry(.068-j*.003,.078-j*.003,.036,9),porcelain,[.35,9.31+j*.062,z]);
+ }
+ for(const y of[7.25,8.2]){box(utility,[.35,y,-8.7],[.39,.075,.39],zinc);beam(utility,[.35,y,-8.7],[1.0,y,-8.7],.025,.025,steel);}
+ batch(utility,new T.CylinderGeometry(.29,.27,.97,20),zinc,[.98,7.78,-8.65]);
+ for(const y of[7.28,8.28])batch(utility,new T.CylinderGeometry(.32,.32,.055,20),zinc,[.98,y,-8.65]);
+ for(const x of[.83,1.13]){for(let j=0;j<3;j++)batch(utility,new T.CylinderGeometry(.045,.055,.04,8),porcelain,[x,8.36+j*.056,-8.65]);curved(utility,[[x,8.53,-8.65],[x+.13,8.9,-8.70],[.35,9.55,x<1?-8.7:-8.92]],.013,rubber,16);}
+ box(utility,[.98,7.81,-8.366],[.24,.20,.015],label);box(utility,[.35,6.75,-8.50],[.20,.34,.12],zinc);
+ curved(utility,[[.35,.15,-8.51],[.35,6.5,-8.51],[.4,6.9,-8.51],[.8,7.2,-8.5]],.012,rubber,25);
+ for(let j=0;j<6;j++)batch(utility,new T.TorusGeometry(.14,.013,4,12),rubber,[.35,6.3+j*.045,-8.53],[1,1,1],[Math.PI/2,0,0],false);
+ const wireY=x=>9.55-.7*Math.abs(Math.sin((x-.35)/50*Math.PI)),wireMat=new T.MeshBasicMaterial({color:'#394542'});
+ for(let i=0;i<4;i++)curved('23 · overhead cables',Array.from({length:51},(_,j)=>{const x=-50+j*2;return[x,wireY(x),-8.7-i*.22];}),.018,wireMat,80);
  const nearName='29 · foreground concrete pole';
  batch(nearName,new T.CylinderGeometry(.11,.18,12,16),poleMat,[-4.4,6,5.2]);beam(nearName,[-4.4,.02,5.2],[-4.4,1.7,5.2],.184,.174,material('#c5cbc0',.95));
  box(nearName,[-4.4,.018,5.2],[.46,.09,.46],concrete);
- for(const y of[2.5,5.6,8.4])batch(nearName,new T.TorusGeometry(.15-(y/12)*.035,.006,4,12),zinc,[-4.4,y,5.2],[1,1,1],[Math.PI/2,0,0],false);
+ // Graffiti is the same original tag used by the title, wrapped on the pole.
+ if(maps.tag){const ink=new T.MeshBasicMaterial({color:'#304750',map:maps.tag,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide});
+  for(const[y,angle]of[[1.15,0],[2.55,.18]])batch(nearName,new T.CylinderGeometry(.182-y*.005,.182-y*.005,.26,28,1,true,-.9+angle,1.8),ink,[-4.4,y,5.2],[1,1,1],[0,0,-.05],false);
+ }
+ // Proper planted beds open the pavement around the palms and tree roots.
+ const soil=material('#655d45',.98),mulch=material('#807255',1);
+ for(const[x,z,r]of[[-3.7,-8.1,.72],[2.5,-25,.65],[6.7,2,1.05],[-18,-25,.65],[-10,-29,.65],[-.8,-31,.65],[9,-27,.75]]){
+  batch('35 · planted tree and palm beds',new T.CylinderGeometry(r,r,.12,28),soil,[x,.10,z],undefined,undefined,false);
+  const rim=new T.RingGeometry(r,r+.09,32);batch('35 · planted tree and palm beds',rim,concrete,[x,.165,z],[1,1,1],[-Math.PI/2,0,0],false);
+  for(let i=0;i<18;i++){const a=i*TAU/18,rr=r*(.45+.44*rand());sphere('35 · planted tree and palm beds',[x+Math.cos(a)*rr,.17,z+Math.sin(a)*rr],[.045,.018,.025],mulch);}
+ }
  const connecting=[];for(let i=0;i<3;i++){const m=new T.Mesh(new T.BufferGeometry(),wireMat);layer('30 · perspective cable connections').add(m);connecting.push(m);}
 
  // Two supported wire baskets with rims, base plates and darker inner liners.
@@ -155,10 +196,17 @@ export function buildParkArchitecture(T,h){
   for(const dx of[-.215,.215])for(const dz of[-.18,.18])beam('24 · supported litter baskets',[x+dx,.44,z+dz],[x+dx,1.07,z+dz],.012,.012,zinc);
   for(const dz of[-.145,.145])box('24 · supported litter baskets',[x,.71,z+dz],[.35,.54,.012],liner);for(const dx of[-.175,.175])box('24 · supported litter baskets',[x+dx,.71,z],[.012,.54,.3],liner);
  }
+ // Folded rims, drain holes, brackets and a bolted concrete mounting pad.
+ for(const x of[3.7,4.4]){
+  for(const side of[-1,1]){box('24 · supported litter baskets',[x,1.07,-8.85+side*.19],[.49,.045,.03],zinc);box('24 · supported litter baskets',[x+side*.23,1.07,-8.85],[.03,.045,.38],zinc);}
+  box('24 · supported litter baskets',[x,.46,-8.85],[.38,.009,.30],liner);
+  for(const side of[-1,1]){box('24 · supported litter baskets',[x+side*.20,.92,-8.66],[.04,.26,.05],steel);sphere('24 · supported litter baskets',[x+side*.20,1.01,-8.62],[.012,.012,.008],zinc);}
+ }
+ box('24 · supported litter baskets',[4.05,.115,-8.85],[1.84,.035,.69],concrete);
  let lastPortrait=null;
  return{swings,wireY,resize(portrait){
   if(lastPortrait===portrait)return false;lastPortrait=portrait;
   const shift=portrait?5.6:0;layer(nearName).position.x=shift;layer('25 · curved exit path').position.x=shift;
-  connecting.forEach((m,i)=>{m.geometry.dispose();const curve=new T.CatmullRomCurve3([new T.Vector3(-4.4+shift,11.5+i*.18,5.2),new T.Vector3(-2.2+shift*.5,10.3+i*.21,-1.8),new T.Vector3(.35,9.55+i*.24,-8.7)]);m.geometry=new T.TubeGeometry(curve,60,.014,5,false);});return true;
+  connecting.forEach((m,i)=>{m.geometry.dispose();const curve=new T.CatmullRomCurve3([new T.Vector3(-4.4+shift,11.5+i*.18,5.2),new T.Vector3(-2.2+shift*.5,10.3+i*.21,-1.8),new T.Vector3(.35,9.55,-8.7-i*.22)]);m.geometry=new T.TubeGeometry(curve,60,.014,5,false);});return true;
  }};
 }

@@ -104,3 +104,16 @@ body.ship-touch-pilot {touch-action:none;}
 .ship-returning .cruiser-jets{--jet-boost:1.25}.ship-turbo .cruiser-jets{--jet-boost:1.65}
 @keyframes anchored-jet{from{transform:scaleX(calc(var(--jet-boost,1)*.88))}to{transform:scaleX(var(--jet-boost,1))}}
 @media(prefers-reduced-motion:reduce){.jet-plume{animation:none}.cruiser-jets{transition:none}}
+
+/* A pocket arcade clock: softer enamel and a little colour, same ship bounds. */
+.reloj{border-radius:11px;}
+.reloj::before{border-radius:11px;border:1px solid #e7ce87;background:linear-gradient(150deg,#fff2bc,#e1ba69 45%,#a47b45);box-shadow:inset 0 1px 1px #fff9,inset 0 -2px #73532e55,0 3px 0 #534b3d,0 5px 10px #142b3244;}
+.reloj::after{border-radius:7px;inset:4px 5px;background:linear-gradient(140deg,#fff3,#fff0 55%);border-color:#edffdf44;}
+.clock-digits{font-family:ui-rounded,"Trebuchet MS",sans-serif;font-weight:800;color:#f0f4ce;text-shadow:0 1px #173e3b;letter-spacing:.65px;}
+.clock-shutter{background:linear-gradient(145deg,#406d63,#244a48);border-color:#a8c5a577;}
+.shutter-top{border-radius:7px 7px 0 0;}.shutter-bottom{border-radius:0 0 7px 7px;}
+.clock-fastener{width:2px;height:2px;background:#dc897d;box-shadow:0 .5px #814a43;}
+.fastener-ne,.fastener-sw{background:#7db8b3;}
+.clock-case-rail{background:linear-gradient(90deg,transparent,#fff0bd88,transparent);}
+.clock-case-joint{border-radius:3px;background:linear-gradient(90deg,#99734e,#efd4a0);}
+.reloj[data-armed=true][data-mode=clock]::before{border-color:#fff1bf;box-shadow:inset 0 1px #fff8,0 3px #534b3d,0 0 10px #f3da8c55;}

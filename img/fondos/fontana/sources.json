@@ -5,30 +5,45 @@
   "reference": "Uncropped user-provided park photograph used only as a visual composition guide. New geometry, no photograph rendered as background. Open playground is a creative reconstruction.",
   "scene": {
     "source": "shared/fontana-park.js",
-    "groups": 31,
+    "groups": 35,
     "seconds": 40,
     "actors": [
-      "cyclist"
+      "cyclist",
+      "car-ochre",
+      "car-blue",
+      "walker-sage",
+      "walker-terracotta"
     ],
-    "pedestrians": false,
-    "cars": false,
+    "pedestrians": true,
+    "cars": true,
     "geometry": "Ground, architecture, vegetation, utility fittings, playground, bicycle and birds authored in code. New generated material textures are not the user photograph.",
-    "sourceSha256": "524c15d8a48caaba339d4510643024b924eb27e6da03bbf1c04da8a863c6b0ff",
+    "sourceSha256": "0378d78d2d178036028e6fa05501ccec70e0a5aee3b49ea03700b762f613f837",
     "modules": [
       {
         "file": "shared/fontana-park.js",
-        "sha256": "524c15d8a48caaba339d4510643024b924eb27e6da03bbf1c04da8a863c6b0ff"
+        "sha256": "0378d78d2d178036028e6fa05501ccec70e0a5aee3b49ea03700b762f613f837"
       },
       {
         "file": "shared/fontana-architecture.js",
-        "sha256": "66d4ab82e3e88c9a575f79df7395bc239bfd9ecc983f60018d1955f0327022ee"
+        "sha256": "7f68838fdedfea5f45fac3100b30be39865a0034dcdc31326c31ce4245544c7b"
       },
       {
         "file": "shared/fontana-wildlife.js",
-        "sha256": "43c074e0e6221ee552efbe28786a55e1c75ef5b1d856839947bc09db28161d8c"
+        "sha256": "cbef407360f4151eb89fd275a92b21f0e9d43166c150a10c9762f66802447cb0"
+      },
+      {
+        "file": "shared/fontana-street-life.js",
+        "sha256": "fc4219c0b8edbe7948fc46bbdec3ff57bc78f5c6645219a5aebdcf34f231b78b"
       }
     ],
-    "refinement": "Near left pole and perspective wires, curved exit path, distant central housing with approaching side wings, articulated cream tower, raised modular pavements/curbs/drains/asphalt, framed fence, supported perforated bins, coherent deck/slide/stairs/swings/monkey bars/safety surface. Pigeons with anatomy and blended flight/perch poses, detailed cyclist, clustered trees and contoured lawn. No yellow bollards, cars or pedestrians."
+    "refinement": "Layered distant mountains and a creative church/cross reference to Monserrate; connected transformer, porcelain insulators and sagging cables; original JUANKA tag wrapped on the near pole; planted tree/palm beds; detailed building fittings and open supported bins. Actual asphalt remains above the lawn. Modelled compact cars and walking neighbours, articulated wheels/limbs and bicycle. Blue-grey pigeons with green/plum necks, amber eyes and pink gripping feet, visible varied perches and flight in both directions. Camera and backdrop remain defined without pointer refraction or parallax.",
+    "graffitiArtwork": {
+      "file": "shared/assets/juanka-tag.png",
+      "sha256": "c90ca28a6730b29e25d88144462ce009ee77f504310c42b077c524dcec0497b1",
+      "source": "Existing original JUANKA title artwork"
+    },
+    "pigeonColorReference": "User-provided pigeon photograph used only to guide plumage colour, not used as texture or scene image.",
+    "landmarkScope": "Artistic reference only; hill position/scale and church details are not a surveyed view or digital twin."
   },
   "assets": [
     {
@@ -91,7 +106,7 @@
     "poster.webp": "Rendered from original 3D scene at t=0; desktop camera",
     "poster-mobile.webp": "Rendered from original 3D scene at t=0; mobile camera"
   },
-  "outputStatus": "Validated original-3D depth/architecture refinement, complete 40-second exports.",
+  "outputStatus": "Validated complete 40-second mountain/street-life reconstruction: desktop, portrait and downloadable GIF.",
   "research": {
     "object": "https://www.openstreetmap.org/way/544699183",
     "attribution": "© OpenStreetMap contributors, ODbL 1.0",
@@ -101,8 +116,8 @@
   "outputs": [
     {
       "file": "fontana-park.mp4",
-      "bytes": 7986898,
-      "sha256": "1115d708ea94fc8ff9720f191b9c8ba68bbedab4c1227416cad25dee97819ef4",
+      "bytes": 8218316,
+      "sha256": "2eaccacb31991053eb48e99e970c68e0f2814aac2a91a04aa89467d2ea01a840",
       "width": 960,
       "height": 530,
       "fps": "15/1",
@@ -112,8 +127,8 @@
     },
     {
       "file": "fontana-park.gif",
-      "bytes": 42551609,
-      "sha256": "0d6b41bec817b8635d4c91106736468af803ada6f90dd022c9ad0c5b39f3e71e",
+      "bytes": 43519509,
+      "sha256": "0e9acd31b799422562c69b1ffb4d5347c573c361b402f5baa09fbec155b9329c",
       "width": 960,
       "height": 530,
       "fps": "10/1",
@@ -123,8 +138,8 @@
     },
     {
       "file": "fontana-park-mobile.mp4",
-      "bytes": 5488058,
-      "sha256": "9b01d37ca976f223fa905d3c3fa0fd43ea6446a17a3a3a0052102b0a08aa8dfc",
+      "bytes": 6161343,
+      "sha256": "1e789227ff2856bd45940a8b54f5a3ba93d357cdef88b44885bb159310a30d34",
       "width": 390,
       "height": 844,
       "fps": "15/1",
@@ -137,6 +152,6 @@
     "desktop": "fontana-park.mp4",
     "portrait": "fontana-park-mobile.mp4",
     "downloadableGIF": "fontana-park.gif",
-    "runtime": "Adaptive interactive 3D or pre-rendered video; static poster with reduced motion/data saving. Both live cameras keep a foreground pole and exit path; pointer refraction is warm amber/gold."
+    "runtime": "Adaptive original 3D or its pre-rendered video; static poster with reduced motion/data saving. Separate portrait camera, anchored view, no pointer effect."
   }
 }
