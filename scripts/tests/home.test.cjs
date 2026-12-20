@@ -212,7 +212,7 @@ test('loading the homepage starts the unique park without opening windows or cho
 test('the unique park uses an available static poster without loading the downloadable GIF', () => {
   const page = browser();
   const configured = Array.from(page.read('fondosGif'));
-  assert.deepEqual(configured, ['img/fondos/fontana/poster.webp?v=2026-12-22-depth']);
+  assert.deepEqual(configured.map(source=>source.split('?')[0]), ['img/fondos/fontana/poster.webp']);
   for (const image of configured) assert.ok(fs.existsSync(path.join(root, image.split('?')[0])));
 });
 

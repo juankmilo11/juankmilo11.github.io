@@ -41,15 +41,16 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
-- Refinamiento Fontana desde la referencia completa: poste cercano/cables diagonales
-  y sendero de salida; viviendas centrales más lejanas y alas laterales en perspectiva,
-  torre detallada, calzada/aceras elevadas, rejas y canecas con estructura. 31 grupos
-  modelados, sin fotografía como escena. Recinto
-  infantil conectado con rodadero, escalera, columpios y pasamanos. Sin bolardos
-  amarillos. Palomas, ciclista, copas y terreno detallados. Cursor Road Fighter
-  amarillo pequeño sólo PC; tráfico de carritos desactivado. Reflejos del puntero
-  cálidos. Dorso de los gatos redondeado: LOD 38.864 y estudio 103.748 triángulos.
-
+- Fontana con 35 grupos originales: horizonte de tres montañas y referencia
+  artística a Monserrate; transformador/aisladores/cables conectados, graffiti
+  JUANKA en el poste, alcorques, edificios y canecas detallados. Dos coches,
+  dos peatones y ciclista con recorridos periódicos; palomas gris azulado con
+  cuello verde/violeta, perchas visibles y vuelo en ambos sentidos. El fondo
+  queda definido y fijo frente al mouse, sin refracción ni paralaje interactivo.
+  Intro del graffiti original con relieve y luz; favicon yin yang con acabado 3D
+  SVG/PNG. Reloj esmaltado más juguetón. Diámetro físico/visual del yin yang al
+  25 % anterior y cursor coche al 50 % (6×10,5 px); sin cursor decorativo en móvil.
+  Los carritos Road Fighter del HUD continúan desactivados.
 
 - Yin yang con dos gatos anatómicos creados en Blender MCP: cráneo/hocico,
   párpados, orejas, patas recogidas, colas y cuerpos curvados con volumen envolvente.
@@ -120,11 +121,12 @@ La configuración de identidad existente se conserva en los archivos del servici
 - La portada recupera burbujas sin nudos, cuerdas, átomos de hover ni cubo.
   Al entrar, seis satélites giran lentamente alrededor del yin yang;
   arrastrar permite volver a la física libre. El yin yang tiene corona y destellos
-  suaves, las ondas del fondo son más discretas y el cursor rojo mide 6 px.
-- La introducción usa un JK de trazos caligráficos japoneses y vidrio translúcido,
-  con reflejos del paisaje, biseles luminosos y mayor profundidad 3D.
-  Su secuencia normal dura aproximadamente 2,7 segundos, frente a los 8,7 anteriores;
-  movimiento reducido conserva una entrada breve y estática.
+  suaves. El fondo queda definido al mover el puntero y el cursor es un coche
+  amarillo de 6×10,5 px sólo en PC.
+- La introducción muestra el graffiti original JUANKA en capas de relieve con
+  una llegada amortiguada y un barrido de luz. Conserva el bloqueo de controles
+  hasta terminar y respeta movimiento reducido; no añade desenfoque al escritorio.
+  El favicon SVG/PNG tiene un acabado con volumen.
 - El aura del yin yang es compacta y apenas visible: dos ondas levemente elípticas,
   inclinadas y desfasadas sugieren un campo magnético con profundidad. Respiran
   con ciclos de 4,5 segundos y desaparecen por completo; corona y rayos tienen luz
@@ -149,12 +151,12 @@ La configuración de identidad existente se conserva en los archivos del servici
 ## Validación
 
 - `scripts/qa-fontana.cjs`: fondo adaptativo junto a las burbujas en 1440/390,
-  límites de resolución/draw calls, encuadre, agua compacta, pausa por ventana y
+  límites de resolución/draw calls, encuadre, vista estable sin efecto del puntero, pausa por ventana y
   visibilidad, póster renderizado con movimiento reducido, recuperación MP4/póster. Las pruebas
   de dominio verifican recorridos continuos, intervalos sin tráfico y encuadres.
   `render-fontana.cjs` y `encode-fontana.cjs` reproducen las entregas GIF/MP4.
 
-- Validación general: 245 pruebas; Vacatá: 39; servicio existente: 61.
+- Validación general: 246 pruebas; Vacatá: 39; servicio existente: 61.
 - QA sintética con navegador: cofres separados, entregas, lectura completa,
   visitante, movimientos en JK y dos usuarios conectados.
 - Mundo, Sara y sesiones a 1440/390 px; diálogos a 1440/390/844 px.

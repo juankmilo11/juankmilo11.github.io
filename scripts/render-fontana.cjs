@@ -10,6 +10,8 @@ const sequence = process.argv.includes('--frames');
 const out = process.env.PARK_RENDER_DIR || path.join('/workspace/research/fontana-park', (mobile ? 'mobile' : 'desktop') + (sequence ? '' : '-samples'));
 const width = Number(process.env.PARK_RENDER_WIDTH||(mobile?720:1280)), height = Number(process.env.PARK_RENDER_HEIGHT||(mobile?1280:706)), fps = Number(process.env.PARK_RENDER_FPS||15);
 const extension=sequence?'jpg':'png';
+const detailCamera=process.env.PARK_RENDER_CAMERA?JSON.parse(process.env.PARK_RENDER_CAMERA):null;
+if(detailCamera&&(!Array.isArray(detailCamera)||detailCamera.length!==6||detailCamera.some(n=>!Number.isFinite(n))))throw Error('PARK_RENDER_CAMERA needs six finite position/target coordinates');
 let capturePaused=false;process.on('SIGUSR2',()=>{capturePaused=!capturePaused;console.log(capturePaused?'Capture paused at next frame boundary':'Capture resumed');});
 const mime = { '.js': 'text/javascript', '.webp': 'image/webp' };
 const harness = `<!doctype html><html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}canvas{display:block}</style><script type="module">
@@ -19,7 +21,7 @@ const factory=await loadFontanaPark(THREE),park=factory.create();
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;park.configureRenderer?.(renderer);renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(1);
 document.body.append(renderer.domElement);park.resize(innerWidth,innerHeight);
-window.renderFrame=t=>{park.animate(t,{dt:1/20});renderer.render(park.scene,park.camera);return renderer.domElement.toDataURL(${sequence?"'image/jpeg',.97":"'image/png'"}).split(',')[1];};
+window.renderFrame=t=>{park.animate(t,{dt:1/20});${detailCamera?`park.camera.position.set(${detailCamera.slice(0,3).join(',')});park.camera.lookAt(${detailCamera.slice(3).join(',')});park.camera.fov=40;park.camera.updateProjectionMatrix();`:''}renderer.render(park.scene,park.camera);return renderer.domElement.toDataURL(${sequence?"'image/jpeg',.97":"'image/png'"}).split(',')[1];};
 window.parkSnapshot=()=>({...park.snapshot(),renderStats:{drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures}});window.parkReady=true;
 </script></html>`;
 const server = http.createServer((req, res) => {

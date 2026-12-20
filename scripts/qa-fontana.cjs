@@ -34,14 +34,14 @@ const snapshot = page => page.evaluate(() => ({ status: JKDepthWallpaper.status,
       console.log('Animated scene ready', viewport);
       const active = await snapshot(page);
       assert.equal(await page.evaluate(() => JKDepthWallpaper.sceneName), 'fontana-park');
-      if(active.quality.mode==='3d'){assert.equal(active.park.representation,'modeled-3d');assert.equal(active.park.usesPhotograph,false);assert.ok(active.park.layers>=27);assert.ok(active.draws<=120);assert.ok(active.park.actors.every(a=>a.name==='cyclist'));}else assert.equal(active.quality.mode,'video');
+      if(active.quality.mode==='3d'){assert.equal(active.park.representation,'modeled-3d');assert.equal(active.park.usesPhotograph,false);assert.ok(active.park.layers>=27);assert.ok(active.draws<=150);assert.ok(active.park.actors.every(a=>/^(cyclist|car-|walker-)/.test(a.name)));}else assert.equal(active.quality.mode,'video');
       if(active.water.targetSize)assert.ok(active.water.targetSize.width * active.water.targetSize.height <= 1202000);
       if(active.park)assert.ok(active.park.crop.left < .34 && active.park.crop.left + active.park.crop.x > .34);
       assert.equal(await page.locator('.enlace').count(), 4);await page.waitForFunction(()=>JKYinCats.assetStatus==='ready'&&JKOrbSurfaces.snapshot().framesRendered>0,null,{timeout:90000});assert.equal(await page.evaluate(()=>JKOrbSurfaces.snapshot().yinAsset),'ready');
       if (!mobile) {
         await page.mouse.move(30, 760);await page.mouse.move(180, 720, { steps: 7 });
-        await page.waitForFunction(() => JKDepthWallpaper.water.renderCount > 0, null, { timeout: 30000 });
-        assert.ok((await snapshot(page)).water.maxRadius < 150);
+        await page.waitForTimeout(150);
+        assert.equal((await snapshot(page)).water.enabled,false);assert.equal((await snapshot(page)).water.renderCount,0);assert.equal(await page.locator('.depth-water-canvas').count(),0);
       }
       await page.screenshot({ path: `${out}/home-${mobile ? 'mobile' : 'desktop'}.png` });
       // A real window must suspend both wallpaper and spheres and keep full viewport.
@@ -113,6 +113,6 @@ const snapshot = page => page.evaluate(() => ({ status: JKDepthWallpaper.status,
     assert.equal(await catsPage.evaluate(()=>JKOrbSurfaces.snapshot().models),7);assert.deepEqual(catErrors,[]);
     await missingCats.close();
     fs.writeFileSync(out + '/browser-results.json', JSON.stringify({ results, fallback: { video, poster: true, missingCatModel:true } }, null, 2));
-    console.log('PASS Fontana: adaptive background + real cat WebGL, 1440/390, compact water, full-screen apps, lifecycle, reduced motion, no GIF decoder, MP4 and poster fallbacks');
+    console.log('PASS Fontana: adaptive background + real cat WebGL, 1440/390, stable defined view, full-screen apps, lifecycle, reduced motion, no GIF decoder, MP4 and poster fallbacks');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error);process.exitCode = 1; });

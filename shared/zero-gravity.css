@@ -25,7 +25,7 @@ body { height: 100dvh; overflow: hidden; touch-action:none; }
 .enlace-paca { --orb-hue: 332; --orb-x: 65vw; }
 .enlace-fct { --orb-hue: 145; --orb-y: 65vh; }
 .enlace-admin { --orb-hue: 30; --orb-x: 65vw; --orb-y: 65vh; }
-.escenario { --orb-size: 210px; --orb-x: calc(50vw - 105px); --orb-y: calc(45vh - 105px); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.escenario { --orb-size: 52.5px; --orb-x: calc(50vw - 26.25px); --orb-y: calc(45vh - 26.25px); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .escenario:enabled:active { scale: 1; }
 .escenario { overflow:visible; }
 /* Cached light layers turn with CSS transforms; no new canvas or particles. */
@@ -82,7 +82,7 @@ body.depth-ready.fondo-gif .fondo-pantalla { background-image: none; }
 @media (max-width: 600px) {
   .titulo { top: 66px; font-size: clamp(2.5rem, 12vw, 3.5rem); }
   .reloj { top: max(14px, env(safe-area-inset-top)); right: 16px; min-width: 72px; font-size: .8rem; }
-  .escenario { --orb-size: 140px; --orb-x: calc(50vw - 70px); }
+  .escenario { --orb-size: 35px; --orb-x: calc(50vw - 17.5px); }
   .enlace { --orb-size: 76px; }
   .enlace .icono_imagen { width: 54%; height: 54%; }
   .orb-help { flex-basis: 100%; order: 3; font-size: .6rem; }
@@ -144,3 +144,6 @@ body:not(.orb-surfaces-ready) .escenario {background:radial-gradient(ellipse at 
 
 /* The background module owns its media; never decode a GIF behind video/WebGL. */
 body.depth-managed.fondo-gif .fondo-pantalla {background-image:none;}
+
+/* The small sculpture keeps a finger-sized transparent hit area on touch. */
+@media(pointer:coarse){.escenario::after{content:"";position:absolute;inset:calc((var(--orb-size) - 44px)/2);min-width:44px;min-height:44px;background:none;box-shadow:none;pointer-events:auto;}}

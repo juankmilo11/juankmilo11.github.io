@@ -15,19 +15,19 @@ test('park actors cross loop boundaries without teleporting inside the frame', a
     assert.ok(actor.from < -.05 || actor.from > 1.05);
     assert.ok(actor.to < -.05 || actor.to > 1.05, 'Actors appear/disappear beyond the picture edge');
   }
-  assert.deepEqual(PARK_ACTORS.map(actor=>actor.name), ['cyclist'], 'Only the bicycle remains in circulation');
+  assert.deepEqual(PARK_ACTORS.map(actor=>actor.name), ['cyclist','car-ochre','car-blue','walker-sage','walker-terracotta']);
 });
 
-test('park traffic has quiet intervals and never superimposes cars and bikes', async () => {
+test('road traffic has quiet intervals and cars never overlap the cyclist', async () => {
   const { PARK_ACTORS, actorAt } = await model;
-  const traffic = PARK_ACTORS;
+  const traffic = PARK_ACTORS.filter(a=>!a.name.startsWith('walker'));
   let quiet = 0;
   for (let time = 0; time < 40; time += .1) {
     const active = traffic.filter(actor => actorAt(actor, time).visible);
     assert.ok(active.length <= 1);
     if (!active.length) quiet += .1;
   }
-  assert.ok(quiet > 20);
+  assert.ok(quiet > 8);
 });
 
 test('responsive cover keeps the reconstructed playground in portrait', async () => {
@@ -39,4 +39,26 @@ test('responsive cover keeps the reconstructed playground in portrait', async ()
     assert.ok(crop.top >= 0 && crop.top + crop.y <= 1);
     assert.ok(.34 > crop.left && .34 < crop.left + crop.x, 'Playground stays in the composition');
   }
+});
+
+test('walking feet stay on the raised pavement and visible street poses join the loop', async () => {
+  const url = require('node:url').pathToFileURL;
+  const T = await import(url(path.join(__dirname,'../../pages/paula/js/vendor/three.module.js')).href);
+  const { makeStreetLife } = await import(url(path.join(__dirname,'../../shared/fontana-street-life.js')).href);
+  const { PARK_ACTORS, actorAt } = await model;
+  const groups=new Map();
+  const layer=name=>{if(!groups.has(name))groups.set(name,new T.Group());return groups.get(name);};
+  // Geometry adapter for this CPU-only animation fixture; no WebGL context.
+  const merge=parts=>{const geometry=new T.BufferGeometry();for(const key of['position','normal','color']){const values=[];for(const part of parts){const flat=part.index?part.toNonIndexed():part;values.push(...flat.attributes[key].array);}geometry.setAttribute(key,new T.Float32BufferAttribute(values,3));}return geometry;};
+  const life=makeStreetLife(T,layer,merge),actors=[...groups.values()].flatMap(g=>g.children);
+  for(let time=0;time<80;time+=.25){
+    life.animate(time,PARK_ACTORS,actorAt,false);
+    for(const actor of actors){
+      actor.updateMatrixWorld(true);actor.traverse(node=>assert.ok(node.matrixWorld.elements.every(Number.isFinite),'Every animated transform is finite'));
+      if(actor.visible&&actor.name.startsWith('walker-')){const box=new T.Box3().setFromObject(actor);assert.ok(box.min.y>=.10&&box.min.y<=.15,'At least one foot stays on the pavement without sinking or floating');}
+    }
+  }
+  const state=time=>{life.animate(time,PARK_ACTORS,actorAt,false);return actors.filter(a=>a.visible).flatMap(a=>{a.updateMatrixWorld(true);const values=[];a.traverse(n=>values.push(...n.matrixWorld.elements));return values;});};
+  const first=state(0),next=state(40);assert.equal(first.length,next.length);first.forEach((v,i)=>assert.ok(Math.abs(v-next[i])<1e-9));
+  life.animate(6,PARK_ACTORS,actorAt,true);assert.ok(actors.every(a=>!a.visible));
 });

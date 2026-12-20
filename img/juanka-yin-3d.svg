@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+ <defs>
+  <radialGradient id="ceramic" cx=".3" cy=".2" r=".9"><stop stop-color="#fff"/><stop offset=".45" stop-color="#edf3ef"/><stop offset=".8" stop-color="#b6c5c8"/><stop offset="1" stop-color="#607c8a"/></radialGradient>
+  <radialGradient id="slate" cx=".35" cy=".18" r=".95"><stop stop-color="#536a7d"/><stop offset=".48" stop-color="#253e50"/><stop offset=".86" stop-color="#12232f"/><stop offset="1" stop-color="#060f16"/></radialGradient>
+  <radialGradient id="shine" cx=".29" cy=".2" r=".69"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".34" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="edge" x2=".8" y2="1"><stop stop-color="#a9c3cc"/><stop offset=".5" stop-color="#314c5c"/><stop offset="1" stop-color="#10202b"/></linearGradient>
+ </defs>
+ <ellipse cx="64" cy="112" rx="42" ry="8" fill="#14252f" opacity=".22"/>
+ <circle cx="64" cy="66" r="55" fill="url(#edge)"/>
+ <circle cx="64" cy="61" r="54" fill="url(#ceramic)"/>
+ <path d="M64 7a54 54 0 0 1 0 108 27 27 0 0 1 0-54 27 27 0 0 0 0-54Z" fill="url(#slate)"/>
+ <path d="M64 7a27 27 0 0 1 0 54 27 27 0 0 0 0 54" fill="none" stroke="#8da7b7" stroke-opacity=".25" stroke-width="1.3"/>
+ <circle cx="64" cy="34" r="9" fill="url(#slate)" stroke="#d9e6e8" stroke-opacity=".5"/>
+ <circle cx="64" cy="88" r="9" fill="url(#ceramic)" stroke="#102530" stroke-opacity=".6"/>
+ <circle cx="64" cy="61" r="53" fill="url(#shine)"/>
+ <path d="M23 36Q37 11 65 12" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+ <path d="M86 108q17-8 24-26" fill="none" stroke="#9bb9c9" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>
+</svg>
