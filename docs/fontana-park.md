@@ -1,77 +1,84 @@
-# Fontana · un parque vivo para JUANKA
+# Fontana · reconstrucción tridimensional
 
-Fondo exclusivo inspirado en la fotografía aportada por el usuario de Fontana
-Grande Reservado II, Bogotá. Cámara fija a altura de una persona sentada, cielo
-nublado, césped, edificios, palmas, postes y árbol cercano. El usuario autorizó
-**mostrar abierto el parque infantil**: el equipamiento descubierto es una
-reconstrucción creativa, no un registro verificado del lugar.
+La fotografía del usuario se usa únicamente como referencia de composición y
+ambiente. **No se carga ni se proyecta esa foto en la escena.** El terreno,
+edificios, árboles, parque infantil, poste, cables, bicicleta y aves son geometría
+nueva. Las imágenes de hojas, ramaje, corteza, césped y cielo son materiales nuevos
+generados para esta reconstrucción. El equipamiento descubierto del parque es una
+interpretación creativa autorizada; no un levantamiento exacto del conjunto.
 
-## Técnica y recursos
+## Elementos y movimiento
 
-- `shared/fontana-park.js`: capas fotográficas WebP con alfa, Three.js existente,
-  viento localizado, cielo lento y paralaje amortiguado de unos pocos píxeles.
-  Los edificios, postes, raíces y cables permanecen firmes.
-- Familia, caminante, bicicleta y coche: atlas fotográficos generados, recorridos
-  a escala de la calle y transiciones cortas entre pasos. Postes, palmera y árbol
-  cercano ocultan a los actores al cruzarlos. Nunca coinciden coche y bicicleta;
-  hay más de veinte segundos sin vehículos en cada ciclo.
-- Tres aves pequeñas: vuelo, aterrizaje en los cables, descanso y salida.
-- Bucle de **40 segundos**, con fases periódicas. Los actores entran y salen fuera
-  del encuadre; el caminante continúa por la unión del ciclo. No hay un fundido
-  negro cada 25 segundos. El botón de color y el yin yang conservan sus funciones.
-- PC y móvil comparten la escena, con encuadre independiente de la vegetación
-  cercana en vertical para conservar la sensación de profundidad.
+`shared/fontana-park.js` genera 28 grupos: cielo/nubes, césped/terreno, hierba en
+relieve, sombras de contacto, calzada, aceras/bordillos, fachadas de ladrillo,
+ventanas retranqueadas, tejados con hastiales, torre distante, plataforma infantil,
+escalera/tobogán, estructura de columpios y asientos independientes, cerramiento,
+árboles lejanos, árbol cercano/raíces, follaje cercano/lejano, troncos/frondas de
+palma, poste/herrajes, cables, papeleras, bolardos, bicicleta, aves y hojas caídas.
 
-En la página se usa la escena por capas. Si falla WebGL o una textura se ofrece
-el MP4 H.264, en silencio y en bucle; si también falla, queda la foto. Hay un póster vertical específico para móviles. La foto se
-usa directamente con movimiento reducido o ahorro de datos. El GIF es una
-entrega descargable y **no se decodifica detrás de WebGL**.
+- Hojas y hierba se flexionan mediante shaders, con fases según posición. Los
+  troncos, raíces y edificios quedan anclados. Las frondas tienen bases fijas y
+  puntas más flexibles; los dos columpios llevan oscilaciones suaves desfasadas.
+- Sólo circula **una bicicleta con su ciclista**. Ruedas ligadas a la velocidad,
+  pedales y piernas con articulación de dos segmentos. No hay peatones ni coches.
+- Las aves tienen vuelo, aterrizaje amortiguado, descanso en cables y salida.
+- Bucle de 40 segundos sin apagón entre ciclos. Movimiento del ratón/toque aporta
+  un paralaje pequeño y amortiguado desde una cámara de altura sentada.
+- El móvil usa otra posición de cámara para conservar el parque infantil y el
+  encuadre del árbol, con menor número de instancias cercanas.
 
-El render está limitado a 30 Hz, DPR 1,25 y 1,2 millones de píxeles. No añade otro
-contexto al fondo existente, ni luces/sombras dinámicas costosas. Pausa al abrir
-una ventana, ocultar la pestaña o suspender la página. Las ondas del ratón
-mantienen el radio compacto anterior y sólo activan su pase extra mientras viven.
+## Rendimiento y respaldo visual
 
-## Archivos y reproducción
+Mismo contexto Three.js del fondo, máximo 30 Hz, DPR 1,25 y 1,2 millones de píxeles.
+Vegetación instanciada y geometría estática agrupada por material/capa. Materiales
+Lambert para superficies mates y PBR donde aporta relieve/reflexión; sombras VSM
+calculadas una vez, con sombras de contacto suaves. Evita recalcular sombras de
+miles de hojas cada fotograma. PC: 18.000 briznas y unas 12.400 tarjetas de ramaje;
+móvil reduce el número cercano. El cielo es una textura nueva independiente.
 
-Recursos publicados en `img/fondos/fontana/`; fuentes y procedencia en
-`sources.json`. Las fotos de capas y atlas se produjeron con imagegen nativo,
-usando la foto del usuario como referencia. No se generó vídeo mediante OpenArt
-ni se consumieron créditos de ese servicio. El movimiento es código reproducible.
+Pausa al abrir una ventana, ocultar la pestaña o suspender la página. Movimiento
+reducido y ahorro de datos usan un póster renderizado de esta reconstrucción. Si
+falla WebGL/materiales, se reproduce el MP4 nuevo; si también falla, queda el póster.
+Las GPU por software usan directamente ese vídeo para reservar capacidad a las
+burbujas. En hardware, un presupuesto de cuadros sostenidamente insuficiente
+reduce primero la resolución y después selecciona el vídeo. La versión vertical
+se renderiza con su propia cámara, no recortando el vídeo horizontal.
+Al recuperar el foco o interactuar se revalida la preferencia de movimiento. Si
+el navegador demora su notificación, el póster visible comprueba sólo esa
+preferencia cada dos segundos, sin renderizar ni descargar animaciones. La
+comprobación se cancela con ventanas, pestaña oculta o fondo de color.
+El GIF es descargable y no se decodifica detrás de la escena. Las imágenes/atlas
+de la entrega anterior se conservan como archivo y no se usan en la escena activa.
 
-Requiere Playwright, Chromium y ffmpeg. `NODE_PATH` sólo hace falta si Playwright
-está instalado fuera del proyecto. Desde la raíz:
+## Reproducción de las entregas
 
 ```sh
-node scripts/render-fontana.cjs --frames
+# Playwright + Chromium; el comando guarda muestras PNG para revisar composición.
+node scripts/render-fontana.cjs
+node scripts/render-fontana.cjs --mobile
+# Secuencia del fondo: JPEG de alta calidad para limitar el coste del readback.
+PARK_RENDER_WIDTH=960 PARK_RENDER_HEIGHT=530 PARK_RENDER_DIR=/workspace/research/rebuilt-park/desktop-master node scripts/render-fontana.cjs --frames
+PARK_RENDER_DIR=/workspace/research/rebuilt-park/desktop-master node scripts/encode-fontana.cjs
+PARK_RENDER_WIDTH=390 PARK_RENDER_HEIGHT=844 PARK_RENDER_DIR=/workspace/research/rebuilt-park/mobile-master node scripts/render-fontana.cjs --frames --mobile
+PARK_RENDER_DIR=/workspace/research/rebuilt-park/mobile-master node scripts/encode-fontana.cjs --mobile
 ```
 
-El comando guarda 800 PNG a 1280×706, 20 fps, y `render.json` en
-`/workspace/research/fontana-park/desktop` (se puede cambiar con
-`PARK_RENDER_DIR`). Sin `--frames` guarda muestras en 0, 3,5, 12, 20, 30, 39,95
-y 40 segundos para revisar la unión; `--mobile` revisa el encuadre 720×1280.
-Después, `node scripts/encode-fontana.cjs` codifica y valida ambos archivos.
-Sus comandos de ffmpeg equivalentes son:
+Bucle 40 s, vídeo 15 fps (600 cuadros) y GIF 10 fps (400 cuadros, paleta completa
+256 colores), sin audio. El render permite cambiar dimensiones y FPS con
+`PARK_RENDER_WIDTH`, `PARK_RENDER_HEIGHT`, `PARK_RENDER_FPS`; `PARK_RENDER_DIR`
+selecciona la carpeta. `SIGUSR2` pausa/reanuda la captura entre cuadros manteniendo
+el tiempo de animación determinista. Los PNG/JPEG intermedios son reproducibles;
+conservar el código, texturas, metadatos y archivos finales.
+El GIF conserva 960 px y tiene un presupuesto de 50 MiB, sólo para descarga;
+los vídeos que sí usa la página tienen un límite de 16 MiB cada uno. La opción
+`--reuse-mp4` permite ajustar la paleta reutilizando el vídeo del mismo render;
+`--verify-only` vuelve a comprobar los archivos existentes sin recodificarlos.
 
-```sh
-ffmpeg -framerate 20 -i /workspace/research/fontana-park/desktop/frame-%04d.png -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p -movflags +faststart -an img/fondos/fontana/fontana-park.mp4
-ffmpeg -i img/fondos/fontana/fontana-park.mp4 -vf 'fps=10,scale=960:-1:flags=lanczos,palettegen=max_colors=256:stats_mode=full' /workspace/research/fontana-park/palette.png
-ffmpeg -i img/fondos/fontana/fontana-park.mp4 -i /workspace/research/fontana-park/palette.png -lavfi 'fps=10,scale=960:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle' -loop 0 img/fondos/fontana/fontana-park.gif
-```
+`scripts/qa-fontana.cjs` revisa PC/móvil, geometría nueva, sólo bicicleta, límites,
+pausas, controles, reducido y fallos. En Cloud con GPU por software usa DPR 0,6
+manteniendo viewport 1440×900/390×844; no es una medición de FPS de hardware real.
+`PARK_QA_SCENE_ONLY=1` y `PARK_QA_FALLBACK_ONLY=1` separan la prueba de escena y medios.
 
-Los originales PNG se conservan fuera del repositorio, junto con el respaldo de
-publicación. No hacen falta credenciales ni servicios externos para reproducir
-la animación a partir de los recursos versionados.
-
-## Investigación y límites
-
-Consulta pública a Nominatim / OpenStreetMap: `Fontana Grande Reservado II Bogotá`,
-objeto [way 544699183](https://www.openstreetmap.org/way/544699183), localidad de
-Suba. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
-datos bajo ODbL 1.0. Esa consulta ayuda a situar el ambiente; no identifica a los
-actores generados ni verifica el equipamiento que ocultaba el cerramiento.
-
-Es un cinemagraph de capas fotográficas, no una grabación real del conjunto ni
-una reconstrucción volumétrica completa. Los recorridos se limitan al plano de
-la calle y el parque. El GIF reduce color y frecuencia para contener su peso;
-la versión por capas conserva mejor detalle y movimiento.
+Procedencias y dimensiones finales en `img/fondos/fontana/sources.json`.
+Referencia geográfica pública de contexto: [OSM way 544699183](https://www.openstreetmap.org/way/544699183),
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.

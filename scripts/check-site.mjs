@@ -51,7 +51,7 @@ if (!backgroundList) {
   for (const background of backgrounds) checkReference(path.join(root, 'script.js'), background);
   if (backgrounds.length !== new Set(backgrounds).size) errors.push('fondosGif contiene duplicados.');
   // Legacy GIFs remain archived on disk; only the unique park is active.
-  for (const asset of ['poster.webp','sky.webp','terrain.webp','foreground.webp','people.webp','vehicles.webp','fontana-park.mp4','fontana-park.gif'])
+  for (const asset of ['poster.webp','poster-mobile.webp','fontana-park-mobile.mp4','fontana-park.mp4','fontana-park.gif','materials/leaf.webp','materials/cluster.webp','materials/grass.webp','materials/bark.webp','materials/sky.webp'])
     checkReference(path.join(root, 'script.js'), 'img/fondos/fontana/' + asset);
 }
 if (errors.length) {

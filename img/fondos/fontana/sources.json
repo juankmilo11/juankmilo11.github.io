@@ -1,94 +1,127 @@
 {
-  "name": "Fontana · parque vivo",
-  "reference": "Fotografía aportada por el usuario; Fontana Grande Reservado II, Bogotá",
-  "playground": "Reconstrucción creativa abierta autorizada por el usuario; no verificación del equipo real",
+  "name": "Fontana · original 3D recreation",
+  "representation": "modeled-3d",
+  "usesOriginalPhotograph": false,
+  "reference": "User-provided view of a Bogotá park, used only for layout and atmosphere. Open playground is a creative reconstruction.",
+  "scene": {
+    "source": "shared/fontana-park.js",
+    "groups": 28,
+    "seconds": 40,
+    "actors": [
+      "cyclist"
+    ],
+    "pedestrians": false,
+    "cars": false,
+    "geometry": "Ground, architecture, vegetation, utility fittings, playground, bicycle and birds authored in code. New generated material textures are not the user photograph.",
+    "sourceSha256": "cee37bd43454b0edd78fe51c5bc7c1eedf77c10d0b653e726756852ee33c47b2"
+  },
   "assets": [
     {
-      "file": "poster.webp",
-      "source": "Fotograma 0 de la composición por capas; scripts/render-fontana.cjs",
-      "referenceBase": "exec-d05be8c1-15e1-4181-bfcc-0d7b6ade043f.png",
-      "conversion": "WebP quality 90"
+      "file": "materials/leaf.webp",
+      "source": "OpenAI imagegen: newly generated independent material",
+      "original": "exec-9132cdd3-aaa6-4aa2-a275-9feaecfd9bbc.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "b08914155b1a0e40ba88d7172df571a8d70c9d7187bf831a32019c05931e12fc"
     },
     {
-      "file": "terrain.webp",
-      "source": "OpenAI imagegen nativo",
-      "original": "exec-6992998f-c4ad-4f85-b56f-38dbceb724c2.png",
-      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
+      "file": "materials/bark.webp",
+      "source": "OpenAI imagegen: newly generated independent material",
+      "original": "exec-4900b0b1-6039-449e-9aac-dc6c1ef8fc92.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "6d618b1da9fa37ab106631a6e35a726fe3d4272dc4e6c3bdd96e448a4385f61b"
     },
     {
-      "file": "foreground.webp",
-      "source": "OpenAI imagegen nativo",
-      "original": "exec-79d7741f-9e25-4e47-a761-f61cef069262.png",
-      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
+      "file": "materials/grass.webp",
+      "source": "OpenAI imagegen: newly generated independent material",
+      "original": "exec-0a0546f2-9128-431c-8c53-39cf6aed65e8.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "99c3b11d511a8b68364c02b39fe251087e40041c86414b9f662e24761489f296"
     },
     {
-      "file": "sky.webp",
-      "source": "OpenAI imagegen nativo",
-      "original": "exec-bc779911-9bbb-41c3-84ba-205c403fc00b.png",
-      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
+      "file": "materials/cluster.webp",
+      "source": "OpenAI imagegen: newly generated independent material",
+      "original": "exec-acd175ca-3850-45b0-8864-a0e69c2d4c85.png",
+      "size": [
+        1121,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "b57428182b2fb82df7690b803f313a22fb4df4b9e2585b8199b19ece6321b647"
     },
     {
-      "file": "people.webp",
-      "source": "OpenAI imagegen nativo",
-      "original": "exec-37be1cb2-1908-4052-864e-b1227cac31dd.png",
-      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
-    },
-    {
-      "file": "vehicles.webp",
-      "source": "OpenAI imagegen nativo",
-      "original": "exec-354f07a4-5b56-4790-9caa-0ab4eb1fe699.png",
-      "conversion": "WebP quality 88; atlas limit 1536×768, sin edición semántica"
-    },
-    {
-      "file": "poster-mobile.webp",
-      "source": "Fotograma 0 de la composición vertical 720×1280; scripts/render-fontana.cjs",
-      "conversion": "WebP quality 88"
+      "file": "materials/sky.webp",
+      "source": "OpenAI imagegen: newly generated independent material",
+      "original": "exec-7f1f932d-25cd-44a8-9eb3-96c1b9134acc.png",
+      "size": [
+        1280,
+        427
+      ],
+      "alpha": false,
+      "sha256": "398db860321c1c3955622f1d7e1ea90afc1004db3a072a1586f518f97901fda3"
     }
   ],
-  "motion": {
-    "author": "JUANKA / Codex",
-    "source": "shared/fontana-park.js",
-    "seconds": 40,
-    "liveFpsLimit": 30,
-    "videoFps": 20,
-    "gifFps": 10,
-    "audio": false,
-    "actors": "Generados, sin identidades reales; atlas fotográficos de cuatro pasos"
+  "posters": {
+    "poster.webp": "Rendered from original 3D scene at t=0; desktop camera",
+    "poster-mobile.webp": "Rendered from original 3D scene at t=0; mobile camera"
   },
+  "outputStatus": "Validated complete 40-second original-3D exports; no user photograph, pedestrians or cars.",
   "research": {
-    "provider": "OpenStreetMap / Nominatim",
-    "query": "Fontana Grande Reservado II Bogotá",
-    "object": "way/544699183",
-    "url": "https://www.openstreetmap.org/way/544699183",
-    "licence": "ODbL 1.0 — © OpenStreetMap contributors",
-    "verified": "Nombre y contexto urbano de Suba; no equipamiento oculto ni actividad real"
+    "object": "https://www.openstreetmap.org/way/544699183",
+    "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+    "scope": "General geographic context only, not verified dimensions or hidden equipment."
   },
-  "deliverables": [
+  "previousAssets": "The photographic-layer assets from v1 remain as archives and are never requested by the active module. Previous provenance is in docs/history/fontana-photographic-v1-sources.json.",
+  "outputs": [
     {
       "file": "fontana-park.mp4",
-      "bytes": 11276669,
-      "sha256": "5d0579fb596ac04de37b8ecbb62e4c2cfa29868e5559d31399969cc967851253",
-      "width": 1280,
-      "height": 706,
-      "fps": "20/1",
-      "frames": 800,
+      "bytes": 9258304,
+      "sha256": "4a4b3b34da63daf0a7b7854811f1e03a64a98925d41f441eedfef66921eed487",
+      "width": 960,
+      "height": 530,
+      "fps": "15/1",
+      "frames": 600,
       "duration": 40,
-      "audio": false,
-      "source": "scripts/render-fontana.cjs + scripts/encode-fontana.cjs"
+      "audio": false
     },
     {
       "file": "fontana-park.gif",
-      "bytes": 43966001,
-      "sha256": "9a2518f5e6b990dd6da73767c122440993b22baf7b6baa28b41d14056b5fb69f",
+      "bytes": 49281022,
+      "sha256": "d0d977ff0eb78ac115e759eb2fcd6456812f94bb45f72e91074d7a0a6f2cd1e2",
       "width": 960,
       "height": 530,
       "fps": "10/1",
       "frames": 400,
       "duration": 40,
-      "audio": false,
-      "colors": 256,
-      "palette": "full",
-      "source": "scripts/render-fontana.cjs + scripts/encode-fontana.cjs"
+      "audio": false
+    },
+    {
+      "file": "fontana-park-mobile.mp4",
+      "bytes": 5791213,
+      "sha256": "70486d12cc33d0a8150667ad91f5a38f37c6f7d08221afa1581e30a90e1ffff5",
+      "width": 390,
+      "height": 844,
+      "fps": "15/1",
+      "frames": 600,
+      "duration": 40,
+      "audio": false
     }
-  ]
+  ],
+  "delivery": {
+    "desktop": "fontana-park.mp4",
+    "portrait": "fontana-park-mobile.mp4",
+    "downloadableGIF": "fontana-park.gif",
+    "runtime": "Interactive 3D on hardware; rendered video on software or sustained low frame budget; static rendered poster for reduced motion/data saving."
+  }
 }

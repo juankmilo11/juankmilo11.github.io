@@ -1,7 +1,41 @@
-/* Two closed, padded cat bodies interlock around a spherical S seam.
-   Geometry is built once and batched by material; no texture or extra renderer. */
+/* Anatomical Blender cats with a procedural fallback.
+   Geometry is loaded once and batched by material in the existing orb renderer. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.JKYinCats=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
  'use strict';
+ let source=null,assetStatus='waiting',assetError=null,pending=null,assetDetail=null;
+ async function prepare(T,{detail='interactive'}={}){
+  if(source)return true;if(pending)return pending;
+  pending=(async()=>{try{
+   const base=new URL('shared/',document.baseURI),{GLTFLoader}=await import(new URL('vendor/GLTFLoader.js',base));
+   const filename=detail==='studio'?'sleeping-cats.glb':'sleeping-cats-lite.glb';
+   let response=await fetch(new URL('assets/sleeping-cats/'+filename+'?v=2026-12-21-anatomy',base),{signal:AbortSignal.timeout(15000)});
+   if(!response.ok&&detail!=='studio')response=await fetch(new URL('assets/sleeping-cats/sleeping-cats.glb?v=2026-12-21-anatomy',base),{signal:AbortSignal.timeout(15000)});
+   if(!response.ok)throw Error('Sleeping cats HTTP '+response.status);
+   const gltf=await new GLTFLoader().parseAsync(await response.arrayBuffer(),base.href);
+   source=gltf.scene;assetStatus='ready';assetDetail=response.url.includes('-lite.glb')?'interactive':'studio';return true;
+  }catch(error){assetStatus='fallback';assetError=error.message;return false;}finally{pending=null;}})();return pending;
+ }
+ function modeled(T,{geometry,material,mergeParts}){
+  const group=source.clone(true);group.name='Anatomical cuddling cats · Blender';
+  const mats=new Map();group.traverse(o=>{if(!o.isMesh)return;o.geometry=geometry(o.geometry.clone());
+   if(!mats.has(o.material)){
+    const original=o.material,isFur=/fur|hair/i.test(original.name);
+    const m=new T.MeshPhysicalMaterial({color:original.color,roughness:isFur?.84:.62,metalness:0,clearcoat:0,sheen:isFur?.25:0,sheenColor:original.color,sheenRoughness:.9,side:T.DoubleSide});m.name=original.name;
+    if(isFur){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 coatPosition;').replace('#include <begin_vertex>','#include <begin_vertex>\ncoatPosition=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 coatPosition;').replace('#include <color_fragment>',`#include <color_fragment>
+      float coatGrain=fract(sin(dot(floor(coatPosition*390.0),vec3(12.9898,78.233,37.719)))*43758.5453);
+      float coatDetail=1.0-smoothstep(.8,2.8,length(fwidth(coatPosition))*390.0);
+      diffuseColor.rgb*=1.0+(coatGrain-.5)*.10*coatDetail;`);};m.customProgramCacheKey=()=> 'anatomical-short-coat-v2';}
+    mats.set(original,material(m));
+   }o.material=mats.get(o.material);
+  });
+  group.updateMatrixWorld(true);
+  for(const cat of group.children){
+   const buckets=new Map(),parts=[];cat.traverse(mesh=>{if(!mesh.isMesh)return;const g=mesh.geometry.clone();g.applyMatrix4(mesh.matrixWorld);if(!buckets.has(mesh.material))buckets.set(mesh.material,[]);buckets.get(mesh.material).push(g);parts.push(mesh);});
+   cat.clear();cat.position.set(0,0,0);cat.rotation.set(0,0,0);cat.scale.set(1,1,1);
+   for(const [m,geometries]of buckets)cat.add(new T.Mesh(mergeParts(geometries),m));
+  }
+  group.userData={design:'interlocking-sculpted-cats',source:'blender-anatomical-v2',bodies:2,relief:true};return group;
+ }
  function bodyPoint(u,v){
   const phi=v*Math.PI,y=Math.cos(phi),twist=Math.sign(y)*Math.asin(Math.sqrt(Math.abs(y)/(1+Math.abs(y))));
   const theta=Math.PI+twist+.008+u*(Math.PI-.016),belt=Math.sin(phi);
@@ -9,6 +43,7 @@
   return[Math.sin(theta)*belt*r,y*r,Math.cos(theta)*belt*r];
  }
  function build(T,{geometry,material,mergeParts}){
+  if(source)return modeled(T,{geometry,material,mergeParts});
   const group=new T.Group();group.name='Two curled sleeping cats';group.scale.setScalar(.95);
   const furColors=['#eee8df','#272936'];
   const makeFur=color=>material(new T.MeshPhysicalMaterial({color,roughness:.52,metalness:0,clearcoat:.10,clearcoatRoughness:.4,envMapIntensity:.3}));
@@ -62,5 +97,6 @@
   }
   group.userData={design:'interlocking-sculpted-cats',bodies:2,relief:true};return group;
  }
- return{bodyPoint,build};
+ function pose(group,time,still){if(group?.userData.source!=='blender-anatomical-v2')return;group.children.forEach((cat,i)=>{const breath=still?0:Math.sin(time*1.45+i*.85)*.003;cat.scale.set(1,1+breath*.5,1+breath);});}
+ return{bodyPoint,build,prepare,pose,get assetStatus(){return assetStatus;},get assetDetail(){return assetDetail;},get assetError(){return assetError;}};
 });

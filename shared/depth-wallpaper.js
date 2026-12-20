@@ -1,4 +1,4 @@
-/* Fontana: photographic layers, bounded animation and a compact media fallback. */
+/* Fontana: original 3D reconstruction, bounded animation and rendered media fallback. */
 (() => {
   "use strict";
 
@@ -6,17 +6,19 @@
   const threeUrl = new URL("../pages/paula/js/vendor/three.module.js", scriptUrl).href;
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const sceneNames = ["fontana-park"];
-  const parkUrl = new URL("fontana-park.js?v=2026-12-20-fontana", scriptUrl).href;
-  let parkFactory = null, parkScene = null;
+  const parkUrl = new URL("fontana-park.js?v=2026-12-21-rebuilt", scriptUrl).href;
+  let parkFactory = null, parkScene = null, loadStage='idle';
+  let preferVideo=false,qualityReason=null,qualityScale=1,slowFrames=0,frameInterval=33;
   let THREE, renderer, canvas, scene, camera, animateScene;
   let sceneIndex = null, requestedIndex = null, colorMode = true;
   let frame = 0, previousTime = 0, elapsed = 0, lastRendered = 0;
   let appOpen = false, pageSuspended = false, failed = false, loading = null;
   let introOpen = Boolean(document.querySelector('.jk-intro'));
+  let motionChanges=0,resumptions=0,motionTimer=0;
   const RETRY_DELAYS=[700,2000];
   let retryCount=0,retryTimer=0,lastFailure=null;
   function scheduleRecovery(){
-    if(retryTimer||retryCount>=RETRY_DELAYS.length||colorMode||pageSuspended||appOpen||document.hidden)return;
+    if(preferVideo||retryTimer||retryCount>=RETRY_DELAYS.length||colorMode||pageSuspended||appOpen||document.hidden)return;
     retryTimer=setTimeout(()=>{
       retryTimer=0;if(colorMode||pageSuspended||appOpen||document.hidden)return;
       retryCount++;failed=false;void ensureRenderer();
@@ -24,8 +26,8 @@
   }
   let resourceTextures = [];
   let renderTarget, waterScene, waterCamera, waterMaterial, waterGeometry;
-  const mediaUrls=[new URL('../img/fondos/fontana/fontana-park.mp4',scriptUrl).href];
-  let posterUrl=new URL('../img/fondos/fontana/'+(innerWidth/innerHeight<.9?'poster-mobile.webp':'poster.webp'),scriptUrl).href;
+  const mediaUrls={desktop:new URL('../img/fondos/fontana/fontana-park.mp4?v=2026-12-21-rebuilt',scriptUrl).href,mobile:new URL('../img/fondos/fontana/fontana-park-mobile.mp4?v=2026-12-21-rebuilt',scriptUrl).href};
+  let posterUrl=new URL('../img/fondos/fontana/'+(innerWidth/innerHeight<.9?'poster-mobile.webp?v=2026-12-21-rebuilt':'poster.webp?v=2026-12-21-rebuilt'),scriptUrl).href;
   let fallbackLayer,fallbackVideo,fallbackCanvas,fallbackContext,playingPromise=null;
   let fallbackStartTimer=0,fallbackAllowed=false;
   let fallbackVideoIndex=null,videoFailed=false,fallbackRatio=1,fallbackCopies=0;
@@ -48,6 +50,7 @@
     latestPointer.y = Math.max(0, Math.min(1, event.clientY / viewport.height));
     latestPointer.active = !introOpen && !colorMode && !appOpen && !document.hidden && !pageSuspended && !motionPreference.matches;
     latestPointer.sequence++;
+    if(latestPointer.active&&!renderer&&!loading&&!failed&&requestedIndex!==null)void ensureRenderer();
     if (latestPointer.active && !renderer && fallbackLayer && !frame) frame = requestAnimationFrame(tick);
   }, { passive: true });
   window.addEventListener('pointerout', event => {
@@ -59,6 +62,7 @@
     latestPointer.x = Math.max(0, Math.min(1, event.clientX / viewport.width));
     latestPointer.y = Math.max(0, Math.min(1, event.clientY / viewport.height));
     latestPointer.active = true; latestPointer.sequence++;
+    if(!renderer&&!loading&&!failed&&requestedIndex!==null)void ensureRenderer();
     pendingTap = { x: latestPointer.x, y: latestPointer.y };
     if (!renderer && fallbackLayer && !frame) frame = requestAnimationFrame(tick);
   }, { passive: true });
@@ -182,11 +186,11 @@
     if(fallbackLayer)return;
     const host=document.querySelector('.fondo-pantalla');if(!host)return;
     fallbackLayer=document.createElement('div');fallbackLayer.className='depth-gif-water';fallbackLayer.setAttribute('aria-hidden','true');
-    Object.assign(fallbackLayer.style,{position:'absolute',inset:'0',pointerEvents:'none',display:'none',backgroundPosition:innerWidth/innerHeight<.9?'40.5% 45%':'50% 45%',backgroundSize:'cover'});
+    Object.assign(fallbackLayer.style,{position:'absolute',inset:'0',pointerEvents:'none',display:'none',backgroundPosition:'50% 45%',backgroundSize:'cover'});
     fallbackVideo=document.createElement('video');fallbackVideo.className='depth-background-video';
     fallbackVideo.muted=true;fallbackVideo.defaultMuted=true;fallbackVideo.loop=true;fallbackVideo.playsInline=true;fallbackVideo.preload='auto';
     fallbackVideo.setAttribute('playsinline','');fallbackVideo.setAttribute('disablepictureinpicture','');fallbackVideo.setAttribute('aria-hidden','true');
-    Object.assign(fallbackVideo.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',objectPosition:innerWidth/innerHeight<.9?'40.5% 45%':'50% 45%'});
+    Object.assign(fallbackVideo.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',objectPosition:'50% 45%'});
     fallbackCanvas=document.createElement('canvas');fallbackCanvas.className='depth-water-canvas';fallbackCanvas.setAttribute('aria-hidden','true');
     Object.assign(fallbackCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});
     fallbackContext=fallbackCanvas.getContext('2d',{alpha:true});resizeFallbackWater();
@@ -210,7 +214,8 @@
       fallbackLayer.style.backgroundImage=`linear-gradient(#05122525,#02081645),url("${posterUrl}")`;return;
     }
     if(requestedIndex===null||appOpen||document.hidden||pageSuspended)return;
-    if(videoFailed&&fallbackVideoIndex===requestedIndex){
+    const mediaUrl=viewport.width/viewport.height<.9?mediaUrls.mobile:mediaUrls.desktop,mediaKey=requestedIndex+':'+mediaUrl;
+    if(videoFailed&&fallbackVideoIndex===mediaKey){
       fallbackLayer.style.backgroundImage=`linear-gradient(#05122525,#02081645),url("${posterUrl}")`;return;
     }
     if(!failed&&!fallbackAllowed){
@@ -219,10 +224,10 @@
       if(!fallbackStartTimer)fallbackStartTimer=setTimeout(()=>{fallbackStartTimer=0;fallbackAllowed=true;if(!renderer)showFallback();},1500);
       return;
     }
-    if(fallbackVideoIndex!==requestedIndex){
-      fallbackVideoIndex=requestedIndex;videoFailed=false;playingPromise=null;sourceFrame=-1;fallbackVideo.style.display='block';
+    if(fallbackVideoIndex!==mediaKey){
+      fallbackVideoIndex=mediaKey;videoFailed=false;playingPromise=null;sourceFrame=-1;fallbackVideo.style.display='block';
       fallbackLayer.lastElementChild.style.display='block';
-      fallbackLayer.style.backgroundImage=`url("${posterUrl}")`;fallbackVideo.poster=posterUrl;fallbackVideo.src=mediaUrls[requestedIndex];fallbackVideo.load();
+      fallbackLayer.style.backgroundImage=`url("${posterUrl}")`;fallbackVideo.poster=posterUrl;fallbackVideo.src=mediaUrl;fallbackVideo.load();
     }
     if(introOpen||motionPreference.matches){fallbackVideo.pause();return;}
     if(!videoFailed&&fallbackVideo.paused&&!playingPromise){
@@ -250,7 +255,7 @@
         // Refract only a narrow annulus; no full-screen turbulence or SVG reparsing.
         ctx.save();ctx.beginPath();ctx.arc(x,y,radius+9*WATER_RADIUS_SCALE,0,Math.PI*2);ctx.arc(x,y,Math.max(0,radius-9*WATER_RADIUS_SCALE),0,Math.PI*2,true);ctx.clip('evenodd');
         ctx.globalAlpha=fade*.28;ctx.translate(x,y);ctx.scale(1.018,1.018);ctx.translate(-x,-y);
-        ctx.drawImage(fallbackSource,(viewport.width-w)*(viewport.width/viewport.height<.9?.405:.5),(viewport.height-h)*.45,w,h);ctx.restore();fallbackCopies++;
+        ctx.drawImage(fallbackSource,(viewport.width-w)*.5,(viewport.height-h)*.45,w,h);ctx.restore();fallbackCopies++;
       }
       ctx.globalAlpha=fade*.10;ctx.strokeStyle='#a5e1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
       ctx.globalAlpha=fade*.045;ctx.strokeStyle='#6f9fff';ctx.beginPath();ctx.arc(x,y,radius+12*WATER_RADIUS_SCALE,0,Math.PI*2);ctx.stroke();
@@ -263,6 +268,7 @@
     if (!scene) return;
     const geometries = new Set(), materials = new Set();
     scene.traverse(object => {
+      object.shadow?.dispose();
       if (object.geometry) geometries.add(object.geometry);
       const ownMaterials = Array.isArray(object.material) ? object.material : [object.material];
       ownMaterials.filter(Boolean).forEach(material => materials.add(material));
@@ -279,10 +285,12 @@
   }
 
   function stop() {
+    clearTimeout(motionTimer);motionTimer=0;
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     clearTimeout(fallbackStartTimer);fallbackStartTimer=0;
     previousTime = 0;
+    frameInterval=33;slowFrames=0;
     waterPreviousTime = 0;
     fallbackVideo?.pause();playingPromise=null;clearFallbackWater();
   }
@@ -298,7 +306,7 @@
     sceneDrawCalls = scenePointCount = 0;
   }
 
-  function fallback(error) {
+  function fallback(error, intentional=false) {
     failed = true;lastFailure=error?.message||'WebGL context lost';
     if(!scene && parkFactory){parkFactory.textures.forEach(texture=>texture.dispose());parkFactory=null;}
     disposeRenderer();
@@ -306,7 +314,7 @@
     resume();scheduleRecovery();
     // The static park poster remains available through engine and media errors.
     window.dispatchEvent(new CustomEvent("jk:wallpaper-fallback", {detail: {index: requestedIndex}}));
-    if (error) console.warn("JK: capas del parque no disponibles; se conserva el vídeo o la foto.", error);
+    if (error&&!intentional) console.warn("JK: escena del parque no disponible; se conserva el vídeo o el póster.", error);
   }
 
   const constructors = [() => {
@@ -346,6 +354,14 @@
     if ((!renderer && !fallbackLayer) || introOpen || colorMode || document.hidden || appOpen || pageSuspended || motionPreference.matches) return;
     if (!previousTime) previousTime = time;
     if (time - lastRendered >= 1000 / 30) {
+      if(renderer&&lastRendered){
+        frameInterval=frameInterval*.85+Math.min(500,time-lastRendered)*.15;
+        slowFrames=frameInterval>100?slowFrames+1:Math.max(0,slowFrames-1);
+        if(slowFrames>=10){
+          if(qualityScale===1){qualityScale=.7;qualityReason='reduced-resolution';slowFrames=0;frameInterval=33;resize(false);}
+          else {preferVideo=true;qualityReason='frame-budget';fallback(new Error('Background frame budget exceeded'),true);return;}
+        }
+      }
       elapsed += Math.min((time - previousTime) / 1000, 0.1);
       previousTime = time;
       lastRendered = time;
@@ -357,10 +373,17 @@
     else { previousTime = 0; waterPreviousTime = 0; }
   }
 
+  // Some suspended compositors delay MediaQueryList change notifications. A
+  // sleeping poster checks only that preference, without rendering or fetching.
+  function watchMotionPreference(){
+    if(motionTimer||colorMode||document.hidden||appOpen||pageSuspended||requestedIndex===null||!motionPreference.matches)return;
+    motionTimer=setTimeout(()=>{motionTimer=0;if(!motionPreference.matches)resume();else watchMotionPreference();},2000);
+  }
   function resume() {
+    resumptions++;
     stop();
     if (colorMode || document.hidden || appOpen || pageSuspended) return;
-    if (motionPreference.matches) resetWater();
+    if (motionPreference.matches) {resetWater();watchMotionPreference();}
     if (!renderer) {
       if(failed)scheduleRecovery();
       showFallback();
@@ -377,11 +400,11 @@
   function resize(draw = true) {
     const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
     viewport.width = width; viewport.height = height;resizeFallbackWater();
-    posterUrl=new URL('../img/fondos/fontana/'+(width/height<.9?'poster-mobile.webp':'poster.webp'),scriptUrl).href;
-    if(fallbackVideo)fallbackVideo.style.objectPosition=width/height<.9?'40.5% 45%':'50% 45%';
-    if(fallbackLayer)fallbackLayer.style.backgroundPosition=width/height<.9?'40.5% 45%':'50% 45%';
+    posterUrl=new URL('../img/fondos/fontana/'+(width/height<.9?'poster-mobile.webp?v=2026-12-21-rebuilt':'poster.webp?v=2026-12-21-rebuilt'),scriptUrl).href;
+    if(fallbackVideo)fallbackVideo.style.objectPosition='50% 45%';
+    if(fallbackLayer)fallbackLayer.style.backgroundPosition='50% 45%';
     if (!renderer) { if (draw && !document.hidden && !appOpen) render(); return; }
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1200000 / (width * height)));
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1200000 / (width * height))) * qualityScale;
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     const targetScale = Math.min(1, Math.sqrt(1200000 / (width * height * ratio * ratio)));
@@ -402,6 +425,7 @@
     scene = next.scene;
     camera = next.camera;
     animateScene = next.animate;
+    next.configureRenderer?.(renderer);
     sceneIndex = index;
     // Resize once, then let resume perform the single first draw. Repeating
     // three full warm-up draws is particularly expensive on software GPUs.
@@ -416,17 +440,23 @@
         // Always yield once, including cached-module restores, so the outer
         // loading assignment precedes finally clearing that pending promise.
         const engineUrl=new URL(threeUrl);if(retryCount)engineUrl.searchParams.set('jk-retry',String(retryCount));
-        THREE = await (THREE || import(engineUrl.href));
+        loadStage='engine';THREE = await (THREE || import(engineUrl.href));
         if (colorMode || pageSuspended || failed || appOpen || document.hidden) return;
         const parkModuleUrl=new URL(parkUrl);if(retryCount)parkModuleUrl.searchParams.set('jk-retry',String(retryCount));
-        const parkModule = await import(parkModuleUrl.href);
-        parkFactory = await parkModule.loadFontanaPark(THREE);
+        loadStage='park-code';const parkModule = await import(parkModuleUrl.href);
+        loadStage='materials';parkFactory = await parkModule.loadFontanaPark(THREE);loadStage='renderer';
         if (colorMode || pageSuspended || appOpen || document.hidden || motionPreference.matches) {
           parkFactory.textures.forEach(texture=>texture.dispose());parkFactory=null;return;
         }
         const host = document.querySelector(".fondo-pantalla");
         if (!host) {parkFactory.textures.forEach(texture=>texture.dispose());parkFactory=null;return;}
         renderer = new THREE.WebGLRenderer({antialias: true, alpha: false, powerPreference: "low-power"});
+        const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+        const gpu=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'';
+        if(/swiftshader|llvmpipe|software rasterizer/i.test(gpu)){
+          preferVideo=true;qualityReason='software-renderer';loadStage='video-selected';
+          fallback(new Error('Software GPU: prefer the pre-rendered 3D loop'),true);return;
+        }
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.12;
@@ -441,7 +471,7 @@
           fallback(new Error('WebGL context lost'));
         }, {once: true});
         host.prepend(canvas);
-        select(requestedIndex);
+        select(requestedIndex);loadStage='ready';
       } catch (error) { fallback(error); }
       finally { loading = null; }
     })();
@@ -476,7 +506,9 @@
   document.addEventListener("visibilitychange", () => document.hidden ? stop() : resume());
   window.addEventListener('jk:launch',()=>{introOpen=false;resume();});
   window.addEventListener("resize", resize, {passive: true});
-  motionPreference.addEventListener("change", resume);
+  motionPreference.addEventListener("change",()=>{motionChanges++;resume();});
+  window.addEventListener("focus",resume);
+  window.addEventListener("load",()=>{if(!colorMode&&requestedIndex!==null&&!renderer&&!loading)resume();},{once:true});
   window.addEventListener("pagehide", () => {
     pageSuspended = true;clearTimeout(retryTimer);retryTimer=0; disposeRenderer(); resetWater();
     releaseFallbackMedia();fallbackLayer?.remove();
@@ -493,10 +525,11 @@
   document.body.classList.add('depth-managed');
   window.JKDepthWallpaper = Object.freeze({
     get park(){return parkScene?.snapshot() ?? null;},
-    get recovery(){return {retryCount,retryPending:Boolean(retryTimer),lastFailure};},
+    get recovery(){return {retryCount,retryPending:Boolean(retryTimer),lastFailure,loadStage,loading:Boolean(loading),appOpen,introOpen,pageSuspended,requestedIndex,reduced:motionPreference.matches,motionChanges,resumptions};},
     get sceneIndex() { return sceneIndex; },
-    get sceneName() { return sceneIndex === null ? null : sceneNames[sceneIndex]; },
-    get status() { return colorMode ? 'color' : failed ? 'fallback' : renderer ? 'ready' : motionPreference.matches || navigator.connection?.saveData ? 'poster' : 'waiting'; },
+    get sceneName() { return sceneNames[sceneIndex??requestedIndex]??null; },
+    get quality(){return {mode:colorMode?"color":motionPreference.matches||navigator.connection?.saveData?"poster":renderer?"3d":fallbackVideo?.getAttribute('src')&&!videoFailed?"video":"poster",reason:qualityReason,scale:qualityScale};},
+    get status() { return colorMode?'color':motionPreference.matches||navigator.connection?.saveData?'poster':failed?'fallback':renderer?'ready':'waiting'; },
     get paused() { return introOpen || document.hidden || appOpen || pageSuspended || motionPreference.matches || Boolean(navigator.connection?.saveData) || colorMode || (!renderer&&(!fallbackVideo||fallbackVideo.paused)); },
     get drawCalls() { return renderer ? sceneDrawCalls + (ripples.some(source=>source.age<WATER_LIFE&&source.strength>0)?1:0) : 0; },
     get pointCount() { return scenePointCount; },

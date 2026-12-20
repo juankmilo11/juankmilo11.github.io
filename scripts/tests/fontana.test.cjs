@@ -17,14 +17,12 @@ test('park actors cross loop boundaries without teleporting inside the frame', a
     assert.ok(actor.from < -.05 || actor.from > 1.05);
     assert.ok(actor.to < -.05 || actor.to > 1.05, 'Actors appear/disappear beyond the picture edge');
   }
-  const walker = PARK_ACTORS.find(actor => actor.name === 'walker');
-  assert.equal(actorAt(walker, 0).visible, true, 'A route can naturally continue through t=0');
-  assert.ok(Math.abs(actorAt(walker, 39.999).x - actorAt(walker, 40).x) < .001);
+  assert.deepEqual(PARK_ACTORS.map(actor=>actor.name), ['cyclist'], 'Only the bicycle remains in circulation');
 });
 
 test('park traffic has quiet intervals and never superimposes cars and bikes', async () => {
   const { PARK_ACTORS, actorAt } = await model;
-  const traffic = PARK_ACTORS.filter(actor => actor.texture === 'vehicles');
+  const traffic = PARK_ACTORS;
   let quiet = 0;
   for (let time = 0; time < 40; time += .1) {
     const active = traffic.filter(actor => actorAt(actor, time).visible);

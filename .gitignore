@@ -9,3 +9,7 @@
 # PACA: preserve the supplied archive locally; publish only the curated assets.
 /projects/PACA/paulaadaniiela/
 /projects/PACA/work/
+
+# Blender-generated local revision copies, editable .blend files stay versioned.
+/art/sleeping-cats/*.blend[0-9]
+/art/sleeping-cats/__pycache__/
