@@ -26,3 +26,6 @@ await writeFile(new URL('_redirects', output), '/pages/admin / 302\n/pages/admin
 await writeFile(new URL('404.html', output), '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>JK · Página no encontrada</title><h1>JK</h1><p>Esta página no existe.</p><a href="/">Volver al acceso ADMIN</a></html>');
 await verifyPackage(fileURLToPath(output));
 console.log('JK standalone: dist/jk');
+
+// Self-contained La Cajita game, independently addressable on Cloudflare.
+await cp(new URL('pages/cajita/',root),new URL('cajita/',output),{recursive:true});
