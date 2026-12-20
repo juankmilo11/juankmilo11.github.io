@@ -9,12 +9,13 @@ interpretación creativa autorizada; no un levantamiento exacto del conjunto.
 
 ## Elementos y movimiento
 
-`shared/fontana-park.js` genera 28 grupos: cielo/nubes, césped/terreno, hierba en
+`shared/fontana-park.js` genera 31 grupos: cielo/nubes, césped/terreno, hierba en
 relieve, sombras de contacto, calzada, aceras/bordillos, fachadas de ladrillo,
 ventanas retranqueadas, tejados con hastiales, torre distante, plataforma infantil,
 escalera/tobogán, estructura de columpios y asientos independientes, cerramiento,
 árboles lejanos, árbol cercano/raíces, follaje cercano/lejano, troncos/frondas de
-palma, poste/herrajes, cables, papeleras, bolardos, bicicleta, aves y hojas caídas.
+palma, poste/herrajes, cables, papeleras, sendero de salida, bicicleta, aves y hojas caídas, además del poste
+cercano, cables de conexión y superficie de seguridad/pasamanos.
 
 - Hojas y hierba se flexionan mediante shaders, con fases según posición. Los
   troncos, raíces y edificios quedan anclados. Las frondas tienen bases fijas y
@@ -33,7 +34,7 @@ Mismo contexto Three.js del fondo, máximo 30 Hz, DPR 1,25 y 1,2 millones de pí
 Vegetación instanciada y geometría estática agrupada por material/capa. Materiales
 Lambert para superficies mates y PBR donde aporta relieve/reflexión; sombras VSM
 calculadas una vez, con sombras de contacto suaves. Evita recalcular sombras de
-miles de hojas cada fotograma. PC: 18.000 briznas y unas 12.400 tarjetas de ramaje;
+miles de hojas cada fotograma. PC: unas 16.000 briznas y 11.000 tarjetas de ramaje;
 móvil reduce el número cercano. El cielo es una textura nueva independiente.
 
 Pausa al abrir una ventana, ocultar la pestaña o suspender la página. Movimiento
@@ -84,3 +85,35 @@ manteniendo viewport 1440×900/390×844; no es una medición de FPS de hardware 
 Procedencias y dimensiones finales en `img/fondos/fontana/sources.json`.
 Referencia geográfica pública de contexto: [OSM way 544699183](https://www.openstreetmap.org/way/544699183),
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+## Profundidad y arquitectura a partir de la referencia completa
+
+`shared/fontana-architecture.js` separa la fila central distante de dos alas de
+viviendas que avanzan hacia el observador. Las fachadas tienen zócalo, marcos,
+vidrios variados, alféizares, puertas, bajantes, hastiales y cubierta con relieve.
+La torre crema incorpora pisos, ventanas, retranqueos y parapeto. El poste cercano
+y los cables diagonales ocupan otro plano; en vertical se reencuadran junto al
+sendero de salida. Los cables se reconectan y la sombra se actualiza al girar el
+dispositivo. La fotografía completa sigue siendo sólo una guía visual.
+
+Calzada de asfalto oscuro, cunetas, sumideros y aceras elevadas con juntas y
+bordillos distinguen las superficies. El sendero curvo tiene pavimento y bordes.
+El recinto infantil conecta plataforma, barandas, escalera y rodadero apoyado;
+columpios con cadenas y asientos, pasamanos y superficie de seguridad. Las rejas
+llevan basamento y postes; las dos canecas, bastidor, cestas perforadas y bases.
+Se retiraron los cuatro bolardos amarillos.
+
+`shared/fontana-wildlife.js` modela palomas con cuello, pico/cera, ojos, bandas de
+plumas, cola y patas que agarran los cables. Alas y patas llevan poses de vuelo y
+reposo. El ciclista conserva la cinemática de pedaleo y suma ropa, casco, mochila,
+radios, frenos, guardabarros y transmisión. Las piezas estáticas se agrupan para
+limitar llamadas de dibujo. Árboles con copas por racimos y sotobosque; terreno
+con relieve suave y hierba que deja libre el sendero.
+
+El efecto del puntero usa reflejos ámbar y oro con una mancha de luz acotada, tanto
+en WebGL como en vídeo. No activa una capa de niebla en toda la pantalla.
+Los carritos Road Fighter que atravesaban la pantalla están desactivados; el
+cursor fino de PC es un pequeño coche amarillo de 12×21 px, sin bloquear clics.
+El tacto conserva su interacción nativa. `scripts/qa-fontana-depth.cjs` verifica
+el cursor, ausencia de tráfico y el shader cálido mediante una ruta de prueba
+a resolución pequeña que fuerza ese código en la GPU por software de Cloud.

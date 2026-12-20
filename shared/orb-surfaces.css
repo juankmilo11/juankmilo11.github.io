@@ -19,7 +19,7 @@ body.orb-surfaces-ready :is(.escenario, .enlace, .red-instagram, .boton_color):f
 .enlace-fct {--orb-art:url("assets/orb-fallback/fct.webp");--orb-art-hue:145;}
 .enlace-admin {--orb-art:url("assets/orb-fallback/jk.webp");--orb-art-hue:30;}
 .red-instagram {--orb-art:url("assets/orb-fallback/instagram.webp");--orb-art-hue:309;}
-.escenario {--orb-art:url("assets/orb-fallback/yin.webp?v=anatomical-cats-v8");--orb-art-hue:200;}
+.escenario {--orb-art:url("assets/orb-fallback/yin.webp?v=rounded-cats-v9");--orb-art-hue:200;}
 body:not(.orb-surfaces-ready) :is(.escenario,.enlace,.red-instagram,.boton_color) {
   background:var(--orb-art) center/108% 108% no-repeat !important;
   border:0 !important;box-shadow:none !important;overflow:visible;

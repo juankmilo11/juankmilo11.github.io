@@ -1,9 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '../../shared/fontana-park.js'), 'utf8');
-const model = import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+const model = import(require('node:url').pathToFileURL(path.join(__dirname,'../../shared/fontana-park.js')).href);
 
 test('park actors cross loop boundaries without teleporting inside the frame', async () => {
   const { PARK_ACTORS, actorAt, PARK_PERIOD } = await model;
