@@ -36,6 +36,15 @@
   window.addEventListener('pointermove',()=>{
     if(!introOpen&&!colorMode&&!appOpen&&!document.hidden&&!pageSuspended&&!motionPreference.matches&&!renderer&&!loading&&!failed&&requestedIndex!==null)void ensureRenderer();
   },{passive:true});
+  // A blocked autoplay must still recover inside a real user gesture, without
+  // allocating a pointer effect or restarting the scene.
+  function retryAmbientVideo(event){
+    if(!event.isTrusted||(event.type==='pointerdown'&&event.button!==0)||renderer||introOpen||colorMode||appOpen||document.hidden||pageSuspended||motionPreference.matches||navigator.connection?.saveData||videoFailed)return;
+    if(fallbackVideo?.paused&&fallbackVideo.getAttribute('src'))showFallback();
+  }
+  window.addEventListener('pointerdown',retryAmbientVideo,{passive:true});
+  window.addEventListener('keydown',retryAmbientVideo);
+
   function releaseFallbackMedia(){
     if(!fallbackVideo)return;
     fallbackVideo.pause();playingPromise=null;
