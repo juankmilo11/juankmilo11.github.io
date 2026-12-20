@@ -14,7 +14,7 @@ document.addEventListener('contextmenu', event => {
 }, {capture:true});
 
 const fondosGif = [
-  "img/fondos/fontana/poster.webp"
+  "img/fondos/fontana/poster.webp?v=2026-12-21-rebuilt"
 ];
 const velocidades = ["7s", "2s", "0.5s", "30s"];
 let velocidadActual = 0;

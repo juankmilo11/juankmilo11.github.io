@@ -1,10 +1,10 @@
 const assert=require('node:assert/strict');const{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});try{
  if(!process.env.JK_QA_MOBILE_ONLY){
- const c=await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});await c.route(/\/shared\/depth-wallpaper\.js/,r=>r.abort());
+ const c=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:.6,reducedMotion:'reduce'});await c.route(/\/shared\/depth-wallpaper\.js/,r=>r.abort());
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text())});
  await p.goto((process.env.JK_QA_URL||'http://127.0.0.1:4173/'),{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>JKExperience.snapshot().entered&&JKOrbSurfaces.snapshot().framesRendered>0,null,{timeout:45000});
- const initial=await p.evaluate(()=>JKOrbSurfaces.snapshot());assert.equal(initial.status,'ready');assert.equal(initial.yinMapping,'continuous-equal-area');
+ const initial=await p.evaluate(()=>JKOrbSurfaces.snapshot());assert.equal(initial.status,'ready');assert.equal(initial.yinAsset,'ready');assert.equal(initial.yinDetail,'interactive');assert.equal(initial.yinMapping,'continuous-equal-area');
  await p.screenshot({path:'/tmp/juanka-refined-front.png'});
  // Physical rotation, capture outside bubble and release while remaining hovered.
  await p.emulateMedia({reducedMotion:'no-preference'});const body=await p.evaluate(()=>JKZeroGravity.snapshot().bodies[1]);
@@ -46,7 +46,7 @@ const assert=require('node:assert/strict');const{chromium}=require('playwright')
  await p.waitForTimeout(200);assert.deepEqual(await p.evaluate(()=>JKOrbSurfaces.snapshot().angularStates.at(-1).orientation),turned.orientation);
  assert.deepEqual(errors,[]);console.log(JSON.stringify({desktop:true,mapping:initial.yinMapping,pinned:true,inertia:true,drawCalls:initial.drawCalls,shipDock:{x:dock.x,y:dock.y},responsiveOrbits:true}));await c.close();}
  // Mobile must retain native touches and never engage desktop rotation.
- const mobile=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});await mobile.route(/\/shared\/depth-wallpaper\.js/,r=>r.abort());const m=await mobile.newPage();await m.goto((process.env.JK_QA_URL||'http://127.0.0.1:4173/'));await m.waitForFunction(()=>JKExperience.snapshot().entered&&JKOrbSurfaces.snapshot().framesRendered>0,null,{timeout:45000});
+ const mobile=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:.6,isMobile:true,hasTouch:true,reducedMotion:'reduce'});await mobile.route(/\/shared\/depth-wallpaper\.js/,r=>r.abort());const m=await mobile.newPage();await m.goto((process.env.JK_QA_URL||'http://127.0.0.1:4173/'));await m.waitForFunction(()=>JKExperience.snapshot().entered&&JKOrbSurfaces.snapshot().framesRendered>0,null,{timeout:45000});
  await m.locator('.enlace').first().dispatchEvent('pointerdown',{button:2,pointerType:'mouse',pointerId:99});assert.equal(await m.evaluate(()=>JKOrbSurfaces.snapshot().rightRotation),false);await m.screenshot({path:'/tmp/juanka-refined-mobile.png'});await m.evaluate(()=>window.dispatchEvent(new CustomEvent('jk:rotation',{detail:{seconds:.5}})));
  await m.locator('#reloj').tap();await m.keyboard.down('ArrowLeft');await m.waitForFunction(()=>{const s=JKClockShip.snapshot();return s.x<innerWidth-s.width-60},null,{timeout:15000});await m.keyboard.up('ArrowLeft');
  await m.locator('.pausa-orbitas').tap();await m.waitForFunction(()=>!JKClockShip.snapshot().returning&&JKClockShip.snapshot().deploy===0,null,{timeout:10000});

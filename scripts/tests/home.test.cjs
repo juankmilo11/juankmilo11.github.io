@@ -206,14 +206,14 @@ test('loading the homepage starts the unique park without opening windows or cho
   await page.advance(15000);
   assert.equal(page.windows().length, 0);
   assert.equal(page.images.length, 1, 'A continuous park must not preload an archived GIF');
-  for (const image of page.images) assert.ok(fs.existsSync(path.join(root,image.src)), 'Only request available backgrounds');
+  for (const image of page.images) assert.ok(fs.existsSync(path.join(root,image.src.split('?')[0])), 'Only request available backgrounds');
 });
 
 test('the unique park uses an available static poster without loading the downloadable GIF', () => {
   const page = browser();
   const configured = Array.from(page.read('fondosGif'));
-  assert.deepEqual(configured, ['img/fondos/fontana/poster.webp']);
-  for (const image of configured) assert.ok(fs.existsSync(path.join(root, image)));
+  assert.deepEqual(configured, ['img/fondos/fontana/poster.webp?v=2026-12-21-rebuilt']);
+  for (const image of configured) assert.ok(fs.existsSync(path.join(root, image.split('?')[0])));
 });
 
 test('startup stays calm and blocks controls until the shorter intro exit', async () => {

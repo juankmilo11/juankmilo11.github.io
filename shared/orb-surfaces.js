@@ -207,7 +207,14 @@
       if(node.classList.contains('escenario')){
         sculpture.remove(core);
         const cats=window.JKYinCats.build(THREE,{geometry,material,mergeParts});
-        sculpture.add(cats);coreMaterial=cats.children[0].children[0].material;
+        sculpture.add(cats);
+        let firstFur,firstMeshMaterial;
+        cats.traverse(mesh=>{
+          if(!mesh.isMesh)return;
+          firstMeshMaterial??=mesh.material;
+          if(!firstFur&&/short fur/i.test(mesh.material.name))firstFur=mesh.material;
+        });
+        coreMaterial=firstFur||firstMeshMaterial||coreMaterial;
       }
       const auraMaterial=material(new THREE.SpriteMaterial({map:auraTexture,color:'#72dbff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
       const aura=new THREE.Sprite(auraMaterial);aura.position.z=-1.1;aura.scale.set(3.5,3.5,1);root.add(aura);
@@ -261,7 +268,7 @@
       return ownMaterials.get(original);
     };
     root.traverse(item=>{if(item.material)item.material=Array.isArray(item.material)?item.material.map(copy):copy(item.material);});
-    const coreMaterial=sculpture.children[0].material;
+    let coreMaterial;sculpture.children[0].traverse(mesh=>{if(!coreMaterial&&mesh.isMesh)coreMaterial=mesh.material;});
     const label=sculpture.children[1];
     const model={...source,root,sculpture,spin:{...spinPhysics.create(),q:[...source.spin.q],w:source.spin.w.map(v=>v*1.15)},coreMaterial,aura:body.functional?aura:null,
       letterMaterial:label?(Array.isArray(label.material)?label.material[0]:label.material):null,
@@ -337,6 +344,7 @@
     if (!renderer || !scene || !latest.length || !available()) return;
     try {
       updateModels(dt);
+      const core=models.at(-1);if(core)window.JKYinCats.pose(core.sculpture.children[0],performance.now()/1000,reduced.matches);
       renderer.render(scene,camera);
       // Start the static pulse hold after the draw completes. A slow shader
       // compilation must not consume its visible lifetime before the first paint.
@@ -403,6 +411,7 @@
           THREE?Promise.resolve():import(engineUrl.href).then(engine=>{THREE=engine;}),
           fontGlyphs?Promise.resolve():fetch(outlinesUrl).then(response=>{if(!response.ok)throw new Error('Contornos de tipografía no disponibles');return response.json();}).then(font=>{fontGlyphs=font.glyphs;}),
         ]);
+        await window.JKYinCats.prepare(THREE);
         if(failed||!available())return;
         renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
         renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -524,6 +533,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;releaseRotation(true);clearTimeout(retryTimer);retryTimer=0;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;manualStop=false;retryCount=0;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',yinAsset:window.JKYinCats.assetStatus,yinDetail:window.JKYinCats.assetDetail,frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
   void initialize();
 })();

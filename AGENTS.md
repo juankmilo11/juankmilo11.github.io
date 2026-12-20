@@ -37,7 +37,7 @@ publicación para ese alcance. Respetar confirmaciones y controles de la platafo
 | JK completo | `pages/admin/`; `validate:jk` → `dist/jk` | `https://jk-juankmilo.pages.dev/` |
 | Vacatá | `pages/sura/`; `validate:vacata` → `dist/lbds` | `https://vacata-juankmilo.pages.dev/` |
 
-Los cuatro proyectos Pages están conectados a GitHub `main`. No añadir otro
+Los cinco proyectos Pages están conectados a GitHub `main`. No añadir otro
 publicador Wrangler ni ZIPs como flujo habitual. Ver [PACA](docs/paca-hosting.md),
 [JK/Vacatá](docs/jk-vacata-hosting.md) y [Cloud](docs/cloud-development.md).
 

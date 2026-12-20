@@ -1,6 +1,6 @@
 # Contexto breve para continuar
 
-Estado revisado el 16 de diciembre de 2026, hora de Colombia. GitHub `main` es
+Estado revisado el 19 de diciembre de 2026, hora de Colombia. GitHub `main` es
 la fuente común y el desarrollo se realiza en Cloud. Leer `AGENTS.md` antes de
 trabajar; conserva el alcance autorizado y los cuidados de los datos existentes.
 
@@ -15,7 +15,7 @@ trabajar; conserva el alcance autorizado y los cuidados de los datos existentes.
 | JK | https://jk-juankmilo.pages.dev/ | `validate:jk` → `dist/jk` |
 | Vacatá | https://vacata-juankmilo.pages.dev/ | `validate:vacata` → `dist/lbds` |
 
-Los cuatro proyectos Cloudflare están conectados a GitHub `main`. Esperar sus
+Los cinco proyectos Cloudflare están conectados a GitHub `main`. Esperar sus
 checks y el de GitHub Pages, y comprobar los archivos publicados antes de
 informar una actualización terminada. No hacen falta tokens nuevos de Cloudflare
 para el flujo habitual.
@@ -41,13 +41,16 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Cambios recientes
 
-- Fondo exclusivo de Fontana: escena fotográfica por capas, parque infantil
-  abierto como reconstrucción creativa autorizada, viento suave en vegetación,
-  nubes, familia/caminante, bicicleta/coche ocasionales y aves en los cables.
-  Bucle continuo de 40 segundos sin apagones periódicos. Encuadre vertical y
-  póster móvil propios, pausa con ventanas/pestaña oculta, foto con movimiento
-  reducido/ahorro de datos y MP4/foto ante fallos. El GIF descargable no se
-  decodifica detrás de la escena. Ver [diseño, fuentes y reproducción](fontana-park.md).
+- Fontana se recreó como escena 3D original, usando la foto sólo como referencia.
+  28 grupos con terreno, arquitectura, vegetación, parque infantil abierto,
+  mobiliario, poste/cables, bicicleta y aves modelados. Materiales nuevos locales,
+  miles de hojas/briznas con viento GPU, cámara móvil propia y sombras estáticas
+  VSM. Sólo circula la bicicleta; no hay peatones ni coches. Nuevos pósteres y
+  medios se renderizan de esta escena, no de la fotografía. Ver [diseño y fuentes](fontana-park.md).
+- Yin yang con dos gatos anatómicos creados en Blender MCP: cráneo/hocico,
+  párpados, orejas, patas recogidas, colas y cuerpos curvados con volumen envolvente.
+  GLB de una escena/dos gatos, pelaje mate con fibras y respiración sutil; agrupado
+  por material, conserva giro, inercia y movimiento reducido. Ver [editable y reproducción](../art/sleeping-cats/README.md).
 
 - Divina Esencia también se publica en https://divina-esencia-juankmilo.pages.dev/
   mediante GitHub main, build:divina:cloudflare a dist/divina-cloudflare con base /.
@@ -141,13 +144,13 @@ La configuración de identidad existente se conserva en los archivos del servici
 
 ## Validación
 
-- `scripts/qa-fontana.cjs`: escena WebGL junto a las burbujas en 1440/390,
+- `scripts/qa-fontana.cjs`: fondo adaptativo junto a las burbujas en 1440/390,
   límites de resolución/draw calls, encuadre, agua compacta, pausa por ventana y
-  visibilidad, foto con movimiento reducido, recuperación MP4/póster. Las pruebas
+  visibilidad, póster renderizado con movimiento reducido, recuperación MP4/póster. Las pruebas
   de dominio verifican recorridos continuos, intervalos sin tráfico y encuadres.
   `render-fontana.cjs` y `encode-fontana.cjs` reproducen las entregas GIF/MP4.
 
-- Validación general: 243 pruebas; Vacatá: 39; servicio existente: 61.
+- Validación general: 245 pruebas; Vacatá: 39; servicio existente: 61.
 - QA sintética con navegador: cofres separados, entregas, lectura completa,
   visitante, movimientos en JK y dos usuarios conectados.
 - Mundo, Sara y sesiones a 1440/390 px; diálogos a 1440/390/844 px.
@@ -180,10 +183,12 @@ Si la cache predeterminada de npm no es escribible, usar una cache temporal en
 `/tmp`. Para retomar: comprobar HEAD y cambios locales, editar la fuente indicada
 en `AGENTS.md`, probar y completar integración/publicación de lo afectado.
 
-La esfera yin yang usa ahora dos cuerpos tridimensionales cerrados y acolchados,
-con cabezas, orejas suaves, mejillas, patitas y colas de geometría real. Fuente
-procedural reproducible `shared/yin-cats.js`, agrupada por materiales para reducir
-llamadas de dibujo. Conserva el giro/inercia y la forma esférica de colisión.
+La esfera yin yang usa dos gatos anatómicos modelados en Blender MCP, con cráneo,
+hocico, párpados, patas recogidas y colas de geometría real. Fuente reproducible
+`art/sleeping-cats/sculpt.py` y editable `.blend`; LOD interactivo de 38.532
+triángulos y modelo de estudio de 102.420. `shared/yin-cats.js` carga y agrupa las
+mallas por material, con respaldo procedural ante fallo. Conserva el giro/inercia
+y la forma esférica de colisión.
 Las ventanas abren/cierran por escala y opacidad con Web Animations; los cierres
 son idempotentes e interrumpibles y movimiento reducido los hace inmediatos.
 La firma de Divina espera a `document.fonts.load(Allura)` antes de mostrarse,
