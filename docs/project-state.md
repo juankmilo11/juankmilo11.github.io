@@ -207,3 +207,14 @@ fina y acabado mate suave; el respaldo se renderiza de esas mismas mallas.
 Divina mantiene controles y navegación inertes hasta terminar y pintar la entrada
 del carrusel. Los gestos tempranos se descartan. La firma se escribe de izquierda
 a derecha y la salida normal espera a que termine, respetando movimiento reducido.
+
+## La Cajita y carga de portada
+
+VACATÁ está visible y La Cajita tiene burbuja propia. Juego en pages/cajita,
+Cloudflare en https://jk-juankmilo.pages.dev/cajita/ mediante build-jk.
+Modalidades veintiuno y paradas, rival automático o dos jugadores locales;
+reglamentos de esta edición y probabilidades explícitas, sin afirmar origen
+histórico verificado ni reglas universales. Ver pages/cajita/README.md.
+Intro espera fuentes, imagen, título, motores y vídeo listo (o respaldo estático);
+progreso0–100 por seis hitos de recursos de portada, no estimación de bytes.
+La interfaz se revela bajo la salida gradual de la intro y sólo entonces se habilita.

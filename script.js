@@ -285,6 +285,7 @@ function crearVentana(enlace) {
   const destinoIndependiente = {
     'pages/paula/index.html': 'https://paca-paula-daniela.pages.dev/',
     '/FCT/': 'https://fct-juankmilo.pages.dev/FCT/',
+    'pages/cajita/index.html': 'https://jk-juankmilo.pages.dev/cajita/',
     'pages/sura/index.html': 'https://vacata-juankmilo.pages.dev/',
     'pages/admin/index.html': 'https://jk-juankmilo.pages.dev/',
     'pages/divina-esencia/index.html': 'https://divina-esencia-juankmilo.pages.dev/',

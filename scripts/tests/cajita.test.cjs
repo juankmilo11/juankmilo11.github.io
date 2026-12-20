@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+test('face thresholds and score decisions',async()=>{const{draw,winner}=await import('../../pages/cajita/rules.js');assert.deepEqual([0,.339,.34,.679,.68,.809,.81,.939,.94,.969,.97,.999].map(x=>draw(x).points),[1,1,1,1,2,2,2,2,3,3,3,3]);assert.equal(winner([21,20],'21'),0);assert.equal(winner([22,25],'21'),-1);assert.equal(winner([22,0],'21'),1);assert.equal(winner([4,5],'paradas'),1)});

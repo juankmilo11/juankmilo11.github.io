@@ -11,18 +11,20 @@
     intro.classList.add('intro-cinematic','intro-graffiti');
     intro.classList.toggle('intro-paused',document.hidden);
     const layers=matchMedia('(max-width:600px)').matches?8:12;
-    intro.innerHTML=`<div class="tag-intro-panorama" aria-hidden="true"></div><div class="tag-intro-halo" aria-hidden="true"></div><div class="tag-intro-grid" aria-hidden="true"></div><div class="tag-intro-perspective" aria-hidden="true"><div class="tag-intro-sculpture">${Array.from({length:layers},(_,i)=>`<span class="tag-intro-layer" style="--depth:${i}"></span>`).join('')}<img class="tag-intro-face" src="${tag}" alt="" decoding="sync"><span class="tag-intro-glass"></span><div class="tag-intro-light"></div></div><div class="tag-intro-reflection"></div><div class="tag-intro-shadow"></div></div><div class="tag-intro-lens" aria-hidden="true"></div><div class="tag-intro-dust" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--dust:${i}"></i>`).join('')}</div>`;
+    intro.innerHTML=`<div class="tag-intro-panorama" aria-hidden="true"></div><div class="tag-intro-halo" aria-hidden="true"></div><div class="tag-intro-grid" aria-hidden="true"></div><div class="tag-intro-perspective" aria-hidden="true"><div class="tag-intro-sculpture">${Array.from({length:layers},(_,i)=>`<span class="tag-intro-layer" style="--depth:${i}"></span>`).join('')}<img class="tag-intro-face" src="${tag}" alt="" decoding="sync"><span class="tag-intro-glass"></span><div class="tag-intro-light"></div></div><div class="tag-intro-reflection"></div><div class="tag-intro-shadow"></div></div><div class="tag-intro-lens" aria-hidden="true"></div><div class="tag-intro-dust" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--dust:${i}"></i>`).join('')}</div><div class="intro-progress"><progress max="100" value="0" aria-label="Recursos de JUANKA"></progress><span>0%</span><small>Preparando la mesa…</small></div>`;
   }
   let enteredAt=null;
   let ready=false,fontsReady=!document.fonts,done=false,poll=0,closed=false;
   const started=performance.now();
   const focusMilliseconds=0;
-  const closingMilliseconds=reduced.matches?150:450;
+  const closingMilliseconds=reduced.matches?150:900;
   const minimumPresentation=(reduced.matches?650:2200)+focusMilliseconds;
   let closingTimer=0;
   areas.forEach(area=>{area.inert=true;});
   document.fonts?.ready.then(()=>{fontsReady=true;});
-  function assetsReady(){return fontsReady&&(!window.JKTagTitle||window.JKTagTitle.status!=='loading')&&(!window.JKOrbSurfaces||['ready','fallback'].includes(window.JKOrbSurfaces.status))&&(!window.JKDepthWallpaper||['ready','fallback','color','poster'].includes(window.JKDepthWallpaper.status));}
+  let progress=0;
+  function depthReady(){const d=window.JKDepthWallpaper,m=d?.water?.media;return (!d||['ready','fallback','color','poster'].includes(d.status))&&(!m||m.format==='poster'||m.readyState>=2);}
+  function assetsReady(){return fontsReady&&(!window.JKTagTitle||window.JKTagTitle.status!=='loading')&&(!window.JKOrbSurfaces||['ready','fallback'].includes(window.JKOrbSurfaces.status))&&depthReady();}
   function enterDesktop(){
     areas.forEach(area=>{area.inert=false;});
     document.body.classList.add('jk-entered');enteredAt=performance.now()-started;
@@ -35,12 +37,20 @@
   }
   function check(){
     if(done||closed)return;
-    const assets=assetsReady();
+    const imageReady=[...intro?.querySelectorAll('img')||[]].every(i=>i.complete&&i.naturalWidth>0);
+    const states=[ready,fontsReady,imageReady,!window.JKTagTitle||window.JKTagTitle.status!=='loading',!window.JKOrbSurfaces||['ready','fallback'].includes(window.JKOrbSurfaces.status),depthReady()];
+    const assets=assetsReady()&&imageReady;
+    if(!assets&&performance.now()-started>20000&&!intro?.querySelector('.load-retry')){const button=document.createElement('button');button.className='load-retry';button.textContent='La carga tarda más de lo esperado · Reintentar';button.onclick=()=>location.reload();intro?.append(button);}
+    progress=Math.max(progress,Math.floor(states.filter(Boolean).length/states.length*100));
+    const meter=intro?.querySelector('progress');if(meter)meter.value=progress;
+    const label=intro?.querySelector('.intro-progress span');if(label)label.textContent=progress+'%';
+    const detail=intro?.querySelector('.intro-progress small');if(detail)detail.textContent=assets?'Recursos listos':'Cargando imágenes, tipografías y escena…';
     document.body.dataset.launch=assets?'amber':'red';
     intro?.setAttribute('aria-label',assets?'JUANKA preparado':'Cargando JUANKA');
-    if(ready&&performance.now()-started>=minimumPresentation){
+    if(ready&&assets&&performance.now()-started>=minimumPresentation){
       done=true;clearTimeout(poll);document.body.dataset.launch='green';
       intro?.setAttribute('aria-label','JUANKA listo');
+      document.body.classList.add('jk-revealing');
       intro?.classList.add('intro-leaving');
       closingTimer=setTimeout(revealDesktop,closingMilliseconds);
       return;
@@ -71,5 +81,5 @@
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();});
   window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(closingTimer);hide();});
   window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();else if(!document.body.classList.contains('jk-entered'))revealDesktop();}});
-  window.JKExperience={snapshot:()=>({ready,done,entered:document.body.classList.contains('jk-entered'),style:'juanka-graffiti-3d',lettering:'original-juanka-tag',optics:'refracted-panorama-and-extruded-ink',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
+  window.JKExperience={snapshot:()=>({progress,ready,done,entered:document.body.classList.contains('jk-entered'),style:'juanka-graffiti-3d',lettering:'original-juanka-tag',optics:'refracted-panorama-and-extruded-ink',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{visible,x,y,targetX,targetY}})};
 })();
