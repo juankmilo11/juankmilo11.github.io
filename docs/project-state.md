@@ -218,3 +218,17 @@ histórico verificado ni reglas universales. Ver pages/cajita/README.md.
 Intro espera fuentes, imagen, título, motores y vídeo listo (o respaldo estático);
 progreso0–100 por seis hitos de recursos de portada, no estimación de bytes.
 La interfaz se revela bajo la salida gradual de la intro y sólo entonces se habilita.
+
+## Vegetación y controles de portada
+
+Árboles, palmeras y césped refinados en fontana-vegetation.js. Generador de
+vegetación independiente; las otras 26 capas conservan su geometría. Copa de
+palmera por debajo del cableado con más de 1 m de separación. Cámara/luz global
+sin cambios. El render puede codificar en streaming para conservar los respaldos
+originales pese al límite de disco. Ver docs/fontana-park.md.
+Yin Yang intercambia su radio con los controles Instagram y luz; éstos conservan
+zona táctil de44px. Cursor-auto12×21px sólo PC. Etiquetas visibles: EN CONSTRUCCIÓN,
+PAULA DANIELA, FCT, ADMIN, Divina Esencia y CAJITA, conservando sus destinos.
+Órbitas con distancia de recorrido uniforme para nueve controles sin solaparse en
+pantallas cortas. Caché vectorial de tipografía ampliada para incluir todas las
+letras y tildes de los nombres nuevos, sin sustituir los contornos existentes.

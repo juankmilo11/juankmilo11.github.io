@@ -37,7 +37,7 @@ const snapshot = page => page.evaluate(() => ({ status: JKDepthWallpaper.status,
       if(active.quality.mode==='3d'){assert.equal(active.park.representation,'modeled-3d');assert.equal(active.park.usesPhotograph,false);assert.ok(active.park.layers>=27);assert.ok(active.draws<=180);assert.ok(active.park.actors.every(a=>/^(cyclist|car-|family|couple|friends|grandparents)/.test(a.name)));}else assert.equal(active.quality.mode,'video');
       if(active.water.targetSize)assert.ok(active.water.targetSize.width * active.water.targetSize.height <= 1202000);
       if(active.park)assert.ok(active.park.crop.left < .34 && active.park.crop.left + active.park.crop.x > .34);
-      assert.equal(await page.locator('.enlace').count(), 4);await page.waitForFunction(()=>JKYinCats.assetStatus==='ready'&&JKOrbSurfaces.snapshot().framesRendered>0,null,{timeout:90000});assert.equal(await page.evaluate(()=>JKOrbSurfaces.snapshot().yinAsset),'ready');
+      assert.equal(await page.locator('.enlace').count(), 6);await page.waitForFunction(()=>JKYinCats.assetStatus==='ready'&&JKOrbSurfaces.snapshot().framesRendered>0,null,{timeout:90000});assert.equal(await page.evaluate(()=>JKOrbSurfaces.snapshot().yinAsset),'ready');
       if (!mobile) {
         await page.mouse.move(30, 760);await page.mouse.move(180, 720, { steps: 7 });
         await page.waitForTimeout(150);
@@ -110,7 +110,7 @@ const snapshot = page => page.evaluate(() => ({ status: JKDepthWallpaper.status,
     const catsPage=await missingCats.newPage(),catErrors=[];catsPage.on('pageerror',error=>catErrors.push(error.message));
     await catsPage.goto(url,{waitUntil:'load'});
     await catsPage.waitForFunction(()=>JKYinCats.assetStatus==='fallback'&&JKOrbSurfaces.snapshot().framesRendered>0,null,{timeout:90000}).catch(async error=>{console.log('CAT FALLBACK DIAGNOSTIC',await catsPage.evaluate(()=>({asset:JKYinCats.assetStatus,error:JKYinCats.assetError,orbs:JKOrbSurfaces.snapshot()})));throw error;});
-    assert.equal(await catsPage.evaluate(()=>JKOrbSurfaces.snapshot().models),7);assert.deepEqual(catErrors,[]);
+    assert.equal(await catsPage.evaluate(()=>JKOrbSurfaces.snapshot().models),9);assert.deepEqual(catErrors,[]);
     await missingCats.close();
     fs.writeFileSync(out + '/browser-results.json', JSON.stringify({ results, fallback: { video, poster: true, missingCatModel:true } }, null, 2));
     console.log('PASS Fontana: adaptive background + real cat WebGL, 1440/390, stable defined view, full-screen apps, lifecycle, reduced motion, no GIF decoder, MP4 and poster fallbacks');

@@ -71,7 +71,7 @@ function assertOrbit(s){
     const bubble=after.bodies.find(b=>b.id.includes('enlace-paca'));
     await page.mouse.move(bubble.x,bubble.y);await page.waitForTimeout(150);
     assert.equal((await page.evaluate(()=>JKOrbEffects.snapshot())).orbitParticles,0);
-    assert.equal(await page.locator('.cursor-dot').evaluate(n=>getComputedStyle(n).width),'6px');
+    assert.equal(await page.locator('.cursor-dot').evaluate(n=>getComputedStyle(n).width),'12px');
     await drag(page,context,bubble,touch);
     assert.equal((await page.evaluate(()=>JKZeroGravity.snapshot())).motion,'free');
    }

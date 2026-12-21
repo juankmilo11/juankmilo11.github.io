@@ -146,4 +146,9 @@ body:not(.orb-surfaces-ready) .escenario {background:radial-gradient(ellipse at 
 body.depth-managed.fondo-gif .fondo-pantalla {background-image:none;}
 
 /* The small sculpture keeps a finger-sized transparent hit area on touch. */
-@media(pointer:coarse){.escenario::after{content:"";position:absolute;inset:calc((var(--orb-size) - 44px)/2);min-width:44px;min-height:44px;background:none;box-shadow:none;pointer-events:auto;}}
+@media(pointer:coarse){:is(.escenario,.boton_color,.red-instagram)::after{content:"";position:absolute;inset:calc((var(--orb-size) - 44px)/2);min-width:44px;min-height:44px;background:none;box-shadow:none;pointer-events:auto;}}
+
+/* Matching fallback dimensions before the physics controller paints. */
+.escenario{--orb-size:clamp(58px,7vw,86px)}.boton_color,.red-instagram{--orb-size:clamp(33px,4.5vw,54px)}@media(max-width:599px){.boton_color,.red-instagram{--orb-size:clamp(22px,7vw,36px)}}
+
+.enlace.enlace-construccion span{white-space:normal;font-size:clamp(7px,.65vw,10px);line-height:1.15;max-width:86%;text-align:center}
