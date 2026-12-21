@@ -3,7 +3,7 @@
   'use strict';
   const scriptUrl = document.currentScript?.src || new URL('shared/orb-surfaces.js', document.baseURI).href;
   const moduleUrl = new URL('../pages/paula/js/vendor/three.module.js', scriptUrl).href;
-  const outlinesUrl = new URL('assets/permanent-marker-outlines.json?v=2026-12-15-divina', scriptUrl).href;
+  const outlinesUrl = new URL('assets/permanent-marker-outlines.json?v=2026-12-botanical', scriptUrl).href;
   const nodes = [document.querySelector('.boton_color'), ...document.querySelectorAll('.enlace'), document.querySelector('.red-instagram'), document.querySelector('.escenario')].filter(Boolean);
   const spinPhysics=window.JKOrbSpin;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -219,8 +219,8 @@
       const auraMaterial=material(new THREE.SpriteMaterial({map:auraTexture,color:'#72dbff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
       const aura=new THREE.Sprite(auraMaterial);aura.position.z=-1.1;aura.scale.set(3.5,3.5,1);root.add(aura);
       if (node.classList.contains('enlace')) {
-        const label=node.classList.contains('enlace-divina') ? mergeParts([graffitiGeometry('DIVINA',1.4,.36,.2),graffitiGeometry('ESENCIA',1.4,.31,-.22)],true)
-          : mergeParts([graffitiGeometry(labelText,1.48,labelText==='JK'?.83:labelText==='VACATÁ'?.55:.62,0)],true);
+        const lines=labelText==='EN CONSTRUCCIÓN'?['EN','CONSTRUCCIÓN']:labelText==='PAULA DANIELA'?['PAULA','DANIELA']:labelText==='DIVINA ESENCIA'?['DIVINA','ESENCIA']:[labelText];
+        const label=mergeParts(lines.map((line,i)=>graffitiGeometry(line,1.48,lines.length>1?.36:.62,lines.length>1?.22-i*.44:0)),true);
         sculpture.add(new THREE.Mesh(label,[platinum,ink]));
       } else if (index === 0) {
         sculpture.add(new THREE.Mesh(brushKanji(),platinum));

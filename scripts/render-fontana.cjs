@@ -4,12 +4,14 @@ const { chromium } = require('playwright');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const {spawn}=require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const mobile = process.argv.includes('--mobile');
 const sequence = process.argv.includes('--frames');
 const out = process.env.PARK_RENDER_DIR || path.join('/workspace/research/fontana-park', (mobile ? 'mobile' : 'desktop') + (sequence ? '' : '-samples'));
 const width = Number(process.env.PARK_RENDER_WIDTH||(mobile?720:1280)), height = Number(process.env.PARK_RENDER_HEIGHT||(mobile?1280:706)), fps = Number(process.env.PARK_RENDER_FPS||15);
 const extension=sequence?'jpg':'png';
+const stream=sequence&&process.env.PARK_RENDER_STREAM==='1';
 const detailCamera=process.env.PARK_RENDER_CAMERA?JSON.parse(process.env.PARK_RENDER_CAMERA):null;
 if(detailCamera&&(!Array.isArray(detailCamera)||detailCamera.length!==6||detailCamera.some(n=>!Number.isFinite(n))))throw Error('PARK_RENDER_CAMERA needs six finite position/target coordinates');
 let capturePaused=false;process.on('SIGUSR2',()=>{capturePaused=!capturePaused;console.log(capturePaused?'Capture paused at next frame boundary':'Capture resumed');});
@@ -26,6 +28,7 @@ window.parkSnapshot=()=>({...park.snapshot(),renderStats:{drawCalls:renderer.inf
 </script></html>`;
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
+  if(pathname==='/favicon.ico')return res.writeHead(204).end();
   if (pathname === '/') return res.writeHead(200, { 'Content-Type': 'text/html' }).end(harness);
   const file = path.resolve(root, '.' + decodeURIComponent(pathname));
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return res.writeHead(404).end();
@@ -35,20 +38,38 @@ const server = http.createServer((req, res) => {
   fs.mkdirSync(out, { recursive: true });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+  let encoder;
   try {
     const page = await browser.newPage({ viewport: { width, height } });
-    const errors = [];page.on('pageerror', error => errors.push(error.message));
+    const errors = [];page.on('pageerror', error => errors.push(error.message));page.on('console',message=>{if(message.type()==='error'){errors.push(message.text());console.error(message.text());}});
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.waitForFunction(() => window.parkReady, null, { timeout: 60000 });
     const times = process.env.PARK_RENDER_SAMPLES ? process.env.PARK_RENDER_SAMPLES.split(',').map(Number) : sequence ? Array.from({ length: 40 * fps }, (_, i) => i / fps) : [0, 3.5, 12, 20, 30, 39.95, 40];
+    let encoded,encoderLog='';
+    if(stream){
+      if(times.length!==40*fps)throw Error('Streaming requires the complete forty-second sequence');
+      const output=process.env.PARK_RENDER_STREAM_OUTPUT||path.join(root,'img/fondos/fontana',mobile?'fontana-park-mobile.mp4':'fontana-park.mp4');
+      encoder=spawn('ffmpeg',['-hide_banner','-loglevel','warning','-y','-f','image2pipe','-vcodec','mjpeg','-framerate',String(fps),'-i','pipe:0','-vf','scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-threads','2','-crf','21','-preset','slow','-pix_fmt','yuv420p','-movflags','+faststart','-an',output],{stdio:['pipe','ignore','pipe']});
+      encoder.stderr.on('data',chunk=>{encoderLog=(encoderLog+chunk.toString()).slice(-6000);});
+      encoder.stdin.on('error',()=>{});
+      encoded=new Promise((resolve,reject)=>{encoder.once('error',reject);encoder.once('close',code=>code===0?resolve():reject(Error('Streaming encoder failed: '+encoderLog)));});
+      // Attach immediately so a process failure cannot become an unhandled rejection.
+      encoded.catch(()=>{});
+    }
     for (let i = 0; i < times.length; i++) {
       while(capturePaused)await new Promise(resolve=>setTimeout(resolve,100));
       const bytes = await page.evaluate(time => window.renderFrame(time), times[i]);
-      fs.writeFileSync(path.join(out, `frame-${String(i).padStart(4, '0')}.${extension}`), Buffer.from(bytes, 'base64'));
+      if(errors.length)throw Error(errors.join('\n'));
+      const data=Buffer.from(bytes,'base64');
+      if(!stream||i===0||i===times.length-1)fs.writeFileSync(path.join(out, `frame-${String(i).padStart(4, '0')}.${extension}`), data);
+      if(stream)await new Promise((resolve,reject)=>encoder.stdin.write(data,error=>error?reject(error):resolve()));
+      if(sequence&&i%10===0)fs.writeFileSync(path.join(out,'progress.json'),JSON.stringify({completed:i+1,total:times.length,time:times[i]}));
       if (i % 100 === 0) console.log(`${mobile ? 'mobile' : 'desktop'} ${i}/${times.length} t=${times[i]}`);
     }
-    fs.writeFileSync(path.join(out, 'render.json'), JSON.stringify({ width, height, fps, extension, duration: 40, times, errors, snapshot: await page.evaluate(() => parkSnapshot()) }, null, 2));
+    if(stream){encoder.stdin.end();await encoded;}
+    if(sequence)fs.writeFileSync(path.join(out,'progress.json'),JSON.stringify({completed:times.length,total:times.length,time:times.at(-1)}));
+    fs.writeFileSync(path.join(out, 'render.json'), JSON.stringify({ width, height, fps, extension, streamEncoded:stream, duration: 40, times, errors, snapshot: await page.evaluate(() => parkSnapshot()) }, null, 2));
     if (errors.length) throw new Error(errors.join('\n'));
     console.log(`Rendered ${times.length} frames: ${out}`);
-  } finally { await browser.close();server.close(); }
+  } finally { if(encoder&&encoder.exitCode===null)encoder.kill();await browser.close();server.close(); }
 })().catch(error => { console.error(error);server.close();process.exitCode = 1; });

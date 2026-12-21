@@ -566,3 +566,10 @@ test('desktop context menu stays suppressed across the landing page, including r
   assert.equal(page.document.dispatch('contextmenu',{target:page.document.body,pointerType:'mouse'}).defaultPrevented,true);
   assert.equal(page.document.dispatch('contextmenu',{target:page.links[0],pointerType:'touch'}).defaultPrevented,undefined);
 });
+
+test('every displayed application name has a complete 3D font outline including accents',()=>{
+ const markup=fs.readFileSync(path.join(root,'index.html'),'utf8'),font=JSON.parse(fs.readFileSync(path.join(root,'shared/assets/permanent-marker-outlines.json'),'utf8'));
+ const names=[...markup.matchAll(/class="enlace[^"]*"[^>]*><span>([^<]+)<\/span>/g)].map(m=>m[1].toLocaleUpperCase('es'));
+ assert.equal(names.length,6);
+ for(const name of names)for(const char of name){assert.ok(font.glyphs[char],`Missing outline for ${char} in ${name}`);if(char!==' ')assert.ok(font.glyphs[char].ops.length>0);}
+});

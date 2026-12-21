@@ -13,7 +13,7 @@ const base=process.env.JK_QA_URL||'http://127.0.0.1:4173/',out=process.env.PARK_
    if(mobile){await p.touchscreen.tap(20,600);assert.equal(await p.locator('.cursor-dot').isVisible(),false);}
    else{
     const cursor=await p.locator('.cursor-dot').evaluate(e=>{const s=getComputedStyle(e);return{w:s.width,h:s.height,background:s.backgroundImage,pointer:s.pointerEvents}});
-    assert.equal(cursor.w,'6px');assert.equal(cursor.h,'10.5px');assert.ok(cursor.background.includes('road-fighter-cursor.svg'));assert.equal(cursor.pointer,'none');
+    assert.equal(cursor.w,'12px');assert.equal(cursor.h,'21px');assert.ok(cursor.background.includes('road-fighter-cursor.svg'));assert.equal(cursor.pointer,'none');
     assert.equal(await p.locator('body.road-cursor-active').count(),1);await p.screenshot({path:out+'/yellow-cursor.png'});
     await p.evaluate(()=>window.dispatchEvent(new Event('blur')));assert.equal(await p.locator('.cursor-dot').isVisible(),false);
    }
@@ -30,8 +30,12 @@ const base=process.env.JK_QA_URL||'http://127.0.0.1:4173/',out=process.env.PARK_
   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text())});
   await p.goto(base);await p.waitForFunction(()=>JKExperience.snapshot().entered&&JKDepthWallpaper.status==='ready'&&JKDepthWallpaper.park?.layers===35,null,{timeout:90000});
   await p.mouse.move(80,200);await p.mouse.move(160,180,{steps:3});await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>JKDepthWallpaper.water.enabled),false);assert.deepEqual(await p.evaluate(()=>JKDepthWallpaper.park.parallax),{x:0,y:0});assert.equal(await p.locator('.depth-water-canvas').count(),0);
-  await p.screenshot({path:out+'/stable-scene.png'});assert.deepEqual(errors,[]);
-  const state=await p.evaluate(()=>({park:JKDepthWallpaper.park,water:JKDepthWallpaper.water,draws:JKDepthWallpaper.drawCalls}));fs.writeFileSync(out+'/depth-browser-results.json',JSON.stringify({cursor:true,noHUDTraffic:true,coarseTouch:true,stableScene:state,errors},null,2));
+  // Stop the live RAF queue before reading the canvas on Cloud's software GPU.
+  // Pointer invariance was checked while running; the frame itself stays unchanged.
+  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('jk:app-focus',{detail:{open:true}})));
+  assert.equal(await p.evaluate(()=>JKDepthWallpaper.paused),true);
+  await p.screenshot({path:out+'/stable-scene.png',timeout:120000});assert.deepEqual(errors,[]);
+  const state=await p.evaluate(()=>({park:JKDepthWallpaper.park,water:JKDepthWallpaper.water,draws:JKDepthWallpaper.drawCalls}));assert.ok(state.draws>0);fs.writeFileSync(out+'/depth-browser-results.json',JSON.stringify({cursor:true,noHUDTraffic:true,coarseTouch:true,stableScene:state,errors},null,2));
   await c.close();console.log('PASS reconstructed architecture and stable lighting, no pointer refraction, no console errors.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

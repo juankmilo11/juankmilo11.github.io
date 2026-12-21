@@ -19,11 +19,11 @@
     "pedestrians": true,
     "cars": true,
     "geometry": "Ground, architecture, vegetation, utility fittings, playground, bicycle and birds authored in code. New generated material textures are not the user photograph.",
-    "sourceSha256": "92e0983c6f8736a3e4d4379b9dc29ad7fc7425b04efa3d12377e52883776ec76",
+    "sourceSha256": "e653142b0d7629aa282578db3cb71c9fc4e807bc93d3ea273d46183958e45fcc",
     "modules": [
       {
         "file": "shared/fontana-park.js",
-        "sha256": "92e0983c6f8736a3e4d4379b9dc29ad7fc7425b04efa3d12377e52883776ec76"
+        "sha256": "e653142b0d7629aa282578db3cb71c9fc4e807bc93d3ea273d46183958e45fcc"
       },
       {
         "file": "shared/fontana-architecture.js",
@@ -36,6 +36,10 @@
       {
         "file": "shared/fontana-street-life.js",
         "sha256": "99da61a5990a867061b521932c3ed730cb5a3f7fe93bf6f99dca61e9ca249089"
+      },
+      {
+        "file": "shared/fontana-vegetation.js",
+        "sha256": "4c0d9da0c6e0f2f077c1dfc67a09ac84affffa20f80f2a0ebf1888822b583233"
       }
     ],
     "refinement": "Cylindrical perforated stainless bins with black bands and shared frame, following the user photo. Monkey bars moved inside the safety pad away from houses. Tower side windows bounded by lower-wing height. Smooth near concrete pole with original JUANKA graffiti, no white stripes. Lawn trees have buried roots without exposed radial curves or grass-only planting rings. Twelve window variants with curtains/blinds and procedural reflected environment. Actual front/rear car glazing independent of body paint. Eleven skinned neighbours in family, couple, friends and older-couple groups; world-speed planted-foot gait and forward bicycle pedalling. Prior distant Monserrate reference, blue-grey pigeons and fixed camera preserved.",
@@ -54,7 +58,16 @@
       "grandparents"
     ],
     "binReference": "User-provided real litter-bin photograph used as a modeling guide only; not rendered as a background or sampled texture.",
-    "motionValidation": "Exact byte-identical deterministic PNG samples at 0/40 seconds in desktop and portrait. CPU tests verify planted feet, swing direction, floor contact, finite skeletal transforms, loop poses and bicycle rolling direction."
+    "motionValidation": "Exact byte-identical deterministic PNG samples at 0/40 seconds in desktop and portrait. CPU tests verify planted feet, swing direction, floor contact, finite skeletal transforms, loop poses and bicycle rolling direction.",
+    "botanicalRefinement": {
+      "source": "shared/fontana-vegetation.js",
+      "geometry": "26,840 curved individual near leaves; distance canopy clusters, tapered curved branch skeletons, fibrous palm trunks, 27 varied pinnate fronds per palm, narrow folded lawn blades. Existing independently generated photographic materials with local PBR roughness/microrelief, matte spill rejection and cached dappled shadows. No user photograph used as a backdrop.",
+      "architectureSeed": 2477408821,
+      "privateVegetationSeed": 871197,
+      "preservedNonVegetationLayers": 26,
+      "palmWireClearanceMetres": 1.1117240422959735,
+      "scope": "Only trees, palms and grass visually refined; original architecture, traffic, birds, terrain layout, camera, global lighting and pointer-independent background preserved."
+    }
   },
   "assets": [
     {
@@ -117,7 +130,7 @@
     "poster.webp": "Rendered from original 3D scene at t=0; desktop camera",
     "poster-mobile.webp": "Rendered from original 3D scene at t=0; mobile camera"
   },
-  "outputStatus": "Validated complete 40-second refined family/street-life reconstruction: desktop, portrait and downloadable GIF.",
+  "outputStatus": "Validated complete 40-second botanical refinement: desktop, portrait, GIF and posters.",
   "research": {
     "object": "https://www.openstreetmap.org/way/544699183",
     "attribution": "© OpenStreetMap contributors, ODbL 1.0",
@@ -127,8 +140,8 @@
   "outputs": [
     {
       "file": "fontana-park.mp4",
-      "bytes": 9065109,
-      "sha256": "f71baf37440a6d55b5640e2deff9b9b12426906e9c191568da740dba00aa5aaf",
+      "bytes": 6773893,
+      "sha256": "8b7fa5944517d68aa81b9396967157f2152f7092b6819d11d3ed2d388588ced7",
       "width": 960,
       "height": 530,
       "fps": "15/1",
@@ -138,8 +151,8 @@
     },
     {
       "file": "fontana-park.gif",
-      "bytes": 43294935,
-      "sha256": "30250d504fd353a292367953aeffe95e3bb1bc7593a4f651ac704af2b3104994",
+      "bytes": 39559297,
+      "sha256": "ada68fb1e22752e768131bb3a5e3f69e715e1e8078a99d2a4f08d544046a37d6",
       "width": 960,
       "height": 530,
       "fps": "10/1",
@@ -149,8 +162,8 @@
     },
     {
       "file": "fontana-park-mobile.mp4",
-      "bytes": 6547334,
-      "sha256": "dcdf1363c2caa8a46aea59445704b05f8efb6aa9b925b236b28f4475500b643e",
+      "bytes": 4735666,
+      "sha256": "1795a3a9e7b9c5646a33480ff295d0025c236f5839b83c7e64a668cfc7f8b1f2",
       "width": 390,
       "height": 844,
       "fps": "15/1",

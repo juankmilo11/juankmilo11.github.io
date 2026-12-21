@@ -1,3 +1,4 @@
+import {createVegetation,lawnMaterial} from './fontana-vegetation.js?v=2026-12-botanical';
 import {makeStreetLife} from './fontana-street-life.js?v=2026-12-26-families';
 import {makePigeon} from './fontana-wildlife.js?v=2026-12-26-families';
 import {buildParkArchitecture,exitPathX,lawnHeight} from './fontana-architecture.js?v=2026-12-26-families';
@@ -44,7 +45,7 @@ function createPark(T,maps,textures){
  function canvasTexture(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;textures.push(tex);return tex;}
  function wind(mat,amplitude,kind='leaf'){
   mat.onBeforeCompile=s=>{s.uniforms.parkTime={value:0};windShaders.push(s);s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nuniform float parkTime;`);s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-    vec3 origin=vec3(0.0);
+    vec3 origin=position;
     #ifdef USE_INSTANCING
       origin=instanceMatrix[3].xyz;
     #endif
@@ -66,52 +67,19 @@ function createPark(T,maps,textures){
 }`});
  const sky=new T.Mesh(new T.PlaneGeometry(2,2),skyMat);sky.frustumCulled=false;sky.renderOrder=-10;layer('01 · sky and distinct cloud field').add(sky);
  // Textured soil and thousands of individual grass blades, not a terrain photo.
- const groundMap=maps.grass.clone();groundMap.repeat.set(66,48);groundMap.needsUpdate=true;textures.push(groundMap);
- const ground=material('#d5d5b8',1,{map:groundMap,vertexColors:true});
+ const groundMap=maps.grass.clone();groundMap.repeat.set(48,36);groundMap.needsUpdate=true;textures.push(groundMap);
+ const ground=lawnMaterial(T,groundMap);
  const gg=new T.PlaneGeometry(120,90,70,60);gg.rotateX(-Math.PI/2);gg.translate(0,0,-10);const gp=gg.attributes.position,gc=[];
  for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,z< -7?-.055:lawnHeight(x,z)-.012);const patch=.93+.065*Math.sin(x*.31+z*.28)+.025*Math.cos(z*.64);gc.push(patch,patch,patch*.96);}gg.setAttribute('color',new T.Float32BufferAttribute(gc,3));gg.computeVertexNormals();batch('02 · contoured lawn and soil',gg,ground,undefined,undefined,undefined,false);
- const blade=new T.BufferGeometry();blade.setAttribute('position',new T.Float32BufferAttribute([-.012,0,0,.012,0,0,.006,.09,.008,-.005,.09,.008,0,.17,.024],3));blade.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,.53,0,.53,.5,1],2));blade.setIndex([0,1,2,0,2,3,3,2,4]);blade.scale(1,.42,1);blade.computeVertexNormals();
- const grassMat=wind(material('#718c4c',.96,{side:T.DoubleSide}),.055,'grass');
- const grass=new T.InstancedMesh(blade,grassMat,18000),dummy=new T.Object3D(),color=new T.Color();let bladeCount=0;
- for(let i=0;i<18000;i++){const x=i<12000?range(-13,13):range(-35,35),z=i<12000?range(3,19):range(-8,19);if((Math.abs(x-6.7)<1&&z<3&&z>-1)||(z>=-8.45&&z<=18&&(Math.abs(x-exitPathX(z))<1.0||Math.abs(x-exitPathX(z)-5.6)<1.0)))continue;dummy.position.set(x,lawnHeight(x,z),z);dummy.rotation.set(0,range(0,TAU),range(-.12,.12));const s=range(.4,1.25);dummy.scale.set(s,s,s);dummy.updateMatrix();grass.setMatrixAt(bladeCount,dummy.matrix);color.setHSL(range(.21,.26),range(.18,.35),range(.39,.52));grass.setColorAt(bladeCount++,color);}
- grass.count=bladeCount;grass.frustumCulled=false;layer('03 · individual near grass blades').add(grass);
  // Soft contact and canopy shade without a moving, full-resolution shadow pass.
  const contact=canvasTexture(128,128,(ctx,w,h)=>{const g=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(13,27,13,.42)');g.addColorStop(.55,'rgba(19,32,16,.17)');g.addColorStop(1,'rgba(19,32,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});
  const shadeMat=new T.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false});
  for(const[x,z,r]of[[6.7,2,4.3],[-3.5,-8,1.8],[-14,-23,3],[12,-22,4]]){const o=new T.Mesh(new T.PlaneGeometry(r*2,r*2),shadeMat);o.rotation.x=-Math.PI/2;o.position.set(x,.012,z);layer('04 · contact shade').add(o);}
+ // Preserve the established architectural random stream independently of new vegetation.
+ seed=2477408821;
  const built=buildParkArchitecture(T,{box,batch,beam,curved,sphere,material,canvasTexture,layer,merge,range,rand,textures,maps,steel,zinc,concrete,blue,yellow,rubber,bark});
- // Every tree has its own trunk, branch skeleton and leaf transforms.
- const leafG=new T.PlaneGeometry(.28,.36,1,3),lp=leafG.attributes.position;for(let i=0;i<lp.count;i++)lp.setZ(i,Math.sin(leafG.attributes.uv.getY(i)*Math.PI)*.025);leafG.translate(0,.18,0);leafG.computeVertexNormals();
- const leafMat=wind(material('#ffffff',.72,{map:maps.cluster,alphaTest:.42,side:T.DoubleSide}),.035,'leaves');
- const nearLeaves=[],farLeaves=[];
- function tree(x,z,height,radius,near=false){
-  const name=near?'18 · near branching tree and buried root flare':'16 · distant tree trunks';
-  const top=[x+range(-.4,.4),height*.62,z+range(-.3,.3)];if(near)sphere(name,[x,-.12,z],[.34,.16,.32],bark);beam(name,[x,-.12,z],top,height*.037,height*.016,bark);
-  const tips=[];for(let b=0;b<9;b++){const angle=b*TAU/9+range(-.2,.2),end=[x+Math.cos(angle)*radius*.75,range(.7,.94)*height,z+Math.sin(angle)*radius*.65];const mid=[(top[0]+end[0])*.5,height*.68,(top[2]+end[2])*.5];beam(name,top,mid,height*.014,.04,bark);beam(name,mid,end,.04,.012,bark);tips.push(end);}
-  const dest=near?nearLeaves:farLeaves,count=near?1800:380;
-  for(let i=0;i<count;i++){const a=rand()*TAU,yy=range(-1,1),r=Math.sqrt(1-yy*yy),s=Math.pow(rand(),.32),tip=tips[i%tips.length];dest.push([tip[0]+Math.cos(a)*r*radius*.48*s,tip[1]+yy*height*.19*s,tip[2]+Math.sin(a)*r*radius*.43*s,range(0,TAU),range(-1.1,1.1),range(1.45,2.8)]);}
-
- }
- for(const p of[[-18,-25,9,3.8],[-10,-29,8.2,3],[-.8,-31,9,3.8],[9,-27,11,4.8],[19,-24,10,4.2],[29,-28,9,4],[-29,-22,8,3.3]])tree(...p);
- for(let i=0;i<15;i++)tree(-42+i*6,-42-range(0,9),range(8,12),range(3.6,5.5));
- tree(6.7,2.0,7.7,3.7,true);
- // Lower shrubs and middle clusters soften the branching silhouette, as in the full reference.
- for(let i=0;i<650;i++){const a=rand()*TAU,y=range(-1,1),r=Math.sqrt(1-y*y);nearLeaves.push([8.2+Math.cos(a)*r*1.7,2.1+y*1.5,2.3+Math.sin(a)*r*1.2,range(0,TAU),range(-1.1,1.1),range(1.3,2.4)]);}
- for(let i=0;i<180;i++){const a=rand()*TAU,y=range(-1,1),r=Math.sqrt(1-y*y);nearLeaves.push([6.7+Math.cos(a)*r*2.1,5.0+y*1.6,2+Math.sin(a)*r*1.5,range(0,TAU),range(-1,1),range(1.5,2.5)]);}
- for(let i=0;i<20;i++){const a=i*TAU/20;curved('18 · near branching tree and buried root flare',[[7.1,.5,2],[7.6+Math.cos(a)*.5,1.7,2.2+Math.sin(a)*.5],[8.2+Math.cos(a),2.7,2.3+Math.sin(a)]],.025,bark,12);}
- for(const [dx,dz]of[[-.35,.25],[.3,-.25],[.13,.36]]){curved('18 · near branching tree and buried root flare',[[6.7+dx,.05,2+dz],[6.6+dx,.9,2+dz],[6.1+dx,2.3,2.2+dz],[6.6+dx*3,4.3,2.3+dz],[6.6+dx*4,6.3,2.6+dz]],.12,bark,35);}
- function foliage(name,points){points.sort((a,b)=>b[2]-a[2]);const m=new T.InstancedMesh(leafG,leafMat,points.length);for(let i=0;i<points.length;i++){const[x,y,z,a,b,s]=points[i];dummy.position.set(x,y,z);dummy.rotation.set(b,a,range(-1.3,1.3));dummy.scale.setScalar(s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);color.setRGB(range(.68,.94),range(.75,.95),range(.62,.85));m.setColorAt(i,color);}m.frustumCulled=false;m.castShadow=name.startsWith('19');layer(name).add(m);return m;}
- const fallenMat=wind(material('#9d9c65',1,{map:maps.leaf,alphaTest:.45,side:T.DoubleSide}),.006,'fallen');
- const fallen=new T.InstancedMesh(new T.PlaneGeometry(.08,.15,1,2),fallenMat,65);
- for(let i=0;i<65;i++){dummy.position.set(range(-9,12),.018,range(1,18));dummy.rotation.set(-Math.PI/2,0,range(0,TAU));dummy.scale.setScalar(range(.5,1));dummy.updateMatrix();fallen.setMatrixAt(i,dummy.matrix);}layer('28 · separate fallen leaves').add(fallen);
- const near=foliage('19 · near individually moving leaves',nearLeaves),far=foliage('17 · distant independently moving canopies',farLeaves);
- // Palms: segmented trunk, curved fronds and hundreds of separate leaflets.
- const palmLeaf=wind(material('#69794a',.9,{side:T.DoubleSide}),.085,'palm');
- for(const[x,z,h]of[[-3.7,-8.1,9.0],[2.5,-25,6.4]]){
-  beam('20 · palm trunks',[x,0,z],[x+.1,h,z],.24,.12,bark);
-  for(let y=.2;y<h;y+=.2)batch('20 · palm trunks',new T.TorusGeometry(.15+(1-y/h)*.07,.011,4,8),wood,[x+.1*y/h,y,z],[1,1,1],[Math.PI/2,0,0],false);
-  for(let f=0;f<20;f++){const a=f*TAU/20,ps=[];for(let j=0;j<=34;j++){const t=j/34;ps.push([x+Math.cos(a)*t*2.65,h+.12+Math.sin(t*Math.PI)*.65-t*t*.8,z+Math.sin(a)*t*2.65]);}curved('21 · palm fronds',ps,.017,palmLeaf,18);for(let j=1;j<34;j++)for(const sign of[-1,1]){const p=ps[j],t=j/34,span=Math.sin(t*Math.PI)*.92;const leaf=new T.Shape();leaf.moveTo(0,0);leaf.quadraticCurveTo(span*.48,.07,span,0);leaf.quadraticCurveTo(span*.48,-.07,0,0);const g=new T.ShapeGeometry(leaf,3);const attr=g.attributes.position;for(let k=0;k<attr.count;k++)attr.setZ(k,Math.sin(attr.getX(k)/Math.max(.01,span)*Math.PI)*.05);const uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,(attr.getY(k)/.14)+.5,attr.getX(k)/Math.max(.01,span));g.computeVertexNormals();batch('21 · palm fronds',g,palmLeaf,p,[1,1,1],[-.25*sign,a+sign*1.0,-.35],false);}}
- }
+ const vegetation=createVegetation(T,{maps,textures,canvasTexture,batch,layer,wind,exitPathX,lawnHeight});
+ const {grass,near,far,bladeCount,nearLeaves}=vegetation;
  const streetLife=makeStreetLife(T,layer,merge,{canvasTexture});
  const wireY=built.wireY;swings.push(...built.swings);
  // Bicycle/rider, modeled in real units. Wheels and pedal-linked legs animate.
@@ -148,12 +116,12 @@ function createPark(T,maps,textures){
  // Static objects are merged by layer/material, keeping draw calls bounded.
  for(const{parts,mat,name,shadow}of staticBatches.values()){const m=new T.Mesh(merge(parts),mat);m.castShadow=shadow;m.receiveShadow=true;layer(name).add(m);}
  let activeRenderer;
- function resize(w,h){size={width:w,height:h};camera.aspect=w/h;skyMat.uniforms.ratio.value=w/h;const portrait=w/h<.9;if(built.resize(portrait)&&activeRenderer)activeRenderer.shadowMap.needsUpdate=true;camera.fov=portrait?66:53;baseCamera={x:portrait?4.5:0,z:portrait?15.5:12,lookX:portrait?.8:0,lookY:portrait?3.7:3.4};camera.position.set(baseCamera.x,1.30,baseCamera.z);camera.lookAt(baseCamera.lookX,baseCamera.lookY,-18);camera.updateProjectionMatrix();quality=portrait?.65:1;grass.count=Math.floor(bladeCount*quality);near.count=Math.floor(nearLeaves.length*(portrait?.8:1));}
+ function resize(w,h){size={width:w,height:h};camera.aspect=w/h;skyMat.uniforms.ratio.value=w/h;const portrait=w/h<.9;if(built.resize(portrait)&&activeRenderer)activeRenderer.shadowMap.needsUpdate=true;camera.fov=portrait?66:53;baseCamera={x:portrait?4.5:0,z:portrait?15.5:12,lookX:portrait?.8:0,lookY:portrait?3.7:3.4};camera.position.set(baseCamera.x,1.30,baseCamera.z);camera.lookAt(baseCamera.lookX,baseCamera.lookY,-18);camera.updateProjectionMatrix();quality=portrait?.65:1;vegetation.resize(portrait);}
  function animate(t,input={}){time=parkPhase(t);sun.intensity=input.reduced?2.15:2.12+Math.sin(time*TAU/40*2)*.06;const phase=time*TAU/40;camera.position.x=baseCamera.x;camera.lookAt(baseCamera.lookX,baseCamera.lookY,-18);for(const s of windShaders)s.uniforms.parkTime.value=input.reduced?0:time;skyMat.uniforms.phase.value=input.reduced?0:phase;swings.forEach((g,i)=>g.rotation.x=input.reduced?0:Math.sin(phase*(7+i)+i*1.3)*.065);
   streetLife.animate(time,PARK_ACTORS,actorAt,input.reduced);
   const a=actorAt(PARK_ACTORS[0],time);cycle.visible=a.visible;cycle.position.set((a.x-.5)*58,0,-12.05);const drive=bicycleMotion(time),pedal=drive.crankAngle;wheels.forEach(w=>w.rotation.z=drive.wheelAngle);for(const l of legs){const angle=pedal+(l.s<0?Math.PI:0),hip=V(.01,1.03,l.s*.09),foot=V(Math.cos(angle)*.165,.37+Math.sin(angle)*.165,l.s*.11),direction=foot.clone().sub(hip),distance=Math.min(.859,direction.length()),along=(.42*.42-.44*.44+distance*distance)/(2*distance),height=Math.sqrt(Math.max(0,.42*.42-along*along));direction.normalize();const across=V(-direction.y,direction.x,0).normalize(),mid=hip.clone().addScaledVector(direction,along).addScaledVector(across,height);segment(l.thigh,hip,mid);segment(l.shin,mid,foot);segment(l.crank,V(0,.37,l.s*.11),foot);l.foot.position.copy(foot);}
   for(const b of birds){const age=parkPhase(time-b.delay),arrive=age<4,rest=age>=4&&age<19,leave=age>=19&&age<23;let x=b.x,y=wireY(x)+.145,z=-8.7;const ease=q=>q*q*(3-2*q);if(arrive){const k=1-ease(age/4);x-=b.direction*k*42;y+=k*6+Math.sin(k*Math.PI)*2;z-=k*5;}if(leave){const k=ease((age-19)/4);x+=b.direction*k*42;y+=k*12;z-=k*8;}const unfold=arrive?Math.max(0,Math.min(1,(4-age)/.65)):leave?Math.min(1,(age-19)/.35):0,flight=unfold*unfold*(3-2*unfold);b.g.visible=!input.reduced&&(arrive||rest||leave);b.g.position.set(x,y,z);b.g.rotation.y=(b.direction<0?Math.PI:0)+(1-flight)*(b.direction<0?Math.PI/2:-Math.PI/2);b.g.rotation.z=Math.sin(age*7)*.035*flight;b.feet.scale.y=1-.62*flight;b.wings.forEach((w,i)=>{w.rotation.x=(i?1:-1)*(1.10*(1-flight)+Math.sin(age*27)*.95*flight);w.scale.z=.48+.52*flight;});}
  }
  resize(innerWidth,innerHeight);animate(0);
- return{scene,camera,resize,animate,configureRenderer(renderer){activeRenderer=renderer;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.VSMShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;},snapshot:()=>({representation:'modeled-3d',usesPhotograph:false,period:40,time,layers:layers.size,layerNames:[...layers.keys()],crop:coverFrame(size.width,size.height,size.width/size.height<.9?.405:.5),foregroundCrop:coverFrame(size.width,size.height,.5),actors:PARK_ACTORS.filter(a=>actorAt(a,time).visible).map(a=>({name:a.name,...actorAt(a,time)})),people:streetLife.count,walkingGroups:streetLife.groups,birdPerches:birds.map(b=>({x:b.x,direction:b.direction})),birds:birds.filter(b=>b.g.visible).length,resolution:{...size},parallax:{x:px,y:py},instances:{grass:grass.count,nearLeaves:near.count,distantLeaves:far.count},camera:{fov:camera.fov,aspect:camera.aspect}})};
+ return{scene,camera,resize,animate,configureRenderer(renderer){activeRenderer=renderer;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.VSMShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;},snapshot:()=>({representation:'modeled-3d',usesPhotograph:false,period:40,time,layers:layers.size,layerNames:[...layers.keys()],crop:coverFrame(size.width,size.height,size.width/size.height<.9?.405:.5),foregroundCrop:coverFrame(size.width,size.height,.5),actors:PARK_ACTORS.filter(a=>actorAt(a,time).visible).map(a=>({name:a.name,...actorAt(a,time)})),people:streetLife.count,walkingGroups:streetLife.groups,birdPerches:birds.map(b=>({x:b.x,direction:b.direction})),birds:birds.filter(b=>b.g.visible).length,botany:{nearLeaves:nearLeaves.length,palms:vegetation.palmBounds,wireClearance:Math.min(...vegetation.palmBounds.map(p=>wireY(p.x)-p.maxY))},resolution:{...size},parallax:{x:px,y:py},instances:{grass:grass.count,nearLeaves:near.count,distantLeaves:far.count},camera:{fov:camera.fov,aspect:camera.aspect}})};
 }

@@ -170,3 +170,28 @@ la mitad de la anterior; conserva una zona táctil transparente de 44 px.
 El favicon propio `img/juanka-yin-3d.svg` y su PNG de 256 px representan un yin yang
 con volumen mediante bordes, luces y sombras. Son dibujo vectorial reproducible,
 no un modelo 3D adicional descargado al abrir la pestaña.
+
+## Refinamiento botánico
+
+La vegetación se construye en `shared/fontana-vegetation.js` con su propio generador
+reproducible, separado del de la arquitectura. La comparación de atributos de
+geometría conserva exactamente las otras 26 capas del escenario. No se cambia la
+cámara, la iluminación global ni los recorridos de personas, coches o aves.
+
+El árbol cercano utiliza 26.840 hojas individuales curvadas, materiales PBR con
+nervaduras y variación de tono/oclusión interior; los árboles distantes conservan
+ramaje curvo con grupos de follaje de menor coste. Troncos y ramas son tubos
+curvos y afilados. Las palmeras tienen cicatrices fibrosas y 27 frondas de distintas
+longitudes, inclinaciones y edades, con foliolos geométricos independientes.
+La copa principal se reduce a una altura de tronco de 7,1 m: queda más de un metro
+por debajo de los cables, también durante el viento. El pasto añade briznas finas,
+variación local de altura y tono y microrelieve de 3 mm, con sombras de follaje
+calculadas una sola vez. El puntero no altera el fondo.
+
+Para equipos con poco disco, `PARK_RENDER_STREAM=1` con `--frames` envía los JPEG
+directamente a FFmpeg y guarda sólo los extremos y los metadatos. Conserva los
+600 fotogramas reales del vídeo a 15 fps, sin interpolarlos. Después ejecutar
+`encode-fontana.cjs --reuse-mp4` (y `--mobile` para retrato) para crear el GIF y
+validar duración, fotogramas, audio y presupuesto. `progress.json` informa el avance.
+`PARK_RENDER_STREAM_OUTPUT` permite probar el codificador en otro archivo sin tocar
+los vídeos del sitio. El modo normal sigue guardando todos los fotogramas.

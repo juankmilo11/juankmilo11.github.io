@@ -81,9 +81,7 @@
     nodes.forEach((node, index) => {
       const heavy = node.classList.contains('escenario');
       const small = node.matches('.boton_color, .red-instagram');
-      let r = heavy ? (bounds.width < 600 ? clamp(bounds.width * .14, 44, 72) : clamp(bounds.width * .09, 66, 108)) : small ? clamp(bounds.width * .035, 29, 43) : clamp(bounds.width * .045, 37, 64);
-      r = Math.min(r, bounds.height * (bounds.height < 480 ? (heavy ? .12 : .1) : (heavy ? .25 : .16)));
-      if(heavy)r*=.25;
+      const r=life.controlRadius(heavy?'core':small?'small':'app',bounds.width,bounds.height);
       const seedAngle=-Math.PI/2+index/Math.max(1,nodes.length-1)*Math.PI*2;
       const seed=heavy?[.5,.42]:[.5+Math.cos(seedAngle)*.32,.5+Math.sin(seedAngle)*.32];
       const homeX = r + seed[0] * (bounds.width - 2 * r);

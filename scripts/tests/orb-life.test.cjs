@@ -6,8 +6,7 @@ const physics=require('../../shared/orb-physics.js');
 test('satellite paths remain separated and inside portrait, landscape and desktop bounds for a full turn',()=>{
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   for(const [width,height] of [[320,320],[320,480],[390,844],[844,390],[1280,900],[1920,1080]]){
-    const radii=[true,false,false,false,false,true].map(small=>Math.min(small?clamp(width*.035,29,43):clamp(width*.045,37,64),height*(height<480?.1:.16)));
-    radii.push(Math.min(width<600?clamp(width*.14,44,72):clamp(width*.09,66,108),height*(height<480?.12:.25)));
+    const radii=['small',...Array(6).fill('app'),'small','core'].map(kind=>life.controlRadius(kind,width,height));
     const layout=life.orbitLayout(radii,width,height,55);
     for(let step=0;step<360;step++){
       const points=radii.map((_,i)=>life.orbitPoint(layout,i,step/180*Math.PI));
@@ -80,5 +79,14 @@ test('reorganization gathers continuously, makes two orbits and finishes at home
  for(let i=24;i<=100;i++){const p=life.returnPoint(layout,index,start,i/100);assert.ok(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);const a=Math.atan2((p.y-layout.y)/layout.ry,(p.x-layout.x)/layout.rx);if(previous!==null)turn+=Math.atan2(Math.sin(a-previous),Math.cos(a-previous));previous=a;}
  assert.ok(turn>Math.PI*3,'most of the two turns happen after the initial gathering');
  }
+ }
+});
+
+test('core and small controls exchange their previous radii across responsive bounds',()=>{
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ for(const[w,h]of[[320,320],[390,844],[844,390],[1440,900],[2560,1080]]){
+  const oldCore=Math.min(w<600?clamp(w*.14,44,72):clamp(w*.09,66,108),h*(h<480?.12:.25))*.25;
+  const oldSmall=Math.min(clamp(w*.035,29,43),h*(h<480?.1:.16));
+  assert.equal(life.controlRadius('core',w,h),oldSmall);assert.equal(life.controlRadius('small',w,h),oldCore);
  }
 });
