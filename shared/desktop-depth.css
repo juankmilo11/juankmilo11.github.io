@@ -94,7 +94,7 @@ body[data-launch=green] .intro-traffic i:nth-child(3) { background:#63ffa4; box-
 .intro-traffic i { width:12px; height:12px; }
 .intro-leaving { opacity:0; visibility:hidden; }
 @keyframes intro-letters { 0% { opacity:0; transform:translateY(25px) scale(.7) rotate(-9deg); filter:blur(12px); } 45% { opacity:1; filter:blur(0); transform:translateY(0) scale(1.06) rotate(2deg); } 100% { opacity:1; transform:scale(1) rotate(-2deg); } }
-.cursor-dot {position:fixed;z-index:10000;top:0;left:0;width:12px;height:21px;background:url("assets/road-fighter-cursor.svg") center/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #07121f90);pointer-events:none;}
+.cursor-dot {position:fixed;z-index:10000;top:0;left:0;width:14px;height:16px;background:url("assets/hikari-cursor.svg") center/contain no-repeat;filter:drop-shadow(0 1px 1px #07121f90);pointer-events:none;}
 .cursor-dot[hidden] { display:none; }
 @media (prefers-reduced-motion:reduce) { .intro-mark,.ship-moving .ship-thruster,.enlace > span { animation:none; } .jk-intro { transition-duration:80ms; } }
 
@@ -169,7 +169,7 @@ body.orbits-returning .launch-bezel { animation:launch-recall 1.2s ease-in-out i
 .ship-joystick.joy-held,.ship-joystick:focus-visible { opacity:.65; }
 .joystick-knob { position:absolute;left:17px;top:17px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#ddfaff,#6199ae 40%,#183e52);box-shadow:inset 0 1px #fff9,0 2px 4px #0007;transform:translate(var(--joy-dx,0px),var(--joy-dy,0px));pointer-events:none; }
 .pixel-visitors { position:fixed;z-index:0;inset:0;overflow:hidden;pointer-events:none; }
-.pixel-visitor { position:absolute;left:0;top:0;width:64px;image-rendering:pixelated;shape-rendering:crispEdges;opacity:.75;filter:drop-shadow(0 0 4px #a0caff66); }
+.pixel-visitor { position:absolute;left:0;top:0;width:64px;shape-rendering:crispEdges;opacity:.75;filter:drop-shadow(0 0 4px #a0caff66); }
 @media (max-width:600px) { .titulo { font-size:clamp(1.65rem,8.7vw,2.3rem);left:14px; } .reloj { width:82px;height:44px;padding:6px 8px; } .cadillac-ship { width:132px;height:76px; } .clock-shutter { height:18px; } .reloj .ship-thruster { transform:translate(-50%,-50%) rotate(var(--thrust-angle,0rad)) translateX(calc(-50px - var(--deploy) * 20px)); } .pausa-orbitas { width:46px;height:46px;min-height:46px;padding:5px; } .pixel-visitor { width:45px; } }
 @media (prefers-reduced-motion:reduce) { .pixel-visitor { opacity:.5; } .enlace > span,.boton_color > span,.red-instagram > svg { animation:none; } }
 
@@ -183,7 +183,7 @@ body.orbits-returning .launch-bezel { animation:launch-recall 1.2s ease-in-out i
 
 
 /* The native pointer yields only while its visible red replacement is active. */
-body.road-cursor-active,body.road-cursor-active * {cursor:none !important;}
+body.ink-cursor-active,body.ink-cursor-active * {cursor:none !important;}
 .launch-bezel {background:linear-gradient(#fcd116 0 50%,#003893 50% 75%,#ce1126 75%);box-shadow:inset 0 2px 2px #fff8,inset 0 -3px #0006,0 3px #061023,0 4px 3px #0009;}
 .launch-bezel .colombia-flag {stroke:none;fill:none;}
 .pausa-orbitas:active .launch-bezel {box-shadow:inset 0 2px 5px #0006,0 1px #061023;}

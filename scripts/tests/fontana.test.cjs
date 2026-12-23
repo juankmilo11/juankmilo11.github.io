@@ -15,7 +15,7 @@ test('park actors cross loop boundaries without teleporting inside the frame', a
     assert.ok(actor.from < -.05 || actor.from > 1.05);
     assert.ok(actor.to < -.05 || actor.to > 1.05, 'Actors appear/disappear beyond the picture edge');
   }
-  assert.deepEqual(PARK_ACTORS.map(actor=>actor.name), ['cyclist','car-ochre','car-blue','family','couple','friends','grandparents']);
+  assert.deepEqual(PARK_ACTORS.map(actor=>actor.name), ['cyclist','car-ochre','car-blue','family','couple','grandparents']);
 });
 
 test('road traffic has quiet intervals and cars never overlap the cyclist', async () => {
@@ -51,12 +51,12 @@ test('walking feet stay on the raised pavement and visible street poses join the
   // Geometry adapter for this CPU-only animation fixture; no WebGL context.
   const merge=parts=>{const geometry=new T.BufferGeometry();for(const key of['position','normal','color']){const values=[];for(const part of parts){const flat=part.index?part.toNonIndexed():part;values.push(...flat.attributes[key].array);}geometry.setAttribute(key,new T.Float32BufferAttribute(values,3));}return geometry;};
   const life=makeStreetLife(T,layer,merge),actors=[...groups.values()].flatMap(g=>g.children);
-  assert.equal(life.count,11);assert.deepEqual(life.groups,['family','couple','friends','grandparents']);
+  assert.equal(life.count,10);assert.deepEqual(life.groups,['family','couple','park-enter','park-exit','grandparents']);
   for(const time of[0,3.5,6,12,19,26,30,36,39.99,40]){
     life.animate(time,PARK_ACTORS,actorAt,false);
     for(const actor of actors){
       actor.updateMatrixWorld(true);actor.traverse(node=>{assert.ok(node.matrixWorld.elements.every(Number.isFinite),'Every animated transform is finite');if(node.isSkinnedMesh){node.skeleton.update();node.computeBoundingBox();}});
-      if(actor.visible&&/^(family|couple|friends|grandparents)/.test(actor.name)){const box=new T.Box3().setFromObject(actor);assert.ok(box.min.y>=.10&&box.min.y<=.15,'At least one foot stays on the pavement without sinking or floating');}
+      if(actor.visible&&/^(family|couple|grandparents|park-)/.test(actor.name)){const box=new T.Box3().setFromObject(actor);assert.ok(box.min.y>=.10&&box.min.y<=.15,'At least one foot stays on the pavement without sinking or floating');}
     }
   }
   const state=time=>{life.animate(time,PARK_ACTORS,actorAt,false);return actors.filter(a=>a.visible).flatMap(a=>{a.updateMatrixWorld(true);const values=[];a.traverse(n=>values.push(...n.matrixWorld.elements));return values;});};
@@ -72,4 +72,16 @@ test('walking stance plants the foot while swing moves it forward, at adult and 
 
 test('bicycle pedals and wheels rotate forward and wheel contact does not slide',async()=>{
  const {bicycleMotion}=await model,a=bicycleMotion(30),b=bicycleMotion(30.001);assert.ok(b.crankAngle<a.crankAngle&&b.wheelAngle<a.wheelAngle);assert.ok(Math.abs(a.speed+.33*(b.wheelAngle-a.wheelAngle)/.001)<1e-8);assert.deepEqual(bicycleMotion(0),bicycleMotion(40));
+});
+
+
+test('all moving visitors and road traffic begin outside the picture after a quiet opening',async()=>{
+ const {PARK_ACTORS,actorAt}=await model,{visitAt,planeAt}=await import(require('node:url').pathToFileURL(path.join(__dirname,'../../shared/fontana-ambient-life.js')).href);
+ for(let t=0;t<4;t+=.1){assert.ok(PARK_ACTORS.every(a=>!actorAt(a,t).visible));assert.equal(visitAt('enter',t).visible,false);assert.equal(visitAt('exit',t).visible,false);assert.equal(planeAt(t).visible,false);}
+ const {exitPathX}=await import(require('node:url').pathToFileURL(path.join(__dirname,'../../shared/fontana-architecture.js')).href);
+ for(const kind of['enter','exit']){
+  let usedPath=false,previous=null;
+  for(let t=0;t<40;t+=.02){const p=visitAt(kind,t);assert.ok([p.x,p.z,p.yaw,p.speed].every(Number.isFinite));if(p.visible&&p.z>-6&&p.z<17){usedPath=true;assert.ok(Math.abs(p.centerX-exitPathX(p.centerZ))<.005&&Math.hypot(p.x-p.centerX,p.z-p.centerZ)<.3);}if(p.visible&&previous?.visible)assert.ok(Math.hypot(p.x-previous.x,p.z-previous.z)<.06,'Visitors move through depth without teleporting');previous=p;}
+  assert.ok(usedPath);assert.deepEqual(visitAt(kind,0),visitAt(kind,40));
+ }
 });

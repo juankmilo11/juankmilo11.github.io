@@ -76,7 +76,7 @@ test('reorganization gathers continuously, makes two orbits and finishes at home
  const end=life.returnPoint(layout,index,start,1),home=life.orbitPoint(layout,index,0);
  assert.ok(Math.hypot(end.x-home.x,end.y-home.y)<1e-9);
  let previous=null,turn=0;
- for(let i=24;i<=100;i++){const p=life.returnPoint(layout,index,start,i/100);assert.ok(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);const a=Math.atan2((p.y-layout.y)/layout.ry,(p.x-layout.x)/layout.rx);if(previous!==null)turn+=Math.atan2(Math.sin(a-previous),Math.cos(a-previous));previous=a;}
+ for(let i=34;i<=100;i++){const p=life.returnPoint(layout,index,start,i/100);assert.ok(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);const a=Math.atan2((p.y-layout.y)/layout.ry,(p.x-layout.x)/layout.rx);if(previous!==null)turn+=Math.atan2(Math.sin(a-previous),Math.cos(a-previous));previous=a;}
  assert.ok(turn>Math.PI*3,'most of the two turns happen after the initial gathering');
  }
  }
@@ -88,5 +88,17 @@ test('core and small controls exchange their previous radii across responsive bo
   const oldCore=Math.min(w<600?clamp(w*.14,44,72):clamp(w*.09,66,108),h*(h<480?.12:.25))*.25;
   const oldSmall=Math.min(clamp(w*.035,29,43),h*(h<480?.1:.16));
   assert.equal(life.controlRadius('core',w,h),oldSmall);assert.equal(life.controlRadius('small',w,h),oldCore);
+ }
+});
+
+
+test('arrivals grow from the core and returns gather fully behind it before releasing',()=>{
+ for(const[w,h]of[[1440,900],[390,844],[320,320],[844,390]]){
+  const layout=life.orbitLayout(['app','app','app','small','core'].map(k=>life.controlRadius(k,w,h)),w,h,55);
+  for(let i=0;i<layout.count;i++){
+   const initial=life.arrivalPose(layout,i,0),final=life.arrivalPose(layout,i,1);assert.equal(initial.reform,0);assert.equal(initial.x,layout.x);assert.equal(initial.y,layout.y);assert.ok(initial.depth<0);assert.equal(final.reform,1);assert.ok(Math.hypot(final.x-life.orbitPoint(layout,i).x,final.y-life.orbitPoint(layout,i).y)<1e-8);
+   const start={x:w*.2,y:h*.6};for(const t of[.25,.28,.32]){const p=life.returnPose(layout,i,start,t);assert.equal(p.x,layout.x);assert.equal(p.y,layout.y);assert.ok(p.depth<0);assert.ok(p.reform<.13);}
+   for(let n=0;n<=100;n++){const p=life.returnPose(layout,i,start,n/100);assert.ok(Number.isFinite(p.x+p.y+p.reform+p.depth));assert.ok(p.reform>=0&&p.reform<=1);}
+  }
  }
 });

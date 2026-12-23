@@ -232,3 +232,20 @@ PAULA DANIELA, FCT, ADMIN, Divina Esencia y CAJITA, conservando sus destinos.
 Órbitas con distancia de recorrido uniforme para nueve controles sin solaparse en
 pantallas cortas. Caché vectorial de tipografía ampliada para incluir todas las
 letras y tildes de los nombres nuevos, sin sustituir los contornos existentes.
+
+## Salida de las esferas y controles simplificados
+
+La intro conserva el graffiti y la barra con porcentaje; se retiran el texto
+inferior, la cuadrícula y el panorama pixelado. `jk:ready` sólo informa recursos
+preparados. `jk:launch` inicia la salida sucesiva desde el Yin Yang y el motor
+habilita la interfaz con `jk:orbits-ready` tras dibujar la pose final. Se bloquean
+clic, teclado, arrastre y giro derecho durante la salida y la reorganización.
+Esta última reúne primero las esferas detrás del núcleo, hace una breve pausa
+y las devuelve en dos vueltas suaves a su órbita de 150 segundos.
+
+Visibles: PACA, FCT, Divina Esencia e Instagram, más el Yin Yang. CAJITA y EN
+CONSTRUCCIÓN se conservan ocultas; ADMIN y la burbuja de luz salen de la portada.
+El organizador reconstruye/reúne y cambia el color de fondo; el Yin Yang permite
+volver al parque. Cursor PC: 光 dibujado a pincel, negro con contorno blanco,
+14×16 px; no aparece en pantallas táctiles. QA reproducible:
+`node scripts/qa-juanka-arrivals.cjs` y `--real` para el motor WebGL.

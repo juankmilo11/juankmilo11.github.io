@@ -6,7 +6,7 @@
   const threeUrl = new URL("../pages/paula/js/vendor/three.module.js", scriptUrl).href;
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const sceneNames = ["fontana-park"];
-  const parkUrl = new URL("fontana-park.js?v=2026-12-botanical", scriptUrl).href;
+  const parkUrl = new URL("fontana-park.js?v=2026-12-emergence", scriptUrl).href;
   let parkFactory = null, parkScene = null, loadStage='idle';
   let preferVideo=false,qualityReason=null,qualityScale=1,slowFrames=0,frameInterval=33;
   let THREE, renderer, canvas, scene, camera, animateScene;
@@ -25,8 +25,8 @@
     },RETRY_DELAYS[retryCount]);
   }
   let resourceTextures = [];
-  const mediaUrls={desktop:new URL('../img/fondos/fontana/fontana-park.mp4?v=2026-12-botanical',scriptUrl).href,mobile:new URL('../img/fondos/fontana/fontana-park-mobile.mp4?v=2026-12-botanical',scriptUrl).href};
-  let posterUrl=new URL('../img/fondos/fontana/'+(innerWidth/innerHeight<.9?'poster-mobile.webp?v=2026-12-botanical':'poster.webp?v=2026-12-botanical'),scriptUrl).href;
+  const mediaUrls={desktop:new URL('../img/fondos/fontana/fontana-park.mp4?v=2026-12-emergence',scriptUrl).href,mobile:new URL('../img/fondos/fontana/fontana-park-mobile.mp4?v=2026-12-emergence',scriptUrl).href};
+  let posterUrl=new URL('../img/fondos/fontana/'+(innerWidth/innerHeight<.9?'poster-mobile.webp?v=2026-12-emergence':'poster.webp?v=2026-12-emergence'),scriptUrl).href;
   let fallbackLayer,fallbackVideo,playingPromise=null;
   let fallbackStartTimer=0,fallbackAllowed=false;
   let fallbackVideoIndex=null,videoFailed=false;
@@ -227,7 +227,7 @@
   function resize(draw = true) {
     const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
     viewport.width = width; viewport.height = height;
-    posterUrl=new URL('../img/fondos/fontana/'+(width/height<.9?'poster-mobile.webp?v=2026-12-botanical':'poster.webp?v=2026-12-botanical'),scriptUrl).href;
+    posterUrl=new URL('../img/fondos/fontana/'+(width/height<.9?'poster-mobile.webp?v=2026-12-emergence':'poster.webp?v=2026-12-emergence'),scriptUrl).href;
     if(fallbackVideo)fallbackVideo.style.objectPosition='50% 45%';
     if(fallbackLayer)fallbackLayer.style.backgroundPosition='50% 45%';
     if (!renderer) { if (draw && !document.hidden && !appOpen) render(); return; }
@@ -327,7 +327,7 @@
     else resume();
   });
   document.addEventListener("visibilitychange", () => document.hidden ? stop() : resume());
-  window.addEventListener('jk:launch',()=>{introOpen=false;resume();});
+  window.addEventListener('jk:launch',()=>{introOpen=false;elapsed=0;previousTime=lastRendered=0;if(fallbackVideo?.readyState>=2)fallbackVideo.currentTime=0;resume();});
   window.addEventListener("resize", resize, {passive: true});
   motionPreference.addEventListener("change",()=>{motionChanges++;resume();});
   window.addEventListener("focus",resume);

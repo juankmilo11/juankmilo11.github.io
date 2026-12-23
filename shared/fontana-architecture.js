@@ -87,7 +87,10 @@ export function buildParkArchitecture(T,h){
   function windowAt(cx,cy,cz,angle,variant){
    const wm=new T.Matrix4().compose(new T.Vector3(cx,cy,cz),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),angle),new T.Vector3(1,1,1));
    const win=(p,s,m)=>{const g=new T.BoxGeometry(...s);g.translate(...p);g.applyMatrix4(wm);g.applyMatrix4(frame);batch('08 · inset glazing and architectural frames',g,m);};
-   win([0,0,-.035],[1.48,1.55,.045],base);win([0,0,.012],[1.28,1.37,.035],glassMats[variant%12]);
+   win([0,0,-.035],[1.48,1.55,.045],base);
+   const residentWindow=index===7&&cx>0&&Math.abs(cy-3.95)<.01&&cz>3.8;
+   if(residentWindow){win([0,0,.012],[1.28,1.37,.035],material('#25352f'));win([-.32,0,.035],[.60,1.37,.035],glassMats[variant%12]);}
+   else win([0,0,.012],[1.28,1.37,.035],glassMats[variant%12]);
    for(const xx of[-.69,.69])win([xx,0,.045],[.07,1.55,.11],trim);
    for(const yy of[-.74,.74])win([0,yy,.045],[1.45,.07,.11],trim);
    win([0,0,.08],[.035,1.42,.07],zinc);win([0,-.82,.11],[1.63,.11,.34],sill);

@@ -195,3 +195,27 @@ directamente a FFmpeg y guarda sólo los extremos y los metadatos. Conserva los
 validar duración, fotogramas, audio y presupuesto. `progress.json` informa el avance.
 `PARK_RENDER_STREAM_OUTPUT` permite probar el codificador en otro archivo sin tocar
 los vídeos del sitio. El modo normal sigue guardando todos los fotogramas.
+
+## Inicio despejado y vida del parque
+
+Los horarios ya no envuelven edades negativas al final del ciclo: los primeros
+cuatro segundos no contienen tráfico, ciclista ni aves. La intro mantiene el
+reloj detenido y al salir reinicia el vídeo/escena en cero. Tanto el vídeo como
+el póster se generan con esa pose despejada.
+
+Hay ocho peatones en la acera y dos vecinos que entran/salen por el camino curvo.
+`fontana-ambient-life.js` mide sus rutas por distancia en metros e interpola la
+orientación al doblar; cada sentido usa un lateral del camino. Dos perros con
+patas articuladas y correas los acompañan. Un avión cruza el cielo a distancia y
+un adulto se apoya en una hoja abierta de la ventana de una casa, con cigarrillo
+y humo tenue. Son geometrías originales y ciclos acotados; no se añade audio.
+Árboles, palmeras, pasto y cámara conservan el refinamiento botánico anterior.
+
+En Linux con Xorg dummy y Mesa ya disponibles se puede exportar con
+`PARK_RENDER_BACKEND=mesa DISPLAY=:99`. `scripts/render-display.conf` describe una
+pantalla privada de 1920×1080; arrancar el servidor X con ese archivo y un log en
+un directorio del usuario. Este modo usa EGL/llvmpipe y comprueba el controlador
+real; conserva MSAA, resolución, materiales y cada fotograma. El modo habitual
+headless sigue siendo el predeterminado. Los metadatos registran modo, controlador
+y duración de captura; `progress.json` añade segundos transcurridos. Es una mejora
+del exportador, no una afirmación de rendimiento del sitio en otros dispositivos.
