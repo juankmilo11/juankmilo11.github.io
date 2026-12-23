@@ -43,7 +43,7 @@ function assertOrbit(s){
    const organizerSize=await page.locator('.pausa-orbitas').evaluate(n=>({width:n.getBoundingClientRect().width,icon:n.querySelector('.launch-bezel').getBoundingClientRect().width}));
    assert.equal(organizerSize.icon,width<=600?15:16);assert.ok(organizerSize.width>=(touch?44:27));
    if(visual){await page.waitForTimeout(900);await page.screenshot({path:`/tmp/juanka-metal-intro-${width}.png`});}
-   await page.waitForFunction(()=>JKExperience.snapshot().entered,null,{timeout:15000});
+   await page.waitForFunction(()=>JKExperience.snapshot().interactive,null,{timeout:15000});
    const entered=await page.evaluate(()=>JKExperience.snapshot().enteredMilliseconds);
    if(!visual)assert.ok(entered<4350,`intro took ${entered}ms`);
    assert.equal(await page.locator('.pagina').evaluate(n=>n.inert),false);
@@ -71,7 +71,7 @@ function assertOrbit(s){
     const bubble=after.bodies.find(b=>b.id.includes('enlace-paca'));
     await page.mouse.move(bubble.x,bubble.y);await page.waitForTimeout(150);
     assert.equal((await page.evaluate(()=>JKOrbEffects.snapshot())).orbitParticles,0);
-    assert.equal(await page.locator('.cursor-dot').evaluate(n=>getComputedStyle(n).width),'12px');
+    assert.equal(await page.locator('.cursor-dot').evaluate(n=>getComputedStyle(n).width),'14px');
     await drag(page,context,bubble,touch);
     assert.equal((await page.evaluate(()=>JKZeroGravity.snapshot())).motion,'free');
    }

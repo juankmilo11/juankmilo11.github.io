@@ -1,9 +1,9 @@
 // Select the page controls once so each handler can stay small and focused.
-const botonColor = document.querySelector(".boton_color");
+const botonColor = document.querySelector(".pausa-orbitas");
 const titulo = document.querySelector(".titulo");
 const plantillaVentana = document.querySelector("#plantilla-ventana");
 const escenario = document.querySelector(".escenario");
-const enlaces = [...document.querySelectorAll(".enlace")];
+const enlaces = [...document.querySelectorAll(".enlace")].filter(node=>!node.hidden);
 const navegacion = document.querySelector(".enlaces");
 
 // The whole landing page is a manipulation surface: release can land outside
@@ -13,7 +13,7 @@ document.addEventListener('contextmenu', event => {
 }, {capture:true});
 
 const fondosGif = [
-  "img/fondos/fontana/poster.webp?v=2026-12-botanical"
+  "img/fondos/fontana/poster.webp?v=2026-12-emergence"
 ];
 const velocidades = ["7s", "2s", "0.5s", "30s"];
 let velocidadActual = 0;
@@ -417,17 +417,24 @@ enlaces.forEach((enlace) => {
   enlace.setAttribute("tabindex", "-1");
 });
 titulo.classList.remove("titulo-glitch");
-setTimeout(() => {
-  inicioEnCurso = false;
-  navegacion.removeAttribute("inert");
-  navegacion.removeAttribute("aria-busy");
-  escenario.disabled = false;
-  enlaces.forEach((enlace) => {
-    enlace.removeAttribute("aria-disabled");
-    enlace.removeAttribute("tabindex");
-  });
-  window.dispatchEvent(new CustomEvent('jk:ready'));
-}, DURACION_INICIO);
+function bloquearBurbujas(){
+  inicioEnCurso=true;navegacion.setAttribute('inert','');navegacion.setAttribute('aria-busy','true');
+  escenario.disabled=true;botonColor.disabled=true;
+  enlaces.forEach(enlace=>{enlace.setAttribute('aria-disabled','true');enlace.setAttribute('tabindex','-1');});
+}
+window.addEventListener('jk:orbs-lock',bloquearBurbujas);
+window.addEventListener('jk:orbits-ready',()=>{
+  inicioEnCurso=false;navegacion.removeAttribute('inert');navegacion.removeAttribute('aria-busy');
+  escenario.disabled=false;botonColor.disabled=false;
+  enlaces.forEach(enlace=>{enlace.removeAttribute('aria-disabled');enlace.removeAttribute('tabindex');});
+});
+// Readiness starts the presentation; only its completed arrival enables links.
+setTimeout(()=>window.dispatchEvent(new CustomEvent('jk:ready')),DURACION_INICIO);
+for(const type of ['click','auxclick','pointerdown','dragstart','keydown'])document.addEventListener(type,event=>{
+  if(inicioEnCurso&&event.target?.closest?.('.enlace,.red-instagram,.escenario,.pausa-orbitas,.title-trigger')){
+    event.preventDefault();event.stopImmediatePropagation();
+  }
+},{capture:true});
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -461,7 +468,7 @@ window.addEventListener('message', evento => {
 });
 
 window.addEventListener('jk:orb-activate',event=>{
-  if(inicioEnCurso)return;
+  if(inicioEnCurso||!event.detail?.sourceId)return;
   const source=[botonColor,escenario,...enlaces].find(node=>node.dataset.orbId===event.detail.sourceId);
   if(source===botonColor)cambiarColorFondo();else if(source===escenario)activarYinYang();else if(source)crearVentana(source);
 });

@@ -19,15 +19,15 @@
     "pedestrians": true,
     "cars": true,
     "geometry": "Ground, architecture, vegetation, utility fittings, playground, bicycle and birds authored in code. New generated material textures are not the user photograph.",
-    "sourceSha256": "e653142b0d7629aa282578db3cb71c9fc4e807bc93d3ea273d46183958e45fcc",
+    "sourceSha256": "de1e6c8448f2f60c3ea19c7f8b38f9130a02ddf171dda3594b4093b3c9f4bb06",
     "modules": [
       {
         "file": "shared/fontana-park.js",
-        "sha256": "e653142b0d7629aa282578db3cb71c9fc4e807bc93d3ea273d46183958e45fcc"
+        "sha256": "de1e6c8448f2f60c3ea19c7f8b38f9130a02ddf171dda3594b4093b3c9f4bb06"
       },
       {
         "file": "shared/fontana-architecture.js",
-        "sha256": "eda42219c8750fe209151456f86200d6a5f3c23b3c35c4d8d41f1ef90aa80493"
+        "sha256": "fbf9c62e343fe3a554b7ec96342c7967d77ff5d2838badf87a2f3cf1bc9bb527"
       },
       {
         "file": "shared/fontana-wildlife.js",
@@ -35,11 +35,15 @@
       },
       {
         "file": "shared/fontana-street-life.js",
-        "sha256": "99da61a5990a867061b521932c3ed730cb5a3f7fe93bf6f99dca61e9ca249089"
+        "sha256": "496264fc47414c5def0457ec6341e467a92fd586fab053d7ad9fc97226923810"
       },
       {
         "file": "shared/fontana-vegetation.js",
         "sha256": "4c0d9da0c6e0f2f077c1dfc67a09ac84affffa20f80f2a0ebf1888822b583233"
+      },
+      {
+        "file": "shared/fontana-ambient-life.js",
+        "sha256": "ba19c612b19fd5c8bf4d1e8f31cf6d36e5d3967b30d1a0a24e9dbe11d28d5d97"
       }
     ],
     "refinement": "Cylindrical perforated stainless bins with black bands and shared frame, following the user photo. Monkey bars moved inside the safety pad away from houses. Tower side windows bounded by lower-wing height. Smooth near concrete pole with original JUANKA graffiti, no white stripes. Lawn trees have buried roots without exposed radial curves or grass-only planting rings. Twelve window variants with curtains/blinds and procedural reflected environment. Actual front/rear car glazing independent of body paint. Eleven skinned neighbours in family, couple, friends and older-couple groups; world-speed planted-foot gait and forward bicycle pedalling. Prior distant Monserrate reference, blue-grey pigeons and fixed camera preserved.",
@@ -64,9 +68,32 @@
       "geometry": "26,840 curved individual near leaves; distance canopy clusters, tapered curved branch skeletons, fibrous palm trunks, 27 varied pinnate fronds per palm, narrow folded lawn blades. Existing independently generated photographic materials with local PBR roughness/microrelief, matte spill rejection and cached dappled shadows. No user photograph used as a backdrop.",
       "architectureSeed": 2477408821,
       "privateVegetationSeed": 871197,
-      "preservedNonVegetationLayers": 26,
       "palmWireClearanceMetres": 1.1117240422959735,
-      "scope": "Only trees, palms and grass visually refined; original architecture, traffic, birds, terrain layout, camera, global lighting and pointer-independent background preserved."
+      "scope": "Botanical geometry and photographic materials retained from the previous refinement. New street life changes schedules, pedestrians and the opened resident window.",
+      "priorVerificationCommit": "29fe374dd712d6e2000147e70def2d0a1d3fd361",
+      "preservedNonVegetationLayersAtThatCommit": 26
+    },
+    "renderPipeline": {
+      "backend": "mesa-egl-llvmpipe",
+      "rendererSources": {
+        "scripts/render-fontana.cjs": "39af1eb2c3a04c55b8b40e444f706745b57fe91d1c52bccd81b30bd6156cb852",
+        "scripts/render-display.conf": "a9815d34b2b0f4754100c0b97a0cdd3258d45c17738ba40533608b9c45a68409"
+      },
+      "driver": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "antialias": true,
+      "sampling": "600 real scene frames at 15 fps, original full resolutions, streaming H264"
+    },
+    "streetLifeRefinement": {
+      "source": "shared/fontana-ambient-life.js",
+      "quietOpeningSeconds": 4,
+      "roadWalkers": 8,
+      "pathVisitors": 2,
+      "dogs": 2,
+      "airliners": 1,
+      "upstairsResident": 1,
+      "routes": "World-distance paths through the existing curved walkway, separate passing lanes and smooth headings. All moving actors enter from beyond the frame; no negative-age wrap at startup.",
+      "art": "Original modeled dogs, collars, articulated paws and leashes; distant airliner; adult leaning in an opened window with faint smoke. No audio.",
+      "preserved": "Previous trees, palms, grass, fixed camera and pointer-independent background."
     }
   },
   "assets": [
@@ -130,7 +157,7 @@
     "poster.webp": "Rendered from original 3D scene at t=0; desktop camera",
     "poster-mobile.webp": "Rendered from original 3D scene at t=0; mobile camera"
   },
-  "outputStatus": "Validated complete 40-second botanical refinement: desktop, portrait, GIF and posters.",
+  "outputStatus": "Validated complete 40-second quiet-opening street-life loop: desktop, portrait, GIF and posters.",
   "research": {
     "object": "https://www.openstreetmap.org/way/544699183",
     "attribution": "© OpenStreetMap contributors, ODbL 1.0",
@@ -140,8 +167,8 @@
   "outputs": [
     {
       "file": "fontana-park.mp4",
-      "bytes": 6773893,
-      "sha256": "8b7fa5944517d68aa81b9396967157f2152f7092b6819d11d3ed2d388588ced7",
+      "bytes": 6718599,
+      "sha256": "6fa83c1ae566cf8982980b76b6ab5c89809b1bb3d6afc2f4d41868de0ef6938e",
       "width": 960,
       "height": 530,
       "fps": "15/1",
@@ -151,8 +178,8 @@
     },
     {
       "file": "fontana-park.gif",
-      "bytes": 39559297,
-      "sha256": "ada68fb1e22752e768131bb3a5e3f69e715e1e8078a99d2a4f08d544046a37d6",
+      "bytes": 39504746,
+      "sha256": "9be2bf02b0a72d800bf985db04a0df824c53601bf0377a5fea017ebfa014e5f6",
       "width": 960,
       "height": 530,
       "fps": "10/1",
@@ -162,8 +189,8 @@
     },
     {
       "file": "fontana-park-mobile.mp4",
-      "bytes": 4735666,
-      "sha256": "1795a3a9e7b9c5646a33480ff295d0025c236f5839b83c7e64a668cfc7f8b1f2",
+      "bytes": 4677755,
+      "sha256": "83401401fc0c0efd79c0af58c2b2511aee848be8aa59bf56a057f9bf35dee82e",
       "width": 390,
       "height": 844,
       "fps": "15/1",

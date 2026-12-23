@@ -9,7 +9,7 @@ const source = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 
 // A small browser fixture keeps these interaction checks dependency-free.
 // It deliberately does not emulate layout or replace visual browser QA.
-function browser({ imageDelay = 0, imageFailure = false, reducedMotion = false } = {}) {
+function browser({ imageDelay = 0, imageFailure = false, reducedMotion = false, orbitDelay = 0 } = {}) {
   let now = 0;
   let timerId = 0;
   let document;
@@ -49,7 +49,7 @@ function browser({ imageDelay = 0, imageFailure = false, reducedMotion = false }
     }
     dispatchEvent(event) { this.dispatch(event.type, event); return true; }
     dispatch(type, fields = {}) {
-      const event = { type, target: this, preventDefault() { this.defaultPrevented = true; }, ...fields };
+      const event = { type, target: this, preventDefault() { this.defaultPrevented = true; }, stopImmediatePropagation(){this.stopped=true;}, ...fields };
       for (const handler of this.listeners.get(type) || []) handler(event);
       return event;
     }
@@ -131,7 +131,7 @@ function browser({ imageDelay = 0, imageFailure = false, reducedMotion = false }
   document.visibilityState = 'visible';
   document.createElement = tag => new Element(tag);
   const controls = {
-    '.boton_color': new Element('button', 'boton_color'),
+    '.pausa-orbitas': new Element('button', 'pausa-orbitas'),
     '.titulo': new Element('h1', 'titulo'),
     '#reloj': new Element(),
     '.escenario': new Element('button', 'escenario'),
@@ -191,6 +191,8 @@ function browser({ imageDelay = 0, imageFailure = false, reducedMotion = false }
     cancelAnimationFrame: id => timers.delete(id),
     matchMedia: window.matchMedia
   });
+  // The controller owns arrival timing; this fixture only supplies its completion event.
+  window.addEventListener('jk:ready',()=>schedule(()=>window.dispatch('jk:orbits-ready'),orbitDelay));
   vm.runInContext(source, context, { filename: 'script.js' });
   return {
     document, window, controls, links, images, context, advance,
@@ -216,8 +218,8 @@ test('the unique park uses an available static poster without loading the downlo
   for (const image of configured) assert.ok(fs.existsSync(path.join(root, image.split('?')[0])));
 });
 
-test('startup stays calm and blocks controls until the shorter intro exit', async () => {
-  const page = browser();
+test('resource readiness keeps controls blocked until the separate orbit-arrival completion', async () => {
+  const page = browser({orbitDelay:1800});
   const title = page.controls['.titulo'];
   const nav = page.controls['.enlaces'];
   const assertLocked = () => {
@@ -238,7 +240,8 @@ test('startup stays calm and blocks controls until the shorter intro exit', asyn
   assertLocked();
   await page.advance(1499);
   assertLocked();
-  await page.advance(1);
+  await page.advance(1);assertLocked();
+  await page.advance(1799);assertLocked();await page.advance(1);
   assert.equal(title.classList.contains('titulo-glitch'), false);
   assert.equal(nav.hasAttribute('inert'), false);
   assert.equal(nav.hasAttribute('aria-busy'), false);
@@ -253,7 +256,7 @@ test('startup stays calm and blocks controls until the shorter intro exit', asyn
   assert.equal(page.windows().length, 2);
 });
 
-test('startup unlocks for the shorter reveal even when GIFs are slow or unavailable, including reduced motion', async () => {
+test('orbit completion unlocks the links with slow static posters and reduced motion', async () => {
   for (const options of [{ imageDelay: 30000 }, { imageFailure: true }, { reducedMotion: true }]) {
     const page = browser(options);
     await page.advance(1500);
@@ -291,7 +294,7 @@ test('the single background selection remains stable for repeated Yin Yang activ
 test('color mode persists until Yin Yang resumes GIFs without opening windows', async () => {
   const page = browser({ imageDelay: 2000 });
   await page.advance(500);
-  page.click('.boton_color');
+  page.click('.pausa-orbitas');
   const color = page.document.documentElement.style.getPropertyValue('--page-bg');
   assert.match(color, /^hsl\(/);
   await page.advance(2000);
@@ -299,10 +302,10 @@ test('color mode persists until Yin Yang resumes GIFs without opening windows', 
   assert.equal(page.document.documentElement.style.getPropertyValue('--page-bg'), color);
   await page.advance(7000);
   assert.equal(page.document.body.classList.contains('fondo-gif'), false);
-  assert.equal(page.controls['.boton_color'].getAttribute('aria-pressed'),'true');
+  assert.equal(page.controls['.pausa-orbitas'].getAttribute('aria-pressed'),'true');
   page.click('.escenario');await page.advance(1000);
   assert.equal(page.document.body.classList.contains('fondo-gif'),true);
-  assert.equal(page.controls['.boton_color'].getAttribute('aria-pressed'),'false');
+  assert.equal(page.controls['.pausa-orbitas'].getAttribute('aria-pressed'),'false');
   assert.equal(page.windows().length,0);
 });
 
@@ -351,7 +354,7 @@ test('hiding during initial image loading prevents stale swaps and allows resumi
 test('visibility changes preserve manual color mode', async () => {
   const page = browser();
   await page.advance(5000);
-  page.click('.boton_color');
+  page.click('.pausa-orbitas');
   const color = page.document.documentElement.style.getPropertyValue('--page-bg');
   const loaded = page.images.length;
   page.document.hidden = true;
@@ -570,6 +573,14 @@ test('desktop context menu stays suppressed across the landing page, including r
 test('every displayed application name has a complete 3D font outline including accents',()=>{
  const markup=fs.readFileSync(path.join(root,'index.html'),'utf8'),font=JSON.parse(fs.readFileSync(path.join(root,'shared/assets/permanent-marker-outlines.json'),'utf8'));
  const names=[...markup.matchAll(/class="enlace[^"]*"[^>]*><span>([^<]+)<\/span>/g)].map(m=>m[1].toLocaleUpperCase('es'));
- assert.equal(names.length,6);
+ assert.equal(names.length,5);
  for(const name of names)for(const char of name){assert.ok(font.glyphs[char],`Missing outline for ${char} in ${name}`);if(char!==' ')assert.ok(font.glyphs[char].ops.length>0);}
+});
+
+
+test('a reorganization locks navigation again until the final orbit frame',async()=>{
+ const p=browser();await p.advance(5000);p.window.dispatch('jk:orbs-lock');
+ assert.equal(p.controls['.enlaces'].hasAttribute('inert'),true);assert.equal(p.controls['.escenario'].disabled,true);
+ p.links[1].dispatch('click');assert.equal(p.windows().length,0);await p.advance(15000);p.links[1].dispatch('click');assert.equal(p.windows().length,0);
+ p.window.dispatch('jk:orbits-ready');p.links[1].dispatch('click');assert.equal(p.windows().length,1);
 });

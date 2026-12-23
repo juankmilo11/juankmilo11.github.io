@@ -1,22 +1,22 @@
 import {createVegetation,lawnMaterial} from './fontana-vegetation.js?v=2026-12-botanical';
-import {makeStreetLife} from './fontana-street-life.js?v=2026-12-26-families';
+import {makeStreetLife} from './fontana-street-life.js?v=2026-12-emergence';
+import {makeAmbientLife} from './fontana-ambient-life.js?v=2026-12-emergence';
 import {makePigeon} from './fontana-wildlife.js?v=2026-12-26-families';
-import {buildParkArchitecture,exitPathX,lawnHeight} from './fontana-architecture.js?v=2026-12-26-families';
+import {buildParkArchitecture,exitPathX,lawnHeight} from './fontana-architecture.js?v=2026-12-emergence';
 // Original 3D reconstruction. The user's photograph is a composition reference,
 // never a backdrop, terrain layer, billboard or sampled texture in this scene.
 export const PARK_PERIOD=40,PARK_ASPECT=1689/931;
 export const parkPhase=t=>((t%PARK_PERIOD)+PARK_PERIOD)%PARK_PERIOD;
 export function coverFrame(w,h,focus=.5){const a=w/h,x=Math.min(1,a/PARK_ASPECT),y=Math.min(1,PARK_ASPECT/a);return{x,y,left:(1-x)*focus,top:(1-y)*.45};}
 export const PARK_ACTORS=Object.freeze([
- {name:'cyclist',start:26,duration:12,from:-.14,to:1.14},
- {name:'car-ochre',start:1,duration:9,from:-.18,to:1.18},
- {name:'car-blue',start:14,duration:10,from:1.18,to:-.18},
- {name:'family',start:3,duration:36,from:-.18,to:1.18},
- {name:'couple',start:24,duration:36,from:1.18,to:-.18},
- {name:'friends',start:14,duration:36,from:-.18,to:1.18},
- {name:'grandparents',start:5,duration:38,from:1.18,to:-.18}
+ {name:'cyclist',start:4,duration:12,from:-.14,to:1.14},
+ {name:'car-ochre',start:18,duration:9,from:-.18,to:1.18},
+ {name:'car-blue',start:29,duration:10,from:1.18,to:-.18},
+ {name:'family',start:6,duration:30,from:-.18,to:1.18},
+ {name:'couple',start:10,duration:28,from:1.18,to:-.18},
+ {name:'grandparents',start:7,duration:31,from:1.18,to:-.18}
 ].map(Object.freeze));
-export function actorAt(a,t){const age=parkPhase(t-a.start);return{visible:age<a.duration,x:a.from+(a.to-a.from)*age/a.duration,frame:0};}
+export function actorAt(a,t){const age=parkPhase(t)-a.start;return{visible:age>=0&&age<a.duration,x:a.from+(a.to-a.from)*Math.max(0,Math.min(1,age/a.duration)),frame:0};}
 const TAU=Math.PI*2;
 export function bicycleMotion(t){const time=parkPhase(t),speed=1.28*58/12;return{speed,wheelAngle:-time*speed/.33,crankAngle:-time*TAU*1.5};}
 export async function loadFontanaPark(T){
@@ -81,6 +81,7 @@ function createPark(T,maps,textures){
  const vegetation=createVegetation(T,{maps,textures,canvasTexture,batch,layer,wind,exitPathX,lawnHeight});
  const {grass,near,far,bladeCount,nearLeaves}=vegetation;
  const streetLife=makeStreetLife(T,layer,merge,{canvasTexture});
+ const ambientLife=makeAmbientLife(T,layer,merge,{canvasTexture});
  const wireY=built.wireY;swings.push(...built.swings);
  // Bicycle/rider, modeled in real units. Wheels and pedal-linked legs animate.
  const cycle=new T.Group();layer('26 · bicycle with pedalling rider').add(cycle);
@@ -112,16 +113,16 @@ function createPark(T,maps,textures){
  for(const mesh of [...cycle.children]){if(!mesh.isMesh||moving.has(mesh))continue;const m=mesh.material,key=m.type+'|'+m.color.getHexString()+'|'+m.roughness+'|'+m.metalness;if(!bikeBatches.has(key))bikeBatches.set(key,{mat:m,parts:[]});const g=mesh.geometry.clone();g.applyMatrix4(mesh.matrix);bikeBatches.get(key).parts.push(g);cycle.remove(mesh);mesh.geometry.dispose();}
  for(const{mat,parts}of bikeBatches.values())cycle.add(new T.Mesh(merge(parts),mat));
  // Small birds with folded / beating wings. They land smoothly, remain, then leave.
- for(let i=0;i<3;i++){const bird=makePigeon(T);layer('27 · anatomically modeled perching pigeons').add(bird.g);birds.push({...bird,x:[-10.5,-1.3,2.6][i],direction:i===1?-1:1,delay:[0,8,20][i]});}
+ for(let i=0;i<3;i++){const bird=makePigeon(T);layer('27 · anatomically modeled perching pigeons').add(bird.g);birds.push({...bird,x:[-10.5,-1.3,2.6][i],direction:i===1?-1:1,delay:[4,10,16][i]});}
  // Static objects are merged by layer/material, keeping draw calls bounded.
  for(const{parts,mat,name,shadow}of staticBatches.values()){const m=new T.Mesh(merge(parts),mat);m.castShadow=shadow;m.receiveShadow=true;layer(name).add(m);}
  let activeRenderer;
  function resize(w,h){size={width:w,height:h};camera.aspect=w/h;skyMat.uniforms.ratio.value=w/h;const portrait=w/h<.9;if(built.resize(portrait)&&activeRenderer)activeRenderer.shadowMap.needsUpdate=true;camera.fov=portrait?66:53;baseCamera={x:portrait?4.5:0,z:portrait?15.5:12,lookX:portrait?.8:0,lookY:portrait?3.7:3.4};camera.position.set(baseCamera.x,1.30,baseCamera.z);camera.lookAt(baseCamera.lookX,baseCamera.lookY,-18);camera.updateProjectionMatrix();quality=portrait?.65:1;vegetation.resize(portrait);}
  function animate(t,input={}){time=parkPhase(t);sun.intensity=input.reduced?2.15:2.12+Math.sin(time*TAU/40*2)*.06;const phase=time*TAU/40;camera.position.x=baseCamera.x;camera.lookAt(baseCamera.lookX,baseCamera.lookY,-18);for(const s of windShaders)s.uniforms.parkTime.value=input.reduced?0:time;skyMat.uniforms.phase.value=input.reduced?0:phase;swings.forEach((g,i)=>g.rotation.x=input.reduced?0:Math.sin(phase*(7+i)+i*1.3)*.065);
-  streetLife.animate(time,PARK_ACTORS,actorAt,input.reduced);
+  streetLife.animate(time,PARK_ACTORS,actorAt,input.reduced);ambientLife.animate(time,input.reduced);
   const a=actorAt(PARK_ACTORS[0],time);cycle.visible=a.visible;cycle.position.set((a.x-.5)*58,0,-12.05);const drive=bicycleMotion(time),pedal=drive.crankAngle;wheels.forEach(w=>w.rotation.z=drive.wheelAngle);for(const l of legs){const angle=pedal+(l.s<0?Math.PI:0),hip=V(.01,1.03,l.s*.09),foot=V(Math.cos(angle)*.165,.37+Math.sin(angle)*.165,l.s*.11),direction=foot.clone().sub(hip),distance=Math.min(.859,direction.length()),along=(.42*.42-.44*.44+distance*distance)/(2*distance),height=Math.sqrt(Math.max(0,.42*.42-along*along));direction.normalize();const across=V(-direction.y,direction.x,0).normalize(),mid=hip.clone().addScaledVector(direction,along).addScaledVector(across,height);segment(l.thigh,hip,mid);segment(l.shin,mid,foot);segment(l.crank,V(0,.37,l.s*.11),foot);l.foot.position.copy(foot);}
-  for(const b of birds){const age=parkPhase(time-b.delay),arrive=age<4,rest=age>=4&&age<19,leave=age>=19&&age<23;let x=b.x,y=wireY(x)+.145,z=-8.7;const ease=q=>q*q*(3-2*q);if(arrive){const k=1-ease(age/4);x-=b.direction*k*42;y+=k*6+Math.sin(k*Math.PI)*2;z-=k*5;}if(leave){const k=ease((age-19)/4);x+=b.direction*k*42;y+=k*12;z-=k*8;}const unfold=arrive?Math.max(0,Math.min(1,(4-age)/.65)):leave?Math.min(1,(age-19)/.35):0,flight=unfold*unfold*(3-2*unfold);b.g.visible=!input.reduced&&(arrive||rest||leave);b.g.position.set(x,y,z);b.g.rotation.y=(b.direction<0?Math.PI:0)+(1-flight)*(b.direction<0?Math.PI/2:-Math.PI/2);b.g.rotation.z=Math.sin(age*7)*.035*flight;b.feet.scale.y=1-.62*flight;b.wings.forEach((w,i)=>{w.rotation.x=(i?1:-1)*(1.10*(1-flight)+Math.sin(age*27)*.95*flight);w.scale.z=.48+.52*flight;});}
+  for(const b of birds){const age=time-b.delay,arrive=age>=0&&age<4,rest=age>=4&&age<19,leave=age>=19&&age<23;let x=b.x,y=wireY(x)+.145,z=-8.7;const ease=q=>q*q*(3-2*q);if(arrive){const k=1-ease(age/4);x-=b.direction*k*42;y+=k*6+Math.sin(k*Math.PI)*2;z-=k*5;}if(leave){const k=ease((age-19)/4);x+=b.direction*k*42;y+=k*12;z-=k*8;}const unfold=arrive?Math.max(0,Math.min(1,(4-age)/.65)):leave?Math.min(1,(age-19)/.35):0,flight=unfold*unfold*(3-2*unfold);b.g.visible=!input.reduced&&(arrive||rest||leave);b.g.position.set(x,y,z);b.g.rotation.y=(b.direction<0?Math.PI:0)+(1-flight)*(b.direction<0?Math.PI/2:-Math.PI/2);b.g.rotation.z=Math.sin(age*7)*.035*flight;b.feet.scale.y=1-.62*flight;b.wings.forEach((w,i)=>{w.rotation.x=(i?1:-1)*(1.10*(1-flight)+Math.sin(age*27)*.95*flight);w.scale.z=.48+.52*flight;});}
  }
  resize(innerWidth,innerHeight);animate(0);
- return{scene,camera,resize,animate,configureRenderer(renderer){activeRenderer=renderer;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.VSMShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;},snapshot:()=>({representation:'modeled-3d',usesPhotograph:false,period:40,time,layers:layers.size,layerNames:[...layers.keys()],crop:coverFrame(size.width,size.height,size.width/size.height<.9?.405:.5),foregroundCrop:coverFrame(size.width,size.height,.5),actors:PARK_ACTORS.filter(a=>actorAt(a,time).visible).map(a=>({name:a.name,...actorAt(a,time)})),people:streetLife.count,walkingGroups:streetLife.groups,birdPerches:birds.map(b=>({x:b.x,direction:b.direction})),birds:birds.filter(b=>b.g.visible).length,botany:{nearLeaves:nearLeaves.length,palms:vegetation.palmBounds,wireClearance:Math.min(...vegetation.palmBounds.map(p=>wireY(p.x)-p.maxY))},resolution:{...size},parallax:{x:px,y:py},instances:{grass:grass.count,nearLeaves:near.count,distantLeaves:far.count},camera:{fov:camera.fov,aspect:camera.aspect}})};
+ return{scene,camera,resize,animate,configureRenderer(renderer){activeRenderer=renderer;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.VSMShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;},snapshot:()=>({representation:'modeled-3d',usesPhotograph:false,period:40,time,layers:layers.size,layerNames:[...layers.keys()],crop:coverFrame(size.width,size.height,size.width/size.height<.9?.405:.5),foregroundCrop:coverFrame(size.width,size.height,.5),actors:PARK_ACTORS.filter(a=>actorAt(a,time).visible).map(a=>({name:a.name,...actorAt(a,time)})),people:streetLife.count,walkingGroups:streetLife.groups,ambient:ambientLife.snapshot(),birdPerches:birds.map(b=>({x:b.x,direction:b.direction})),birds:birds.filter(b=>b.g.visible).length,botany:{nearLeaves:nearLeaves.length,palms:vegetation.palmBounds,wireClearance:Math.min(...vegetation.palmBounds.map(p=>wireY(p.x)-p.maxY))},resolution:{...size},parallax:{x:px,y:py},instances:{grass:grass.count,nearLeaves:near.count,distantLeaves:far.count},camera:{fov:camera.fov,aspect:camera.aspect}})};
 }

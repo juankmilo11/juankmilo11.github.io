@@ -1,3 +1,4 @@
+import {visitAt} from './fontana-ambient-life.js?v=2026-12-emergence';
 // Original small-scale street life. Real units, shared vertex-colour material,
 // articulated limbs/wheels and off-screen entry/exit in the forty-second loop.
 export function makeStreetLife(T,layer,merge,helpers={}){
@@ -73,7 +74,8 @@ export function makeStreetLife(T,layer,merge,helpers={}){
  const groups={
   family:[person('adult blue','#4b7587','#3d4852','#b48a70','#3c3430',1,.12,-.20,'backpack'),person('adult plum','#806b86','#4b4b55','#c49b80','#3d302b',.96,-.48,.22,'long',false,.21),person('child amber','#d3ad54','#5c6471','#be9276','#423b30',.62,.82,.16,'cap',true,.12),person('child mint','#6d9c8e','#536073','#bb8c6e','#3a302d',.76,-.97,-.12,'short',true,.35)],
   couple:[person('coral coat','#b77d84','#4b4a56','#bc927a','#3c2e29',.96,-.12,-.22,'coat'),person('navy jacket','#526c87','#5b605b','#ad8469','#4e3b30',1.02,.28,.20,'short',false,.27)],
-  friends:[person('sage backpack','#7f9173','#545665','#c0977e','#47342b',.98,-.66,-.20,'backpack'),person('indigo hoodie','#74749a','#455963','#9b775e','#29292b',1.01,.12,.15,'cap',false,.17),person('ochre shirt','#bba16c','#53606a','#c29d80','#513e30',.93,.76,-.13,'long',false,.37)],
+  'park-enter':[person('park neighbour with dog','#7b8f73','#4d5861','#bc9479','#46362e',1,0,0,'backpack')],
+  'park-exit':[person('returning neighbour with dog','#a88980','#53635f','#ac856d','#373230',.97,0,0,'cap')],
   grandparents:[person('silver tan','#a19a85','#4c5b61','#c3a28b','#b9bbb5',.95,-.23,-.20,'silver'),person('silver lilac','#9a8fa2','#535e5d','#b6947d','#bdb9ab',.92,.33,.20,'silver',false,.29)]
  };
  for(const[name,members]of Object.entries(groups))for(const spec of members)avatar(spec,name);
@@ -84,13 +86,13 @@ export function makeStreetLife(T,layer,merge,helpers={}){
   for(const car of cars){const a=schedules.find(a=>a.name===car.name),state=actorAt(a,time),direction=Math.sign(a.to-a.from);car.g.visible=!reduced&&state.visible;car.g.position.set((state.x-.5)*58,0,direction>0?-11.35:-12.9);car.g.rotation.y=direction<0?Math.PI:0;for(const w of car.wheels)w.rotation.z=-time*Math.abs(a.to-a.from)*58/a.duration/.30;}
   let shadowIndex=0;
   for(const p of people){
-   const a=schedules.find(a=>a.name===p.groupName),state=actorAt(a,time),direction=Math.sign(a.to-a.from),age=((time-a.start)%40+40)%40,speed=Math.abs(a.to-a.from)*42/a.duration,pose=walkingGait(age,speed,p.scale,p.phase,p.young);
-   p.g.visible=!reduced&&state.visible;p.g.position.set((state.x-.5)*42+p.offsetX*direction,.11+pose.bob*p.scale,(direction>0?-9.12:-14.7)+p.offsetZ);p.g.rotation.y=direction<0?Math.PI:0;
+   const visiting=p.groupName.startsWith('park-'),a=schedules.find(a=>a.name===p.groupName),state=visiting?visitAt(p.groupName==='park-enter'?'enter':'exit',time):actorAt(a,time),direction=visiting?1:Math.sign(a.to-a.from),age=visiting?state.age:Math.max(0,time-a.start),speed=visiting?state.speed:Math.abs(a.to-a.from)*42/a.duration,pose=walkingGait(age,speed,p.scale,p.phase,p.young);
+   p.g.visible=!reduced&&state.visible;p.g.position.set(visiting?state.x:(state.x-.5)*42+p.offsetX*direction,.11+pose.bob*p.scale,visiting?state.z:(direction>0?-9.12:-14.7)+p.offsetZ);p.g.rotation.y=visiting?state.yaw:direction<0?Math.PI:0;
    for(let i=0;i<p.limbs.length;i++){
     const l=p.limbs[i],f=pose.feet[i],hip=new T.Vector3(0,.89,l.side*.09),foot=new T.Vector3(f.x,f.y,l.side*.09),axis=foot.clone().sub(hip),distance=Math.min(.899,axis.length());axis.normalize();const knee=hip.clone().addScaledVector(axis,distance*.5).addScaledVector(new T.Vector3(-axis.y,axis.x,0),Math.sqrt(Math.max(0,.45*.45-distance*distance*.25)));
     const thighQ=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),knee.clone().sub(hip).normalize()),shinQ=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),foot.clone().sub(knee).normalize());
     p.bones[l.hip].quaternion.copy(thighQ);p.bones[l.knee].quaternion.copy(thighQ.clone().invert().multiply(shinQ));p.bones[l.ankle].quaternion.copy(shinQ.clone().invert());
-    if(footShadows){const strength=p.g.visible?1-f.lift/.13:0;shadowPose.position.set(p.g.position.x+direction*p.scale*(f.x+.045),.113,p.g.position.z+direction*l.side*.09*p.scale);shadowPose.rotation.set(0,0,0);shadowPose.scale.set(.39*p.scale*strength,1,.23*p.scale*strength);shadowPose.updateMatrix();footShadows.setMatrixAt(shadowIndex++,shadowPose.matrix);}
+    if(footShadows){const strength=p.g.visible?1-f.lift/.13:0;const yaw=p.g.rotation.y,forward=p.scale*(f.x+.045),lateral=l.side*.09*p.scale;shadowPose.position.set(p.g.position.x+Math.cos(yaw)*forward+Math.sin(yaw)*lateral,.113,p.g.position.z-Math.sin(yaw)*forward+Math.cos(yaw)*lateral);shadowPose.rotation.set(0,yaw,0);shadowPose.scale.set(.39*p.scale*strength,1,.23*p.scale*strength);shadowPose.updateMatrix();footShadows.setMatrixAt(shadowIndex++,shadowPose.matrix);}
     p.bones[l.shoulder].rotation.z=Math.sin(f.phase*Math.PI*2)*.27;p.bones[l.elbow].rotation.z=-.10;
    }
    p.bones[p.head].rotation.y=Math.sin(age*Math.PI*2/40+p.phase*6)*.11;

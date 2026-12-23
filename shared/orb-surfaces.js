@@ -4,7 +4,7 @@
   const scriptUrl = document.currentScript?.src || new URL('shared/orb-surfaces.js', document.baseURI).href;
   const moduleUrl = new URL('../pages/paula/js/vendor/three.module.js', scriptUrl).href;
   const outlinesUrl = new URL('assets/permanent-marker-outlines.json?v=2026-12-botanical', scriptUrl).href;
-  const nodes = [document.querySelector('.boton_color'), ...document.querySelectorAll('.enlace'), document.querySelector('.red-instagram'), document.querySelector('.escenario')].filter(Boolean);
+  const nodes = [document.querySelector('.boton_color'), ...document.querySelectorAll('.enlace'), document.querySelector('.red-instagram'), document.querySelector('.escenario')].filter(node=>node&&!node.hidden);
   const spinPhysics=window.JKOrbSpin;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const resources = {geometries: new Set(), materials: new Set(), textures: new Set()};
@@ -14,6 +14,7 @@
   const descendants = new Map();
   let THREE, fontGlyphs, renderer, scene, camera, canvas, models = [];
   let latest = window.JKZeroGravity?.snapshot().bodies || [];
+  let latestVersion=0;
   let loading = null, failed = false, suspended = false, appOpen = false;
   const RETRY_DELAYS=[600,1800];
   let retryTimer=0,retryCount=0,manualStop=false,lastFailure=null;
@@ -300,7 +301,7 @@
       }else if(model.impactFresh){
         model.impactFresh=false;
       }else if(!reduced.matches)model.impact = Math.max(0,model.impact-dt*3);
-      model.root.position.set(body.x-width/2,height/2-body.y,index*.02);
+      model.root.position.set(body.x-width/2,height/2-body.y,body.depth??index*.02);
       const reform=body.reform??1;
       model.root.scale.setScalar(body.r * reform*reform*(3-2*reform));
       model.sculpture.scale.setScalar(1);
@@ -351,7 +352,7 @@
       if(reduced.matches)for(const model of [...models,...descendants.values()]){
         if(model.impact>0&&!model.impactTimer)model.impactTimer=setTimeout(()=>{model.impact=0;model.flash=0;model.impactTimer=0;dirty=true;schedule();},180);
       }
-      framesRendered++;
+      framesRendered++;window.dispatchEvent(new CustomEvent('jk:orbs-frame',{detail:{version:latestVersion}}));
       canvas.hidden = false;
       canvas.style.display = 'block';
       document.body.classList.add('orb-surfaces-ready');
@@ -435,11 +436,11 @@
 
   window.addEventListener('jk:orb-command',event=>{if(event.detail?.action==='home'){releaseRotation(true);for(const m of [...models,...descendants.values()]){m.spin.manual=false;m.resetSpin=true;}}});
   window.addEventListener('jk:orbs-painted',event=>{
-    let changed=false;
+    let changed=(event.detail?.version||0)>latestVersion;latestVersion=event.detail?.version||0;
     if(Array.isArray(event.detail?.bodies)){
       const next=event.detail.bodies;
-      changed=next.length!==latest.length||next.some((body,index)=>{
-        const old=latest[index];return !old||Math.abs(body.x-old.x)>.001||Math.abs(body.y-old.y)>.001||body.r!==old.r||body.hue!==old.hue||body.held!==old.held||body.damage!==old.damage||body.reform!==old.reform;
+      changed=changed||next.length!==latest.length||next.some((body,index)=>{
+        const old=latest[index];return !old||Math.abs(body.x-old.x)>.001||Math.abs(body.y-old.y)>.001||body.r!==old.r||body.hue!==old.hue||body.held!==old.held||body.damage!==old.damage||body.reform!==old.reform||body.depth!==old.depth;
       });
       latest=next;
     }
@@ -492,7 +493,7 @@
     pointerX=clamp(event.clientX/innerWidth*2-1,-1,1);pointerY=clamp(event.clientY/innerHeight*2-1,-1,1);},{passive:true});
   document.addEventListener('pointerdown',event=>{
     const node=event.target instanceof Element?event.target.closest('.boton_color,.enlace,.red-instagram,.escenario'):null;
-    if(!node||node.inert||node.disabled)return;
+    if(!node||node.inert||node.disabled||window.JKZeroGravity?.snapshot().interactive===false)return;
     if(event.button===2&&event.pointerType==='mouse'&&finePointer.matches&&renderer&&available()&&!introOpen){
       if(rotationGrab||pressed.size)return;
       const model=models.find(m=>m.node===node)||[...descendants.values()].find(m=>m.node===node);
