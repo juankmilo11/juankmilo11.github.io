@@ -19,11 +19,11 @@
     "pedestrians": true,
     "cars": true,
     "geometry": "Ground, architecture, vegetation, utility fittings, playground, bicycle and birds authored in code. New generated material textures are not the user photograph.",
-    "sourceSha256": "de1e6c8448f2f60c3ea19c7f8b38f9130a02ddf171dda3594b4093b3c9f4bb06",
+    "sourceSha256": "30543a61e078e87a2b4d57191b62bfa31196fe70069789d3f7ddb94ba86d0aa0",
     "modules": [
       {
         "file": "shared/fontana-park.js",
-        "sha256": "de1e6c8448f2f60c3ea19c7f8b38f9130a02ddf171dda3594b4093b3c9f4bb06"
+        "sha256": "30543a61e078e87a2b4d57191b62bfa31196fe70069789d3f7ddb94ba86d0aa0"
       },
       {
         "file": "shared/fontana-architecture.js",
@@ -35,7 +35,7 @@
       },
       {
         "file": "shared/fontana-street-life.js",
-        "sha256": "496264fc47414c5def0457ec6341e467a92fd586fab053d7ad9fc97226923810"
+        "sha256": "20c4eed63dca848ac7e61dcd7a0743b30396ab539228887b9b98d12c67372f14"
       },
       {
         "file": "shared/fontana-vegetation.js",
@@ -43,7 +43,7 @@
       },
       {
         "file": "shared/fontana-ambient-life.js",
-        "sha256": "ba19c612b19fd5c8bf4d1e8f31cf6d36e5d3967b30d1a0a24e9dbe11d28d5d97"
+        "sha256": "546bee42b1905bdae34780315b0a53961e643b03c95f69ce3ccb81b9937d45c2"
       }
     ],
     "refinement": "Cylindrical perforated stainless bins with black bands and shared frame, following the user photo. Monkey bars moved inside the safety pad away from houses. Tower side windows bounded by lower-wing height. Smooth near concrete pole with original JUANKA graffiti, no white stripes. Lawn trees have buried roots without exposed radial curves or grass-only planting rings. Twelve window variants with curtains/blinds and procedural reflected environment. Actual front/rear car glazing independent of body paint. Eleven skinned neighbours in family, couple, friends and older-couple groups; world-speed planted-foot gait and forward bicycle pedalling. Prior distant Monserrate reference, blue-grey pigeons and fixed camera preserved.",
@@ -86,13 +86,17 @@
     "streetLifeRefinement": {
       "source": "shared/fontana-ambient-life.js",
       "quietOpeningSeconds": 4,
-      "roadWalkers": 8,
+      "concurrentDogWalkers": 1,
+      "carsPerLoop": 1,
+      "carCrossingSeconds": 20,
+      "pigeonsPerLoop": 1,
+      "roadWalkers": 2,
       "pathVisitors": 2,
       "dogs": 2,
       "airliners": 1,
       "upstairsResident": 1,
-      "routes": "World-distance paths through the existing curved walkway, separate passing lanes and smooth headings. All moving actors enter from beyond the frame; no negative-age wrap at startup.",
-      "art": "Original modeled dogs, collars, articulated paws and leashes; distant airliner; adult leaning in an opened window with faint smoke. No audio.",
+      "routes": "Two staggered, world-distance grass walks with smooth headings and clearance for both person and dog around the palm bed. One dog walker at a time; raised paving support sampled independently for each character.",
+      "art": "Connected shoulder straps, two-segment dog legs with continuous planted-paw gait; two road walkers, one slower car, one pigeon and a shorter airliner window. Original models; no audio.",
       "preserved": "Previous trees, palms, grass, fixed camera and pointer-independent background."
     }
   },
@@ -167,8 +171,8 @@
   "outputs": [
     {
       "file": "fontana-park.mp4",
-      "bytes": 6718599,
-      "sha256": "6fa83c1ae566cf8982980b76b6ab5c89809b1bb3d6afc2f4d41868de0ef6938e",
+      "bytes": 6540343,
+      "sha256": "44bdb067a3638997201ade5b8581082cf7aa768cb261c1e6b022be449b04631d",
       "width": 960,
       "height": 530,
       "fps": "15/1",
@@ -178,8 +182,8 @@
     },
     {
       "file": "fontana-park.gif",
-      "bytes": 39504746,
-      "sha256": "9be2bf02b0a72d800bf985db04a0df824c53601bf0377a5fea017ebfa014e5f6",
+      "bytes": 38806385,
+      "sha256": "460c1767af75dc6775effb7ec527899c47fe951a90b4258684c7f9704a89050c",
       "width": 960,
       "height": 530,
       "fps": "10/1",
@@ -189,8 +193,8 @@
     },
     {
       "file": "fontana-park-mobile.mp4",
-      "bytes": 4677755,
-      "sha256": "83401401fc0c0efd79c0af58c2b2511aee848be8aa59bf56a057f9bf35dee82e",
+      "bytes": 4637416,
+      "sha256": "254ad17ec5ee2f22219ff55097151cdfeaa9225ceec0df95945435e5827ba0cd",
       "width": 390,
       "height": 844,
       "fps": "15/1",

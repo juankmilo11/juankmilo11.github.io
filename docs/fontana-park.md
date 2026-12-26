@@ -203,13 +203,35 @@ cuatro segundos no contienen tráfico, ciclista ni aves. La intro mantiene el
 reloj detenido y al salir reinicia el vídeo/escena en cero. Tanto el vídeo como
 el póster se generan con esa pose despejada.
 
-Hay ocho peatones en la acera y dos vecinos que entran/salen por el camino curvo.
-`fontana-ambient-life.js` mide sus rutas por distancia en metros e interpola la
-orientación al doblar; cada sentido usa un lateral del camino. Dos perros con
-patas articuladas y correas los acompañan. Un avión cruza el cielo a distancia y
-un adulto se apoya en una hoja abierta de la ventana de una casa, con cigarrillo
-y humo tenue. Son geometrías originales y ciclos acotados; no se añade audio.
+La escena tranquila conserva dos peatones de calle (adulto y niño) y dos vecinos
+con perros que realizan recorridos separados: nunca aparece más de un paseante
+con perro a la vez. Las rutas curvas se miden en metros, atraviesan el césped y
+mantienen más de 1,3 m de distancia de la palmera/arriate de entrada, tanto para
+el vecino como para su perro. Cada personaje apoya los pies a la altura real del
+césped o del sendero elevado, con transición suave en el borde. Los tirantes son
+curvas continuas desde la mochila, sobre los hombros y de vuelta al anclaje bajo.
+
+Las patas de los perros tienen cadera, rodilla y tobillo: cinemática inversa de
+dos segmentos y trayectoria periódica C1, con apoyo que cancela el desplazamiento
+del cuerpo y elevación suave durante el avance. El paso depende de la velocidad
+real sobre la ruta. No se desplazan patas rígidas como bloques independientes.
+
+Un solo auto tarda 20 s en cruzar (antes 9/10 s por auto), sin coincidir con el
+ciclista. Una sola paloma llega después del avión; la ventana del avión baja de
+18 a 10 s. Los vecinos con perros se alternan en 5–23 y 24–39 s. El adulto de la
+ventana permanece con su animación tenue. Todos los desplazamientos comienzan y
+terminan fuera del encuadre; primer tramo de 4 s y unión del bucle despejados.
 Árboles, palmeras, pasto y cámara conservan el refinamiento botánico anterior.
+
+La introducción abre un iris circular de 1,8 s sobre negro. Luego ensambla 45
+bloques de terreno original en profundidad, del centro a los extremos, bajo el
+graffiti. Presentación mínima 4,6 s, salida gradual 0,9 s; sigue esperando los
+recursos reales si tardan más. No se falsea un porcentaje de bytes: la barra mide
+los hitos de recursos del sitio. Movimiento reducido evita iris y construcción.
+Los satélites emergen en arcos de 2,25 s con separación de 0,32 s, desde detrás del
+Yin Yang. La órbita lenta añade profundidad tenue. Reorganizar conserva reunión
+central y bloqueo de interacción, pero vuelve con una sola vuelta en 4,2 s en vez
+de dos en 6,4 s. La navegación se habilita tras pintar el último estado.
 
 En Linux con Xorg dummy y Mesa ya disponibles se puede exportar con
 `PARK_RENDER_BACKEND=mesa DISPLAY=:99`. `scripts/render-display.conf` describe una
