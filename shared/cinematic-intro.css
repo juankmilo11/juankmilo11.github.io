@@ -28,3 +28,22 @@
 .intro-progress{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:min(280px,72vw);display:grid;grid-template-columns:1fr auto;gap:12px;color:#d5ebdf;font:11px system-ui;letter-spacing:2px}.intro-progress progress{appearance:none;width:100%;height:2px;border:0;align-self:center;background:#ffffff20}.intro-progress progress::-webkit-progress-bar{background:#ffffff20}.intro-progress progress::-webkit-progress-value{background:#d9eedd;transition:width .5s ease}.jk-intro.intro-cinematic{transition:opacity .9s cubic-bezier(.4,0,.2,1),visibility .9s}.jk-revealing .pagina,.jk-revealing .redes,.jk-revealing .footer{animation:desktop-settle .9s ease-out both}@keyframes desktop-settle{from{opacity:.1;translate:0 8px}to{opacity:1;translate:0 0}}@media(prefers-reduced-motion:reduce){.jk-revealing .pagina,.jk-revealing .redes,.jk-revealing .footer{animation:none}}
 
 .load-retry{position:absolute;bottom:4%;left:50%;translate:-50% 0;background:#15332c;color:#dfecdf;border:1px solid #9bb7a4;padding:10px 16px;border-radius:5px;cursor:pointer}
+
+/* A single expanding iris, followed by an original miniature terrain assembled in depth. */
+.jk-intro.intro-cinematic{animation:intro-iris 1.8s cubic-bezier(.45,0,.18,1) both;}
+@keyframes intro-iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+.intro-world{position:absolute;left:50%;top:64%;width:min(66vw,700px);height:min(30vw,310px);transform:translate(-50%,-50%) perspective(800px) rotateX(58deg) rotateZ(-12deg);transform-style:preserve-3d;opacity:1;pointer-events:none;}
+.intro-world i{position:absolute;left:calc(var(--col)*11.11%);top:calc(var(--row)*20%);width:11.2%;height:20.2%;background:linear-gradient(135deg,#6e8b68,#3d6559);border:1px solid #98b99622;box-shadow:3px 5px 0 #243e36,6px 10px 0 #162f2e;transform:translateZ(calc(var(--rise)*10px));animation:chunk-build 1.35s cubic-bezier(.22,.7,.25,1) both;animation-delay:calc(1.85s + var(--chunk-delay));}
+.intro-world i:nth-child(7n){background:linear-gradient(135deg,#a2a18a,#697b70)}
+.intro-world i:nth-child(11n){background:linear-gradient(135deg,#739ca0,#376673)}
+@keyframes chunk-build{0%{opacity:0;transform:translate3d(0,0,-180px) scale(.45)}35%{opacity:.8}100%{opacity:1;transform:translateZ(calc(var(--rise)*10px)) scale(1)}}
+.intro-cinematic .tag-intro-panorama{z-index:-1;}
+.intro-cinematic .tag-intro-sculpture,.intro-cinematic .tag-intro-light{animation-delay:1.35s;}
+@media(max-width:600px){.intro-world{width:92vw;height:46vw;top:58%;opacity:1}}
+@media(prefers-reduced-motion:reduce){.jk-intro.intro-cinematic{animation:none;clip-path:none}.intro-world i{animation:none}.intro-world{opacity:.28}}
+
+.intro-iris-backdrop{position:fixed;inset:0;z-index:8999;background:#02070b;pointer-events:none;transition:opacity .9s ease;}.jk-revealing .intro-iris-backdrop{opacity:0}.jk-entered .intro-iris-backdrop{display:none}
+@media(prefers-reduced-motion:reduce){.intro-iris-backdrop{transition-duration:.15s}}
+
+.intro-world i::before{content:"";position:absolute;left:-1px;right:-1px;top:100%;height:calc(var(--rise)*10px);background:linear-gradient(#3c5141,#1b302c);transform-origin:top;transform:rotateX(-90deg);backface-visibility:hidden;}
+.intro-world i{transform-style:preserve-3d;}

@@ -11,7 +11,8 @@
     intro.classList.add('intro-cinematic','intro-graffiti');
     intro.classList.toggle('intro-paused',document.hidden);
     const layers=matchMedia('(max-width:600px)').matches?8:12;
-    intro.innerHTML=`<div class="tag-intro-panorama" aria-hidden="true"></div><div class="tag-intro-halo" aria-hidden="true"></div><div class="tag-intro-perspective" aria-hidden="true"><div class="tag-intro-sculpture">${Array.from({length:layers},(_,i)=>`<span class="tag-intro-layer" style="--depth:${i}"></span>`).join('')}<img class="tag-intro-face" src="${tag}" alt="" decoding="sync"><span class="tag-intro-glass"></span><div class="tag-intro-light"></div></div><div class="tag-intro-reflection"></div><div class="tag-intro-shadow"></div></div><div class="tag-intro-dust" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--dust:${i}"></i>`).join('')}</div><div class="intro-progress"><progress max="100" value="0" aria-label="Recursos de JUANKA"></progress><span>0%</span></div>`;
+    const chunks=Array.from({length:45},(_,i)=>{const col=i%9,row=Math.floor(i/9),height=1+Math.round(2*(Math.sin(col*.8)+Math.cos(row*1.3)+2));return `<i style="--col:${col};--row:${row};--rise:${height};--chunk-delay:${Math.hypot(col-4,row-2)*.12}s"></i>`;}).join('');
+    intro.innerHTML=`<div class="intro-world" aria-hidden="true">${chunks}</div><div class="tag-intro-panorama" aria-hidden="true"></div><div class="tag-intro-halo" aria-hidden="true"></div><div class="tag-intro-perspective" aria-hidden="true"><div class="tag-intro-sculpture">${Array.from({length:layers},(_,i)=>`<span class="tag-intro-layer" style="--depth:${i}"></span>`).join('')}<img class="tag-intro-face" src="${tag}" alt="" decoding="sync"><span class="tag-intro-glass"></span><div class="tag-intro-light"></div></div><div class="tag-intro-reflection"></div><div class="tag-intro-shadow"></div></div><div class="tag-intro-dust" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--dust:${i}"></i>`).join('')}</div><div class="intro-progress"><progress max="100" value="0" aria-label="Recursos de JUANKA"></progress><span>0%</span></div>`;
   }
   let enteredAt=null,interactive=false;
   function lock(){interactive=false;areas.forEach(area=>{area.inert=true;});document.body.classList.remove('jk-interactive');}
@@ -21,7 +22,7 @@
   const started=performance.now();
   const focusMilliseconds=0;
   const closingMilliseconds=reduced.matches?150:900;
-  const minimumPresentation=(reduced.matches?650:2200)+focusMilliseconds;
+  const minimumPresentation=(reduced.matches?650:4600)+focusMilliseconds;
   let closingTimer=0;
   areas.forEach(area=>{area.inert=true;});
   document.fonts?.ready.then(()=>{fontsReady=true;});
@@ -83,5 +84,5 @@
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();});
   window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(closingTimer);hide();});
   window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();else if(!document.body.classList.contains('jk-entered'))revealDesktop();}});
-  window.JKExperience={snapshot:()=>({progress,ready,done,interactive,entered:document.body.classList.contains('jk-entered'),style:'juanka-graffiti-3d',lettering:'original-juanka-tag',optics:'refracted-panorama-and-extruded-ink',focusMilliseconds,closingMilliseconds,totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{kind:'brush-light-kanji',visible,x,y,targetX,targetY}})};
+  window.JKExperience={snapshot:()=>({progress,ready,done,interactive,entered:document.body.classList.contains('jk-entered'),style:'juanka-graffiti-3d',lettering:'original-juanka-tag',optics:'refracted-panorama-and-extruded-ink',focusMilliseconds,closingMilliseconds,openingMilliseconds:reduced.matches?0:1800,mapStyle:'radial-voxel-assembly',totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{kind:'brush-light-kanji',visible,x,y,targetX,targetY}})};
 })();

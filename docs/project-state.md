@@ -1,3 +1,16 @@
+# Entrega vigente — parque tranquilo e introducción radial
+
+Fuente de esta entrega: menos concurrencia del parque, rutas por césped con
+separación de la palmera, tirantes continuos y patas de perros articuladas con
+paso continuo. Dos peatones de calle, un auto con cruce de20s, una paloma y visitas
+con perros escalonadas. Intro con iris circular y terreno original por bloques;
+reorganización de una vuelta/4,2s, llegada curva y órbita con profundidad suave.
+Se conservan los bloqueos de entrada/reorganización y movimiento reducido.
+Los fondos PC/móvil/GIF se exportan desde las mismas fuentes, con hashes en
+img/fondos/fontana/sources.json. Detalles en docs/fontana-park.md.
+
+El siguiente texto conserva el contexto de servicios y entregas anteriores.
+
 # Contexto breve para continuar
 
 Estado revisado el 20 de diciembre de 2026, hora de Colombia. GitHub `main` es

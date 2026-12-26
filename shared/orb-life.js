@@ -64,18 +64,18 @@
   const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*v*(10+v*(-15+v*6));};
   function arrivalPose(layout,index,t){
     if(index===layout.count)return{x:layout.x,y:layout.y,reform:1,depth:2};
-    const u=smooth(t),home=orbitPoint(layout,index),dx=home.x-layout.x,dy=home.y-layout.y,d=Math.hypot(dx,dy)||1;
-    const bend=Math.sin(Math.PI*u)**2*Math.min(18,d*.055)*(index%2?1:-1);
-    return{x:layout.x+dx*u-dy/d*bend,y:layout.y+dy*u+dx/d*bend,reform:smooth(t/.42),depth:-160*(1-u)};
+    const u=smooth(t),home=orbitPoint(layout,index),angle=Math.atan2((home.y-layout.y)/(layout.ry||1),(home.x-layout.x)/(layout.rx||1))-.32*Math.PI*(1-u);
+    return{x:layout.x+Math.cos(angle)*layout.rx*u,y:layout.y+Math.sin(angle)*layout.ry*u,reform:smooth(t/.65),depth:-180*(1-u)+36*Math.sin(Math.PI*u)*Math.sin(index*Math.PI/2)};
   }
+
   function returnPoint(layout,index,start,t){
     if(t<=.25||index===layout.count){const u=smooth(t/.25);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u};}
-    const release=smooth((t-.32)/.22),point=orbitPoint(layout,index,Math.PI*4*smooth((t-.32)/.68));
+    const release=smooth((t-.32)/.22),point=orbitPoint(layout,index,Math.PI*2*smooth((t-.32)/.68));
     return{x:layout.x+(point.x-layout.x)*release,y:layout.y+(point.y-layout.y)*release};
   }
   function returnPose(layout,index,start,t){
     const core=index===layout.count,gather=smooth(t/.25),release=smooth((t-.32)/.22);
-    return{...returnPoint(layout,index,start,t),reform:core?1:t<.32?1-.88*gather:.12+.88*release,depth:core?2:-160*gather*(1-release)};
+    return{...returnPoint(layout,index,start,t),reform:core?1:t<.32?1-.88*gather:.12+.88*release,depth:core?2:(start.depth||0)*(1-gather)-160*gather*(1-release)};
   }
   return {controlRadius,arrivalPose,returnPose,returnPoint,fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};
 });

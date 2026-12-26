@@ -68,7 +68,7 @@ test('splitting conserves mass, creates two functional children, then four inert
   assert.equal(leaves.reduce((sum,c)=>sum+c.mass,0),parent.mass);
   assert.deepEqual(leaves.flatMap(life.splitChildren),[]);
 });
-test('reorganization gathers continuously, makes two orbits and finishes at home on responsive layouts',()=>{
+test('reorganization gathers continuously, makes one orbit and finishes at home on responsive layouts',()=>{
  for(const [width,height]of[[1440,900],[390,844],[320,568],[844,390]]){
  const layout=life.orbitLayout([28,48,48,48,48,28,50],width,height,55);
  for(let index=0;index<layout.count;index++){
@@ -77,7 +77,7 @@ test('reorganization gathers continuously, makes two orbits and finishes at home
  assert.ok(Math.hypot(end.x-home.x,end.y-home.y)<1e-9);
  let previous=null,turn=0;
  for(let i=34;i<=100;i++){const p=life.returnPoint(layout,index,start,i/100);assert.ok(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);const a=Math.atan2((p.y-layout.y)/layout.ry,(p.x-layout.x)/layout.rx);if(previous!==null)turn+=Math.atan2(Math.sin(a-previous),Math.cos(a-previous));previous=a;}
- assert.ok(turn>Math.PI*3,'most of the two turns happen after the initial gathering');
+ assert.ok(turn>Math.PI*1.9&&turn<Math.PI*2.01,'one continuous turn after gathering');
  }
  }
 });
