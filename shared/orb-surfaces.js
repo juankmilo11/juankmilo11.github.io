@@ -88,7 +88,7 @@
     lines.forEach((text,row)=>{
       let cursor=0;const path=new Path2D();
       for(const letter of text){const glyph=fontGlyphs[letter];if(!glyph)continue;for(const[op,...p]of glyph.ops){if(op==='M')path.moveTo(cursor+p[0],p[1]);else if(op==='L')path.lineTo(cursor+p[0],p[1]);else if(op==='Q')path.quadraticCurveTo(cursor+p[0],p[1],cursor+p[2],p[3]);else if(op==='C')path.bezierCurveTo(cursor+p[0],p[1],cursor+p[2],p[3],cursor+p[4],p[5]);else if(op==='Z')path.closePath();}cursor+=glyph.advance+.015;}
-      const scale=Math.min(940/cursor,lines.length>1?255:430);c.save();c.translate((1024-cursor*scale)/2,lines.length>1?245+row*220:410);c.scale(scale,-scale);c.strokeStyle='#112738';c.lineWidth=.025;c.stroke(path);c.fillStyle='#ffffff';c.fill(path);c.restore();
+      const scale=Math.min(940/cursor,lines.length>1?255:430);c.save();c.translate((1024-cursor*scale)/2,(lines.length>1?146+row*220:256)+.36*scale);c.scale(scale,-scale);c.strokeStyle='#112738';c.lineWidth=.025;c.stroke(path);c.fillStyle='#ffffff';c.fill(path);c.restore();
     });
     const map=texture(new THREE.CanvasTexture(image));map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
     mat.map=map;mat.emissiveMap=map;mat.transparent=true;mat.alphaTest=.08;mat.depthWrite=false;
