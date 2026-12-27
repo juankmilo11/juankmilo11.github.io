@@ -9,7 +9,8 @@
         176
       ],
       "frames": 32,
-      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+      "sourcePeriod": 0.5760368663594471,
+      "sampling": "one complete gait cycle"
     },
     "child": {
       "cell": [
@@ -17,7 +18,8 @@
         128
       ],
       "frames": 32,
-      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+      "sourcePeriod": 0.4428571428571429,
+      "sampling": "one complete gait cycle"
     },
     "person": {
       "cell": [
@@ -25,7 +27,8 @@
         176
       ],
       "frames": 32,
-      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+      "sourcePeriod": 0.6700550369750031,
+      "sampling": "one complete gait cycle"
     },
     "dog": {
       "cell": [
@@ -33,7 +36,8 @@
         96
       ],
       "frames": 32,
-      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+      "sourcePeriod": 0.3744425206625018,
+      "sampling": "one complete gait cycle"
     },
     "car": {
       "cell": [
@@ -41,7 +45,8 @@
         104
       ],
       "frames": 32,
-      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+      "sourcePeriod": 0.4779299168747149,
+      "sampling": "one complete gait cycle"
     },
     "bicycle": {
       "cell": [
@@ -49,7 +54,8 @@
         176
       ],
       "frames": 32,
-      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+      "sourcePeriod": 0.6666666666666666,
+      "sampling": "one complete gait cycle"
     },
     "bird": {
       "cell": [
@@ -57,7 +63,8 @@
         96
       ],
       "frames": 32,
-      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+      "sourcePeriod": 0.23271056693257727,
+      "sampling": "one complete gait cycle"
     },
     "plane": {
       "cell": [
@@ -65,7 +72,8 @@
         80
       ],
       "frames": 32,
-      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+      "sourcePeriod": 1,
+      "sampling": "one complete gait cycle"
     }
   }
 }

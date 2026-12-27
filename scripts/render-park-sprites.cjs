@@ -21,7 +21,7 @@ window.atlas=kind=>{
  const period=kind==='family'?1/walkingGait(0,familySpeed).cadence:kind==='child'?1/walkingGait(0,familySpeed,.62,0,true).cadence:kind==='person'?1/walkingGait(0,visitorSpeed).cadence:kind==='dog'?.38/(visitorSpeed*.62):kind==='bicycle'?1/1.5:kind==='bird'?Math.PI*2/27:kind==='car'?Math.PI*.6/(1.36*58/20):1;
  let anchor=null;
  for(let i=0;i<32;i++){
-  park.animate(s.time+i/32*period,{reduced:false,dt:1/24});g.children.forEach(o=>o.visible=selected.includes(o));selected.forEach(o=>o.visible=true);
+  park.animate(s.time+i/32*period,{reduced:false,dt:1/24});g.children.forEach(o=>o.visible=selected.includes(o));selected.forEach(o=>{o.visible=true;if(['family','child','person','dog'].includes(kind))o.rotation.y=0;});
   park.scene.updateMatrixWorld(true);const box=new T.Box3();selected.forEach(o=>box.union(new T.Box3().setFromObject(o)));const measured=box.getCenter(new T.Vector3());if(!anchor)anchor=measured.clone().sub(selected[0].position);const center=selected[0].position.clone().add(anchor);
   const distance=s.size/(2*Math.tan(35*Math.PI/360));camera.position.copy(center).add(new T.Vector3(.12,.12,1).normalize().multiplyScalar(distance));camera.lookAt(center);r.render(park.scene,camera);c.drawImage(r.domElement,(i%8)*s.w,Math.floor(i/8)*s.h);
  }
@@ -36,7 +36,7 @@ const server=http.createServer((q,s)=>{const p=new URL(q.url,'http://localhost')
  // New empty park images: no resident, traffic, or partially visible crossings.
  // Reload restores the sky/fog after the transparent actor pass.
  await p.reload();await p.waitForFunction(()=>window.ready,null,{timeout:120000});
- if(!process.env.PARK_ONLY_OCCLUSION)for(const [name,w,h]of [['quiet-desktop',1600,900],['quiet-mobile',720,1280]]){const data=await p.evaluate(([w,h])=>poster(w,h),[w,h]);fs.writeFileSync(path.join(out,'..',name+'.webp'),Buffer.from(data.split(',')[1],'base64'));console.log('Baked',name)}
- for(const [name,w,h]of [['occlusion-desktop',1600,900],['occlusion-mobile',720,1280]]){const data=await p.evaluate(([w,h])=>occlusion(w,h),[w,h]);fs.writeFileSync(path.join(out,'..',name+'.webp'),Buffer.from(data.split(',')[1],'base64'));console.log('Baked',name)}
+ if(!process.env.PARK_ONLY_OCCLUSION&&!process.env.PARK_ONLY_ACTORS)for(const [name,w,h]of [['quiet-desktop',1600,900],['quiet-mobile',720,1280]]){const data=await p.evaluate(([w,h])=>poster(w,h),[w,h]);fs.writeFileSync(path.join(out,'..',name+'.webp'),Buffer.from(data.split(',')[1],'base64'));console.log('Baked',name)}
+ if(!process.env.PARK_ONLY_ACTORS)for(const [name,w,h]of [['occlusion-desktop',1600,900],['occlusion-mobile',720,1280]]){const data=await p.evaluate(([w,h])=>occlusion(w,h),[w,h]);fs.writeFileSync(path.join(out,'..',name+'.webp'),Buffer.from(data.split(',')[1],'base64'));console.log('Baked',name)}
  if(!process.env.PARK_ONLY_OCCLUSION)fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 }finally{await b.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1;server.close()});
