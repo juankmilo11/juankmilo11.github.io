@@ -14,7 +14,7 @@
   const descendants = new Map();
   let THREE, fontGlyphs, renderer, scene, camera, canvas, models = [];
   let latest = window.JKZeroGravity?.snapshot().bodies || [];
-  let latestVersion=0;
+  let latestVersion=0,latestMotion=null;
   let loading = null, failed = false, suspended = false, appOpen = false;
   const RETRY_DELAYS=[600,1800];
   let retryTimer=0,retryCount=0,manualStop=false,lastFailure=null;
@@ -25,6 +25,7 @@
       retryCount++;failed=false;dirty=true;void initialize();
     },RETRY_DELAYS[retryCount]);
   }
+  let organizer=null,organizerRect=null;
   let frame = 0, lastFrame = 0, lastPaint = -Infinity, elapsed = 0, dirty = true, renderScale=1, slowFrames=0;
   let rotationSeconds = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rotation-speed')) || 7;
   let pointerX = 0, pointerY = 0, framesRendered = 0;
@@ -80,34 +81,20 @@
     return mergeParts(parts);
   }
 
-  function graffitiGeometry(text,width,height,centerY) {
-    const shapes=[];
-    let cursor=0;
-    for(const letter of text){
-      const glyph=fontGlyphs[letter];if(!glyph)continue;
-      const path=new THREE.ShapePath();
-      for(const [op,...p] of glyph.ops){
-        if(op==='M')path.moveTo(cursor+p[0],p[1]);
-        else if(op==='L')path.lineTo(cursor+p[0],p[1]);
-        else if(op==='Q')path.quadraticCurveTo(cursor+p[0],p[1],cursor+p[2],p[3]);
-        else if(op==='C')path.bezierCurveTo(cursor+p[0],p[1],cursor+p[2],p[3],cursor+p[4],p[5]);
-        else if(op==='Z')path.currentPath.closePath();
-      }
-      shapes.push(...path.toShapes());cursor+=glyph.advance+.015;
-    }
-    const result=new THREE.ExtrudeGeometry(shapes,{depth:.055,bevelEnabled:false,steps:1,curveSegments:3});
-    result.computeBoundingBox();
-    const bounds=result.boundingBox, size=bounds.getSize(new THREE.Vector3());
-    const scale=Math.min(width/size.x,height/size.y), centerX=(bounds.min.x+bounds.max.x)/2, center=(bounds.min.y+bounds.max.y)/2;
-    const positions=result.attributes.position;
-    for(let index=0;index<positions.count;index++){
-      const x=(positions.getX(index)-centerX)*scale;
-      const y=(positions.getY(index)-center)*scale+centerY;
-      const point=onSphere(x,y,.012+positions.getZ(index));
-      positions.setXYZ(index,point.x,point.y,point.z);
-    }
-    result.computeVertexNormals();
-    return result;
+  // Rasterize the original vector outlines at 1024px, then wrap one small
+  // curved mesh around the glass. Avoid four copies of extruded glyph geometry.
+  function graffitiMesh(lines,mat){
+    const image=document.createElement('canvas');image.width=1024;image.height=512;const c=image.getContext('2d');
+    lines.forEach((text,row)=>{
+      let cursor=0;const path=new Path2D();
+      for(const letter of text){const glyph=fontGlyphs[letter];if(!glyph)continue;for(const[op,...p]of glyph.ops){if(op==='M')path.moveTo(cursor+p[0],p[1]);else if(op==='L')path.lineTo(cursor+p[0],p[1]);else if(op==='Q')path.quadraticCurveTo(cursor+p[0],p[1],cursor+p[2],p[3]);else if(op==='C')path.bezierCurveTo(cursor+p[0],p[1],cursor+p[2],p[3],cursor+p[4],p[5]);else if(op==='Z')path.closePath();}cursor+=glyph.advance+.015;}
+      const scale=Math.min(940/cursor,lines.length>1?255:430);c.save();c.translate((1024-cursor*scale)/2,lines.length>1?245+row*220:410);c.scale(scale,-scale);c.strokeStyle='#112738';c.lineWidth=.025;c.stroke(path);c.fillStyle='#ffffff';c.fill(path);c.restore();
+    });
+    const map=texture(new THREE.CanvasTexture(image));map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+    mat.map=map;mat.emissiveMap=map;mat.transparent=true;mat.alphaTest=.08;mat.depthWrite=false;
+    const geo=geometry(new THREE.PlaneGeometry(1.58,.88,14,8)),p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){const point=onSphere(p.getX(i),p.getY(i),.023);p.setXYZ(i,point.x,point.y,point.z);}geo.computeVertexNormals();
+    return new THREE.Mesh(geo,mat);
   }
 
   function brushKanji() {
@@ -221,8 +208,7 @@
       const aura=new THREE.Sprite(auraMaterial);aura.position.z=-1.1;aura.scale.set(3.5,3.5,1);root.add(aura);
       if (node.classList.contains('enlace')) {
         const lines=labelText==='EN CONSTRUCCIÓN'?['EN','CONSTRUCCIÓN']:labelText==='PAULA DANIELA'?['PAULA','DANIELA']:labelText==='DIVINA ESENCIA'?['DIVINA','ESENCIA']:[labelText];
-        const label=mergeParts(lines.map((line,i)=>graffitiGeometry(line,1.48,lines.length>1?.36:.62,lines.length>1?.22-i*.44:0)),true);
-        sculpture.add(new THREE.Mesh(label,[platinum,ink]));
+        sculpture.add(graffitiMesh(lines,platinum));
       } else if (index === 0) {
         sculpture.add(new THREE.Mesh(brushKanji(),platinum));
       } else if (node.classList.contains('red-instagram')) {
@@ -242,14 +228,6 @@
       }
       root.add(sculpture);
       const halos = [];
-      if (sculpture.children[1]&&!node.classList.contains('escenario')) {
-        for (const [scale,glow] of [[1.025,.7],[1.06,.3],[1.1,.12]]) {
-          const haloMaterial=material(new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
-          const halo=new THREE.Mesh(sculpture.children[1].geometry,haloMaterial);
-          halo.scale.setScalar(scale);halo.position.z=-.005;halo.userData.glow=glow;
-          sculpture.add(halo);halos.push(halo);
-        }
-      }
       if(node.classList.contains('enlace'))node.dataset.sphereCaption=node.querySelector('span')?.textContent.trim()||'';
       scene.add(root);
       return {root,sculpture,labelText,spin:spinPhysics.create(index),yinPhase:0,coreMaterial,aura,baseOpacity:coreMaterial.opacity,letterMaterial:platinum,halos,neon:new THREE.Color(),white:new THREE.Color(0xffffff),node,hue: null,hover:0,hoverTarget:node.classList.contains('orb-lit')?1:0,flash:0,impact:0,impactX:0,impactY:0};
@@ -306,7 +284,7 @@
       const reform=body.reform??1;
       model.root.scale.setScalar(body.r * reform*reform*(3-2*reform));
       model.sculpture.scale.setScalar(1);
-      spinPhysics.step(model.spin,{...body,held:held&&!manual},dt,reduced.matches);
+      spinPhysics.step(model.spin,{...body,orbital:['orbiting','emerging','returning'].includes(latestMotion),held:held&&!manual},dt,reduced.matches);
       model.sculpture.quaternion.fromArray(model.spin.q);
       model.viewDirection??=new THREE.Vector3();model.front??=new THREE.Quaternion();model.facing??=new THREE.Vector3();
       model.viewDirection.subVectors(camera.position,model.root.position).normalize();model.front.setFromUnitVectors(scene.userData.zAxis,model.viewDirection);
@@ -334,6 +312,7 @@
       for(const halo of model.halos){halo.material.color.copy(neon);halo.material.opacity=Math.min(1,(beat+(focused?.25:0)+model.hover*1.2+model.impact*.65)*halo.userData.glow);}
       if(model.aura){model.aura.material.color.copy(neon);
       model.aura.material.opacity=Math.max(model.hover,model.impact*.5)*(.65+Math.sin(elapsed*2.4+index)*.08);
+      model.aura.visible=model.aura.material.opacity>.005;
       model.aura.scale.setScalar(3.5+model.hover*.25+Math.sin(elapsed*1.7+index)*.07);}
       model.flash = Math.max(0,model.flash-dt*2);
       model.coreMaterial.emissive.setHSL((body.hue??200)/360,.95,.32);
@@ -348,6 +327,7 @@
     if (!renderer || !scene || !latest.length || !available()) return;
     try {
       updateModels(dt);
+      if(organizer){const box=organizerRect;organizer.position.set(box.x+box.width/2-innerWidth/2,innerHeight/2-box.y-box.height/2+(reduced.matches?0:Math.sin(elapsed*Math.PI*2/4.8)*1.5),0);organizer.scale.setScalar(box.width*.39);organizer.rotation.y=reduced.matches?-.25:Math.sin(elapsed*.35)*.20;organizer.rotation.z=-.12;}
       const core=models.at(-1);if(core)window.JKYinCats.pose(core.sculpture.children[0],performance.now()/1000,reduced.matches);
       renderer.render(scene,camera);
       // Start the static pulse hold after the draw completes. A slow shader
@@ -368,9 +348,10 @@
   function tick(now) {
     frame=0;
     if(!renderer||!available()||introOpen)return;
-    if(now-lastPaint>=1000/30) {
+    if(now-lastPaint>=1000/((navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4)?30:60)) {
       const gap=lastFrame?now-lastFrame:0;slowFrames=gap>130?slowFrames+1:Math.max(0,slowFrames-1);
-      if(slowFrames>=6&&renderScale>.5&&!rotationGrab&&!pressed.size){renderScale=Math.max(.45,renderScale*.75);slowFrames=0;setResolution();}
+      // Keep cats and lettering sharp; never collapse the whole canvas to 45% resolution.
+      slowFrames=Math.min(slowFrames,6);
       const dt = lastFrame ? Math.min(.25,(now-lastFrame)/1000) : 0;
       lastFrame=now;lastPaint=now;
       if(!reduced.matches){elapsed+=dt;}
@@ -383,13 +364,14 @@
     frame=requestAnimationFrame(tick);
   }
   function setResolution(){if(!renderer)return;
-    renderer.setPixelRatio(renderScale*Math.min(devicePixelRatio||1,(navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4)?1:1.25,Math.sqrt(((navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4)?700000:1400000)/(innerWidth*innerHeight))));
+    renderer.setPixelRatio(Math.max(1,Math.min(devicePixelRatio||1,(navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4)?1.25:1.75,Math.sqrt(2600000/(innerWidth*innerHeight)))));
     renderer.setSize(innerWidth,innerHeight,false);
   }
   function resize() {
     releaseRotation(true);if(!renderer)return;
+    organizerRect=document.querySelector('.pausa-orbitas').getBoundingClientRect();
     setResolution();
-    camera.aspect=innerWidth/innerHeight;camera.position.z=window.JKOrbLife.cameraDistance(innerHeight);
+    camera.aspect=innerWidth/innerHeight;camera.far=Math.max(5000,innerHeight*4);camera.position.z=window.JKOrbLife.cameraDistance(innerHeight);
     camera.updateProjectionMatrix();dirty=true;schedule();
   }
   function dispose() {
@@ -403,7 +385,7 @@
     Object.values(resources).forEach(set=>set.clear());
     descendants.forEach((model,id)=>clearChild(id,model));
     renderer?.dispose();canvas?.remove();
-    renderer=scene=camera=canvas=null;models=[];
+    renderer=scene=camera=canvas=organizer=null;framesRendered=0;models=[];
   }
   function fallback(error) {
     failed=true;lastFailure=error?.message||'WebGL context lost';dispose();
@@ -437,7 +419,13 @@
         scene.add(new THREE.AmbientLight('#b6cbed',1.25));
         const key=new THREE.DirectionalLight('#e5f3ff',3.2);key.position.set(-400,600,1000);scene.add(key);
         const rim=new THREE.DirectionalLight('#79baff',1.8);rim.position.set(600,-100,700);scene.add(rim);
-        buildModels();resize();render();schedule();
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        buildModels();
+        const flag=document.createElement('canvas');flag.width=32;flag.height=64;const fc=flag.getContext('2d');for(const [y,h,color]of[[0,32,'#f4ce35'],[32,16,'#175db1'],[48,16,'#d43745']]){fc.fillStyle=color;fc.fillRect(0,y,32,h);}const flagMap=texture(new THREE.CanvasTexture(flag));flagMap.colorSpace=THREE.SRGBColorSpace;
+        organizer=new THREE.Mesh(geometry(new THREE.SphereGeometry(1,32,24)),material(new THREE.MeshStandardMaterial({map:flagMap,metalness:.32,roughness:.19,envMapIntensity:1.1})));scene.add(organizer);
+        resize();
+        await renderer.compileAsync(scene,camera);
+        render();schedule();
       }catch(error){fallback(error);}finally{loading=null;}
     })();
     return loading;
@@ -445,6 +433,7 @@
 
   window.addEventListener('jk:orb-command',event=>{if(event.detail?.action==='home'){releaseRotation(true);for(const m of [...models,...descendants.values()]){m.spin.manual=false;m.resetSpin=true;}}});
   window.addEventListener('jk:orbs-painted',event=>{
+    latestMotion=event.detail?.motion;
     let changed=(event.detail?.version||0)>latestVersion;latestVersion=event.detail?.version||0;
     if(Array.isArray(event.detail?.bodies)){
       const next=event.detail.bodies;
@@ -543,6 +532,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;releaseRotation(true);clearTimeout(retryTimer);retryTimer=0;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;manualStop=false;retryCount=0;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',yinAsset:window.JKYinCats.assetStatus,yinDetail:window.JKYinCats.assetDetail,frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,cameraType:camera?.type||null,renderScale,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer&&framesRendered?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer&&framesRendered?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker vector atlas on curved surface',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',yinAsset:window.JKYinCats.assetStatus,yinDetail:window.JKYinCats.assetDetail,frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,cameraType:camera?.type||null,organizer3D:Boolean(organizer),renderScale,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
   void initialize();
 })();

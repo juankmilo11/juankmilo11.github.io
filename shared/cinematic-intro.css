@@ -1,75 +1,31 @@
-/* The original graffiti cut into translucent glass, with ink, depth and a finite light pass. */
-.jk-intro.intro-cinematic{display:block;overflow:hidden;isolation:isolate;background:#081820;color:#fff;transition:opacity .45s ease,visibility .45s;}
-.jk-intro.intro-cinematic[hidden]{display:none;}
-.tag-intro-panorama{position:absolute;inset:-3%;background:linear-gradient(155deg,#102331,#04151b);filter:saturate(.6) blur(1px);animation:panorama-arrive 2.2s ease-out both;}
-.tag-intro-halo{position:absolute;inset:0;background:radial-gradient(ellipse at 48% 44%,#7cc4cf35,transparent 51%),radial-gradient(ellipse at 69% 45%,#c3a5b42b,transparent 39%);animation:tag-halo 2.1s ease-out both;}
-.tag-intro-perspective{position:absolute;inset:0;display:grid;place-items:center;perspective:1050px;}
-.tag-intro-sculpture{position:relative;width:min(72vw,540px);aspect-ratio:1.65;transform-style:preserve-3d;animation:tag-arrival 2.1s cubic-bezier(.16,.75,.25,1) both;}
-.tag-intro-layer,.tag-intro-face,.tag-intro-glass{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;}
-.tag-intro-layer{mask:url("assets/juanka-tag.png") center/contain no-repeat;background:linear-gradient(135deg,#b2e9eb8a,#163c5299 32%,#9bbfc9b0 48%,#233248a0 61%,#9bcecf8c);filter:drop-shadow(.7px .4px .1px #d9ffff8c);transform:translate3d(calc(var(--depth)*.22px),calc(var(--depth)*.25px),calc(-2px - var(--depth)*3.4px));}
-.tag-intro-face{transform:translateZ(1px);opacity:.72;filter:drop-shadow(0 1px #eeffffaa) drop-shadow(0 8px 15px #03121b88);}
-.tag-intro-glass{transform:translateZ(2px);mask:url("assets/juanka-tag.png") center/contain no-repeat;background-image:linear-gradient(125deg,#e3ffffb8,#70b8ca4d 25%,#f0ffffa1 46%,#335e7933 54%,#d5f5f0b8);background-position:center;background-size:cover;mix-blend-mode:screen;opacity:.78;}
-.tag-intro-light{position:absolute;inset:0;mask:url("assets/juanka-tag.png") center/contain no-repeat;background:linear-gradient(110deg,transparent 35%,#d5fff1 47%,#fff 50%,transparent 62%);background-size:300% 100%;mix-blend-mode:screen;transform:translateZ(3px);animation:tag-light 2.1s ease-in-out both;pointer-events:none;}
-.tag-intro-reflection{position:absolute;top:63%;left:calc(50% - min(36vw,270px));width:min(72vw,540px);aspect-ratio:1.65;mask:url("assets/juanka-tag.png") center/contain no-repeat;background:linear-gradient(#bfe6df4d,transparent);opacity:.24;filter:blur(1px);transform:perspective(600px) rotateX(66deg) scaleY(-.55);transform-origin:center top;}
-.tag-intro-shadow{position:absolute;top:66%;left:30%;width:40%;height:3%;border-radius:50%;background:#010a14aa;filter:blur(14px);animation:tag-halo 2.1s both;}
-.tag-intro-dust{position:absolute;inset:0;pointer-events:none;}
-.tag-intro-dust i{position:absolute;left:calc(21% + var(--dust)*9%);top:calc(32% + var(--dust)*5%);width:2px;height:2px;border-radius:50%;background:#d9f5ed;box-shadow:0 0 5px #a3d7e288;animation:tag-dust 2s ease-out both;animation-delay:calc(var(--dust)*.025s);}
-@keyframes tag-arrival{0%{opacity:0;transform:translate3d(0,22px,-250px) rotateX(13deg) rotateY(-42deg) scale(.8)}24%{opacity:1}68%{transform:translate3d(0,-3px,9px) rotateX(7deg) rotateY(-17deg)}100%{opacity:1;transform:translateZ(0) rotateY(-13deg) rotateX(7deg)}}
-@keyframes panorama-arrive{from{transform:scale(1.01);opacity:.4}to{transform:scale(1.055);opacity:.8}}
-@keyframes tag-light{0%,16%{opacity:0;background-position:140% 0}40%{opacity:.72}90%,100%{opacity:0;background-position:-35% 0}}
-@keyframes tag-halo{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
-@keyframes tag-lens{0%,100%{opacity:0;scale:.6 1}44%{opacity:.55;scale:1 1}}
-@keyframes tag-dust{0%,100%{opacity:0}35%{opacity:.6}100%{translate:10px -29px}}
-.jk-intro.intro-cinematic.intro-leaving{opacity:0;visibility:hidden;}
-.intro-paused *{animation-play-state:paused!important;}
-@media(max-width:600px){.tag-intro-sculpture{width:84vw}.tag-intro-reflection{width:84vw;left:8%;top:60%}}
-@media(prefers-reduced-motion:reduce){.tag-intro-sculpture{animation:none;transform:rotateY(-8deg) rotateX(4deg)}.tag-intro-halo,.tag-intro-panorama{animation:none}.tag-intro-light,.tag-intro-dust,.tag-intro-lens{display:none}.jk-intro.intro-cinematic{transition-duration:.15s}}
-
-.intro-progress{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:min(280px,72vw);display:grid;grid-template-columns:1fr auto;gap:12px;color:#d5ebdf;font:11px system-ui;letter-spacing:2px}.intro-progress progress{appearance:none;width:100%;height:2px;border:0;align-self:center;background:#ffffff20}.intro-progress progress::-webkit-progress-bar{background:#ffffff20}.intro-progress progress::-webkit-progress-value{background:#d9eedd;transition:width .5s ease}.jk-intro.intro-cinematic{transition:opacity .9s cubic-bezier(.4,0,.2,1),visibility .9s}.jk-revealing .pagina,.jk-revealing .redes,.jk-revealing .footer{animation:desktop-settle .9s ease-out both}@keyframes desktop-settle{from{opacity:.1;translate:0 8px}to{opacity:1;translate:0 0}}@media(prefers-reduced-motion:reduce){.jk-revealing .pagina,.jk-revealing .redes,.jk-revealing .footer{animation:none}}
-
-.load-retry{position:absolute;bottom:4%;left:50%;translate:-50% 0;background:#15332c;color:#dfecdf;border:1px solid #9bb7a4;padding:10px 16px;border-radius:5px;cursor:pointer}
-
-/* A single expanding iris, followed by an original miniature terrain assembled in depth. */
-.jk-intro.intro-cinematic{animation:intro-iris 1.8s cubic-bezier(.45,0,.18,1) both;}
-@keyframes intro-iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
-.intro-world{position:absolute;left:50%;top:64%;width:min(66vw,700px);height:min(30vw,310px);transform:translate(-50%,-50%) perspective(800px) rotateX(58deg) rotateZ(-12deg);transform-style:preserve-3d;opacity:1;pointer-events:none;}
-.intro-world i{position:absolute;left:calc(var(--col)*11.11%);top:calc(var(--row)*20%);width:11.2%;height:20.2%;background:linear-gradient(135deg,#6e8b68,#3d6559);border:1px solid #98b99622;box-shadow:3px 5px 0 #243e36,6px 10px 0 #162f2e;transform:translateZ(calc(var(--rise)*10px));animation:chunk-build 1.35s cubic-bezier(.22,.7,.25,1) both;animation-delay:calc(1.85s + var(--chunk-delay));}
-.intro-world i:nth-child(7n){background:linear-gradient(135deg,#a2a18a,#697b70)}
-.intro-world i:nth-child(11n){background:linear-gradient(135deg,#739ca0,#376673)}
-@keyframes chunk-build{0%{opacity:0;transform:translate3d(0,0,-180px) scale(.45)}35%{opacity:.8}100%{opacity:1;transform:translateZ(calc(var(--rise)*10px)) scale(1)}}
-.intro-cinematic .tag-intro-panorama{z-index:-1;}
-.intro-cinematic .tag-intro-sculpture,.intro-cinematic .tag-intro-light{animation-delay:1.35s;}
-@media(max-width:600px){.intro-world{width:92vw;height:46vw;top:58%;opacity:1}}
-@media(prefers-reduced-motion:reduce){.jk-intro.intro-cinematic{animation:none;clip-path:none}.intro-world i{animation:none}.intro-world{opacity:.28}}
-
-.intro-iris-backdrop{position:fixed;inset:0;z-index:8999;background:#02070b;pointer-events:none;transition:opacity .9s ease;}.jk-revealing .intro-iris-backdrop{opacity:0}.jk-entered .intro-iris-backdrop{display:none}
-@media(prefers-reduced-motion:reduce){.intro-iris-backdrop{transition-duration:.15s}}
-
-.intro-world i::before{content:"";position:absolute;left:-1px;right:-1px;top:100%;height:calc(var(--rise)*10px);background:linear-gradient(#3c5141,#1b302c);transform-origin:top;transform:rotateX(-90deg);backface-visibility:hidden;}
-.intro-world i{transform-style:preserve-3d;}
-
-/* Urban ink atlas: original graffiti, an illuminated park and hand-painted orbital marks. */
-.intro-cinematic .tag-intro-panorama{background:linear-gradient(100deg,#061b20d9,#09242bd1 58%,#09191ce8),url('../img/fondos/fontana/poster.webp') center 64%/cover;filter:saturate(.55);animation:atlas-pan 9s ease-out both;}
-.intro-atlas{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
-.intro-atlas>span{position:absolute;left:50%;top:46%;width:min(83vw,1100px);aspect-ratio:1;border-radius:50%;border:1px solid #9dd8cf26;transform:translate(-50%,-50%) rotateX(61deg) rotateZ(-18deg);box-shadow:0 0 55px #d7c0770a,inset 0 0 55px #8ccac80a;animation:atlas-orbit 15s ease-in-out infinite alternate;}
-.intro-atlas>span:nth-child(2){width:min(65vw,900px);border-color:#e9ce7940;animation-delay:-6s;rotate:32deg;}
-.intro-atlas>span:nth-child(3){width:min(95vw,1300px);border-style:dashed;border-color:#d1e3d51a;rotate:-32deg;animation-delay:-9s;}
-.intro-atlas svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#e7d49c88;stroke-width:1;}
-.intro-brush{stroke:#d9c278;stroke-width:8;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:ink-mark 2.4s 2.3s cubic-bezier(.2,.65,.3,1) forwards;filter:drop-shadow(0 0 13px #e7bf4c33);}
-.intro-brush.thin{stroke-width:2;stroke:#9cd3c4;animation-delay:2.8s;}
-.intro-coordinates{position:absolute;inset:8% 7%;display:flex;justify-content:space-between;align-items:start;pointer-events:none;font:10px/1.4 'JK Marker',system-ui;letter-spacing:3px;color:#d5dfc291;}
-.intro-cinematic .tag-intro-sculpture{width:min(85vw,780px);animation:ink-sculpture 5s 1s cubic-bezier(.17,.67,.28,1) both;}
-.intro-cinematic .tag-intro-face{opacity:.94;filter:drop-shadow(1px 1px #e5f5ce99) drop-shadow(0 15px 22px #0009);}
-.intro-cinematic .tag-intro-layer{background:linear-gradient(155deg,#e9d794b8,#255a56 35%,#a6d9cc 50%,#142e37 70%,#c6b47a);}
-.intro-cinematic .tag-intro-glass{background:linear-gradient(120deg,#f5e7b46b,#85c6c625 30%,#ffffff9c 48%,#427f8450 58%,#f0dba760);}
-.intro-cinematic .tag-intro-light{animation:tag-light 4s 2s ease-in-out both;}
-.intro-cinematic .tag-intro-reflection{top:61%;opacity:.18;width:min(85vw,780px);left:calc(50% - min(42.5vw,390px));}
-.intro-cinematic .tag-intro-halo{background:radial-gradient(ellipse at 53% 43%,#87c7bb28,transparent 50%),radial-gradient(ellipse at 25% 65%,#d6af5b1f,transparent 40%);}
-.intro-cinematic .intro-progress{bottom:9%;width:min(340px,68vw);color:#e8d89e;}
-.intro-cinematic .intro-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#6b9e91,#e6d298);box-shadow:0 0 10px #e6d29877;}
-@keyframes ink-sculpture{0%{opacity:0;transform:translate3d(-25px,30px,-300px) rotateX(18deg) rotateY(-55deg) rotateZ(-5deg) scale(.65)}30%{opacity:1}72%{transform:translate3d(0,-5px,15px) rotateX(7deg) rotateY(-10deg) rotateZ(-2deg)}100%{opacity:1;transform:translateZ(0) rotateY(-5deg) rotateX(4deg) rotateZ(-2deg)}}
-@keyframes ink-mark{to{stroke-dashoffset:0}}
-@keyframes atlas-pan{from{transform:scale(1.15) translateY(2%);opacity:.15}to{transform:scale(1.03);opacity:1}}
-@keyframes atlas-orbit{from{transform:translate(-50%,-50%) rotateX(65deg) rotateY(-15deg) rotateZ(-24deg)}to{transform:translate(-50%,-50%) rotateX(57deg) rotateY(15deg) rotateZ(24deg)}}
-@media(max-width:600px){.intro-cinematic .tag-intro-sculpture{width:95vw}.intro-coordinates{inset:8% 7%;font-size:8px;letter-spacing:1.6px;flex-direction:column;gap:12px;justify-content:start}.intro-atlas>span{width:130vw}.intro-cinematic .tag-intro-reflection{width:95vw;left:2.5%}}
-@media(prefers-reduced-motion:reduce){.intro-cinematic .tag-intro-sculpture,.intro-cinematic .tag-intro-panorama,.intro-atlas>span,.intro-brush{animation:none}.intro-brush{stroke-dashoffset:0}.intro-cinematic .tag-intro-sculpture{transform:rotateY(-5deg) rotateZ(-2deg)}}
+/* PARQUE 01: Bogotá skyline, local graffiti and a worn arcade ticket.
+   Two moving layers; no full-screen blur, shader or endless particle field. */
+.jk-intro.intro-cinematic{position:fixed;inset:0;z-index:9000;display:block;overflow:hidden;isolation:isolate;color:#faedc9;background:#233657;animation:park-iris .85s cubic-bezier(.22,.75,.25,1) both;transition:opacity .85s ease;}
+.jk-intro[hidden]{display:none!important}.intro-iris-backdrop{position:fixed;inset:0;z-index:8999;background:#131d34;pointer-events:none;transition:opacity .85s}.jk-revealing .intro-iris-backdrop{opacity:0}.jk-entered .intro-iris-backdrop{display:none}
+.retro-sky{position:absolute;inset:0;background:linear-gradient(#344b6a,#677e8b 62%,#a6a584);overflow:hidden;}
+.retro-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#15264744,transparent 35%,transparent 65%,#15264744);pointer-events:none}
+.retro-sun{position:absolute;left:calc(50% + 180px);top:14%;width:180px;aspect-ratio:1;background:#e4bb68;clip-path:polygon(24% 0,76% 0,76% 7%,91% 7%,91% 24%,100% 24%,100% 76%,91% 76%,91% 91%,76% 91%,76% 100%,24% 100%,24% 91%,7% 91%,7% 76%,0 76%,0 24%,7% 24%,7% 7%,24% 7%);animation:sun-rise 2.4s cubic-bezier(.16,.7,.3,1) both;}
+.retro-city{position:absolute;bottom:0;width:100%;height:70%;opacity:.86;animation:city-rise 1.5s cubic-bezier(.16,.75,.25,1) both;}
+.retro-ticket{position:absolute;left:50%;top:47%;translate:-50% -50%;width:min(760px,84vw);height:min(390px,54vh);border:3px solid #142942;background:#ece3c6;box-shadow:7px 8px 0 #162d49,13px 14px 0 #e5b75e;rotate:-3deg;animation:ticket-in 1.15s cubic-bezier(.18,.8,.2,1) both;}
+.retro-ticket::before{content:"";position:absolute;inset:8px;border:1px solid #36476455;pointer-events:none}
+.retro-ticket-top,.retro-ticket-foot{position:absolute;left:23px;right:23px;display:flex;justify-content:space-between;font:700 11px/1.4 'Courier New',monospace;letter-spacing:1px;color:#263950}.retro-ticket-top{top:19px;border-bottom:2px solid #233b58;padding-bottom:9px}.retro-ticket-foot{bottom:19px;border-top:1px dashed #26395077;padding-top:11px;font-size:9px}
+.retro-title-plate{position:absolute;inset:65px 21px 58px;background:#254451;box-shadow:inset 3px 3px 0 #0d293b,inset -3px -3px 0 #83a8a0;}
+.retro-title-plate::after{content:"";position:absolute;left:3%;right:3%;bottom:11%;height:5px;background:#e6b65e;rotate:-3deg;box-shadow:15px 10px 0 -1px #d36d73;}
+.retro-sticker{position:absolute;right:-24px;bottom:2%;width:100px;padding:20px 4px;background:#cd7680;color:#24334b;text-align:center;font:900 15px/.95 'Courier New',monospace;rotate:14deg;border:2px solid #24334b;box-shadow:3px 3px #263950;clip-path:polygon(8% 0,100% 4%,95% 100%,0 91%);}
+.tag-intro-face.retro-tag{position:absolute;left:50%;top:46%;width:min(640px,73vw);height:min(290px,36vh);object-fit:contain;translate:-50% -50%;filter:drop-shadow(3px 5px 0 #0b2229);rotate:-3deg;animation:graffiti-in 1.25s cubic-bezier(.17,.8,.25,1) both;transform-origin:center;transition:transform .85s cubic-bezier(.65,0,.25,1),rotate .85s,filter .85s;}
+.retro-spark{position:absolute;color:#f4d487;font:30px monospace;font-style:normal;animation:spark-in 1.8s ease-out both}.retro-spark.a{left:14%;top:18%;rotate:-15deg}.retro-spark.b{right:12%;top:61%;font-size:48px;animation-delay:.25s}.retro-spark.c{left:18%;bottom:14%;animation-delay:.4s}
+.intro-progress{position:absolute;left:50%;bottom:9%;translate:-50% 0;width:min(380px,72vw);display:grid;grid-template-columns:1fr 45px;gap:17px;align-items:center;color:#f6e8bc;font:700 12px monospace;letter-spacing:1px;}
+.intro-progress progress{appearance:none;width:100%;height:14px;border:2px solid #ecdcba;background:#132a42;box-shadow:3px 3px #10243d;}
+.intro-progress progress::-webkit-progress-bar{background:#132a42}.intro-progress progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,#e3bc67 0 9px,#234357 9px 12px);transition:width .2s ease}.intro-progress progress::-moz-progress-bar{background:#e3bc67}
+.jk-intro.intro-cinematic.intro-leaving{opacity:0;visibility:visible}.intro-leaving .retro-ticket{animation:ticket-out .85s cubic-bezier(.5,0,.25,1) both}.intro-leaving .retro-city{translate:0 5%;transition:translate .85s}.intro-leaving .retro-tag{animation:none;transform:translate(var(--tag-exit-x,0px),var(--tag-exit-y,-30vh)) scale(var(--tag-exit-scale,.3));rotate:0deg;filter:none;}
+.jk-revealing .pagina,.jk-revealing .footer{animation:desktop-arrive .85s ease-out both}.intro-paused *{animation-play-state:paused!important}.load-retry{position:absolute;bottom:2%;left:50%;translate:-50% 0;padding:10px 16px;color:#fbefd4;background:#263950;border:1px solid #cbb373;border-radius:4px;}
+@keyframes park-iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes ticket-in{from{opacity:0;transform:perspective(900px) rotateY(-22deg) translateY(45px) scale(.87)}to{opacity:1;transform:perspective(900px) rotateY(0deg)}}
+@keyframes graffiti-in{from{opacity:0;transform:translate(20px,25px) scale(.8) rotate(-7deg)}55%{opacity:1}to{opacity:1;transform:none}}
+@keyframes sun-rise{from{transform:translateY(120px) rotate(-16deg)}to{transform:none}}
+@keyframes city-rise{from{translate:0 80px;opacity:0}to{translate:0 0;opacity:.86}}
+@keyframes spark-in{from{opacity:0;scale:.2;transform:rotate(-40deg)}to{opacity:1;scale:1;transform:none}}
+@keyframes ticket-out{to{opacity:0;transform:perspective(1000px) rotateX(12deg) translateY(45px) scale(1.09)}}
+@keyframes desktop-arrive{from{opacity:.25}to{opacity:1}}
+@media(max-width:600px){.retro-ticket{height:37vh;top:46%;width:83vw}.retro-ticket-top,.retro-ticket-foot{left:15px;right:15px;font-size:8px;letter-spacing:0}.retro-ticket-top{top:18px}.retro-sticker{width:65px;padding:14px 3px;font-size:11px;right:-15px;bottom:-20px}.retro-title-plate{inset:52px 16px}.retro-tag.tag-intro-face{width:75vw;height:22vh;top:46%}.retro-sun{left:68%;width:120px;top:20%}.retro-city{height:62%}.intro-progress{bottom:17%}.retro-spark.a{left:9%;top:20%}}
+@media(prefers-reduced-motion:reduce){.jk-intro.intro-cinematic,.retro-ticket,.retro-city,.retro-sun,.retro-tag.tag-intro-face,.retro-spark{animation:none}.jk-intro.intro-cinematic,.tag-intro-face.retro-tag,.intro-iris-backdrop{transition-duration:.15s}.intro-leaving .retro-ticket{animation:none;opacity:0}.jk-revealing .pagina,.jk-revealing .footer{animation:none}}

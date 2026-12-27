@@ -29,64 +29,38 @@
       x:body.x+Math.cos(angle)*body.r*.75*sign,y:body.y+Math.sin(angle)*body.r*.75*sign,
       vx:body.vx*.65+Math.cos(angle)*sign*42,vy:body.vy*.65+Math.sin(angle)*sign*42}));
   }
-  // Exchange the previous core and small-control sizes, including short screens.
+  // Physical ring around Z, tilted towards the camera. Fit the projected
+  // silhouette, not a 2D ellipse enlarged after positioning.
   function controlRadius(kind,width,height){
-    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-    const oldCore=Math.min(width<600?clamp(width*.14,44,72):clamp(width*.09,66,108),height*(height<480?.12:.25))*.25;
-    const oldSmall=Math.min(clamp(width*.035,29,43),height*(height<480?.1:.16));
-    return kind==='core'?oldSmall:kind==='small'?oldCore:Math.min(clamp(width*.045,37,64),height*(height<480?.1:.16));
-  }
-  const arcCache=new WeakMap();
-  function orbitLayout(radii, width, height, headerBottom = 0, footerTop = height - 58) {
-    const largest = Math.max(...radii.slice(0, -1));
-    const top = Math.min(Math.max(16, headerBottom + 14), height * .14);
-    const bottom = Math.min(height - 54, footerTop - 10);
-    const clearance = radii.at(-1) + largest + 12;
-    return {
-      height, x: width / 2, y: (top + bottom) / 2, count: radii.length - 1,
-      rx: Math.max(0, Math.min(width / 2 - largest - 14, Math.max(clearance, height<500?width/2-largest-14:width*.34))),
-      ry: Math.max(0, Math.min((bottom - top) / 2 - largest, Math.max(clearance, (bottom - top) * .32)))
-    };
-  }
-  function orbitPoint(layout, index, phase = 0) {
-    if (index === layout.count) return {x: layout.x, y: layout.y};
-    let angle = -Math.PI / 2 + index / layout.count * Math.PI * 2 + phase;
-    // Equal travel distances prevent neighbours bunching at the tight ends of a compact ellipse.
-    if(layout.count>=8){
-      let table=arcCache.get(layout);
-      if(!table){table=[0];let x=0,y=-layout.ry;for(let i=1;i<=512;i++){const a=-Math.PI/2+i/512*Math.PI*2,nx=Math.cos(a)*layout.rx,ny=Math.sin(a)*layout.ry;table.push(table.at(-1)+Math.hypot(nx-x,ny-y));x=nx;y=ny;}arcCache.set(layout,table);}
-      const q=((index/layout.count+phase/(Math.PI*2))%1+1)%1,target=q*table.at(-1);let lo=0,hi=512;
-      while(hi-lo>1){const mid=(lo+hi)>>1;if(table[mid]<target)lo=mid;else hi=mid;}
-      angle=-Math.PI/2+(lo+(target-table[lo])/(table[hi]-table[lo]))/512*Math.PI*2;
-    }
-    return {x: layout.x + Math.cos(angle) * layout.rx, y: layout.y + Math.sin(angle) * layout.ry};
+    const short=Math.min(width,height)*(width<400&&height<400?.72:width<400&&height<600?.9:1),r=width<600?Math.min(28,short*.06):Math.min(44,short*.06);
+    return kind==='core'?Math.min(width<600?29:43,short*.075):kind==='small'?r*.72:r;
   }
   const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*v*(10+v*(-15+v*6));};
   function cameraDistance(height){return height/(2*Math.tan(Math.PI/8));}
   function perspectiveScale(height,depth=0){return cameraDistance(height)/(cameraDistance(height)-depth);}
-  // A different precessing orbital plane per satellite. All envelopes are C2 at the joins.
-  function orbitalPose(layout,index,t,minimum=0){
-    const q=Math.max(0,Math.min(1,t)),u=smooth(q**(.96+(index%3)*.065)),seed=index*1.618;
-    const turns=2+(index%2),angle=-Math.PI/2+index/layout.count*Math.PI*2+(u-1)*Math.PI*2*turns+.2*Math.sin(u*Math.PI*4+seed)*Math.sin(Math.PI*u)**2;
-    const release=smooth(q/.14),settle=smooth((q-.82)/.18),envelope=Math.sin(Math.PI*u)**2;
-    let x=Math.cos(angle),y=Math.sin(angle),z=0;
-    const ax=(.6+index*.06)*Math.sin(u*Math.PI*2+seed)*envelope;
-    const ay=(.65+index*.04)*Math.cos(u*Math.PI*2.6+seed)*envelope;
-    const az=.36*Math.sin(u*Math.PI*1.4+seed)*envelope;
-    [y,z]=[y*Math.cos(ax)-z*Math.sin(ax),y*Math.sin(ax)+z*Math.cos(ax)];
-    [x,z]=[x*Math.cos(ay)+z*Math.sin(ay),-x*Math.sin(ay)+z*Math.cos(ay)];
-    [x,y]=[x*Math.cos(az)-y*Math.sin(az),x*Math.sin(az)+y*Math.cos(az)];
-    const radius=release*(.70+.30*settle),height=layout.height||layout.ry*3;
-    const depth=height*((z*.18+.16*Math.sin(angle+seed))*envelope*release-.95*(1-release));
-    return{x:layout.x+x*layout.rx*radius,y:layout.y+y*layout.ry*radius,depth,reform:minimum+(1-minimum)*release};
+  function orbitLayout(radii,width,height,headerBottom=0,footerTop=height-58){
+    const largest=Math.max(...radii.slice(0,-1)),top=Math.min(Math.max(60,headerBottom+14),height*.19),bottom=Math.min(height-54,footerTop-10);
+    const layout={height,width,x:width/2,y:(top+bottom)/2,count:radii.length-1,phase:0,tilt:.55,portrait:height>width};
+    const ax=Math.max(largest+1,width/2-14),ay=Math.max(largest+1,(bottom-top)/2);let rx=Infinity,ry=Infinity;
+    for(let i=0;i<360;i++){const a=i*Math.PI/180,c=Math.cos(a),s=Math.sin(a),p=1/(1-layout.tilt*(layout.portrait?s:c));if(Math.abs(c)>.001)rx=Math.min(rx,(ax/p-largest)/Math.abs(c));if(Math.abs(s)>.001)ry=Math.min(ry,(ay/p-largest)/Math.abs(s));}
+    layout.rx=Math.max(0,rx);layout.ry=Math.max(0,ry);return layout;
   }
+  function ringPoint(layout,index,phase=0,release=1){
+    if(index===layout.count)return{x:layout.x,y:layout.y,depth:2,reform:1};
+    const a=-Math.PI/2+index/layout.count*Math.PI*2+phase,D=cameraDistance(layout.height);
+    const depth=D*(layout.tilt*(layout.portrait?Math.sin(a):Math.cos(a))*release-1.45*(1-release));
+    const p=perspectiveScale(layout.height,depth),radial=release;
+    return{x:layout.x+Math.cos(a)*layout.rx*radial*p,y:layout.y+Math.sin(a)*layout.ry*radial*p,depth,reform:release};
+  }
+  function orbitPoint(layout,index,phase=0){return ringPoint(layout,index,phase);}
   function arrivalPose(layout,index,t){
-    return index===layout.count?{x:layout.x,y:layout.y,reform:1,depth:2}:orbitalPose(layout,index,t);
+    if(index===layout.count)return ringPoint(layout,index);
+    const q=Math.max(0,Math.min(1,t));return ringPoint(layout,index,(layout.phase||0)-Math.PI*2*(1-smooth(q)),smooth(q/.32));
   }
   function returnPose(layout,index,start,t){
-    if(index===layout.count){const u=smooth(t/.12);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u,reform:1,depth:(start.depth||2)+(2-(start.depth||2))*u};}
-    if(t<=.17){const u=smooth(t/.12);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u,reform:(start.reform??1)*(1-u)+.18*u,depth:(start.depth||0)*(1-u)-(layout.height||layout.ry*3)*.95*u};}
-    return orbitalPose(layout,index,(t-.17)/.83,.18);
+    if(index===layout.count){const u=smooth(t/.2);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u,reform:1,depth:(start.depth??2)+(2-(start.depth??2))*u};}
+    if(t<.2){const u=smooth(t/.2);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u,reform:(start.reform??1)*(1-u),depth:(start.depth||0)*(1-u)-cameraDistance(layout.height)*1.45*u};}
+    return arrivalPose(layout,index,(t-.2)/.8);
   }
   function returnPoint(layout,index,start,t){const{x,y}=returnPose(layout,index,start,t);return{x,y};}
   return {cameraDistance,perspectiveScale,controlRadius,arrivalPose,returnPose,returnPoint,fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};

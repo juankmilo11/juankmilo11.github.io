@@ -1,0 +1,71 @@
+{
+  "source": "original Fontana 3D actors",
+  "columns": 8,
+  "rows": 4,
+  "actors": {
+    "family": {
+      "cell": [
+        160,
+        176
+      ],
+      "frames": 32,
+      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+    },
+    "child": {
+      "cell": [
+        100,
+        128
+      ],
+      "frames": 32,
+      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+    },
+    "person": {
+      "cell": [
+        112,
+        176
+      ],
+      "frames": 32,
+      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+    },
+    "dog": {
+      "cell": [
+        192,
+        96
+      ],
+      "frames": 32,
+      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+    },
+    "car": {
+      "cell": [
+        240,
+        104
+      ],
+      "frames": 32,
+      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+    },
+    "bicycle": {
+      "cell": [
+        216,
+        176
+      ],
+      "frames": 32,
+      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+    },
+    "bird": {
+      "cell": [
+        128,
+        96
+      ],
+      "frames": 32,
+      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+    },
+    "plane": {
+      "cell": [
+        144,
+        80
+      ],
+      "frames": 32,
+      "sampling": "one complete gait cycle; runtime cadence follows travel speed"
+    }
+  }
+}

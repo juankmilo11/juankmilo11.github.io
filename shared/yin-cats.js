@@ -20,11 +20,7 @@
   const mats=new Map();group.traverse(o=>{if(!o.isMesh)return;o.geometry=geometry(o.geometry.clone());
    if(!mats.has(o.material)){
     const original=o.material,isFur=/fur|hair/i.test(original.name);
-    const m=new T.MeshPhysicalMaterial({color:original.color,roughness:isFur?.84:.62,metalness:0,clearcoat:0,sheen:isFur?.25:0,sheenColor:original.color,sheenRoughness:.9,side:T.DoubleSide});m.name=original.name;
-    if(isFur){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 coatPosition;').replace('#include <begin_vertex>','#include <begin_vertex>\ncoatPosition=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 coatPosition;').replace('#include <color_fragment>',`#include <color_fragment>
-      float coatGrain=fract(sin(dot(floor(coatPosition*390.0),vec3(12.9898,78.233,37.719)))*43758.5453);
-      float coatDetail=1.0-smoothstep(.8,2.8,length(fwidth(coatPosition))*390.0);
-      diffuseColor.rgb*=1.0+(coatGrain-.5)*.10*coatDetail;`);};m.customProgramCacheKey=()=> 'anatomical-short-coat-v2';}
+    const m=new T.MeshStandardMaterial({color:original.color,roughness:isFur?.84:.62,metalness:0,side:T.DoubleSide});m.name=original.name;
     mats.set(original,material(m));
    }o.material=mats.get(o.material);
   });

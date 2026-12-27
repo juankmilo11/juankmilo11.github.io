@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.JKOrbSpin=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
  'use strict';
  const finite=(v,f=0)=>Number.isFinite(v)?v:f;
- function create(seed=0){return{q:[0,0,0,1],w:[.025,.07+seed*.004,.018],lastX:null,lastY:null,grabX:0,grabY:0};}
+ function create(seed=0){return{seed,q:[0,0,0,1],w:[.025,.07+seed*.004,.018],lastX:null,lastY:null,grabX:0,grabY:0};}
  function cap(s){const n=Math.hypot(...s.w);if(n>5)s.w=s.w.map(v=>v*5/n);}
  function drag(s,dx,dy,dt,r,mass=1){
   dt=Math.max(.008,Math.min(.05,finite(dt,.016)));r=Math.max(1,finite(r,1));
@@ -16,7 +16,7 @@
   if(s.inputPending){s.inputPending=false;}
   else if(s.manual){const decay=Math.exp(-dt*1.05);s.w=s.w.map(v=>v*decay);if(Math.hypot(...s.w)<.025){s.w=[0,0,0];s.manual=false;}}
   else if(b.held&&s.lastX!==null&&dt){const dx=x-s.lastX,dy=y-s.lastY;s.w=[dy/r/dt*.8*weight,dx/r/dt*.8*weight,-(s.grabX*dy-s.grabY*dx)/r/dt*.5*weight];}
-  else {const decay=Math.exp(-dt*.32),target=[finite(b.vy)/r*.12,.07+finite(b.vx)/r*.12,.018];s.w=s.w.map((v,i)=>finite(v)*decay+target[i]*(1-decay));}
+  else {const decay=Math.exp(-dt*.32),target=b.orbital?[.025,.07+(s.seed||0)*.004,.018]:[finite(b.vy)/r*.12,.07+finite(b.vx)/r*.12,.018];s.w=s.w.map((v,i)=>finite(v)*decay+target[i]*(1-decay));}
   s.lastX=x;s.lastY=y;cap(s);
   const speed=Math.hypot(...s.w),a=speed*dt/2;
   if(speed&&dt){const k=Math.sin(a)/speed,[x,y,z]=s.w.map(v=>v*k),w=Math.cos(a),[qx,qy,qz,qw]=s.q;
