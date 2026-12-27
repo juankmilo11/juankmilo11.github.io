@@ -295,9 +295,31 @@
         const damping=Math.exp(-dt*1.25);model.spin.w=model.spin.w.map(v=>v*damping);
         if(model.sculpture.quaternion.angleTo(model.front)<.02)model.resetSpin=false;
       }
-      if(index===nodes.length-1&&!model.spin.manual){if(!reduced.matches)model.yinPhase-=dt*Math.PI*2/rotationSeconds;model.sculpture.rotateZ(model.yinPhase);}
+      if(index===nodes.length-1&&!model.spin.manual){
+        if(!reduced.matches)model.yinPhase-=dt*Math.PI*2/rotationSeconds;
+        model.idleTilt??=new THREE.Quaternion();model.idleEuler??=new THREE.Euler();model.idleTarget??=new THREE.Quaternion();model.zSpin??=new THREE.Quaternion();
+        model.idleTilt.setFromEuler(model.idleEuler.set(reduced.matches?0:Math.sin(elapsed*.35)*.055,reduced.matches?0:Math.cos(elapsed*.29)*.07,0));
+        model.idleTarget.copy(model.front).multiply(model.idleTilt);model.zSpin.setFromAxisAngle(scene.userData.zAxis,model.yinPhase);
+        model.coreFacing??=new THREE.Quaternion().copy(model.sculpture.quaternion);
+        if(model.wasManual)model.coreFacing.copy(model.sculpture.quaternion).multiply(model.zSpin.clone().invert());
+        model.coreFacing.slerp(model.idleTarget,reduced.matches?1:1-Math.exp(-dt*2.4));
+        model.sculpture.quaternion.copy(model.coreFacing).multiply(model.zSpin);model.sculpture.quaternion.toArray(model.spin.q);
+      }
+      model.wasManual=model.spin.manual;
+
+      // A readable curved caption faces the viewer while its glass satellite
+      // rotates independently. Right-button rotation still turns the whole orb.
+      const caption=model.sculpture.children[1];
+      if(caption&&(model.node.classList.contains('enlace')||model.node.classList.contains('red-instagram'))){
+        model.captionTarget??=new THREE.Quaternion();model.captionTarget.copy(model.sculpture.quaternion).invert().multiply(model.front);
+        if(model.spin.manual)model.captionReturning=true;
+        else if(model.captionReturning){caption.quaternion.slerp(model.captionTarget,reduced.matches?1:1-Math.exp(-dt*3));if(caption.quaternion.angleTo(model.captionTarget)<.01)model.captionReturning=false;}
+        else caption.quaternion.copy(model.captionTarget);
+      }
+      model.frontAlignment=model.facing.copy(scene.userData.zAxis).applyQuaternion(model.sculpture.quaternion).dot(model.viewDirection);
+      if(caption){model.captionWorld??=new THREE.Quaternion();model.captionWorld.copy(model.sculpture.quaternion).multiply(caption.quaternion);model.captionAlignment=model.facing.copy(scene.userData.zAxis).applyQuaternion(model.captionWorld).dot(model.viewDirection);}
       if(model.node.classList.contains('enlace')){
-        const q=model.sculpture.quaternion,away=body.functional!==false&&model.facing.copy(scene.userData.zAxis).applyQuaternion(q).dot(model.viewDirection)<.45;
+        const away=body.functional!==false&&(model.captionAlignment??1)<.45;
         if(model.captionAway!==away){model.captionAway=away;model.node.classList.toggle('orb-label-away',away);}
       }
       if (model.hue !== body.hue && index !== nodes.length-1 && !model.node.classList.contains('red-instagram')) {
@@ -532,6 +554,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;releaseRotation(true);clearTimeout(retryTimer);retryTimer=0;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;manualStop=false;retryCount=0;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer&&framesRendered?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer&&framesRendered?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker vector atlas on curved surface',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',yinAsset:window.JKYinCats.assetStatus,yinDetail:window.JKYinCats.assetDetail,frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,cameraType:camera?.type||null,organizer3D:Boolean(organizer),renderScale,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer&&framesRendered?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer&&framesRendered?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker vector atlas on curved surface',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',yinAsset:window.JKYinCats.assetStatus,yinDetail:window.JKYinCats.assetDetail,frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,cameraType:camera?.type||null,organizer3D:Boolean(organizer),frontAlignments:models.map(m=>m.frontAlignment),captionAlignments:models.filter(m=>m.labelText).map(m=>m.captionAlignment),renderScale,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
   void initialize();
 })();

@@ -12,6 +12,10 @@ for original in high.objects:
 for original,copy in lookup.items():
  if original.parent in lookup:copy.parent=lookup[original.parent]
 bpy.context.window.scene=low
+# Subpixel guard-hair triangles shimmer at the 60–90px interactive size.
+# The studio sculpt retains them; the interactive silhouette uses smooth fur.
+for obj in list(low.objects):
+ if obj.type=='MESH' and 'Short soft guard hairs' in obj.name:bpy.data.objects.remove(obj,do_unlink=True)
 for obj in low.objects:
  if obj.type!='MESH' or 'continuous curled body' not in obj.name:continue
  bpy.ops.object.select_all(action='DESELECT');obj.select_set(True);bpy.context.view_layer.objects.active=obj

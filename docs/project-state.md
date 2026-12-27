@@ -1,3 +1,13 @@
+# Entrega activa — gatos definidos, contactos visibles y luz corta
+
+Ver [definición y contactos](crisp-orbs-light.md). Se repara la junta dorsal del
+modelo anatómico activo, se conserva el frente durante el giro automático y se
+retiran fibras subpíxel del LOD. Rótulos legibles y colisiones con radio proyectado,
+sin mover la distribución orbital mediante un segundo solver. JUANKA cambia la
+cuerda del cursor por luz radial corta; Unwind conserva su estela y agenda.
+
+El siguiente registro conserva las entregas previas.
+
 # Entrega activa — parque ligero y órbita con profundidad
 
 Ver [parque y satélites](park-calm-orbits.md). La nueva versión reduce la carga
