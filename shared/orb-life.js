@@ -38,6 +38,7 @@
   const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*v*(10+v*(-15+v*6));};
   function cameraDistance(height){return height/(2*Math.tan(Math.PI/8));}
   function perspectiveScale(height,depth=0){return cameraDistance(height)/(cameraDistance(height)-depth);}
+  function projectedRadius(body,height){const t=Math.max(0,Math.min(1,body.reform??1));return body.r*perspectiveScale(height,body.depth||0)*t*t*(3-2*t);}
   function orbitLayout(radii,width,height,headerBottom=0,footerTop=height-58){
     const largest=Math.max(...radii.slice(0,-1)),top=Math.min(Math.max(60,headerBottom+14),height*.19),bottom=Math.min(height-54,footerTop-10);
     const layout={height,width,x:width/2,y:(top+bottom)/2,count:radii.length-1,phase:0,tilt:.55,portrait:height>width};
@@ -63,5 +64,5 @@
     return arrivalPose(layout,index,(t-.2)/.8);
   }
   function returnPoint(layout,index,start,t){const{x,y}=returnPose(layout,index,start,t);return{x,y};}
-  return {cameraDistance,perspectiveScale,controlRadius,arrivalPose,returnPose,returnPoint,fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};
+  return {cameraDistance,perspectiveScale,projectedRadius,controlRadius,arrivalPose,returnPose,returnPoint,fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};
 });

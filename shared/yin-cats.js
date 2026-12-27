@@ -8,8 +8,8 @@
   pending=(async()=>{try{
    const base=new URL('shared/',document.baseURI),{GLTFLoader}=await import(new URL('vendor/GLTFLoader.js',base));
    const filename=detail==='studio'?'sleeping-cats.glb':'sleeping-cats-lite.glb';
-   let response=await fetch(new URL('assets/sleeping-cats/'+filename+'?v=2026-12-22-rounded',base),{signal:AbortSignal.timeout(15000)});
-   if(!response.ok&&detail!=='studio')response=await fetch(new URL('assets/sleeping-cats/sleeping-cats.glb?v=2026-12-22-rounded',base),{signal:AbortSignal.timeout(15000)});
+   let response=await fetch(new URL('assets/sleeping-cats/'+filename+'?v=2026-12-closed-seam',base),{signal:AbortSignal.timeout(15000)});
+   if(!response.ok&&detail!=='studio')response=await fetch(new URL('assets/sleeping-cats/sleeping-cats.glb?v=2026-12-closed-seam',base),{signal:AbortSignal.timeout(15000)});
    if(!response.ok)throw Error('Sleeping cats HTTP '+response.status);
    const gltf=await new GLTFLoader().parseAsync(await response.arrayBuffer(),base.href);
    source=gltf.scene;assetStatus='ready';assetDetail=response.url.includes('-lite.glb')?'interactive':'studio';return true;
@@ -93,6 +93,7 @@
   }
   group.userData={design:'interlocking-sculpted-cats',bodies:2,relief:true};return group;
  }
- function pose(group,time,still){if(group?.userData.source!=='blender-anatomical-v2')return;group.children.forEach((cat,i)=>{const breath=still?0:Math.sin(time*1.45+i*.85)*.003;cat.scale.set(1,1+breath*.5,1+breath);});}
+ function pose(group,time,still){if(group?.userData.source!=='blender-anatomical-v2')return;const breath=still?0:Math.sin(time*1.45)*.0015;group.scale.setScalar(1+breath);}
+
  return{bodyPoint,build,prepare,pose,get assetStatus(){return assetStatus;},get assetDetail(){return assetDetail;},get assetError(){return assetError;}};
 });

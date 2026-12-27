@@ -59,6 +59,12 @@
     obstacles = next;
   }
   function physicalOptions() { return { ...bounds, obstacles }; }
+  function inScreenSpace(items,action){
+    const radii=items.map(b=>b.r);
+    try{items.forEach(b=>b.r=Math.max(1,life.projectedRadius(b,bounds.height)));return action();}
+    finally{items.forEach((b,i)=>b.r=radii[i]);}
+  }
+  function projectVisible(body){return inScreenSpace([body],()=>physics.projectBody(body,physicalOptions()));}
   function liveBodies() { return bodies.filter(body => !body.broken); }
   function orbitHomes(phase = orbitPhase) {
     const headerBottom = Math.max(0, ...obstacles.filter(o => (o.id === 'clock' || o.id.startsWith('title-')) && o.y < bounds.height * .3).map(o => o.y + o.height));
@@ -118,13 +124,13 @@
         body.wasAtHome = atHome;
         body.x *= bounds.width / previous.width;
         body.y = bounds.top + (body.y - previous.top) * (bounds.bottom - bounds.top) / (previous.bottom - previous.top);
-        body.r = r;
+        body.r = r;body.depth=(body.depth||0)*bounds.height/previous.height;if(body.flight)body.flight.depth=(body.flight.depth||0)*bounds.height/previous.height;
         body.homeX = homeX; body.homeY = homeY;
         body.baseHomeX = homeX; body.baseHomeY = homeY;
       }
     });
     if(!initial)for(const child of bodies.slice(nodes.length)){
-      const root=bodies.find(b=>b.id===child.sourceId);child.x*=bounds.width/previous.width;child.y*=bounds.height/previous.height;
+      const root=bodies.find(b=>b.id===child.sourceId);child.x*=bounds.width/previous.width;child.y*=bounds.height/previous.height;child.depth=(child.depth||0)*bounds.height/previous.height;
       child.r=root.r*.72**child.generation;child.homeX=child.x;child.homeY=child.y;
     }
     orbitHomes(orbitPhase);
@@ -135,11 +141,12 @@
     bodies.slice(0,nodes.length).forEach((body, index) => {
       body.homeX = slots[index].x; body.homeY = slots[index].y;
       if (initial || body.wasAtHome || motion === 'orbiting') { body.x = body.homeX; body.y = body.homeY; }
+      if(motion==='orbiting')body.depth=life.orbitPoint(orbitLayout,index,orbitPhase).depth;
       delete body.wasAtHome;
       if(body.flight){body.flight.x*=bounds.width/previous.width;body.flight.y*=bounds.height/previous.height;}
     });
     if(!launched){bodies.forEach((body,index)=>{body.x=orbitLayout.x;body.y=orbitLayout.y;body.reform=index===nodes.length-1?1:0;body.depth=index===nodes.length-1?2:-160;});}
-    else if(!['emerging','returning'].includes(motion))bodies.forEach(body => physics.projectBody(body, physicalOptions()));
+    else if(!['emerging','returning','orbiting'].includes(motion)){const live=liveBodies();inScreenSpace(live,()=>physics.step(live,1/60,physicalOptions()));}
     paint();
   }
 
@@ -187,7 +194,9 @@
         Object.assign(child,{...part,id:body.id+'~'+index,sourceId:body.sourceId,parentId:body.id,node,hue:body.hue,damage:0,broken:false,reform:reduced.matches?1:.08,wallHits:0,obstacleHits:0,marching:body.marching,
           homeX:part.x,homeY:part.y,baseHomeX:part.x,baseHomeY:part.y});
         node.dataset.orbId=child.id;node.style.setProperty('--orb-hue',child.hue);node.style.setProperty('--orb-size',child.r*2+'px');
-        bodies.push(child);physics.projectBody(child,physicalOptions());
+        child.depth=body.depth||0;
+        const projection=life.perspectiveScale(bounds.height,child.depth);child.x=body.x+(child.x-body.x)*projection;child.y=body.y+(child.y-body.y)*projection;
+        bodies.push(child);projectVisible(child);
         if(part.functional){installInput(child);window.dispatchEvent(new CustomEvent('jk:orb-created',{detail:{node}}));node.addEventListener('click',event=>{if(event.defaultPrevented)return;if(!node.classList.contains('red-instagram')){event.preventDefault();window.dispatchEvent(new CustomEvent('jk:orb-activate',{detail:{sourceId:child.sourceId}}));}});}
       });
       window.dispatchEvent(new CustomEvent('jk:orb-damage',{detail:{id:body.id,x:body.x,y:body.y,r:body.r,hue:body.hue,damage:1,generation:body.generation,split:children.length>0}}));
@@ -354,7 +363,7 @@
     if (motion === 'orbiting') {
       // A shared phase keeps satellites spaced; kinematic paths are released
       // after this step so native drag input remains available.
-      orbitAge+=dt;orbitPhase = (orbitPhase + dt * ORBIT_RATE * Math.min(1,orbitAge/1.2) * (marchLevel === 2 ? 2 : 1)) % (Math.PI * 2);
+      orbitAge+=dt;orbitPhase = (orbitPhase + (grabs.size||spinLocks.size?0:dt) * ORBIT_RATE * Math.min(1,orbitAge/1.2) * (marchLevel === 2 ? 2 : 1)) % (Math.PI * 2);
       bodies.slice(0, nodes.length).forEach((body, index) => {
         if (body.held || body.broken) return;
         const point = life.orbitPoint(orbitLayout, index, orbitPhase);
@@ -363,7 +372,7 @@
         body.x = point.x; body.y = point.y; body.held = true; returning.push(body);
       });
     }
-    if(!['emerging','returning'].includes(motion))physics.step(liveBodies(), dt, { ...physicalOptions(), onWall: wall, onObstacle: obstacleContact, onCollision: pairContact });
+    if(!['emerging','returning','orbiting'].includes(motion)){const live=liveBodies();inScreenSpace(live,()=>physics.step(live,dt,{...physicalOptions(),onWall:wall,onObstacle:obstacleContact,onCollision:pairContact}));}
     flushDamage();
     if(!['emerging','returning'].includes(motion))bodies.forEach(body=>{body.reform=Math.min(1,body.reform+dt/(body.generation?.35:1.05));});
     for (const body of returning) body.held = false;
@@ -387,11 +396,12 @@
     if (!grab.moved) { body.vx = body.vy = 0; grab.lastFrame = now; return; }
     // The 40× mass core follows with deliberate resistance, rather than snapping.
     const follow = body.mass > 1 ? 1 - Math.exp(-dt * 12) : 1;
-    body.x = clamp(body.x + (grab.x - body.x) * follow, body.r, bounds.width - body.r);
-    body.y = clamp(body.y + (grab.y - body.y) * follow, bounds.top + body.r, bounds.bottom - body.r);
+    const screenRadius=life.projectedRadius(body,bounds.height);
+    body.x = clamp(body.x + (grab.x - body.x) * follow, screenRadius, bounds.width - screenRadius);
+    body.y = clamp(body.y + (grab.y - body.y) * follow, bounds.top + screenRadius, bounds.bottom - screenRadius);
     body.vx = (body.x - previousX) / dt;
     body.vy = (body.y - previousY) / dt;
-    physics.projectBody(body, physicalOptions());
+    projectVisible(body);
     grab.lastFrame = now;
   }
   function release(body, event, cancel = false) {
@@ -424,7 +434,7 @@
     }
     if (grab.moved) blockedClicks.set(body.node, performance.now() + 400);
     if (body.node.hasPointerCapture(grab.pointerId)) body.node.releasePointerCapture(grab.pointerId);
-    physics.projectBody(body, physicalOptions());
+    projectVisible(body);
     paint();
   }
   function installInput(body) {
@@ -483,7 +493,7 @@
       if (!ready || !interactive || body.broken || !vector) return;
       event.preventDefault();
       wake(body);
-      if (paused) { body.x += vector[0] * 12; body.y += vector[1] * 12; physics.projectBody(body, physicalOptions()); paint(); }
+      if (paused) { body.x += vector[0] * 12; body.y += vector[1] * 12; projectVisible(body); paint(); }
       else { body.vx += vector[0] * 100 / Math.sqrt(body.mass); body.vy += vector[1] * 100 / Math.sqrt(body.mass); }
     });
   }

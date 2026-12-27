@@ -33,5 +33,6 @@ test('interactive LOD keeps both cats and facial geometry within the rendering b
  assert.ok(triangles>25000&&triangles<45000);
  assert.ok(bytes.length<1100000);
  assert.ok(gltf.nodes.some(node=>/Closed sleeping eyelid/.test(node.name)));
+ assert.ok(!gltf.nodes.some(node=>/Short soft guard hairs/.test(node.name)),'Interactive fur must not shimmer from subpixel hair triangles');
  assert.ok(gltf.nodes.some(node=>/Tucked|continuous curled body/.test(node.name)));
 });

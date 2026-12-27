@@ -109,6 +109,8 @@ for cat in range(2):
  for o in objects[start:]:o.parent=group
  if cat:group.rotation_euler.y=math.pi # Blender Y is design depth axis; opposite curled pose.
  group.scale=(1.02,1.35,1.02)
+# Resolve the shared dorsal volume before export, not with competing depth pixels.
+exec((ROOT/'art/sleeping-cats/close-back-seam.py').read_text())
 # Save editable scene; original default scene is still retained in the blend.
 bpy.ops.object.select_all(action='DESELECT')
 for o in scene.objects:
