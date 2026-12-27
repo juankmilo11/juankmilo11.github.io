@@ -25,7 +25,7 @@
       retryCount++;failed=false;dirty=true;void initialize();
     },RETRY_DELAYS[retryCount]);
   }
-  let frame = 0, lastFrame = 0, lastPaint = -Infinity, elapsed = 0, dirty = true;
+  let frame = 0, lastFrame = 0, lastPaint = -Infinity, elapsed = 0, dirty = true, renderScale=1, slowFrames=0;
   let rotationSeconds = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rotation-speed')) || 7;
   let pointerX = 0, pointerY = 0, framesRendered = 0;
   let introOpen = Boolean(document.querySelector('.jk-intro'));
@@ -339,7 +339,7 @@
       model.coreMaterial.emissive.setHSL((body.hue??200)/360,.95,.32);
       model.coreMaterial.opacity=Math.min(1,model.baseOpacity+model.hover*.2);
       model.coreMaterial.emissiveIntensity = index===nodes.length-1 ? 0 : (model.node.classList.contains('enlace')||index===0 ? .12 : 0) + model.flash*.55+model.hover*3.2+model.impact*1.5;
-      model.displayedBody={...body,x:body.x,y:body.y,r:model.root.scale.x*projection,worldRadius:model.root.scale.x,projection};
+      model.displayedBody={...body,x:body.x,y:body.y,r:model.root.scale.x*projection,worldRadius:model.root.scale.x,baseRadius:body.r,projection};
     });
     scene.environmentRotation.y = Math.sin(elapsed*.09)*.17+pointerX*.07;
   }
@@ -355,6 +355,7 @@
       if(reduced.matches)for(const model of [...models,...descendants.values()]){
         if(model.impact>0&&!model.impactTimer)model.impactTimer=setTimeout(()=>{model.impact=0;model.flash=0;model.impactTimer=0;dirty=true;schedule();},180);
       }
+      for(const model of [...models,...descendants.values()]){const b=model.displayedBody;if(!b)continue;model.node.style.setProperty('--orb-x',`${b.x-b.baseRadius}px`);model.node.style.setProperty('--orb-y',`${b.y-b.baseRadius}px`);model.node.style.setProperty('--orb-visible-scale',b.r/(b.baseRadius||b.r||1));model.node.style.zIndex=String(2000+Math.round(b.depth||0));}
       framesRendered++;window.dispatchEvent(new CustomEvent('jk:orbs-frame',{detail:{version:latestVersion}}));
       canvas.hidden = false;
       canvas.style.display = 'block';
@@ -368,6 +369,8 @@
     frame=0;
     if(!renderer||!available()||introOpen)return;
     if(now-lastPaint>=1000/30) {
+      const gap=lastFrame?now-lastFrame:0;slowFrames=gap>130?slowFrames+1:Math.max(0,slowFrames-1);
+      if(slowFrames>=6&&renderScale>.5&&!rotationGrab&&!pressed.size){renderScale=Math.max(.45,renderScale*.75);slowFrames=0;setResolution();}
       const dt = lastFrame ? Math.min(.25,(now-lastFrame)/1000) : 0;
       lastFrame=now;lastPaint=now;
       if(!reduced.matches){elapsed+=dt;}
@@ -379,10 +382,13 @@
     if(!renderer||!available()||frame||introOpen||(reduced.matches&&!dirty))return;
     frame=requestAnimationFrame(tick);
   }
+  function setResolution(){if(!renderer)return;
+    renderer.setPixelRatio(renderScale*Math.min(devicePixelRatio||1,(navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4)?1:1.25,Math.sqrt(((navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4)?700000:1400000)/(innerWidth*innerHeight))));
+    renderer.setSize(innerWidth,innerHeight,false);
+  }
   function resize() {
     releaseRotation(true);if(!renderer)return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,(navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4)?1:1.25,Math.sqrt(((navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4)?700000:1400000)/(innerWidth*innerHeight))));
-    renderer.setSize(innerWidth,innerHeight,false);
+    setResolution();
     camera.aspect=innerWidth/innerHeight;camera.position.z=window.JKOrbLife.cameraDistance(innerHeight);
     camera.updateProjectionMatrix();dirty=true;schedule();
   }
@@ -537,6 +543,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;releaseRotation(true);clearTimeout(retryTimer);retryTimer=0;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;manualStop=false;retryCount=0;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',yinAsset:window.JKYinCats.assetStatus,yinDetail:window.JKYinCats.assetDetail,frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,cameraType:camera?.type||null,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',yinAsset:window.JKYinCats.assetStatus,yinDetail:window.JKYinCats.assetDetail,frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,cameraType:camera?.type||null,renderScale,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
   void initialize();
 })();

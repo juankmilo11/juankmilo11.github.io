@@ -1,3 +1,14 @@
+# Entrega activa — arte orbital de JUANKA y jardín de Unwind
+
+Ver [arte, órbitas y verificación](orbital-art.md). Nueva introducción urbana,
+recorridos independientes en3D con varios giros, alineación de controles por
+fotograma, estela física del kanji y parque permanente sin selector de colores.
+Unwind incorpora arte editorial propio, intro botánica, cursor de hoja,
+jardín interactivo y controles de pausa/movimiento reducido. Agenda/API v13
+conservadas; no se modificaron datos ni se creó la cuenta pendiente de Cris.
+
+El siguiente registro conserva las entregas previas.
+
 # Entrega activa — Unwind / Cris y burbujas con perspectiva
 
 Ver [Unwind, agenda y acceso de Cris](unwind-cris.md). Nueva aplicación pública

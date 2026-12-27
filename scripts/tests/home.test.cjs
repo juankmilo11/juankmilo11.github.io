@@ -291,22 +291,9 @@ test('the single background selection remains stable for repeated Yin Yang activ
   for(let i=0;i<6;i++)assert.equal(page.read('elegirSiguienteGif()'),0);
 });
 
-test('color mode persists until Yin Yang resumes GIFs without opening windows', async () => {
-  const page = browser({ imageDelay: 2000 });
-  await page.advance(500);
-  page.click('.pausa-orbitas');
-  const color = page.document.documentElement.style.getPropertyValue('--page-bg');
-  assert.match(color, /^hsl\(/);
-  await page.advance(2000);
-  assert.equal(page.document.body.classList.contains('fondo-gif'), false, 'A stale image load must not overwrite the selected color');
-  assert.equal(page.document.documentElement.style.getPropertyValue('--page-bg'), color);
-  await page.advance(7000);
-  assert.equal(page.document.body.classList.contains('fondo-gif'), false);
-  assert.equal(page.controls['.pausa-orbitas'].getAttribute('aria-pressed'),'true');
-  page.click('.escenario');await page.advance(1000);
-  assert.equal(page.document.body.classList.contains('fondo-gif'),true);
-  assert.equal(page.controls['.pausa-orbitas'].getAttribute('aria-pressed'),'false');
-  assert.equal(page.windows().length,0);
+test('organizer never replaces the park with a solid color, including a delayed image',async()=>{
+ const p=browser({imageDelay:2000});await p.advance(500);p.click('.pausa-orbitas');await p.advance(4000);
+ assert.equal(p.document.documentElement.style.getPropertyValue('--page-bg'),'');assert.equal(p.document.body.classList.contains('fondo-gif'),true);p.click('.escenario');await p.advance(1000);assert.equal(p.document.body.classList.contains('fondo-gif'),true);assert.equal(p.windows().length,0);
 });
 
 test('unavailable GIFs leave the page visible and retry without opening windows', async () => {
@@ -351,21 +338,10 @@ test('hiding during initial image loading prevents stale swaps and allows resumi
   assert.ok(shownGif(page));
 });
 
-test('visibility changes preserve manual color mode', async () => {
-  const page = browser();
-  await page.advance(5000);
-  page.click('.pausa-orbitas');
-  const color = page.document.documentElement.style.getPropertyValue('--page-bg');
-  const loaded = page.images.length;
-  page.document.hidden = true;
-  page.document.dispatch('visibilitychange');
-  await page.advance(30000);
-  page.document.hidden = false;
-  page.document.dispatch('visibilitychange');
-  await page.advance(30000);
-  assert.equal(page.document.documentElement.style.getPropertyValue('--page-bg'), color);
-  assert.equal(page.document.body.classList.contains('fondo-gif'), false);
-  assert.equal(page.images.length, loaded);
+test('organizing and visibility keep the original park background',async()=>{
+ const p=browser();await p.advance(5000);const first=shownGif(p);p.click('.pausa-orbitas');
+ assert.equal(p.document.body.classList.contains('fondo-gif'),true);assert.equal(p.document.documentElement.style.getPropertyValue('--page-bg'),'');
+ p.document.hidden=true;p.document.dispatch('visibilitychange');await p.advance(1000);p.document.hidden=false;p.document.dispatch('visibilitychange');await p.advance(1000);assert.equal(shownGif(p),first);
 });
 
 test('the homepage has no clock, ship controls or clock timer', () => {

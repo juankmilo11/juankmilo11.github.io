@@ -54,3 +54,8 @@ costosa del parque, controles 3D y fallback accesible. No modifica clientes real
 La optimización usa vídeo del mismo parque en equipos de hasta4 núcleos/4GB o
 ahorro de datos; las burbujas mantienen perspectiva3D, interacción y fallback.
 No se rerenderizaron ni sustituyeron los vídeos del parque.
+
+La evolución visual incluye arte editorial original, fondo con textura botánica,
+introducción animada, cursor de hoja, jardín de intenciones y pausa de animaciones.
+Detalles y comprobaciones en [arte orbital](orbital-art.md). La agenda continúa
+siendo el mismo sistema; las interacciones decorativas no hacen reservas.

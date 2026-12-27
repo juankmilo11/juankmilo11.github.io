@@ -64,21 +64,30 @@
   const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*v*(10+v*(-15+v*6));};
   function cameraDistance(height){return height/(2*Math.tan(Math.PI/8));}
   function perspectiveScale(height,depth=0){return cameraDistance(height)/(cameraDistance(height)-depth);}
-  function depthArc(height,u,index){const near=height*(.22+.035*Math.sin(index*1.7));return u<.55?-height*.95+(height*.95+near)*smooth(u/.55):near*(1-smooth((u-.55)/.45));}
-  function arrivalPose(layout,index,t){
-    if(index===layout.count)return{x:layout.x,y:layout.y,reform:1,depth:2};
-    const u=smooth(Math.pow(Math.max(0,Math.min(1,t)),.92+(index%3)*.09)),home=orbitPoint(layout,index),height=layout.height||layout.ry*3,turn=(index%2?1:-1)*(.38+.08*(index%3))*Math.PI;
-    const angle=Math.atan2((home.y-layout.y)/(layout.ry||1),(home.x-layout.x)/(layout.rx||1))+turn*(1-u);
-    return{x:layout.x+Math.cos(angle)*layout.rx*u,y:layout.y+Math.sin(angle)*layout.ry*u,reform:smooth(t/.6),depth:depthArc(height,u,index)};
+  // A different precessing orbital plane per satellite. All envelopes are C2 at the joins.
+  function orbitalPose(layout,index,t,minimum=0){
+    const q=Math.max(0,Math.min(1,t)),u=smooth(q**(.96+(index%3)*.065)),seed=index*1.618;
+    const turns=2+(index%2),angle=-Math.PI/2+index/layout.count*Math.PI*2+(u-1)*Math.PI*2*turns+.2*Math.sin(u*Math.PI*4+seed)*Math.sin(Math.PI*u)**2;
+    const release=smooth(q/.14),settle=smooth((q-.82)/.18),envelope=Math.sin(Math.PI*u)**2;
+    let x=Math.cos(angle),y=Math.sin(angle),z=0;
+    const ax=(.6+index*.06)*Math.sin(u*Math.PI*2+seed)*envelope;
+    const ay=(.65+index*.04)*Math.cos(u*Math.PI*2.6+seed)*envelope;
+    const az=.36*Math.sin(u*Math.PI*1.4+seed)*envelope;
+    [y,z]=[y*Math.cos(ax)-z*Math.sin(ax),y*Math.sin(ax)+z*Math.cos(ax)];
+    [x,z]=[x*Math.cos(ay)+z*Math.sin(ay),-x*Math.sin(ay)+z*Math.cos(ay)];
+    [x,y]=[x*Math.cos(az)-y*Math.sin(az),x*Math.sin(az)+y*Math.cos(az)];
+    const radius=release*(.70+.30*settle),height=layout.height||layout.ry*3;
+    const depth=height*((z*.18+.16*Math.sin(angle+seed))*envelope*release-.95*(1-release));
+    return{x:layout.x+x*layout.rx*radius,y:layout.y+y*layout.ry*radius,depth,reform:minimum+(1-minimum)*release};
   }
-  function returnPoint(layout,index,start,t){
-    if(t<=.27||index===layout.count){const u=smooth(t/.27);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u};}
-    const q=Math.max(0,Math.min(1,(t-.38)/.62)),u=smooth(Math.pow(q,.94+(index%3)*.07)),release=smooth(q/.58),point=orbitPoint(layout,index,Math.PI*2*u+Math.sin(q*Math.PI)**2*.22*(index%2?1:-1));
-    return{x:layout.x+(point.x-layout.x)*release,y:layout.y+(point.y-layout.y)*release};
+  function arrivalPose(layout,index,t){
+    return index===layout.count?{x:layout.x,y:layout.y,reform:1,depth:2}:orbitalPose(layout,index,t);
   }
   function returnPose(layout,index,start,t){
-    const core=index===layout.count,gather=smooth(t/.27),q=Math.max(0,Math.min(1,(t-.38)/.62)),height=layout.height||layout.ry*3;
-    return{...returnPoint(layout,index,start,t),reform:core?1:t<.38?(start.reform??1)*(1-gather)+.18*gather:.18+.82*smooth(q/.58),depth:core?2:t<.38?(start.depth||0)*(1-gather)-height*.95*gather:depthArc(height,smooth(q),index)};
+    if(index===layout.count){const u=smooth(t/.12);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u,reform:1,depth:(start.depth||2)+(2-(start.depth||2))*u};}
+    if(t<=.17){const u=smooth(t/.12);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u,reform:(start.reform??1)*(1-u)+.18*u,depth:(start.depth||0)*(1-u)-(layout.height||layout.ry*3)*.95*u};}
+    return orbitalPose(layout,index,(t-.17)/.83,.18);
   }
+  function returnPoint(layout,index,start,t){const{x,y}=returnPose(layout,index,start,t);return{x,y};}
   return {cameraDistance,perspectiveScale,controlRadius,arrivalPose,returnPose,returnPoint,fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};
 });

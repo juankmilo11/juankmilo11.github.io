@@ -11,7 +11,7 @@ for (const name of ['admin.js', 'admin.css','workspace.js']) {
   await cp(new URL('pages/admin/' + name, root), new URL(name, output));
 }
 for (const directory of ['shared/', 'js/', 'img/']) await mkdir(new URL(directory, output));
-for (const name of ['api.js', 'api-config.js']) {
+for (const name of ['api.js', 'api-config.js', 'kinetic-trail.js']) {
   await cp(new URL('shared/' + name, root), new URL('shared/' + name, output));
 }
 await cp(new URL('pages/paula/js/schedule.js', root), new URL('js/schedule.js', output));

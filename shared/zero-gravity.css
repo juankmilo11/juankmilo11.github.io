@@ -164,3 +164,8 @@ body:is(.orbits-emerging,.orbits-returning) .escenario{z-index:3}
 /* The native hit targets track the perspective-projected surface. */
 .escenario,.enlace,.red-instagram,.boton_color{scale:var(--orb-projection,1);transform-origin:center;}
 body.orbits-emerging .enlace,body.orbits-emerging .red-instagram,body.orbits-returning .enlace,body.orbits-returning .red-instagram{scale:calc(var(--orb-projection,1)*var(--reform,1));}
+
+/* Translation is applied before individual scale; the hit target and rendered sphere share a center. */
+.escenario,.enlace,.red-instagram,.boton_color{translate:var(--orb-x) var(--orb-y);transform:none!important;scale:var(--orb-visible-scale,1)!important;transition:border-color .15s,box-shadow .15s;will-change:translate,scale;}
+/* The older social-link rule must not impose a different width than its 3D surface. */
+.redes .red-instagram{width:var(--orb-size);height:var(--orb-size);min-width:0;min-height:0;}

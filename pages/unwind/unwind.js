@@ -1,5 +1,5 @@
 (()=>{'use strict';document.documentElement.classList.add('js');const $=s=>document.querySelector(s),reduced=matchMedia('(prefers-reduced-motion:reduce)'),save=navigator.connection?.saveData;
-setTimeout(()=>$('.arrival')?.remove(),2100);
+
 const observer='IntersectionObserver'in window?new IntersectionObserver(items=>items.forEach(i=>{if(i.isIntersecting){i.target.classList.add('is-visible');observer.unobserve(i.target)}}),{threshold:.12}):null;
 $$('.reveal').forEach(n=>observer?observer.observe(n):n.classList.add('is-visible'));
 function $$(s){return [...document.querySelectorAll(s)]}function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
