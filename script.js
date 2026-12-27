@@ -34,28 +34,6 @@ let versionFondo = 0;
 let temporizadorGlitch;
 let finGlitch;
 let velocidadMaxima = false;
-const COLOR_RANGES = { hue: [0, 359], saturation: [70, 89], lightness: [15, 34] };
-let ultimoColorFondo = "";
-
-function numeroAleatorio([min, max]) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function cambiarColorFondo() {
-  // Manual color mode remains active until the Yin Yang resumes the slideshow.
-  versionFondo++;
-  clearTimeout(temporizadorFondo);
-  botonColor.setAttribute("aria-pressed", "true");
-  document.body.classList.remove("fondo-gif", "fondo-oscurecido");
-  let color;
-  do {
-    color = `hsl(${numeroAleatorio(COLOR_RANGES.hue)} ${numeroAleatorio(COLOR_RANGES.saturation)}% ${numeroAleatorio(COLOR_RANGES.lightness)}%)`;
-  } while (color === ultimoColorFondo);
-  ultimoColorFondo = color;
-  document.documentElement.style.setProperty("--page-bg", color);
-  window.dispatchEvent(new CustomEvent('jk:wallpaper-color'));
-}
-
 function luminanciaColor(hex) {
   const rgb = hex.replace("#", "").match(/.{2}/g).map((channel) => parseInt(channel, 16) / 255);
   const linear = rgb.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
@@ -325,7 +303,7 @@ function crearVentana(enlace) {
   return ventana;
 }
 
-botonColor.addEventListener("click", cambiarColorFondo);
+botonColor.addEventListener("click",()=>animarTitulo());
 escenario.addEventListener("click", activarYinYang);
 
 enlaces.forEach((enlace) => {
@@ -385,10 +363,7 @@ function activarYinYang() {
   if (inicioEnCurso) return;
   cambiarVelocidad();
   animarTitulo(velocidadMaxima ? Infinity : DURACION_GLITCH);
-  if (botonColor.getAttribute('aria-pressed') === 'true') {
-    botonColor.setAttribute('aria-pressed', 'false');
-    cambiarFondoGif();
-  }
+
 }
 
 
@@ -471,5 +446,5 @@ window.addEventListener('message', evento => {
 window.addEventListener('jk:orb-activate',event=>{
   if(inicioEnCurso||!event.detail?.sourceId)return;
   const source=[botonColor,escenario,...enlaces].find(node=>node.dataset.orbId===event.detail.sourceId);
-  if(source===botonColor)cambiarColorFondo();else if(source===escenario)activarYinYang();else if(source)crearVentana(source);
+  if(source===botonColor)botonColor.click();else if(source===escenario)activarYinYang();else if(source)crearVentana(source);
 });

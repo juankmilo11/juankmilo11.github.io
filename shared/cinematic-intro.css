@@ -47,3 +47,29 @@
 
 .intro-world i::before{content:"";position:absolute;left:-1px;right:-1px;top:100%;height:calc(var(--rise)*10px);background:linear-gradient(#3c5141,#1b302c);transform-origin:top;transform:rotateX(-90deg);backface-visibility:hidden;}
 .intro-world i{transform-style:preserve-3d;}
+
+/* Urban ink atlas: original graffiti, an illuminated park and hand-painted orbital marks. */
+.intro-cinematic .tag-intro-panorama{background:linear-gradient(100deg,#061b20d9,#09242bd1 58%,#09191ce8),url('../img/fondos/fontana/poster.webp') center 64%/cover;filter:saturate(.55);animation:atlas-pan 9s ease-out both;}
+.intro-atlas{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.intro-atlas>span{position:absolute;left:50%;top:46%;width:min(83vw,1100px);aspect-ratio:1;border-radius:50%;border:1px solid #9dd8cf26;transform:translate(-50%,-50%) rotateX(61deg) rotateZ(-18deg);box-shadow:0 0 55px #d7c0770a,inset 0 0 55px #8ccac80a;animation:atlas-orbit 15s ease-in-out infinite alternate;}
+.intro-atlas>span:nth-child(2){width:min(65vw,900px);border-color:#e9ce7940;animation-delay:-6s;rotate:32deg;}
+.intro-atlas>span:nth-child(3){width:min(95vw,1300px);border-style:dashed;border-color:#d1e3d51a;rotate:-32deg;animation-delay:-9s;}
+.intro-atlas svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#e7d49c88;stroke-width:1;}
+.intro-brush{stroke:#d9c278;stroke-width:8;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:ink-mark 2.4s 2.3s cubic-bezier(.2,.65,.3,1) forwards;filter:drop-shadow(0 0 13px #e7bf4c33);}
+.intro-brush.thin{stroke-width:2;stroke:#9cd3c4;animation-delay:2.8s;}
+.intro-coordinates{position:absolute;inset:8% 7%;display:flex;justify-content:space-between;align-items:start;pointer-events:none;font:10px/1.4 'JK Marker',system-ui;letter-spacing:3px;color:#d5dfc291;}
+.intro-cinematic .tag-intro-sculpture{width:min(85vw,780px);animation:ink-sculpture 5s 1s cubic-bezier(.17,.67,.28,1) both;}
+.intro-cinematic .tag-intro-face{opacity:.94;filter:drop-shadow(1px 1px #e5f5ce99) drop-shadow(0 15px 22px #0009);}
+.intro-cinematic .tag-intro-layer{background:linear-gradient(155deg,#e9d794b8,#255a56 35%,#a6d9cc 50%,#142e37 70%,#c6b47a);}
+.intro-cinematic .tag-intro-glass{background:linear-gradient(120deg,#f5e7b46b,#85c6c625 30%,#ffffff9c 48%,#427f8450 58%,#f0dba760);}
+.intro-cinematic .tag-intro-light{animation:tag-light 4s 2s ease-in-out both;}
+.intro-cinematic .tag-intro-reflection{top:61%;opacity:.18;width:min(85vw,780px);left:calc(50% - min(42.5vw,390px));}
+.intro-cinematic .tag-intro-halo{background:radial-gradient(ellipse at 53% 43%,#87c7bb28,transparent 50%),radial-gradient(ellipse at 25% 65%,#d6af5b1f,transparent 40%);}
+.intro-cinematic .intro-progress{bottom:9%;width:min(340px,68vw);color:#e8d89e;}
+.intro-cinematic .intro-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#6b9e91,#e6d298);box-shadow:0 0 10px #e6d29877;}
+@keyframes ink-sculpture{0%{opacity:0;transform:translate3d(-25px,30px,-300px) rotateX(18deg) rotateY(-55deg) rotateZ(-5deg) scale(.65)}30%{opacity:1}72%{transform:translate3d(0,-5px,15px) rotateX(7deg) rotateY(-10deg) rotateZ(-2deg)}100%{opacity:1;transform:translateZ(0) rotateY(-5deg) rotateX(4deg) rotateZ(-2deg)}}
+@keyframes ink-mark{to{stroke-dashoffset:0}}
+@keyframes atlas-pan{from{transform:scale(1.15) translateY(2%);opacity:.15}to{transform:scale(1.03);opacity:1}}
+@keyframes atlas-orbit{from{transform:translate(-50%,-50%) rotateX(65deg) rotateY(-15deg) rotateZ(-24deg)}to{transform:translate(-50%,-50%) rotateX(57deg) rotateY(15deg) rotateZ(24deg)}}
+@media(max-width:600px){.intro-cinematic .tag-intro-sculpture{width:95vw}.intro-coordinates{inset:8% 7%;font-size:8px;letter-spacing:1.6px;flex-direction:column;gap:12px;justify-content:start}.intro-atlas>span{width:130vw}.intro-cinematic .tag-intro-reflection{width:95vw;left:2.5%}}
+@media(prefers-reduced-motion:reduce){.intro-cinematic .tag-intro-sculpture,.intro-cinematic .tag-intro-panorama,.intro-atlas>span,.intro-brush{animation:none}.intro-brush{stroke-dashoffset:0}.intro-cinematic .tag-intro-sculpture{transform:rotateY(-5deg) rotateZ(-2deg)}}

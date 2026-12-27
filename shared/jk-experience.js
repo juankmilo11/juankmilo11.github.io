@@ -11,8 +11,8 @@
     intro.classList.add('intro-cinematic','intro-graffiti');
     intro.classList.toggle('intro-paused',document.hidden);
     const layers=matchMedia('(max-width:600px)').matches?8:12;
-    const chunks=Array.from({length:45},(_,i)=>{const col=i%9,row=Math.floor(i/9),height=1+Math.round(2*(Math.sin(col*.8)+Math.cos(row*1.3)+2));return `<i style="--col:${col};--row:${row};--rise:${height};--chunk-delay:${Math.hypot(col-4,row-2)*.12}s"></i>`;}).join('');
-    intro.innerHTML=`<div class="intro-world" aria-hidden="true">${chunks}</div><div class="tag-intro-panorama" aria-hidden="true"></div><div class="tag-intro-halo" aria-hidden="true"></div><div class="tag-intro-perspective" aria-hidden="true"><div class="tag-intro-sculpture">${Array.from({length:layers},(_,i)=>`<span class="tag-intro-layer" style="--depth:${i}"></span>`).join('')}<img class="tag-intro-face" src="${tag}" alt="" decoding="sync"><span class="tag-intro-glass"></span><div class="tag-intro-light"></div></div><div class="tag-intro-reflection"></div><div class="tag-intro-shadow"></div></div><div class="tag-intro-dust" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--dust:${i}"></i>`).join('')}</div><div class="intro-progress"><progress max="100" value="0" aria-label="Recursos de JUANKA"></progress><span>0%</span></div>`;
+
+    intro.innerHTML=`<div class="intro-atlas" aria-hidden="true"><span></span><span></span><span></span><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><path class="intro-brush" d="M95 490Q292 535 622 457T1120 441"/><path class="intro-brush thin" d="M165 542Q422 546 889 482"/><circle cx="1015" cy="186" r="19"/><path d="M1000 186h30m-15-15v30"/></svg></div><div class="intro-coordinates" aria-hidden="true"><span>BOGOTÁ / COLOMBIA</span><span>UN PEQUEÑO UNIVERSO</span></div><div class="tag-intro-panorama" aria-hidden="true"></div><div class="tag-intro-halo" aria-hidden="true"></div><div class="tag-intro-perspective" aria-hidden="true"><div class="tag-intro-sculpture">${Array.from({length:layers},(_,i)=>`<span class="tag-intro-layer" style="--depth:${i}"></span>`).join('')}<img class="tag-intro-face" src="${tag}" alt="" decoding="sync"><span class="tag-intro-glass"></span><div class="tag-intro-light"></div></div><div class="tag-intro-reflection"></div><div class="tag-intro-shadow"></div></div><div class="tag-intro-dust" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--dust:${i}"></i>`).join('')}</div><div class="intro-progress"><progress max="100" value="0" aria-label="Recursos de JUANKA"></progress><span>0%</span></div>`;
   }
   let enteredAt=null,interactive=false;
   function lock(){interactive=false;areas.forEach(area=>{area.inert=true;});document.body.classList.remove('jk-interactive');}
@@ -22,7 +22,7 @@
   const started=performance.now();
   const focusMilliseconds=0;
   const closingMilliseconds=reduced.matches?150:900;
-  const minimumPresentation=(reduced.matches?650:4600)+focusMilliseconds;
+  const minimumPresentation=(reduced.matches?650:6500)+focusMilliseconds;
   let closingTimer=0;
   areas.forEach(area=>{area.inert=true;});
   document.fonts?.ready.then(()=>{fontsReady=true;});
@@ -62,13 +62,14 @@
   }
   window.addEventListener('jk:ready',()=>{ready=true;check();});
   check();
+  const trail=window.JKKineticTrail?.mount({className:'kanji-light-trail',enabled:()=>finePointer.matches&&!reduced.matches&&!navigator.connection?.saveData&&document.body.classList.contains('jk-entered')&&!document.querySelector('.ventana')});
   let targetX=0,targetY=0,x=0,y=0,frame=0,last=0,visible=false;
   function move(now){
     frame=0;if(!visible||document.hidden)return;
     const dt=Math.min(.06,(now-(last||now-16))/1000);last=now;
     const follow=reduced.matches?1:1-Math.exp(-dt*15);
     x+=(targetX-x)*follow;y+=(targetY-y)*follow;
-    dot.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+    dot.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;trail?.push(x,y);
     if(Math.hypot(targetX-x,targetY-y)>.15)frame=requestAnimationFrame(move);else last=0;
   }
   document.addEventListener('pointermove',event=>{
@@ -78,11 +79,11 @@
     if(!visible){x=targetX;y=targetY;visible=true;dot.hidden=false;dot.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;document.body.classList.add('ink-cursor-active');}
     if(!frame)frame=requestAnimationFrame(move);
   },{passive:true});
-  function hide(){document.body.classList.remove('ink-cursor-active');visible=false;if(dot)dot.hidden=true;cancelAnimationFrame(frame);frame=0;last=0;}
+  function hide(){trail?.hide();document.body.classList.remove('ink-cursor-active');visible=false;if(dot)dot.hidden=true;cancelAnimationFrame(frame);frame=0;last=0;}
   document.addEventListener('pointerout',event=>{if(!event.relatedTarget||event.relatedTarget.tagName==='IFRAME')hide();});
   window.addEventListener('blur',hide);
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();});
   window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(closingTimer);hide();});
   window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();else if(!document.body.classList.contains('jk-entered'))revealDesktop();}});
-  window.JKExperience={snapshot:()=>({progress,ready,done,interactive,entered:document.body.classList.contains('jk-entered'),style:'juanka-graffiti-3d',lettering:'original-juanka-tag',optics:'refracted-panorama-and-extruded-ink',focusMilliseconds,closingMilliseconds,openingMilliseconds:reduced.matches?0:1800,mapStyle:'radial-voxel-assembly',totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,cursor:{kind:'brush-light-kanji',visible,x,y,targetX,targetY}})};
+  window.JKExperience={snapshot:()=>({progress,ready,done,interactive,entered:document.body.classList.contains('jk-entered'),style:'juanka-graffiti-3d',lettering:'original-juanka-tag',optics:'refracted-panorama-and-extruded-ink',focusMilliseconds,closingMilliseconds,openingMilliseconds:reduced.matches?0:1800,mapStyle:'radial-voxel-assembly',totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,trail:trail?.snapshot(),cursor:{kind:'brush-light-kanji',visible,x,y,targetX,targetY}})};
 })();

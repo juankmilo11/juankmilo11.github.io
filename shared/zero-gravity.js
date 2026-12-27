@@ -79,7 +79,7 @@
   window.addEventListener('jk:orb-surfaces-fallback',()=>{if(pendingUnlock)requestAnimationFrame(unlockInputs);});
   function beginEmergence(){
     launched=true;lockInputs();orbitPhase=0;orbitHomes();
-    bodies.forEach((body,index)=>{body.x=orbitLayout.x;body.y=orbitLayout.y;body.vx=body.vy=0;body.reform=index===nodes.length-1?1:0;body.depth=index===nodes.length-1?2:-160;body.flight={x:body.x,y:body.y,elapsed:0,duration:2.1+(index%3)*.23,delay:index===nodes.length-1?0:index*.25};});
+    bodies.forEach((body,index)=>{body.x=orbitLayout.x;body.y=orbitLayout.y;body.vx=body.vy=0;body.reform=index===nodes.length-1?1:0;body.depth=index===nodes.length-1?2:-160;body.flight={x:body.x,y:body.y,elapsed:0,duration:19+(index%3)*2.3+(index%2)*1.1,delay:index===nodes.length-1?0:index*.65};});
     setMotion('emerging');
     if(reduced.matches)finishTransition();paint();sync();
   }
@@ -144,10 +144,12 @@
 
   function paint() {
     for (const body of bodies) {
-      body.node.style.setProperty('--orb-x', `${(body.x - body.r).toFixed(2)}px`);
-      body.node.style.setProperty('--orb-y', `${(body.y - body.r).toFixed(2)}px`);
+      const shown=window.JKOrbSurfaces?.status==='ready'?window.JKOrbSurfaces.getDisplayedBody(body.id):null;
+      const px=shown?.x??body.x,py=shown?.y??body.y;
+      body.node.style.setProperty('--orb-x', `${(px - body.r).toFixed(2)}px`);
+      body.node.style.setProperty('--orb-y', `${(py - body.r).toFixed(2)}px`);
       body.node.style.setProperty('--reform', body.reform);
-      const projection=life.perspectiveScale(bounds.height,body.depth||0);body.node.style.setProperty('--orb-projection',projection);body.node.style.zIndex=String(body.node.classList.contains('escenario')?3:(body.depth||0)>20?4:(body.depth||0)<-20?1:2);
+      const projection=life.perspectiveScale(bounds.height,body.depth||0);body.node.style.setProperty('--orb-projection',projection);body.node.style.setProperty('--orb-visible-scale',shown?shown.r/body.r:projection*body.reform*body.reform*(3-2*body.reform));body.node.style.zIndex=String(2000+Math.round(shown?.depth??body.depth??0));
       body.node.style.setProperty('--orb-size', `${body.r*2}px`);
     }
     paintVersion++;if(announcePending){announcePending=false;pendingUnlock=paintVersion;}
@@ -271,7 +273,7 @@
     const slots = bodies.map(body => physics.createBody({x:body.baseHomeX,y:body.baseHomeY,r:body.r,mass:body.mass}));
     physics.step(slots,1/60,physicalOptions());
     bodies.forEach((body,index)=>{body.homeX=slots[index].x;body.homeY=slots[index].y;});
-    bodies.forEach((body,index)=>{body.flight={...flightFor(body,index,4.0+(index%3)*.18),delay:0};body.vx=body.vy=0;});
+    bodies.forEach((body,index)=>{body.flight={...flightFor(body,index,24+(index%3)*2.5),delay:0};body.vx=body.vy=0;});
     setMotion('returning');
     if(reduced.matches){finishTransition();paint();}
     window.dispatchEvent(new CustomEvent('jk:orb-command', { detail: { action: 'home' } }));
@@ -347,7 +349,7 @@
     for (const [body, grab] of grabs) moveHeld(body, grab, now);
     // Gesture transitions keep their duration even when rendering loses frames;
     // free-body simulation retains its bounded collision workload.
-    const returning = advanceMotion(Math.min(elapsed, .25));
+    const returning = advanceMotion(Math.min(elapsed, 2));
     if (motion === 'orbiting') {
       // A shared phase keeps satellites spaced; kinematic paths are released
       // after this step so native drag input remains available.
