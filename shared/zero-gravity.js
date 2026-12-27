@@ -79,7 +79,7 @@
   window.addEventListener('jk:orb-surfaces-fallback',()=>{if(pendingUnlock)requestAnimationFrame(unlockInputs);});
   function beginEmergence(){
     launched=true;lockInputs();orbitPhase=0;orbitHomes();
-    bodies.forEach((body,index)=>{body.x=orbitLayout.x;body.y=orbitLayout.y;body.vx=body.vy=0;body.reform=index===nodes.length-1?1:0;body.depth=index===nodes.length-1?2:-160;body.flight={x:body.x,y:body.y,elapsed:0,duration:2.25,delay:index===nodes.length-1?0:index*.32};});
+    bodies.forEach((body,index)=>{body.x=orbitLayout.x;body.y=orbitLayout.y;body.vx=body.vy=0;body.reform=index===nodes.length-1?1:0;body.depth=index===nodes.length-1?2:-160;body.flight={x:body.x,y:body.y,elapsed:0,duration:2.1+(index%3)*.23,delay:index===nodes.length-1?0:index*.25};});
     setMotion('emerging');
     if(reduced.matches)finishTransition();paint();sync();
   }
@@ -103,7 +103,7 @@
         const body = physics.createBody({ id: node.className, x: homeX, y: homeY, r, mass: heavy ? 40 : 1, vx: 0, vy: 0 });
         body.homeX = homeX; body.homeY = homeY;
         body.baseHomeX = homeX; body.baseHomeY = homeY;
-        body.node = node; body.hue = heavy ? 200 : node.classList.contains('red-instagram') ? 309 : node.classList.contains('enlace-paca') ? 332 : node.classList.contains('enlace-fct') ? 145 : node.classList.contains('enlace-divina') ? 43 : node.classList.contains('enlace-admin') ? 30 : (hues[index] ?? index*137.5%360); body.wallHits = 0; body.obstacleHits = 0;
+        body.node = node; body.hue = heavy ? 200 : node.classList.contains('red-instagram') ? 309 : node.classList.contains('enlace-paca') ? 332 : node.classList.contains('enlace-fct') ? 145 : node.classList.contains('enlace-unwind') ? 110 : node.classList.contains('enlace-divina') ? 43 : node.classList.contains('enlace-admin') ? 30 : (hues[index] ?? index*137.5%360); body.wallHits = 0; body.obstacleHits = 0;
         body.damage = 0; body.broken = false; body.reform = 1;
         node.dataset.orbId=body.id;
         node.style.setProperty('--neon-offset',String(index*.137));
@@ -147,6 +147,7 @@
       body.node.style.setProperty('--orb-x', `${(body.x - body.r).toFixed(2)}px`);
       body.node.style.setProperty('--orb-y', `${(body.y - body.r).toFixed(2)}px`);
       body.node.style.setProperty('--reform', body.reform);
+      const projection=life.perspectiveScale(bounds.height,body.depth||0);body.node.style.setProperty('--orb-projection',projection);body.node.style.zIndex=String(body.node.classList.contains('escenario')?3:(body.depth||0)>20?4:(body.depth||0)<-20?1:2);
       body.node.style.setProperty('--orb-size', `${body.r*2}px`);
     }
     paintVersion++;if(announcePending){announcePending=false;pendingUnlock=paintVersion;}
@@ -230,7 +231,7 @@
   }
   function active() { return ready && launched && (!paused || motion === 'returning' || motion==='emerging') && !document.hidden && !appOpen && !suspended; }
   function flightFor(body, index, duration = 2.35) {
-    return { x: body.x, y: body.y, depth:body.depth||0, elapsed: 0, duration: reduced.matches ? .16 : duration, delay: reduced.matches ? 0 : index * .035, bend: reduced.matches ? 0 : (index % 2 ? -1 : 1) * Math.min(75, Math.hypot(body.homeX - body.x, body.homeY - body.y) * .18) };
+    return { x: body.x, y: body.y, depth:body.depth||0,reform:body.reform??1, elapsed: 0, duration: reduced.matches ? .16 : duration, delay: reduced.matches ? 0 : index * .035, bend: reduced.matches ? 0 : (index % 2 ? -1 : 1) * Math.min(75, Math.hypot(body.homeX - body.x, body.homeY - body.y) * .18) };
   }
   function brake() {
     orbitRequested = false;
@@ -270,7 +271,7 @@
     const slots = bodies.map(body => physics.createBody({x:body.baseHomeX,y:body.baseHomeY,r:body.r,mass:body.mass}));
     physics.step(slots,1/60,physicalOptions());
     bodies.forEach((body,index)=>{body.homeX=slots[index].x;body.homeY=slots[index].y;});
-    bodies.forEach((body,index)=>{body.flight={...flightFor(body,index,4.2),delay:0};body.vx=body.vy=0;});
+    bodies.forEach((body,index)=>{body.flight={...flightFor(body,index,4.0+(index%3)*.18),delay:0};body.vx=body.vy=0;});
     setMotion('returning');
     if(reduced.matches){finishTransition();paint();}
     window.dispatchEvent(new CustomEvent('jk:orb-command', { detail: { action: 'home' } }));
@@ -355,7 +356,7 @@
         if (body.held || body.broken) return;
         const point = life.orbitPoint(orbitLayout, index, orbitPhase);
         body.vx = dt ? (point.x - body.x) / dt : 0; body.vy = dt ? (point.y - body.y) / dt : 0;
-        body.depth=index===nodes.length-1?2:18*Math.sin(orbitPhase+index/Math.max(1,nodes.length-1)*Math.PI*2)*Math.min(1,orbitAge/1.2);
+        body.depth=index===nodes.length-1?2:bounds.height*.025*Math.sin(orbitPhase+index/Math.max(1,nodes.length-1)*Math.PI*2)*Math.min(1,orbitAge/1.2);
         body.x = point.x; body.y = point.y; body.held = true; returning.push(body);
       });
     }

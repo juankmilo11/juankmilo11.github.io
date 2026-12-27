@@ -160,3 +160,7 @@ body:is(.orbits-emerging,.orbits-returning) :is(.enlace,.red-instagram){scale:va
 body:is(.orbits-emerging,.orbits-returning) .escenario{z-index:3}
 
 .enlace,.red-instagram{scale:var(--reform,1)}
+
+/* The native hit targets track the perspective-projected surface. */
+.escenario,.enlace,.red-instagram,.boton_color{scale:var(--orb-projection,1);transform-origin:center;}
+body.orbits-emerging .enlace,body.orbits-emerging .red-instagram,body.orbits-returning .enlace,body.orbits-returning .red-instagram{scale:calc(var(--orb-projection,1)*var(--reform,1));}

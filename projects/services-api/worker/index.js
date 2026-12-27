@@ -1,3 +1,4 @@
+import {businessRoute} from './business.js';
 import {goldAdminRoute} from './gold.js';
 import {adminAccountsRoute} from './accounts.js';
 import {saraAdminRoute} from './orders.js';
@@ -209,6 +210,7 @@ async function cleanObjects(env) {
 async function route(request,env,url) {
   if(!env.DB)fail(503,'storage_unavailable');
   const path=url.pathname;
+  if(path.startsWith('/api/business/')||path.startsWith('/api/workspace/')||path.startsWith('/api/admin/businesses'))return businessRoute(request,env,url,{fail,response,jsonBody,hash,random,passwordHash,verifyPassword,rate,authenticate,cleanText});
   if(path.startsWith('/api/lbds/'))return lbdsRoute(request,env,url,{fail,response,jsonBody,hash,random,passwordHash,verifyPassword,rate,cleanText});
   if(['/', '/health', '/api/health'].includes(path)&&request.method==='GET')return response({ok:true,service:'juankmilo-apps',storage:'D1',features:{vacataGold:1,presencePollMs:1000}});
   if(path==='/api/availability'&&request.method==='GET')return response((await schedule(env,true)).config);

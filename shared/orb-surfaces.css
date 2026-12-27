@@ -16,6 +16,7 @@ body.orb-surfaces-ready :is(.escenario, .enlace, .red-instagram, .boton_color):f
 .boton_color {--orb-art:url("assets/orb-fallback/light.webp");--orb-art-hue:49;}
 .enlace {--orb-art:url("assets/orb-fallback/vacata.svg");--orb-art-hue:215;}
 .enlace-paca {--orb-art:url("assets/orb-fallback/paca.webp");--orb-art-hue:332;}
+.enlace-unwind {--orb-art:url("assets/orb-fallback/unwind.svg");--orb-art-hue:110;}
 .enlace-fct {--orb-art:url("assets/orb-fallback/fct.webp");--orb-art-hue:145;}
 .enlace-admin {--orb-art:url("assets/orb-fallback/jk.webp");--orb-art-hue:30;}
 .red-instagram {--orb-art:url("assets/orb-fallback/instagram.webp");--orb-art-hue:309;}

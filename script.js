@@ -288,6 +288,7 @@ function crearVentana(enlace) {
     'pages/cajita/index.html': 'https://jk-juankmilo.pages.dev/cajita/',
     'pages/sura/index.html': 'https://vacata-juankmilo.pages.dev/',
     'pages/admin/index.html': 'https://jk-juankmilo.pages.dev/',
+    'pages/unwind/index.html':'https://jk-juankmilo.pages.dev/unwind/',
     'pages/divina-esencia/index.html': 'https://divina-esencia-juankmilo.pages.dev/',
     '/pages/divina-esencia/': 'https://divina-esencia-juankmilo.pages.dev/'
   }[ruta];

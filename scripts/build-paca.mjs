@@ -34,7 +34,7 @@ const localePath = path.join(output, 'js/locales.js');
 await writeFile(localePath, (await readFile(localePath, 'utf8')).replace('  "staticText": {', '  "staticText": {\n    "Administration": "Administración",\n    "PACA administration": "Administración de PACA",'));
 const cssPath = path.join(output, 'css/experience.css');
 await writeFile(cssPath, (await readFile(cssPath, 'utf8')).replaceAll('../../../FCT/fonts/', '../fonts/'));
-for (const name of ['admin.js', 'admin.css']) await copy('pages/admin/' + name, 'admin/' + name);
+for (const name of ['admin.js', 'admin.css', 'workspace.js']) await copy('pages/admin/' + name, 'admin/' + name);
 const admin = (await readFile(path.join(root, 'pages/admin/index.html'), 'utf8'))
   .replaceAll('../../shared/', '../shared/').replaceAll('../../img/bubble-jk.png', '../img/bubble-paca.png')
   .replaceAll('../paula/js/schedule.js', '../js/schedule.js')

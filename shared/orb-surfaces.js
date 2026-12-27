@@ -301,22 +301,25 @@
       }else if(model.impactFresh){
         model.impactFresh=false;
       }else if(!reduced.matches)model.impact = Math.max(0,model.impact-dt*3);
-      model.root.position.set(body.x-width/2,height/2-body.y,body.depth??index*.02);
+      const depth=body.depth??index*.02,projection=window.JKOrbLife.perspectiveScale(height,depth);
+      model.root.position.set((body.x-width/2)/projection,(height/2-body.y)/projection,depth);
       const reform=body.reform??1;
       model.root.scale.setScalar(body.r * reform*reform*(3-2*reform));
       model.sculpture.scale.setScalar(1);
       spinPhysics.step(model.spin,{...body,held:held&&!manual},dt,reduced.matches);
       model.sculpture.quaternion.fromArray(model.spin.q);
+      model.viewDirection??=new THREE.Vector3();model.front??=new THREE.Quaternion();model.facing??=new THREE.Vector3();
+      model.viewDirection.subVectors(camera.position,model.root.position).normalize();model.front.setFromUnitVectors(scene.userData.zAxis,model.viewDirection);
       const reading=!held&&!model.spin.manual&&(model.hoverTarget>0||model.node.matches(':focus-visible:not(.orb-pointer)'));
       if(!reduced.matches&&(reading||model.resetSpin)){
-        model.sculpture.quaternion.slerp(scene.userData.front,1-Math.exp(-dt*1.25));
+        model.sculpture.quaternion.slerp(model.front,1-Math.exp(-dt*1.25));
         model.sculpture.quaternion.toArray(model.spin.q);
         const damping=Math.exp(-dt*1.25);model.spin.w=model.spin.w.map(v=>v*damping);
-        if(Math.abs(model.sculpture.quaternion.w)>.9999)model.resetSpin=false;
+        if(model.sculpture.quaternion.angleTo(model.front)<.02)model.resetSpin=false;
       }
       if(index===nodes.length-1&&!model.spin.manual){if(!reduced.matches)model.yinPhase-=dt*Math.PI*2/rotationSeconds;model.sculpture.rotateZ(model.yinPhase);}
       if(model.node.classList.contains('enlace')){
-        const q=model.sculpture.quaternion,away=body.functional!==false&&1-2*(q.x*q.x+q.y*q.y)<.45;
+        const q=model.sculpture.quaternion,away=body.functional!==false&&model.facing.copy(scene.userData.zAxis).applyQuaternion(q).dot(model.viewDirection)<.45;
         if(model.captionAway!==away){model.captionAway=away;model.node.classList.toggle('orb-label-away',away);}
       }
       if (model.hue !== body.hue && index !== nodes.length-1 && !model.node.classList.contains('red-instagram')) {
@@ -336,7 +339,7 @@
       model.coreMaterial.emissive.setHSL((body.hue??200)/360,.95,.32);
       model.coreMaterial.opacity=Math.min(1,model.baseOpacity+model.hover*.2);
       model.coreMaterial.emissiveIntensity = index===nodes.length-1 ? 0 : (model.node.classList.contains('enlace')||index===0 ? .12 : 0) + model.flash*.55+model.hover*3.2+model.impact*1.5;
-      model.displayedBody={...body,x:model.root.position.x+innerWidth/2,y:innerHeight/2-model.root.position.y,r:model.root.scale.x};
+      model.displayedBody={...body,x:body.x,y:body.y,r:model.root.scale.x*projection,worldRadius:model.root.scale.x,projection};
     });
     scene.environmentRotation.y = Math.sin(elapsed*.09)*.17+pointerX*.07;
   }
@@ -378,9 +381,9 @@
   }
   function resize() {
     releaseRotation(true);if(!renderer)return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25,Math.sqrt(1600000/(innerWidth*innerHeight))));
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,(navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4)?1:1.25,Math.sqrt(((navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4)?700000:1400000)/(innerWidth*innerHeight))));
     renderer.setSize(innerWidth,innerHeight,false);
-    camera.left=-innerWidth/2;camera.right=innerWidth/2;camera.top=innerHeight/2;camera.bottom=-innerHeight/2;
+    camera.aspect=innerWidth/innerHeight;camera.position.z=window.JKOrbLife.cameraDistance(innerHeight);
     camera.updateProjectionMatrix();dirty=true;schedule();
   }
   function dispose() {
@@ -423,8 +426,8 @@
         canvas.setAttribute('aria-hidden','true');canvas.style.display='none';
         canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fallback(new Error('WebGL context lost'));},{once:true});
         document.body.append(canvas);
-        scene=new THREE.Scene();scene.userData.front=new THREE.Quaternion();scene.environment=environment();
-        camera=new THREE.OrthographicCamera(-innerWidth/2,innerWidth/2,innerHeight/2,-innerHeight/2,.1,4000);camera.position.z=1000;
+        scene=new THREE.Scene();scene.userData.zAxis=new THREE.Vector3(0,0,1);scene.environment=environment();
+        camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,5000);camera.position.z=window.JKOrbLife.cameraDistance(innerHeight);
         scene.add(new THREE.AmbientLight('#b6cbed',1.25));
         const key=new THREE.DirectionalLight('#e5f3ff',3.2);key.position.set(-400,600,1000);scene.add(key);
         const rim=new THREE.DirectionalLight('#79baff',1.8);rim.position.set(600,-100,700);scene.add(rim);
@@ -534,6 +537,6 @@
   reduced.addEventListener('change',()=>{stop();dirty=true;schedule();});
   window.addEventListener('pagehide',()=>{suspended=true;releaseRotation(true);clearTimeout(retryTimer);retryTimer=0;pressed.clear();dispose();});
   window.addEventListener('pageshow',event=>{suspended=false;if(event.persisted){failed=false;manualStop=false;retryCount=0;dirty=true;void initialize();}});
-  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',yinAsset:window.JKYinCats.assetStatus,yinDetail:window.JKYinCats.assetDetail,frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
+  window.JKOrbSurfaces=Object.freeze({get status(){return failed?'fallback':renderer?'ready':'waiting';},getDisplayedBody:id=>{const model=renderer&&(models.find(m=>m.displayedBody?.id===id)||descendants.get(id));return model?{...model.displayedBody}:null;},snapshot:()=>({status:failed?'fallback':renderer?'ready':'waiting',models:models.length,labels:models.filter(m=>m.labelText).map(m=>({text:m.labelText,href:m.node.getAttribute('href'),id:m.node.dataset.orbId})),impactLights:models.map(m=>m.impact),retryCount,retryPending:Boolean(retryTimer),lastFailure,descendants:descendants.size,maxLeaves:nodes.length*4,opaqueYin:true,surfaceStyle:'soft-glass',lettering:'Permanent Marker extruded neon',kanji:'pressure-shaped brush strokes',kanjiScale:.72,neonPhases:models.map((_,i)=>i*2.399963),hoverLevels:models.map(m=>m.hover),auraLevels:models.map(m=>m.aura.material.opacity),shellLights:models.map(m=>m.coreMaterial.emissiveIntensity),yinMapping:'continuous-equal-area',yinSculpture:'interlocking-sculpted-cats',yinAsset:window.JKYinCats.assetStatus,yinDetail:window.JKYinCats.assetDetail,frontReturnRate:1.25,rightRotation:Boolean(rotationGrab),angularStates:models.map(m=>({id:m.node.dataset.orbId,q:[...m.spin.q],velocity:[...m.spin.w],orientation:m.sculpture.quaternion.toArray(),manual:Boolean(m.spin.manual)})),sphericalInertia:true,rotationSeconds,neonPeriod:Math.max(.7,rotationSeconds*.58),neonLevels:models.map(model=>model.letterMaterial.emissiveIntensity),surfaces:models.map(model=>({opacity:model.coreMaterial.opacity,visible:model.root.visible})),rims:0,drawCalls:renderer?.info.render.calls||0,triangles:renderer?.info.render.triangles||0,framesRendered,paused:!available()||reduced.matches,cameraType:camera?.type||null,pixelRatio:renderer?.getPixelRatio()||0}),dispose:()=>{manualStop=true;clearTimeout(retryTimer);retryTimer=0;failed=true;dispose();}});
   void initialize();
 })();

@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths: &jk_paths
       - 'pages/admin/**'
+      - 'pages/unwind/**'
+      - 'pages/cajita/**'
       - 'pages/paula/js/schedule.js'
       - 'shared/api*.js'
       - 'img/bubble-jk.png'

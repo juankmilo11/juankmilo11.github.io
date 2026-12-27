@@ -8,7 +8,7 @@
   const sceneNames = ["fontana-park"];
   const parkUrl = new URL("fontana-park.js?v=2026-12-calm", scriptUrl).href;
   let parkFactory = null, parkScene = null, loadStage='idle';
-  let preferVideo=false,qualityReason=null,qualityScale=1,slowFrames=0,frameInterval=33;
+  let preferVideo=Boolean(navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4||navigator.connection?.saveData),qualityReason=null,qualityScale=1,slowFrames=0,frameInterval=33;
   let THREE, renderer, canvas, scene, camera, animateScene;
   let sceneIndex = null, requestedIndex = null, colorMode = true;
   let frame = 0, previousTime = 0, elapsed = 0, lastRendered = 0;
@@ -259,6 +259,7 @@
 
   async function ensureRenderer() {
     if (renderer || loading || failed || colorMode || pageSuspended || appOpen || document.hidden || motionPreference.matches || navigator.connection?.saveData) return loading;
+    if(preferVideo){qualityReason=qualityReason||"device-budget";loadStage="video-selected";fallback(new Error("Prefer the pre-rendered park on this device"),true);return;}
     loading = (async () => {
       try {
         // Always yield once, including cached-module restores, so the outer

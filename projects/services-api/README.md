@@ -20,7 +20,7 @@ configuración, recursos y datos. Abrir primero la fuente vigente y preservar
 cambios concurrentes. No crear otro servicio para actualizar los frontends.
 
 La versión de oro de Vacatá requiere publicar el código y su migración juntos.
-La versión 12 está publicada con oro y rutas diarias. El rol Editor de la cuenta
+La versión 13 añade agenda y usuarios aislados de Unwind, conservando oro y rutas diarias. El rol Editor de la cuenta
 de desarrollo ya permite gestionar fuente y publicación del Site existente.
 Consultar el [plan de publicación](../../docs/vacata-gold-release.md) y el
 [contexto vigente](../../docs/project-state.md).

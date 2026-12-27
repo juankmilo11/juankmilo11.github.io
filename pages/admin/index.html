@@ -8,19 +8,21 @@
   <meta name="theme-color" content="#121a25">
   <title>JK · Juankmilo</title>
   <link rel="icon" type="image/png" href="../../img/bubble-jk.png">
-  <link rel="stylesheet" href="admin.css?v=2026-12-13-vacata-care">
+  <link rel="stylesheet" href="admin.css?v=2026-12-unwind">
   <script src="../../shared/api-config.js?v=2026-11-16-online" defer></script>
   <script src="../../shared/api.js?v=2026-11-16-final-polish" defer></script>
   <script src="../paula/js/schedule.js?v=2026-11-17-templates" defer></script>
-  <script src="admin.js?v=2026-12-13-vacata-care" defer></script>
+  <script src="workspace.js?v=2026-12-unwind" defer></script>
+  <script src="admin.js?v=2026-12-unwind" defer></script>
 </head>
 <body>
   <main id="access" class="access">
     <div class="access-card">
       <p class="eyebrow">JUANKMILO</p>
-      <h1>ADMIN</h1>
-      <p id="access-intro">Introduce la contraseña</p>
+      <h1>JK · Mi agenda</h1>
+      <p id="access-intro">Entra con tu usuario y contraseña.</p>
       <form id="login-form">
+        <label>Usuario<input id="login-username" type="text" autocomplete="username" value="admin" required maxlength="32" autocapitalize="none" spellcheck="false"></label>
         <label>Contraseña<input id="login-password" type="password" autocomplete="current-password" required maxlength="128"></label>
         <button class="primary" type="submit">Entrar</button>
       </form>
@@ -38,15 +40,15 @@
 
   <div id="dashboard" class="dashboard" hidden>
     <header class="topbar">
-      <div><p class="eyebrow">JUANKMILO</p><h1>ADMIN</h1></div>
+      <div><p class="eyebrow">JUANKMILO</p><h1 id="dashboard-title">JK · Administración</h1></div>
       <div class="top-actions"><button id="password-open" type="button">Gestionar contraseña</button><button id="logout" type="button">Cerrar</button></div>
     </header>
     <div class="workspace">
-      <nav class="app-nav" aria-label="Aplicativos"><button id="app-paca" class="is-active" type="button" aria-pressed="true"><span>PACA</span><small>Solicitudes y agenda</small></button><button id="app-lbds" type="button" aria-pressed="false"><span>Vacatá</span><small>Cuentas y hábitos</small></button></nav>
+      <nav class="app-nav" aria-label="Aplicativos"><button id="app-paca" class="is-active" type="button" aria-pressed="true"><span>PACA</span><small>Solicitudes y agenda</small></button><button id="app-lbds" type="button" aria-pressed="false"><span>Vacatá</span><small>Cuentas y hábitos</small></button><button id="app-unwind" type="button" aria-pressed="false"><span>Unwind · Cris</span><small>Masajes y calendario</small></button></nav>
       <main class="content">
         <section id="paca-panel" aria-labelledby="paca-title">
           <div class="section-heading"><div><p class="eyebrow">PACA / PAULA DANIELA</p><h2 id="paca-title">Citas y solicitudes</h2><p class="muted">Horarios de New Jersey · New York</p></div><div class="section-actions"><button id="refresh" type="button">Actualizar</button><button id="export" type="button">Exportar respaldo</button></div></div>
-          <div class="tabs" role="tablist" aria-label="Gestión de PACA"><button id="requests-tab" type="button" role="tab" aria-selected="true" aria-controls="requests-panel">Solicitudes</button><button id="schedule-tab" type="button" role="tab" aria-selected="false" aria-controls="schedule-panel" tabindex="-1">Disponibilidad</button><button id="templates-tab" type="button" role="tab" aria-selected="false" aria-controls="templates-panel" tabindex="-1">Plantillas</button></div>
+          <div class="tabs" role="tablist" aria-label="Gestión de PACA"><button id="requests-tab" type="button" role="tab" aria-selected="true" aria-controls="requests-panel">Citas</button><button id="schedule-tab" type="button" role="tab" aria-selected="false" aria-controls="schedule-panel" tabindex="-1">Horarios</button><button id="templates-tab" type="button" role="tab" aria-selected="false" aria-controls="templates-panel" tabindex="-1">Mensajes</button></div>
           <section id="requests-panel" role="tabpanel" aria-labelledby="requests-tab">
             <form id="filters" class="filters"><label>Estado<select id="filter-status"><option value="">Todos</option><option value="pending">Pendientes</option><option value="confirmed">Confirmadas</option><option value="completed">Completadas</option><option value="cancelled">Canceladas</option></select></label><label class="search-label">Buscar<input id="filter-search" type="search" maxlength="120" placeholder="Nombre, WhatsApp o Instagram"></label><button type="submit">Buscar</button></form>
             <p class="hint">Las solicitudes pendientes requieren revisión. Confirmar una cita bloquea su horario en el calendario público.</p>
@@ -70,6 +72,7 @@
           </section>
         </section>
         <section id="lbds-panel" aria-labelledby="lbds-title" hidden><div class="section-heading"><div><p class="eyebrow">VACATÁ</p><h2 id="lbds-title">Habitantes, hábitos y solicitudes</h2><p class="muted">Datos privados de cuenta. No contiene historia clínica ni documentos.</p></div><div class="section-actions"><button id="lbds-create-open" type="button" class="primary">Crear cuenta</button><button id="lbds-refresh" type="button">Actualizar usuarios</button><button id="lbds-export" type="button">Exportar registros</button></div></div><label>Buscar por usuario, alias, ciudad o correo<input id="lbds-search" type="search" maxlength="120"></label><p id="lbds-status" role="status"></p><section class="card-heading" aria-labelledby="sara-heading"><h3 id="sara-heading">Solicitudes de Sara</h3><label>Estado<select id="sara-filter"><option value="all">Todas</option><option value="pending">Pendientes</option><option value="offered">Esperando confirmación</option><option value="confirmed">Confirmadas</option><option value="approved">Aprobadas anteriores</option><option value="rejected">Rechazadas</option><option value="completed">Finalizadas</option><option value="cancelled">Canceladas</option><option value="expired">Vencidas</option></select></label><p id="sara-status" role="status"></p><div id="sara-requests" class="appointments"></div></section><h3>Habitantes y seguimiento de Leo</h3><div id="lbds-users" class="appointments"></div><div class="card-heading"><h3>Conexiones</h3><p>NEXO / Escala: pendiente documentación y autorización de API. ADRES y prestadores: enlaces oficiales, sin extracción automática de datos. No introducir credenciales del CRM en este panel.</p></div></section>
+        <section id="business-panel" hidden></section>
         <p id="dashboard-status" class="status" role="status" aria-live="polite"></p>
       </main>
     </div>
