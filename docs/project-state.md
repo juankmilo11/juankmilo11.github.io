@@ -1,3 +1,14 @@
+# Entrega activa — parque ligero y órbita con profundidad
+
+Ver [parque y satélites](park-calm-orbits.md). La nueva versión reduce la carga
+visual: un solo visitante/actividad, pausas largas, parque original prerenderizado
+sin segundo motor WebGL ni vídeo continuo. Órbitas de 5,4/6,2s con perspectiva
+marcada, giro propio y separación verificada; organizador esférico fijo y
+flotación visual. Intro retro PARQUE 01 con el graffiti original. Se conserva
+la agenda/API y el cambio ajeno de `pages/construccion/index.html`.
+
+El siguiente registro conserva las entregas previas.
+
 # Entrega activa — arte orbital de JUANKA y jardín de Unwind
 
 Ver [arte, órbitas y verificación](orbital-art.md). Nueva introducción urbana,

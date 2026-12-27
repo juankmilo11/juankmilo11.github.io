@@ -214,7 +214,7 @@ test('loading the homepage starts the unique park without opening windows or cho
 test('the unique park uses an available static poster without loading the downloadable GIF', () => {
   const page = browser();
   const configured = Array.from(page.read('fondosGif'));
-  assert.deepEqual(configured.map(source=>source.split('?')[0]), ['img/fondos/fontana/poster.webp']);
+  assert.deepEqual(configured.map(source=>source.split('?')[0]), ['img/fondos/fontana/quiet-desktop.webp']);
   for (const image of configured) assert.ok(fs.existsSync(path.join(root, image.split('?')[0])));
 });
 
@@ -278,7 +278,7 @@ test('the park reveals after loading and never blacks out or reloads at its loop
   assert.equal(page.document.body.classList.contains('fondo-oscurecido'), true);
   await page.advance(1);
   const first = shownGif(page);
-  assert.match(first, /fontana\/poster\.webp/);
+  assert.match(first, /fontana\/quiet-desktop\.webp/);
   assert.equal(page.document.body.classList.contains('fondo-oscurecido'), false);
   await page.advance(120000);
   assert.equal(shownGif(page), first);

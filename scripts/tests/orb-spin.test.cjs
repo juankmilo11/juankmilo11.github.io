@@ -16,3 +16,5 @@ test('right rotation responds to gesture speed, has finite inertia and settles w
  for(let i=0;i<180;i++)spin.step(fast,{x:100,y:100,r:40},1/30);
  assert.equal(fast.manual,false);assert.ok(Math.hypot(...fast.w)<.1);
 });
+
+test('orbital translation does not spin the texture like a dragged body; satellites retain individual rotation',()=>{const a=spin.create(0),b=spin.create(4);for(let i=0;i<900;i++)for(const s of[a,b])spin.step(s,{x:i*100,y:-i*60,vx:6000,vy:-3600,r:25,orbital:true},1/60);assert.ok(Math.hypot(...a.w)<.15&&Math.hypot(...b.w)<.15);assert.ok(b.w[1]>a.w[1]+.01);assert.notDeepEqual(a.q,b.q);});

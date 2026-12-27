@@ -159,9 +159,11 @@
   ],
   "posters": {
     "poster.webp": "Rendered from original 3D scene at t=0; desktop camera",
-    "poster-mobile.webp": "Rendered from original 3D scene at t=0; mobile camera"
+    "poster-mobile.webp": "Rendered from original 3D scene at t=0; mobile camera",
+    "quiet-desktop.webp": "Empty original 3D scene, desktop camera; no actors/resident",
+    "quiet-mobile.webp": "Empty original 3D scene, portrait camera; no actors/resident"
   },
-  "outputStatus": "Validated complete 40-second quiet-opening street-life loop: desktop, portrait, GIF and posters.",
+  "outputStatus": "Production: clean original 3D posters plus exclusive transparent actor atlases. Forty-second videos/GIF remain archived downloads; not fetched by the homepage.",
   "research": {
     "object": "https://www.openstreetmap.org/way/544699183",
     "attribution": "© OpenStreetMap contributors, ODbL 1.0",
@@ -204,9 +206,14 @@
     }
   ],
   "delivery": {
-    "desktop": "fontana-park.mp4",
-    "portrait": "fontana-park-mobile.mp4",
-    "downloadableGIF": "fontana-park.gif",
-    "runtime": "Adaptive original 3D or its pre-rendered video; static poster with reduced motion/data saving. Separate portrait camera, anchored view, no pointer effect."
+    "desktop": "quiet-desktop.webp",
+    "portrait": "quiet-mobile.webp",
+    "foreground": [
+      "occlusion-desktop.webp",
+      "occlusion-mobile.webp"
+    ],
+    "actors": "actors/manifest.json",
+    "runtime": "One composited activity, then 45–90 seconds of quiet. No live terrain renderer or video. Reduced motion/data saving: static original park.",
+    "downloadableGIF": "fontana-park.gif (archive)"
   }
 }

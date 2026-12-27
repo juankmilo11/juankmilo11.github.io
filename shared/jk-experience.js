@@ -10,9 +10,8 @@
     const tag=new URL('assets/juanka-tag.png',document.currentScript?.src||new URL('shared/jk-experience.js',document.baseURI)).href;
     intro.classList.add('intro-cinematic','intro-graffiti');
     intro.classList.toggle('intro-paused',document.hidden);
-    const layers=matchMedia('(max-width:600px)').matches?8:12;
+    intro.innerHTML=`<div class="retro-sky" aria-hidden="true"><div class="retro-sun"></div><svg class="retro-city" viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice"><path fill="#466b78" d="M0 220 110 140 190 190 370 35 460 120 550 70 690 210 810 100 960 180 1080 110 1200 160V440H0Z"/><path fill="#162f4c" d="M0 300H65V220h80v80h40V260h90V180h70v120h50v-50h80v60h75v-95h85v85h75v-45h65v-90h85v135h60v-55h70v-75h85v130h90v-90h65V440H0Z"/><path fill="#f1d076" d="M363 32v-9h8v-8h5v8h8v9zm-96 175h12v12h-12zm20 0h12v12h-12zm-20 24h12v12h-12zm20 0h12v12h-12zm453-26h12v12h-12zm20 0h12v12h-12zm-20 24h12v12h-12zm20 0h12v12h-12z"/><path stroke="#b6d9d1" stroke-width="2" fill="none" d="M0 105Q600 225 1200 90M0 118Q600 238 1200 103"/></svg><i class="retro-spark a">✦</i><i class="retro-spark b">✧</i><i class="retro-spark c">+</i></div><div class="retro-ticket" aria-hidden="true"><div class="retro-ticket-top"><span>JUANKA / PARQUE 01</span><span>● ● ●</span></div><div class="retro-title-plate"></div><span class="retro-sticker">HECHO<br>EN BOGOTÁ</span><div class="retro-ticket-foot"><span>UN UNIVERSO DE BARRIO</span></div></div><img class="tag-intro-face retro-tag" src="${tag}" alt="" decoding="sync" aria-hidden="true"><div class="intro-progress"><progress max="100" value="0" aria-label="Recursos de JUANKA"></progress><span>0%</span></div>`;
 
-    intro.innerHTML=`<div class="intro-atlas" aria-hidden="true"><span></span><span></span><span></span><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><path class="intro-brush" d="M95 490Q292 535 622 457T1120 441"/><path class="intro-brush thin" d="M165 542Q422 546 889 482"/><circle cx="1015" cy="186" r="19"/><path d="M1000 186h30m-15-15v30"/></svg></div><div class="intro-coordinates" aria-hidden="true"><span>BOGOTÁ / COLOMBIA</span><span>UN PEQUEÑO UNIVERSO</span></div><div class="tag-intro-panorama" aria-hidden="true"></div><div class="tag-intro-halo" aria-hidden="true"></div><div class="tag-intro-perspective" aria-hidden="true"><div class="tag-intro-sculpture">${Array.from({length:layers},(_,i)=>`<span class="tag-intro-layer" style="--depth:${i}"></span>`).join('')}<img class="tag-intro-face" src="${tag}" alt="" decoding="sync"><span class="tag-intro-glass"></span><div class="tag-intro-light"></div></div><div class="tag-intro-reflection"></div><div class="tag-intro-shadow"></div></div><div class="tag-intro-dust" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--dust:${i}"></i>`).join('')}</div><div class="intro-progress"><progress max="100" value="0" aria-label="Recursos de JUANKA"></progress><span>0%</span></div>`;
   }
   let enteredAt=null,interactive=false;
   function lock(){interactive=false;areas.forEach(area=>{area.inert=true;});document.body.classList.remove('jk-interactive');}
@@ -21,8 +20,8 @@
   let ready=false,fontsReady=!document.fonts,done=false,poll=0,closed=false;
   const started=performance.now();
   const focusMilliseconds=0;
-  const closingMilliseconds=reduced.matches?150:900;
-  const minimumPresentation=(reduced.matches?650:6500)+focusMilliseconds;
+  const closingMilliseconds=reduced.matches?150:850;
+  const minimumPresentation=(reduced.matches?500:2600)+focusMilliseconds;
   let closingTimer=0;
   areas.forEach(area=>{area.inert=true;});
   document.fonts?.ready.then(()=>{fontsReady=true;});
@@ -53,6 +52,8 @@
     if(ready&&assets&&performance.now()-started>=minimumPresentation){
       done=true;clearTimeout(poll);document.body.dataset.launch='green';
       intro?.setAttribute('aria-label','JUANKA listo');
+      const face=intro?.querySelector('.retro-tag'),target=document.querySelector('.titulo');
+      if(face&&target){const f=face.getBoundingClientRect(),to=target.getBoundingClientRect();intro.style.setProperty('--tag-exit-x',(to.x+to.width/2-f.x-f.width/2)+'px');intro.style.setProperty('--tag-exit-y',(to.y+to.height/2-f.y-f.height/2)+'px');intro.style.setProperty('--tag-exit-scale',Math.min(to.width/f.width,to.height/f.height));}
       document.body.classList.add('jk-revealing');
       intro?.classList.add('intro-leaving');
       closingTimer=setTimeout(revealDesktop,closingMilliseconds);
@@ -85,5 +86,5 @@
   document.addEventListener('visibilitychange',()=>{intro?.classList.toggle('intro-paused',document.hidden);if(document.hidden)hide();});
   window.addEventListener('pagehide',()=>{closed=true;clearTimeout(poll);clearTimeout(closingTimer);hide();});
   window.addEventListener('pageshow',event=>{if(event.persisted){closed=false;if(!done)check();else if(!document.body.classList.contains('jk-entered'))revealDesktop();}});
-  window.JKExperience={snapshot:()=>({progress,ready,done,interactive,entered:document.body.classList.contains('jk-entered'),style:'juanka-graffiti-3d',lettering:'original-juanka-tag',optics:'refracted-panorama-and-extruded-ink',focusMilliseconds,closingMilliseconds,openingMilliseconds:reduced.matches?0:1800,mapStyle:'radial-voxel-assembly',totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,trail:trail?.snapshot(),cursor:{kind:'brush-light-kanji',visible,x,y,targetX,targetY}})};
+  window.JKExperience={snapshot:()=>({progress,ready,done,interactive,entered:document.body.classList.contains('jk-entered'),style:'parque-01-retro-graffiti',lettering:'original-juanka-tag',optics:'pixel-bogota-and-graffiti-handoff',focusMilliseconds,closingMilliseconds,openingMilliseconds:reduced.matches?0:850,mapStyle:'original-bogota-retro-cutout',totalMilliseconds:minimumPresentation+closingMilliseconds+focusMilliseconds,enteredMilliseconds:enteredAt,stage:document.body.dataset.launch,trail:trail?.snapshot(),cursor:{kind:'brush-light-kanji',visible,x,y,targetX,targetY}})};
 })();

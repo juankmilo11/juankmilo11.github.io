@@ -13,8 +13,9 @@ document.addEventListener('contextmenu', event => {
 }, {capture:true});
 
 const fondosGif = [
-  "img/fondos/fontana/poster.webp?v=2026-12-emergence"
+  "img/fondos/fontana/quiet-desktop.webp"
 ];
+if(window.innerWidth/window.innerHeight<.9)fondosGif[0]="img/fondos/fontana/quiet-mobile.webp";
 const velocidades = ["7s", "2s", "0.5s", "30s"];
 let velocidadActual = 0;
 let indiceGif = -1;

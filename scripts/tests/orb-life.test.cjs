@@ -3,20 +3,14 @@ const assert=require('node:assert/strict');
 const life=require('../../shared/orb-life.js');
 const physics=require('../../shared/orb-physics.js');
 
-test('satellite paths remain separated and inside portrait, landscape and desktop bounds for a full turn',()=>{
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  for(const [width,height] of [[320,320],[320,480],[390,844],[844,390],[1280,900],[1920,1080]]){
-    const radii=['small',...Array(6).fill('app'),'small','core'].map(kind=>life.controlRadius(kind,width,height));
-    const layout=life.orbitLayout(radii,width,height,55);
-    for(let step=0;step<360;step++){
-      const points=radii.map((_,i)=>life.orbitPoint(layout,i,step/180*Math.PI));
-      points.forEach((p,i)=>{
-        assert.ok(p.x-radii[i]>=0&&p.x+radii[i]<=width,`${width}x${height}: horizontal clipping`);
-        assert.ok(p.y-radii[i]>=0&&p.y+radii[i]<=height,`${width}x${height}: vertical clipping`);
-        for(let j=0;j<i;j++)assert.ok(Math.hypot(p.x-points[j].x,p.y-points[j].y)>=radii[i]+radii[j],`${width}x${height}: overlapping satellites`);
-      });
-    }
+test('perspective silhouettes stay separated from every neighbour and the core, inside every viewport',()=>{
+ for(const[w,h]of[[320,320],[320,480],[390,844],[844,390],[1440,900],[2560,1080]]){
+  const radii=[...Array(4).fill(life.controlRadius('app',w,h)),life.controlRadius('small',w,h),life.controlRadius('core',w,h)],layout=life.orbitLayout(radii,w,h,55);
+  for(let step=0;step<720;step++){
+   const points=radii.map((r,i)=>{const p=life.orbitPoint(layout,i,step*Math.PI/360);return{...p,r:r*life.perspectiveScale(h,p.depth)}});
+   for(const[p,i]of points.map((p,i)=>[p,i])){assert.ok(p.x-p.r>=-1&&p.x+p.r<=w+1&&p.y-p.r>=-1&&p.y+p.r<=h+1,`clipped ${w}x${h}`);for(const q of points.slice(i+1))assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=p.r+q.r+1,`overlap ${w}x${h}`);}
   }
+ }
 });
 
 test('exactly one percent of uniformly spaced wall rolls cause damage',()=>{
@@ -68,40 +62,17 @@ test('splitting conserves mass, creates two functional children, then four inert
   assert.equal(leaves.reduce((sum,c)=>sum+c.mass,0),parent.mass);
   assert.deepEqual(leaves.flatMap(life.splitChildren),[]);
 });
-test('reorganization gathers continuously, makes multiple spatial orbits and finishes at home on responsive layouts',()=>{
- for(const [width,height]of[[1440,900],[390,844],[320,568],[844,390]]){
- const layout=life.orbitLayout([28,48,48,48,48,28,50],width,height,55);
- for(let index=0;index<layout.count;index++){
- const start={x:width*.4,y:height*.6};assert.deepEqual(life.returnPoint(layout,index,start,0),start);
- const end=life.returnPoint(layout,index,start,1),home=life.orbitPoint(layout,index,0);
- assert.ok(Math.hypot(end.x-home.x,end.y-home.y)<1e-9);
- let previous=null,turn=0;
- for(let i=171;i<=1000;i++){const p=life.returnPoint(layout,index,start,i/1000);assert.ok(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);const a=Math.atan2((p.y-layout.y)/layout.ry,(p.x-layout.x)/layout.rx);if(previous!==null)turn+=Math.atan2(Math.sin(a-previous),Math.cos(a-previous));previous=a;}
- assert.ok(turn>Math.PI*3.8&&turn<Math.PI*6.2,'Each satellite makes two or three continuous spatial turns');
- }
- }
-});
-
-test('core and small controls exchange their previous radii across responsive bounds',()=>{
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- for(const[w,h]of[[320,320],[390,844],[844,390],[1440,900],[2560,1080]]){
-  const oldCore=Math.min(w<600?clamp(w*.14,44,72):clamp(w*.09,66,108),h*(h<480?.12:.25))*.25;
-  const oldSmall=Math.min(clamp(w*.035,29,43),h*(h<480?.1:.16));
-  assert.equal(life.controlRadius('core',w,h),oldSmall);assert.equal(life.controlRadius('small',w,h),oldCore);
- }
-});
-
-
-test('arrivals grow from the core and returns gather fully behind it before releasing',()=>{
- for(const[w,h]of[[1440,900],[390,844],[320,320],[844,390]]){
-  const layout=life.orbitLayout(['app','app','app','small','core'].map(k=>life.controlRadius(k,w,h)),w,h,55);
+test('entry and reorganization make one continuous Z orbit, gather behind the core and settle without a jump',()=>{
+ for(const[w,h]of[[320,320],[390,844],[844,390],[1440,900]]){
+  const layout=life.orbitLayout([22,22,22,22,16,24],w,h,55);layout.phase=.37;
   for(let i=0;i<layout.count;i++){
-   const initial=life.arrivalPose(layout,i,0),final=life.arrivalPose(layout,i,1);assert.equal(initial.reform,0);assert.equal(initial.x,layout.x);assert.equal(initial.y,layout.y);assert.ok(initial.depth<0);assert.equal(final.reform,1);assert.ok(Math.hypot(final.x-life.orbitPoint(layout,i).x,final.y-life.orbitPoint(layout,i).y)<1e-8);
-   const start={x:w*.2,y:h*.6};for(const t of[.13,.15,.17]){const p=life.returnPose(layout,i,start,t);assert.equal(p.x,layout.x);assert.equal(p.y,layout.y);assert.ok(p.depth<0);assert.ok(p.reform<.19);}
-   for(let n=0;n<=100;n++){const p=life.returnPose(layout,i,start,n/100);assert.ok(Number.isFinite(p.x+p.y+p.reform+p.depth));assert.ok(p.reform>=0&&p.reform<=1);}
+   const start={x:w*.2,y:h*.6,depth:30,reform:1};assert.deepEqual(life.returnPoint(layout,i,start,0),{x:start.x,y:start.y});
+   const gather=life.returnPose(layout,i,start,.2);assert.ok(Math.hypot(gather.x-layout.x,gather.y-layout.y)<1e-8);assert.ok(gather.depth<0&&gather.reform===0);
+   const end=life.returnPose(layout,i,start,1),home=life.orbitPoint(layout,i,layout.phase);assert.ok(Math.hypot(end.x-home.x,end.y-home.y)<1e-8);assert.equal(end.depth,home.depth);
+   let angle=null,turn=0,near=0,far=100;
+   for(let j=1;j<=1000;j++){const q=j/1000,p=life.arrivalPose(layout,i,q),projection=life.perspectiveScale(h,p.depth);near=Math.max(near,projection);far=Math.min(far,projection);const a=Math.atan2((p.y-layout.y)/layout.ry,(p.x-layout.x)/layout.rx);if(angle!==null)turn+=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));angle=a;assert.ok(Number.isFinite(p.x+p.y+p.depth));}
+   assert.ok(turn>6.28&&turn<6.29);const scales=Array.from({length:360},(_,j)=>life.perspectiveScale(h,life.orbitPoint(layout,i,j*Math.PI/180).depth));assert.ok(Math.max(...scales)>2.15&&Math.min(...scales)<.65,'Every satellite visibly travels near and far');
+   const before=life.arrivalPose(layout,i,.9999);assert.ok(Math.hypot(before.x-end.x,before.y-end.y)<.001,'C2 settle has no positional snap');
   }
  }
 });
-
-
-test('true perspective makes distance visible, with bounded projected sizes and continuous depth',()=>{for(const[w,h]of[[320,320],[390,844],[1440,900]]){const layout=life.orbitLayout([37,37,37,37,12,29],w,h,55);for(let i=0;i<layout.count;i++){let min=Infinity,max=0,last=null;for(let j=0;j<=200;j++){const p=life.arrivalPose(layout,i,j/200),scale=life.perspectiveScale(h,p.depth);min=Math.min(min,scale);max=Math.max(max,scale);assert.ok(scale>.5&&scale<1.5);if(last)assert.ok(Math.abs(p.depth-last.depth)<h*.07);last=p;}assert.ok(min<.6&&max>1.08,'Each satellite travels behind and then towards the camera');assert.ok(Math.abs(life.perspectiveScale(h,life.arrivalPose(layout,i,1).depth)-1)<1e-9);}}});
