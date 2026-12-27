@@ -6,6 +6,7 @@
   const serviceLabels = { nails: 'Uñas', tattoo: 'Tatuaje', pmu: 'Maquillaje permanente', beauty: 'Maquillaje', consultation: 'Asesoría' };
   const durationLabels = { fullSet: 'Set completo', fill: 'Relleno / mantenimiento', removalOnly: 'Solo retiro', nails: 'Uñas / asesoría', tattoo: 'Tatuaje', pmu: 'Maquillaje permanente', beauty: 'Maquillaje', consultation: 'Asesoría' };
   const removalLabels = { yes: 'Sí', no: 'No', unsure: 'Por confirmar con foto' };
+  let ownerSession=false;
   let token = null, expirationTimer = null, epoch = 0;
   let items = [], nextCursor = null, selected = null, schedule = null, templates = null;
   let listRequest = 0, scheduleRequest = 0, refreshRequest = 0, photoURL = null;
@@ -45,7 +46,8 @@
     photoURL = null;
   }
   function endSession(message = '') {
-    token = null;
+    token = null;ownerSession=false;window.JKBusiness?.close();
+    $('#app-paca').hidden=$('#app-lbds').hidden=false;
     lbdsUsers=[];vacataReviews=[];saraRequests=[];vacataProfiles=[];vacataHabits=[];lbdsLoadRequest++;$('#vacata-account-form').reset();$('#sara-requests').replaceChildren();$('#sara-status').textContent='';$('#lbds-users').replaceChildren();$('#lbds-search').value='';$('#lbds-status').textContent='';
     epoch++;
     listRequest++;
@@ -133,7 +135,7 @@
       meta.append(textElement('span', `${formatDate(item.date)} · ${formatTime(item.time)}`), textElement('span', serviceLabels[item.service] || item.service));
       if (item.durationMinutes) meta.append(textElement('span', `${item.durationMinutes} min`));
       content.append(meta, textElement('p', [item.whatsapp, item.instagram].filter(Boolean).join(' · '), 'appointment-contact'));
-      const button = textElement('button', 'Ver', 'appointment-action');
+      const button = textElement('button', 'Revisar cita', 'appointment-action');
       button.type = 'button';
       button.addEventListener('click', () => openItem(item));
       card.append(content, button);
@@ -253,7 +255,8 @@
     withBusy(event.currentTarget, async () => {
       announce('#access-status', 'Verificando acceso…');
       try {
-        const result = await request('/api/admin/login', { method: 'POST', body: { password: $('#login-password').value } });
+        const username=$('#login-username').value.trim().toLowerCase();ownerSession=username!=='admin';
+        const result = await request(ownerSession?'/api/workspace/login':'/api/admin/login', { method: 'POST', body: {username, password: $('#login-password').value } });
         const expires = typeof result.expiresAt === 'number' ? (result.expiresAt < 1e12 ? result.expiresAt * 1000 : result.expiresAt) : Date.parse(result.expiresAt);
         if (typeof result.token !== 'string' || !result.token || !Number.isFinite(expires) || expires <= Date.now()) throw new Error('El servidor no devolvió una sesión válida.');
         token = result.token;
@@ -261,10 +264,9 @@
         expirationTimer = setTimeout(() => endSession('Tu sesión terminó. Introduce de nuevo la contraseña.'), Math.min(expires - Date.now(), 2147483647));
         $('#login-form').reset();
         $('#access').hidden = true;
-        $('#dashboard').hidden = false;
+        $('#dashboard').hidden = false;$('#dashboard-title').textContent=ownerSession?'Mi agenda · Cris':'JK · Administración';
         notifyParent(true);
-        $('#requests-tab').focus({ preventScroll: true });
-        await loadItems();
+        if(ownerSession){$('#app-paca').hidden=$('#app-lbds').hidden=true;$('#app-unwind').classList.add('is-active');$('#app-unwind').setAttribute('aria-pressed','true');$('#password-open').hidden=true;await window.JKBusiness.open({token,role:'owner',onExpire:()=>endSession('Tu sesión terminó. Vuelve a entrar.')});}else{$('#password-open').hidden=false;chooseApp(true);$('#requests-tab').focus({ preventScroll: true });await loadItems();}
       } catch (error) { announce('#access-status', describe(error), 'error'); }
       finally { $('#login-password').value = ''; }
     });
@@ -296,10 +298,10 @@
   });
   $('#setup-confirm').addEventListener('input', event => event.target.setCustomValidity(''));
   $('#logout').addEventListener('click', async () => {
-    const current = token;
+    const current = token,wasOwner=ownerSession;
     endSession();
     if (current) {
-      try { await request('/api/admin/logout', { method: 'POST', token: current }); }
+      try { await request(wasOwner?'/api/workspace/logout':'/api/admin/logout', { method: 'POST', token: current }); }
       catch { announce('#access-status', 'La sesión local se cerró. Si no hubo conexión, la sesión del servidor vencerá automáticamente.'); }
     }
   });
@@ -735,12 +737,14 @@
   $('#vacata-account-form').addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;withBusy(form,async()=>{const data=new FormData(form);try{await api('/api/admin/lbds/users',{method:'POST',body:{username:data.get('username'),alias:data.get('alias'),password:data.get('password'),ageConsent:data.get('ageConsent'),consent:data.get('consent')==='on'}});form.reset();$('#vacata-account-dialog').close();await loadLbds();if(token)announce('#lbds-status','Cuenta creada.','success');}catch(error){form.elements.password.value='';report('#vacata-account-status',error);}});});
   $('#lbds-export').addEventListener('click',async()=>{try{const [r,reviews,sara,profiles,habits]=await Promise.all([api('/api/admin/lbds/users'),api('/api/admin/vacata/reviews'),api('/api/admin/vacata/sara'),api('/api/admin/vacata/profiles'),api('/api/admin/vacata/habits')]),blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),items:r.items,habitReviews:reviews.items,saraRequests:sara.items,profiles:profiles.items,habitCycles:habits.items,scope:{description:'Exportación de los registros recientes consultados; no sustituye una copia completa del servidor.',limits:{users:500,habitCycles:500,habitEntries:10000,habitReviews:500,saraRequests:500,profiles:500},partialHabitCycles:(habits.items||[]).filter(incompleteHabitCycle).length}},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='vacata-registros.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){report('#lbds-status',e);}});
   function chooseApp(paca) {
+    if(ownerSession)return;window.JKBusiness?.close();$('#business-panel').hidden=true;$('#app-unwind').classList.remove('is-active');$('#app-unwind').setAttribute('aria-pressed','false');
     $('#paca-panel').hidden = !paca; $('#lbds-panel').hidden = paca;
     $('#app-paca').classList.toggle('is-active', paca); $('#app-lbds').classList.toggle('is-active', !paca);
     $('#app-paca').setAttribute('aria-pressed', String(paca)); $('#app-lbds').setAttribute('aria-pressed', String(!paca));
     announce('#dashboard-status');
     if(!paca)loadLbds();
   }
+  $('#app-unwind').addEventListener('click',()=>{if(!token)return;$('#paca-panel').hidden=$('#lbds-panel').hidden=true;$('#app-paca').classList.remove('is-active');$('#app-lbds').classList.remove('is-active');$('#app-paca').setAttribute('aria-pressed','false');$('#app-lbds').setAttribute('aria-pressed','false');$('#app-unwind').classList.add('is-active');$('#app-unwind').setAttribute('aria-pressed','true');const opts={token,role:ownerSession?'owner':'admin',onExpire:()=>endSession('Tu sesión terminó. Vuelve a entrar.')};if(ownerSession)window.JKBusiness.open(opts);else window.JKBusiness.adminEntry(opts)});
   $('#app-paca').addEventListener('click', () => chooseApp(true));
   $('#app-lbds').addEventListener('click', () => chooseApp(false));
   $('#export').addEventListener('click', async event => {
@@ -777,7 +781,7 @@
   });
   $('#password-form [name="confirmPassword"]').addEventListener('input', event => event.target.setCustomValidity(''));
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && token && !document.querySelector('dialog[open]') && !$('#requests-panel').hidden) loadItems();
+    if (!document.hidden && token && !ownerSession && !$('#paca-panel').hidden && !document.querySelector('dialog[open]') && !$('#requests-panel').hidden) loadItems();
   });
   addEventListener('pagehide', () => endSession());
   notifyParent(false);

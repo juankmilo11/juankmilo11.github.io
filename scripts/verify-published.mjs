@@ -16,10 +16,12 @@ const parkFiles=(await readdir(new URL('img/fondos/fontana/',root),{recursive:tr
 const vacataFiles=(await readdir(new URL('pages/sura/',root))).filter(n=>/\.(js|css|html|webmanifest)$/.test(n)).map(n=>'pages/sura/'+n);
 const divinaFiles=(await readdir(new URL('pages/divina-esencia/',root),{recursive:true})).filter(n=>/\.(?:html|js|css|glb|webp|png|svg|woff2?)$/.test(n)).map(n=>'pages/divina-esencia/'+n);
 const divinaCloudFiles=(await readdir(new URL('dist/divina-cloudflare/',root),{recursive:true})).filter(n=>/\.(?:html|js|css|glb|png|svg|woff2?)$/.test(n));
+const unwindFiles=(await readdir(new URL('pages/unwind/',root),{recursive:true})).filter(n=>/\.(?:html|js|css|svg|woff2|txt)$/.test(n)).map(n=>'pages/unwind/'+n);
 const files = [
+  ...unwindFiles.map(path=>[home,path,path]),
   ...divinaCloudFiles.map(path=>['https://divina-esencia-juankmilo.pages.dev/',path,'dist/divina-cloudflare/'+path]),
   ...divinaFiles.map(path=>[home,path,path]),
-  ...[...vacataFiles,'pages/sura/assets/donation-qr.svg','pages/sura/assets/vacata-cursor.svg','pages/sura/assets/vacata-pointer.svg','pages/admin/index.html','pages/admin/admin.js','pages/admin/admin.css'].map(path=>[home,path,path]),
+  ...[...vacataFiles,'pages/sura/assets/donation-qr.svg','pages/sura/assets/vacata-cursor.svg','pages/sura/assets/vacata-pointer.svg','pages/admin/index.html','pages/admin/admin.js','pages/admin/admin.css','pages/admin/workspace.js'].map(path=>[home,path,path]),
   ...['index.html', 'script.js', 'styles.css', 'shared/orb-physics.js', 'shared/orb-spin.js', 'shared/yin-sphere.js', 'shared/yin-cats.js', 'shared/assets/sleeping-cats/sleeping-cats.glb','shared/assets/sleeping-cats/sleeping-cats-lite.glb', 'shared/vendor/GLTFLoader.js','shared/vendor/SkeletonUtils.js', 'shared/vendor/BufferGeometryUtils.js', 'shared/vendor/three-addons-LICENSE.txt', 'shared/zero-gravity.js',
     'shared/zero-gravity.css', 'shared/desktop-depth.css', 'shared/tag-title.css', 'shared/clock-cinema.css', 'shared/cinematic-intro.css', 'shared/tag-title.js', 'shared/orb-life.js', 'shared/orb-effects.js', 'shared/clock-ship.js', 'shared/ship-controls.js', 'shared/pixel-visitors.js', 'shared/jk-experience.js', 'shared/orb-surfaces.js', 'shared/orb-surfaces.css',
     'shared/assets/PermanentMarker-Regular.woff2', 'shared/assets/JK-Spray.woff', 'shared/assets/juanka-overspray.svg', 'shared/assets/juanka-tag.png', 'shared/assets/xp-pixel-landscape.png', 'shared/assets/permanent-marker-outlines.json', ...orbFallbackAssets, ...parkFiles, 'shared/fontana-park.js', 'shared/fontana-architecture.js', 'shared/fontana-wildlife.js', 'shared/fontana-vegetation.js', 'shared/fontana-ambient-life.js', 'shared/fontana-street-life.js', 'img/juanka-yin-3d.svg', 'img/juanka-yin-3d.png', 'shared/assets/road-fighter-cursor.svg', 'shared/assets/hikari-cursor.svg',
@@ -30,7 +32,7 @@ const files = [
     'js/locales.js', 'js/app.js', 'js/motion-runtime.js', 'js/hero-motion.js',
     'js/text-motion.js', 'js/ambient-motion.js', 'js/services-motion.js', 'js/artist-motion.js', 'js/story-motion.js',
     'assets/avatar-paula.webp', 'assets/signature-paula.svg', 'assets/catalog.json', 'shared/api.js', 'shared/api-config.js',
-    'admin/index.html', 'admin/admin.js', 'admin/admin.css'].map(path => [paca, path, 'dist/paca/' + path])
+    'admin/index.html', 'admin/admin.js', 'admin/admin.css', 'admin/workspace.js'].map(path => [paca, path, 'dist/paca/' + path])
 ];
 async function request(url, headers = {}) {
   const response = await fetch(url, { headers: { 'Cache-Control': 'no-cache', ...headers }, signal: AbortSignal.timeout(20000) });
@@ -63,6 +65,17 @@ await check('API health, public availability and PACA CORS', async () => {
   if (availabilityResponse.headers.get('access-control-allow-origin') !== headers.Origin) throw new Error('PACA origin is not allowed');
   const availability = await availabilityResponse.json();
   if (availability.timeZone !== 'America/New_York' || !Array.isArray(availability.blocked)) throw new Error('Invalid availability response');
+});
+await check('Unwind public calendar and scoped-access protection', async()=>{
+  const headers={Origin:'https://jk-juankmilo.pages.dev'};
+  const r=await request(api+'/api/business/cris/config',headers),d=await r.json();
+  if(typeof d.config?.open!=='boolean'||d.id!=='cris'||r.headers.get('access-control-allow-origin')!==headers.Origin)throw Error('Invalid Unwind configuration or origin');
+  for(const path of['/api/workspace/cris/appointments','/api/admin/businesses']){
+    const blocked=await fetch(api+path,{headers,signal:AbortSignal.timeout(20000)});
+    if(blocked.status!==401)throw Error('Anonymous access was not denied: '+path);
+  }
+  const page=await request('https://jk-juankmilo.pages.dev/unwind/');
+  if(!page.headers.get('content-security-policy')?.includes("script-src 'self'"))throw Error('Unwind security policy missing');
 });
 await check('Vacatá ADMIN-only provisioning and anonymous private-route denial', async()=>{
   const headers={Origin:new URL(home).origin,'Content-Type':'application/json'};

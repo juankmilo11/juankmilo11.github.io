@@ -43,7 +43,7 @@
     const bottom = Math.min(height - 54, footerTop - 10);
     const clearance = radii.at(-1) + largest + 12;
     return {
-      x: width / 2, y: (top + bottom) / 2, count: radii.length - 1,
+      height, x: width / 2, y: (top + bottom) / 2, count: radii.length - 1,
       rx: Math.max(0, Math.min(width / 2 - largest - 14, Math.max(clearance, height<500?width/2-largest-14:width*.34))),
       ry: Math.max(0, Math.min((bottom - top) / 2 - largest, Math.max(clearance, (bottom - top) * .32)))
     };
@@ -62,20 +62,23 @@
     return {x: layout.x + Math.cos(angle) * layout.rx, y: layout.y + Math.sin(angle) * layout.ry};
   }
   const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*v*(10+v*(-15+v*6));};
+  function cameraDistance(height){return height/(2*Math.tan(Math.PI/8));}
+  function perspectiveScale(height,depth=0){return cameraDistance(height)/(cameraDistance(height)-depth);}
+  function depthArc(height,u,index){const near=height*(.22+.035*Math.sin(index*1.7));return u<.55?-height*.95+(height*.95+near)*smooth(u/.55):near*(1-smooth((u-.55)/.45));}
   function arrivalPose(layout,index,t){
     if(index===layout.count)return{x:layout.x,y:layout.y,reform:1,depth:2};
-    const u=smooth(t),home=orbitPoint(layout,index),angle=Math.atan2((home.y-layout.y)/(layout.ry||1),(home.x-layout.x)/(layout.rx||1))-.32*Math.PI*(1-u);
-    return{x:layout.x+Math.cos(angle)*layout.rx*u,y:layout.y+Math.sin(angle)*layout.ry*u,reform:smooth(t/.65),depth:-180*(1-u)+36*Math.sin(Math.PI*u)*Math.sin(index*Math.PI/2)};
+    const u=smooth(Math.pow(Math.max(0,Math.min(1,t)),.92+(index%3)*.09)),home=orbitPoint(layout,index),height=layout.height||layout.ry*3,turn=(index%2?1:-1)*(.38+.08*(index%3))*Math.PI;
+    const angle=Math.atan2((home.y-layout.y)/(layout.ry||1),(home.x-layout.x)/(layout.rx||1))+turn*(1-u);
+    return{x:layout.x+Math.cos(angle)*layout.rx*u,y:layout.y+Math.sin(angle)*layout.ry*u,reform:smooth(t/.6),depth:depthArc(height,u,index)};
   }
-
   function returnPoint(layout,index,start,t){
-    if(t<=.25||index===layout.count){const u=smooth(t/.25);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u};}
-    const release=smooth((t-.32)/.22),point=orbitPoint(layout,index,Math.PI*2*smooth((t-.32)/.68));
+    if(t<=.27||index===layout.count){const u=smooth(t/.27);return{x:start.x+(layout.x-start.x)*u,y:start.y+(layout.y-start.y)*u};}
+    const q=Math.max(0,Math.min(1,(t-.38)/.62)),u=smooth(Math.pow(q,.94+(index%3)*.07)),release=smooth(q/.58),point=orbitPoint(layout,index,Math.PI*2*u+Math.sin(q*Math.PI)**2*.22*(index%2?1:-1));
     return{x:layout.x+(point.x-layout.x)*release,y:layout.y+(point.y-layout.y)*release};
   }
   function returnPose(layout,index,start,t){
-    const core=index===layout.count,gather=smooth(t/.25),release=smooth((t-.32)/.22);
-    return{...returnPoint(layout,index,start,t),reform:core?1:t<.32?1-.88*gather:.12+.88*release,depth:core?2:(start.depth||0)*(1-gather)-160*gather*(1-release)};
+    const core=index===layout.count,gather=smooth(t/.27),q=Math.max(0,Math.min(1,(t-.38)/.62)),height=layout.height||layout.ry*3;
+    return{...returnPoint(layout,index,start,t),reform:core?1:t<.38?(start.reform??1)*(1-gather)+.18*gather:.18+.82*smooth(q/.58),depth:core?2:t<.38?(start.depth||0)*(1-gather)-height*.95*gather:depthArc(height,smooth(q),index)};
   }
-  return {controlRadius,arrivalPose,returnPose,returnPoint,fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};
+  return {cameraDistance,perspectiveScale,controlRadius,arrivalPose,returnPose,returnPoint,fractureChance, shipFractureChance, damageAfterBounce, damageAfterShipImpact, splitChildren, field, orbitLayout, orbitPoint};
 });

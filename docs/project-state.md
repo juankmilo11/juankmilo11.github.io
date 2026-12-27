@@ -1,3 +1,15 @@
+# Entrega activa — Unwind / Cris y burbujas con perspectiva
+
+Ver [Unwind, agenda y acceso de Cris](unwind-cris.md). Nueva aplicación pública
+bajo JK `/unwind/`, cuenta de negocio aislada y calendario con confirmación.
+Servidor versión13 publicado con migración0012 y datos existentes conservados.
+La creación de la cuenta real requiere la sesión del administrador; comprobar el
+estado de entrega antes de afirmar que fue creada. Agenda cerrada por defecto.
+Nueva cámara de perspectiva y escala de hit targets; modo económico del parque
+sin perder controles. No rerenderizar el parque para estas modificaciones.
+
+El siguiente registro conserva las entregas previas.
+
 # Entrega vigente — parque tranquilo e introducción radial
 
 Fuente de esta entrega: menos concurrencia del parque, rutas por césped con

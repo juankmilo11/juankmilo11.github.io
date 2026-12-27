@@ -85,6 +85,13 @@
       "when": 1797177600000,
       "tag": "0011_vacata_gold",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798361789977,
+      "tag": "0012_business_agenda",
+      "breakpoints": true
     }
   ]
 }

@@ -76,8 +76,8 @@ test('reorganization gathers continuously, makes one orbit and finishes at home 
  const end=life.returnPoint(layout,index,start,1),home=life.orbitPoint(layout,index,0);
  assert.ok(Math.hypot(end.x-home.x,end.y-home.y)<1e-9);
  let previous=null,turn=0;
- for(let i=34;i<=100;i++){const p=life.returnPoint(layout,index,start,i/100);assert.ok(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);const a=Math.atan2((p.y-layout.y)/layout.ry,(p.x-layout.x)/layout.rx);if(previous!==null)turn+=Math.atan2(Math.sin(a-previous),Math.cos(a-previous));previous=a;}
- assert.ok(turn>Math.PI*1.9&&turn<Math.PI*2.01,'one continuous turn after gathering');
+ for(let i=40;i<=100;i++){const p=life.returnPoint(layout,index,start,i/100);assert.ok(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);const a=Math.atan2((p.y-layout.y)/layout.ry,(p.x-layout.x)/layout.rx);if(previous!==null)turn+=Math.atan2(Math.sin(a-previous),Math.cos(a-previous));previous=a;}
+ assert.ok(turn>Math.PI*1.9&&turn<Math.PI*2.1,'one continuous turn after gathering');
  }
  }
 });
@@ -97,8 +97,11 @@ test('arrivals grow from the core and returns gather fully behind it before rele
   const layout=life.orbitLayout(['app','app','app','small','core'].map(k=>life.controlRadius(k,w,h)),w,h,55);
   for(let i=0;i<layout.count;i++){
    const initial=life.arrivalPose(layout,i,0),final=life.arrivalPose(layout,i,1);assert.equal(initial.reform,0);assert.equal(initial.x,layout.x);assert.equal(initial.y,layout.y);assert.ok(initial.depth<0);assert.equal(final.reform,1);assert.ok(Math.hypot(final.x-life.orbitPoint(layout,i).x,final.y-life.orbitPoint(layout,i).y)<1e-8);
-   const start={x:w*.2,y:h*.6};for(const t of[.25,.28,.32]){const p=life.returnPose(layout,i,start,t);assert.equal(p.x,layout.x);assert.equal(p.y,layout.y);assert.ok(p.depth<0);assert.ok(p.reform<.13);}
+   const start={x:w*.2,y:h*.6};for(const t of[.28,.32,.38]){const p=life.returnPose(layout,i,start,t);assert.equal(p.x,layout.x);assert.equal(p.y,layout.y);assert.ok(p.depth<0);assert.ok(p.reform<.19);}
    for(let n=0;n<=100;n++){const p=life.returnPose(layout,i,start,n/100);assert.ok(Number.isFinite(p.x+p.y+p.reform+p.depth));assert.ok(p.reform>=0&&p.reform<=1);}
   }
  }
 });
+
+
+test('true perspective makes distance visible, with bounded projected sizes and continuous depth',()=>{for(const[w,h]of[[320,320],[390,844],[1440,900]]){const layout=life.orbitLayout([37,37,37,37,12,29],w,h,55);for(let i=0;i<layout.count;i++){let min=Infinity,max=0,last=null;for(let j=0;j<=200;j++){const p=life.arrivalPose(layout,i,j/200),scale=life.perspectiveScale(h,p.depth);min=Math.min(min,scale);max=Math.max(max,scale);assert.ok(scale>.5&&scale<1.5);if(last)assert.ok(Math.abs(p.depth-last.depth)<h*.07);last=p;}assert.ok(min<.6&&max>1.17,'Each satellite travels behind and then towards the camera');assert.ok(Math.abs(life.perspectiveScale(h,life.arrivalPose(layout,i,1).depth)-1)<1e-9);}}});
