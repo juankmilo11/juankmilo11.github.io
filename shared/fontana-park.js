@@ -1,8 +1,9 @@
-import {createVegetation,lawnMaterial} from './fontana-vegetation.js?v=2026-12-botanical';
-import {makeStreetLife} from './fontana-street-life.js?v=2026-12-calm';
-import {makeAmbientLife} from './fontana-ambient-life.js?v=2026-12-calm';
-import {makePigeon} from './fontana-wildlife.js?v=2026-12-26-families';
-import {buildParkArchitecture,exitPathX,lawnHeight} from './fontana-architecture.js?v=2026-12-calm';
+import {makeParkCinema} from './fontana-cinema.js?v=night-dawn-1';
+import {createVegetation,lawnMaterial} from './fontana-vegetation.js?v=night-dawn-1';
+import {makeStreetLife} from './fontana-street-life.js?v=night-dawn-1';
+import {makeAmbientLife} from './fontana-ambient-life.js?v=night-dawn-1';
+import {makePigeon} from './fontana-wildlife.js?v=night-dawn-1';
+import {buildParkArchitecture,exitPathX,lawnHeight} from './fontana-architecture.js?v=night-dawn-1';
 // Original 3D reconstruction. The user's photograph is a composition reference,
 // never a backdrop, terrain layer, billboard or sampled texture in this scene.
 export const PARK_PERIOD=40,PARK_ASPECT=1689/931;
@@ -21,9 +22,9 @@ export async function loadFontanaPark(T){
  const r=await Promise.allSettled(['leaf','cluster','bark','grass','sky'].map(async name=>{const tex=await loader.loadAsync(new URL(`../img/fondos/fontana/materials/${name}.webp`,import.meta.url).href);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;if(name!=='leaf'){tex.wrapS=tex.wrapT=T.RepeatWrapping;}maps[name]=tex;textures.push(tex);}));
  try{maps.tag=await loader.loadAsync(new URL('assets/juanka-tag.png',import.meta.url).href);maps.tag.colorSpace=T.SRGBColorSpace;maps.tag.anisotropy=4;textures.push(maps.tag);}catch{/* Graffiti is decorative; geometry still works without it. */}
  if(r.some(x=>x.status==='rejected')){textures.forEach(t=>t.dispose());throw Error('Park material unavailable');}
- return{textures,create:()=>createPark(T,maps,textures)};
+ return{textures,create:(options={})=>createPark(T,maps,textures,options)};
 }
-function createPark(T,maps,textures){
+function createPark(T,maps,textures,options={}){
  let seed=1179;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  const range=(a,b)=>a+(b-a)*rand(),scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.15,400);
  scene.fog=new T.FogExp2('#c6c6ad',.0045);camera.position.set(0,1.3,12);
@@ -56,16 +57,21 @@ function createPark(T,maps,textures){
  maps.bark.repeat.set(1,3);
  const bark=material('#9d927c',.95,{map:maps.bark}),earth=material('#4b4c35'),wood=material('#817768');
  // Cloudy Bogotá daylight, distant aerial perspective and a broad, quiet sun.
- scene.add(new T.HemisphereLight('#e4eef2','#777850',1.6));
+ const hemisphere=new T.HemisphereLight('#e4eef2','#777850',1.6);scene.add(hemisphere);
  const sun=new T.DirectionalLight('#fff2dc',2.0);sun.position.set(-20,35,15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;sun.shadow.camera.near=1;sun.shadow.camera.far=110;sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;sun.shadow.radius=2;sun.shadow.blurSamples=4;scene.add(sun);scene.add(sun.target);sun.target.position.set(0,0,-9);
  const environment=canvasTexture(512,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#91bbd4');g.addColorStop(.43,'#d9e1dc');g.addColorStop(.52,'#9cae9c');g.addColorStop(.63,'#547044');g.addColorStop(1,'#344c31');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<18;i++){c.fillStyle='#f0f4ec44';c.beginPath();c.ellipse((i*79)%w,22+(i*29)%62,45,12,0,0,TAU);c.fill();}for(let x=0;x<w;x+=28){c.fillStyle=x%56?'#445b443f':'#876f5759';c.fillRect(x,112,18,27+(x%23));}});environment.mapping=T.EquirectangularReflectionMapping;scene.environment=environment;scene.environmentIntensity=.65;
- const skyMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{map:{value:maps.sky},phase:{value:0},ratio:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,.9999,1.0);}',fragmentShader:`uniform sampler2D map;uniform float phase;uniform float ratio;varying vec2 v;void main(){vec2 q=v;float crop=min(1.0,ratio/3.0);q.x=(q.x-.5)*crop+.5+sin(phase)*.012;q.y=(q.y-.5)*.72+.5;gl_FragColor=texture2D(map,q);
+ const skyMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{map:{value:maps.sky},phase:{value:0},ratio:{value:1},daylight:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,.9999,1.0);}',fragmentShader:`uniform sampler2D map;uniform float phase;uniform float ratio;uniform float daylight;varying vec2 v;void main(){vec2 q=v;float crop=min(1.0,ratio/3.0);q.x=(q.x-.5)*crop+.5+sin(phase)*.012;q.y=(q.y-.5)*.72+.5;vec3 daylightSky=texture2D(map,q).rgb;
+ vec3 nightSky=mix(vec3(.003,.006,.015),vec3(.018,.033,.065),v.y);
+ float stars=step(.9986,fract(sin(dot(floor(v*vec2(1300.,800.)),vec2(127.1,311.7)))*43758.54));nightSky+=stars*.32*pow(v.y,2.);
+ vec3 dawnSky=mix(vec3(.24,.10,.085),vec3(.075,.16,.27),smoothstep(.15,.9,v.y));
+ vec3 sky=mix(nightSky,daylightSky,daylight);sky=mix(sky,dawnSky,sin(daylight*3.14159265)*.22);
+ gl_FragColor=vec4(sky,1.);
 #include <colorspace_fragment>
 }`});
  const sky=new T.Mesh(new T.PlaneGeometry(2,2),skyMat);sky.frustumCulled=false;sky.renderOrder=-10;layer('01 · sky and distinct cloud field').add(sky);
  // Textured soil and thousands of individual grass blades, not a terrain photo.
  const groundMap=maps.grass.clone();groundMap.repeat.set(48,36);groundMap.needsUpdate=true;textures.push(groundMap);
- const ground=lawnMaterial(T,groundMap);
+ const ground=lawnMaterial(T,groundMap,windShaders,options.lite);
  const gg=new T.PlaneGeometry(120,90,70,60);gg.rotateX(-Math.PI/2);gg.translate(0,0,-10);const gp=gg.attributes.position,gc=[];
  for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,z< -7?-.055:lawnHeight(x,z)-.012);const patch=.93+.065*Math.sin(x*.31+z*.28)+.025*Math.cos(z*.64);gc.push(patch,patch,patch*.96);}gg.setAttribute('color',new T.Float32BufferAttribute(gc,3));gg.computeVertexNormals();batch('02 · contoured lawn and soil',gg,ground,undefined,undefined,undefined,false);
  // Soft contact and canopy shade without a moving, full-resolution shadow pass.
@@ -75,16 +81,16 @@ function createPark(T,maps,textures){
  // Preserve the established architectural random stream independently of new vegetation.
  seed=2477408821;
  const built=buildParkArchitecture(T,{box,batch,beam,curved,sphere,material,canvasTexture,layer,merge,range,rand,textures,maps,steel,zinc,concrete,blue,yellow,rubber,bark});
- const vegetation=createVegetation(T,{maps,textures,canvasTexture,batch,layer,wind,exitPathX,lawnHeight});
+ const vegetation=createVegetation(T,{maps,textures,canvasTexture,batch,layer,wind,exitPathX,lawnHeight,density:options.density??1,lite:options.lite});
  const {grass,near,far,bladeCount,nearLeaves}=vegetation;
- const streetLife=makeStreetLife(T,layer,merge,{canvasTexture});
+ const streetLife=makeStreetLife(T,layer,merge,{canvasTexture,live:options.live});
  const ambientLife=makeAmbientLife(T,layer,merge,{canvasTexture});
  const wireY=built.wireY;swings.push(...built.swings);
  // Bicycle/rider, modeled in real units. Wheels and pedal-linked legs animate.
  const cycle=new T.Group();layer('26 · bicycle with pedalling rider').add(cycle);
  function cm(g,mat,p=[0,0,0],s=[1,1,1]){const m=new T.Mesh(g,mat);m.position.set(...p);m.scale.set(...s);cycle.add(m);return m;}
  function cb(a,b,r,mat){const d=V(...b).sub(V(...a)),m=cm(new T.CylinderGeometry(r,r,d.length(),7),mat,V(...a).add(V(...b)).multiplyScalar(.5).toArray());m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m;}
- const wheels=[];for(const x of[-.56,.59]){const g=new T.Group();g.position.set(x,.35,0);g.add(new T.Mesh(new T.TorusGeometry(.33,.025,7,32),rubber));const pieces=[new T.TorusGeometry(.305,.008,4,32)];for(let i=0;i<36;i++){const p=new T.CylinderGeometry(.002,.002,.61,3);p.rotateZ(i*TAU/36);pieces.push(p);}g.add(new T.Mesh(merge(pieces),zinc));cycle.add(g);wheels.push(g);}
+ const wheels=[];for(const x of[-.56,.59]){const g=new T.Group();g.name='bicycle wheel';g.position.set(x,.35,0);g.add(new T.Mesh(new T.TorusGeometry(.33,.025,7,32),rubber));const pieces=[new T.TorusGeometry(.305,.008,4,32)];for(let i=0;i<36;i++){const p=new T.CylinderGeometry(.002,.002,.61,3);p.rotateZ(i*TAU/36);pieces.push(p);}g.add(new T.Mesh(merge(pieces),zinc));cycle.add(g);wheels.push(g);}
  for(const[a,b]of[[[-.56,.35,0],[0,.37,0]],[[0,.37,0],[.03,.88,0]],[[.03,.88,0],[-.56,.35,0]],[[.03,.88,0],[.43,.84,0]],[[.43,.84,0],[0,.37,0]],[[.43,.84,0],[.59,.35,0]]])cb(a,b,.018,steel);
  cb([.03,.88,0],[.03,1.0,0],.015,zinc);cm(new T.BoxGeometry(.24,.045,.12),rubber,[.015,1.01,0]);cb([.43,.84,0],[.45,1.04,0],.015,zinc);cb([.45,1.04,-.18],[.45,1.04,.18],.013,steel);
  const jacket=material('#44514f'),pants=material('#34434a'),skin=material('#b79a82'),shoe=material('#8c918c');
@@ -113,13 +119,14 @@ function createPark(T,maps,textures){
  for(let i=0;i<1;i++){const bird=makePigeon(T);layer('27 · anatomically modeled perching pigeons').add(bird.g);birds.push({...bird,x:[-10.5,-1.3,2.6][i],direction:i===1?-1:1,delay:[16][i]});}
  // Static objects are merged by layer/material, keeping draw calls bounded.
  for(const{parts,mat,name,shadow}of staticBatches.values()){const m=new T.Mesh(merge(parts),mat);m.castShadow=shadow;m.receiveShadow=true;layer(name).add(m);}
+ const cinema=options.live?makeParkCinema(T,{scene,camera,layer,merge,canvasTexture,textures,sun,hemisphere,skyMat,windShaders,streetLife,ambientLife,cycle,wheels,legs,segment,birds,wireY,vegetation,swings,resizeBase:(w,h)=>resize(w,h)}):null;
  let activeRenderer;
  function resize(w,h){size={width:w,height:h};camera.aspect=w/h;skyMat.uniforms.ratio.value=w/h;const portrait=w/h<.9;if(built.resize(portrait)&&activeRenderer)activeRenderer.shadowMap.needsUpdate=true;camera.fov=portrait?66:53;baseCamera={x:portrait?4.5:0,z:portrait?15.5:12,lookX:portrait?.8:0,lookY:portrait?3.7:3.4};camera.position.set(baseCamera.x,1.30,baseCamera.z);camera.lookAt(baseCamera.lookX,baseCamera.lookY,-18);camera.updateProjectionMatrix();quality=portrait?.65:1;vegetation.resize(portrait);}
- function animate(t,input={}){time=parkPhase(t);sun.intensity=input.reduced?2.15:2.12+Math.sin(time*TAU/40*2)*.06;const phase=time*TAU/40;camera.position.x=baseCamera.x;camera.lookAt(baseCamera.lookX,baseCamera.lookY,-18);for(const s of windShaders)s.uniforms.parkTime.value=input.reduced?0:time;skyMat.uniforms.phase.value=input.reduced?0:phase;swings.forEach((g,i)=>g.rotation.x=input.reduced?0:Math.sin(phase*(7+i)+i*1.3)*.065);
+ function animate(t,input={}){if(options.live&&input.live){time=t;cinema.animate(t,input);return;}time=parkPhase(t);sun.intensity=input.reduced?2.15:2.12+Math.sin(time*TAU/40*2)*.06;const phase=time*TAU/40;camera.position.x=baseCamera.x;camera.lookAt(baseCamera.lookX,baseCamera.lookY,-18);for(const s of windShaders)s.uniforms.parkTime.value=input.reduced?0:time;skyMat.uniforms.phase.value=input.reduced?0:phase;swings.forEach((g,i)=>g.rotation.x=input.reduced?0:Math.sin(phase*(7+i)+i*1.3)*.065);
   streetLife.animate(time,PARK_ACTORS,actorAt,input.reduced);ambientLife.animate(time,input.reduced);
   const a=actorAt(PARK_ACTORS[0],time);cycle.visible=a.visible;cycle.position.set((a.x-.5)*58,0,-12.05);const drive=bicycleMotion(time),pedal=drive.crankAngle;wheels.forEach(w=>w.rotation.z=drive.wheelAngle);for(const l of legs){const angle=pedal+(l.s<0?Math.PI:0),hip=V(.01,1.03,l.s*.09),foot=V(Math.cos(angle)*.165,.37+Math.sin(angle)*.165,l.s*.11),direction=foot.clone().sub(hip),distance=Math.min(.859,direction.length()),along=(.42*.42-.44*.44+distance*distance)/(2*distance),height=Math.sqrt(Math.max(0,.42*.42-along*along));direction.normalize();const across=V(-direction.y,direction.x,0).normalize(),mid=hip.clone().addScaledVector(direction,along).addScaledVector(across,height);segment(l.thigh,hip,mid);segment(l.shin,mid,foot);segment(l.crank,V(0,.37,l.s*.11),foot);l.foot.position.copy(foot);}
   for(const b of birds){const age=time-b.delay,arrive=age>=0&&age<4,rest=age>=4&&age<8,leave=age>=8&&age<12;let x=b.x,y=wireY(x)+.145,z=-8.7;const ease=q=>q*q*(3-2*q);if(arrive){const k=1-ease(age/4);x-=b.direction*k*42;y+=k*6+Math.sin(k*Math.PI)*2;z-=k*5;}if(leave){const k=ease((age-8)/4);x+=b.direction*k*42;y+=k*12;z-=k*8;}const unfold=arrive?Math.max(0,Math.min(1,(4-age)/.65)):leave?Math.min(1,(age-8)/.35):0,flight=unfold*unfold*(3-2*unfold);b.g.visible=!input.reduced&&(arrive||rest||leave);b.g.position.set(x,y,z);b.g.rotation.y=(b.direction<0?Math.PI:0)+(1-flight)*(b.direction<0?Math.PI/2:-Math.PI/2);b.g.rotation.z=Math.sin(age*7)*.035*flight;b.feet.scale.y=1-.62*flight;b.wings.forEach((w,i)=>{w.rotation.x=(i?1:-1)*(1.10*(1-flight)+Math.sin(age*27)*.95*flight);w.scale.z=.48+.52*flight;});}
  }
  resize(innerWidth,innerHeight);animate(0);
- return{scene,camera,resize,animate,configureRenderer(renderer){activeRenderer=renderer;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.VSMShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;},snapshot:()=>({representation:'modeled-3d',usesPhotograph:false,period:40,time,layers:layers.size,layerNames:[...layers.keys()],crop:coverFrame(size.width,size.height,size.width/size.height<.9?.405:.5),foregroundCrop:coverFrame(size.width,size.height,.5),actors:PARK_ACTORS.filter(a=>actorAt(a,time).visible).map(a=>({name:a.name,...actorAt(a,time)})),people:streetLife.count,walkingGroups:streetLife.groups,ambient:ambientLife.snapshot(),birdPerches:birds.map(b=>({x:b.x,direction:b.direction})),birds:birds.filter(b=>b.g.visible).length,botany:{nearLeaves:nearLeaves.length,palms:vegetation.palmBounds,wireClearance:Math.min(...vegetation.palmBounds.map(p=>wireY(p.x)-p.maxY))},resolution:{...size},parallax:{x:px,y:py},instances:{grass:grass.count,nearLeaves:near.count,distantLeaves:far.count},camera:{fov:camera.fov,aspect:camera.aspect}})};
+ return{scene,camera,resize,animate,cinema,configureRenderer(renderer){activeRenderer=renderer;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.VSMShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;},snapshot:()=>({cinema:cinema?.snapshot(),representation:'modeled-3d',usesPhotograph:false,period:40,time,layers:layers.size,layerNames:[...layers.keys()],crop:coverFrame(size.width,size.height,size.width/size.height<.9?.405:.5),foregroundCrop:coverFrame(size.width,size.height,.5),actors:cinema?(cinema.snapshot().event?[{name:cinema.snapshot().event,visible:true,progress:cinema.snapshot().eventProgress}]:[]):PARK_ACTORS.filter(a=>actorAt(a,time).visible).map(a=>({name:a.name,...actorAt(a,time)})),people:streetLife.count,walkingGroups:streetLife.groups,ambient:ambientLife.snapshot(),birdPerches:birds.map(b=>({x:b.x,direction:b.direction})),birds:birds.filter(b=>b.g.visible).length,botany:{nearLeaves:nearLeaves.length,palms:vegetation.palmBounds,wireClearance:Math.min(...vegetation.palmBounds.map(p=>wireY(p.x)-p.maxY))},resolution:{...size},parallax:{x:px,y:py},instances:{grass:grass.count,nearLeaves:near.count,distantLeaves:far.count},camera:{fov:camera.fov,aspect:camera.aspect}})};
 }

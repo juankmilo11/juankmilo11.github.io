@@ -1,4 +1,4 @@
-import {visitAt,groundAt} from './fontana-ambient-life.js?v=2026-12-calm';
+import {visitAt,groundAt} from './fontana-ambient-life.js?v=night-dawn-1';
 // Original small-scale street life. Real units, shared vertex-colour material,
 // articulated limbs/wheels and off-screen entry/exit in the forty-second loop.
 export function makeStreetLife(T,layer,merge,helpers={}){
@@ -79,16 +79,19 @@ export function makeStreetLife(T,layer,merge,helpers={}){
   'park-enter':[person('park neighbour with dog','#7b8f73','#4d5861','#bc9479','#46362e',1,0,0,'backpack')],
   'park-exit':[person('returning neighbour with dog','#a88980','#53635f','#ac856d','#373230',.97,0,0,'cap')]
  };
+ if(helpers.live){groups.couple=[person('couple long hair','#9d7775','#4c5f63','#bd937a','#45332a',.97,-.2,.13,'long',false,.17),person('couple coat','#687a8c','#484e58','#a9846a','#35302b',1.03,.4,-.17,'coat',false,.42)];groups.friends=[person('friend green','#718774','#58636a','#c39978','#4d392e',1,-.4,.15,'cap',false,.25),person('friend silver','#9a927f','#4e5e68','#bc9885','#a7a89e',.98,.25,-.12,'silver',false,.56),person('friend blue','#658b9b','#5f5965','#9f7d68','#33312d',.95,.92,.18,'backpack',false,.8)];}
  for(const[name,members]of Object.entries(groups))for(const spec of members)avatar(spec,name);
  let footShadows;
  if(helpers.canvasTexture){const shade=helpers.canvasTexture(64,64,(c,w,h)=>{const g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'#10221ac0');g.addColorStop(.5,'#10221a66');g.addColorStop(1,'#10221a00');c.fillStyle=g;c.fillRect(0,0,w,h);});const geo=new T.PlaneGeometry(1,1);geo.rotateX(-Math.PI/2);footShadows=new T.InstancedMesh(geo,new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.24}),people.length*2);footShadows.frustumCulled=false;layer('34 · families couples and walking neighbours').add(footShadows);}
  const shadowPose=new T.Object3D();
- return{count:people.length,groups:Object.keys(groups),animate(time,schedules,actorAt,reduced){
-  for(const car of cars){const a=schedules.find(a=>a.name===car.name);if(!a){car.g.visible=false;continue;}const state=actorAt(a,time),direction=Math.sign(a.to-a.from);car.g.visible=!reduced&&state.visible;car.g.position.set((state.x-.5)*58,0,direction>0?-11.35:-12.9);car.g.rotation.y=direction<0?Math.PI:0;for(const w of car.wheels)w.rotation.z=-time*Math.abs(a.to-a.from)*58/a.duration/.30;}
+ return{count:people.length,groups:Object.keys(groups),animate(time,schedules,actorAt,reduced,frame=null){
+  for(const car of cars){if(frame){const active=frame.kind==='car'&&car.name===(frame.index%2?'car-blue':'car-ochre');car.g.visible=!reduced&&active;car.g.position.set(frame.roadX,0,frame.direction>0?-11.35:-12.9);car.g.rotation.y=frame.direction<0?Math.PI:0;for(const w of car.wheels)w.rotation.z=-frame.distance/.30;continue;}const a=schedules.find(a=>a.name===car.name);if(!a){car.g.visible=false;continue;}const state=actorAt(a,time),direction=Math.sign(a.to-a.from);car.g.visible=!reduced&&state.visible;car.g.position.set((state.x-.5)*58,0,direction>0?-11.35:-12.9);car.g.rotation.y=direction<0?Math.PI:0;for(const w of car.wheels)w.rotation.z=-time*Math.abs(a.to-a.from)*58/a.duration/.30;}
   let shadowIndex=0;
   for(const p of people){
-   const visiting=p.groupName.startsWith('park-'),a=schedules.find(a=>a.name===p.groupName),state=visiting?visitAt(p.groupName==='park-enter'?'enter':'exit',time):actorAt(a,time),direction=visiting?1:Math.sign(a.to-a.from),age=visiting?state.age:Math.max(0,time-a.start),speed=visiting?state.speed:Math.abs(a.to-a.from)*42/a.duration,pose=walkingGait(age,speed,p.scale,p.phase,p.young);
-   p.g.visible=!reduced&&state.visible;p.g.position.set(visiting?state.x:(state.x-.5)*42+p.offsetX*direction,(visiting?groundAt(state.x,state.z)+.01:.11)+pose.bob*p.scale,visiting?state.z:(direction>0?-9.12:-14.7)+p.offsetZ);p.g.rotation.y=visiting?state.yaw:direction<0?Math.PI:0;
+   const visiting=p.groupName.startsWith('park-'),a=schedules.find(a=>a.name===p.groupName)||schedules.find(a=>a.name==='family'),state=visiting?visitAt(p.groupName==='park-enter'?'enter':'exit',frame?frame.visitTime:time):actorAt(a,time),direction=frame?frame.direction:visiting?1:Math.sign(a.to-a.from),age=frame?frame.age:visiting?state.age:Math.max(0,time-a.start),speed=frame?(visiting?state.speed*(frame.visitRate||1):frame.peopleSpeed):visiting?state.speed:Math.abs(a.to-a.from)*42/a.duration,pose=walkingGait(age,speed,p.scale,p.phase,p.young);
+   p.g.visible=!reduced&&(frame?frame.kind===p.groupName:state.visible);p.g.position.set(visiting?state.x:(frame?frame.peopleX:(state.x-.5)*42)+p.offsetX*direction,(visiting?groundAt(state.x,state.z)+.01:.11)+pose.bob*p.scale,visiting?state.z:(direction>0?-9.12:-14.7)+p.offsetZ);p.g.rotation.y=visiting?state.yaw:direction<0?Math.PI:0;
+   if(!p.g.visible){if(footShadows)for(let j=0;j<2;j++){shadowPose.scale.set(0,0,0);shadowPose.updateMatrix();footShadows.setMatrixAt(shadowIndex++,shadowPose.matrix);}continue;}
+
    for(let i=0;i<p.limbs.length;i++){
     const l=p.limbs[i],f=pose.feet[i],hip=new T.Vector3(0,.89,l.side*.09),foot=new T.Vector3(f.x,f.y,l.side*.09),axis=foot.clone().sub(hip),distance=Math.min(.899,axis.length());axis.normalize();const knee=hip.clone().addScaledVector(axis,distance*.5).addScaledVector(new T.Vector3(-axis.y,axis.x,0),Math.sqrt(Math.max(0,.45*.45-distance*distance*.25)));
     const thighQ=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),knee.clone().sub(hip).normalize()),shinQ=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),foot.clone().sub(knee).normalize());

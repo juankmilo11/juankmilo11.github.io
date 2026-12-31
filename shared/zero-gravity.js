@@ -86,7 +86,7 @@
   window.addEventListener('jk:orb-surfaces-fallback',()=>{if(pendingUnlock)requestAnimationFrame(unlockInputs);});
   function beginEmergence(){
     launched=true;lockInputs();orbitPhase=0;orbitHomes();
-    bodies.forEach((body,index)=>{body.x=orbitLayout.x;body.y=orbitLayout.y;body.vx=body.vy=0;body.reform=index===nodes.length-1?1:0;body.depth=index===nodes.length-1?2:-160;body.flight={x:body.x,y:body.y,elapsed:0,duration:5.4,delay:0};});
+    bodies.forEach((body,index)=>{body.x=orbitLayout.x;body.y=orbitLayout.y;body.vx=body.vy=0;body.reform=index===nodes.length-1?1:0;body.depth=index===nodes.length-1?2:-160;body.flight={x:body.x,y:body.y,elapsed:0,duration:16.5,delay:0};});
     setMotion('emerging');
     if(reduced.matches)finishTransition();paint();sync();
   }
@@ -140,8 +140,8 @@
     physics.step(slots, 1 / 60, physicalOptions());
     bodies.slice(0,nodes.length).forEach((body, index) => {
       body.homeX = slots[index].x; body.homeY = slots[index].y;
-      if (initial || body.wasAtHome || motion === 'orbiting') { body.x = body.homeX; body.y = body.homeY; }
-      if(motion==='orbiting')body.depth=life.orbitPoint(orbitLayout,index,orbitPhase).depth;
+      if (initial || body.wasAtHome || (motion === 'orbiting'&&!body.detached)) { body.x = body.homeX; body.y = body.homeY; }
+      if(motion==='orbiting'&&!body.detached)body.depth=life.orbitPoint(orbitLayout,index,orbitPhase).depth;
       delete body.wasAtHome;
       if(body.flight){body.flight.x*=bounds.width/previous.width;body.flight.y*=bounds.height/previous.height;}
     });
@@ -162,7 +162,7 @@
     }
     paintVersion++;if(announcePending){announcePending=false;pendingUnlock=paintVersion;}
     window.dispatchEvent(new CustomEvent('jk:orbs-painted', { detail: {
-      motion,version:paintVersion,bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,held,damage,broken,reform,depth,generation,functional,sourceId}) => ({id,x,y,r,mass,vx,vy,hue,held,damage,broken,reform,depth,generation,functional,sourceId})),
+      motion,version:paintVersion,bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,held,damage,broken,reform,depth,generation,functional,sourceId,detached}) => ({id,x,y,r,mass,vx,vy,hue,held,damage,broken,reform,depth,generation,functional,sourceId,detached})),
       rotationSeconds: parseFloat(document.documentElement.style.getPropertyValue('--rotation-speed')) || 30
     } }));
     if(pendingUnlock&&window.JKOrbSurfaces?.status!=='ready')requestAnimationFrame(()=>requestAnimationFrame(unlockInputs));
@@ -194,7 +194,7 @@
         Object.assign(child,{...part,id:body.id+'~'+index,sourceId:body.sourceId,parentId:body.id,node,hue:body.hue,damage:0,broken:false,reform:reduced.matches?1:.08,wallHits:0,obstacleHits:0,marching:body.marching,
           homeX:part.x,homeY:part.y,baseHomeX:part.x,baseHomeY:part.y});
         node.dataset.orbId=child.id;node.style.setProperty('--orb-hue',child.hue);node.style.setProperty('--orb-size',child.r*2+'px');
-        child.depth=body.depth||0;
+        child.depth=body.depth||0;child.detached=true;
         const projection=life.perspectiveScale(bounds.height,child.depth);child.x=body.x+(child.x-body.x)*projection;child.y=body.y+(child.y-body.y)*projection;
         bodies.push(child);projectVisible(child);
         if(part.functional){installInput(child);window.dispatchEvent(new CustomEvent('jk:orb-created',{detail:{node}}));node.addEventListener('click',event=>{if(event.defaultPrevented)return;if(!node.classList.contains('red-instagram')){event.preventDefault();window.dispatchEvent(new CustomEvent('jk:orb-activate',{detail:{sourceId:child.sourceId}}));}});}
@@ -268,6 +268,7 @@
     for(let i=bodies.length-1;i>=nodes.length;i--){bodies[i].node.remove();bodies.splice(i,1);}
     collisionTimes.clear();
     for (const body of bodies) {
+      body.detached=false;
       if (body.damage) {
         body.reform = body.broken && !reduced.matches ? 0 : 1;
         body.damage = 0; body.broken = false;
@@ -283,7 +284,7 @@
     const slots = bodies.map(body => physics.createBody({x:body.baseHomeX,y:body.baseHomeY,r:body.r,mass:body.mass}));
     physics.step(slots,1/60,physicalOptions());
     bodies.forEach((body,index)=>{body.homeX=slots[index].x;body.homeY=slots[index].y;});
-    bodies.forEach((body,index)=>{body.flight={...flightFor(body,index,6.2),delay:0};body.vx=body.vy=0;});
+    bodies.forEach((body,index)=>{body.flight={...flightFor(body,index,9.5),delay:0};body.vx=body.vy=0;});
     setMotion('returning');
     if(reduced.matches){finishTransition();paint();}
     window.dispatchEvent(new CustomEvent('jk:orb-command', { detail: { action: 'home' } }));
@@ -293,7 +294,7 @@
     if (body.broken) return;
     if (disengage) {
       orbitRequested = false;
-      if (motion === 'orbiting') setMotion('free');
+      if(motion==='orbiting')body.detached=true;
     }
     body.marching = false;
     body.flight = null;
@@ -365,14 +366,14 @@
       // after this step so native drag input remains available.
       orbitAge+=dt;orbitPhase = (orbitPhase + (grabs.size||spinLocks.size?0:dt) * ORBIT_RATE * Math.min(1,orbitAge/1.2) * (marchLevel === 2 ? 2 : 1)) % (Math.PI * 2);
       bodies.slice(0, nodes.length).forEach((body, index) => {
-        if (body.held || body.broken) return;
+        if (body.held || body.broken || body.detached) return;
         const point = life.orbitPoint(orbitLayout, index, orbitPhase);
         body.vx = dt ? (point.x - body.x) / dt : 0; body.vy = dt ? (point.y - body.y) / dt : 0;
         body.depth=point.depth;
         body.x = point.x; body.y = point.y; body.held = true; returning.push(body);
       });
     }
-    if(!['emerging','returning','orbiting'].includes(motion)){const live=liveBodies();inScreenSpace(live,()=>physics.step(live,dt,{...physicalOptions(),onWall:wall,onObstacle:obstacleContact,onCollision:pairContact}));}
+    if(!['emerging','returning'].includes(motion)&&(motion!=='orbiting'||bodies.some(b=>b.detached))){const live=liveBodies();inScreenSpace(live,()=>physics.step(live,dt,{...physicalOptions(),onWall:wall,onObstacle:obstacleContact,onCollision:pairContact}));}
     flushDamage();
     if(!['emerging','returning'].includes(motion))bodies.forEach(body=>{body.reform=Math.min(1,body.reform+dt/(body.generation?.35:1.05));});
     for (const body of returning) body.held = false;
@@ -402,6 +403,11 @@
     body.vx = (body.x - previousX) / dt;
     body.vy = (body.y - previousY) / dt;
     projectVisible(body);
+    if(motion==='orbiting'&&body.detached)for(let pass=0;pass<3;pass++)for(const other of bodies){
+      if(other===body||other.detached||other.broken)continue;
+      const min=life.projectedRadius(body,bounds.height)+life.projectedRadius(other,bounds.height),dx=body.x-other.x,dy=body.y-other.y,d=Math.hypot(dx,dy);
+      if(d<min){const nx=d?dx/d:1,ny=d?dy/d:0;body.x=other.x+nx*(min+.5);body.y=other.y+ny*(min+.5);projectVisible(body);}
+    }
     grab.lastFrame = now;
   }
   function release(body, event, cancel = false) {
@@ -500,7 +506,7 @@
   function cancelGrabs() { for (const body of [...grabs.keys()]) release(body, null, true); }
   window.addEventListener('jk:orb-spin-lock',event=>{
     const body=bodies.find(b=>b.id===event.detail?.id);if(!body||!interactive)return;
-    if(event.detail.active){release(body,null,true);wake(body);spinLocks.add(body);body.held=true;body.vx=body.vy=0;}
+    if(event.detail.active){release(body,null,true);wake(body,false);spinLocks.add(body);body.held=true;body.vx=body.vy=0;}
     else{spinLocks.delete(body);body.held=false;body.vx=body.vy=0;}
     paint();sync();
   });
@@ -536,5 +542,5 @@
   }
   document.fonts?.ready.then(() => resize());
   // Read-only diagnostics also help validate mobile layouts and elastic motion.
-  window.JKZeroGravity = { snapshot: () => ({ paused, motion, interactive, launched, pendingUnlock, paintVersion, marchLevel, marchStep, world, orbitPhase, orbitPeriod:72, orbitLayout:{...orbitLayout}, fractureChance:life.fractureChance, shipFractureChance:life.shipFractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius,flightActive}) => ({id,x,y,width,height,radius,flightActive})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,depth,generation,functional,sourceId,parentId}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,depth,generation,functional,sourceId,parentId})) }) };
+  window.JKZeroGravity = { snapshot: () => ({ paused, motion, interactive, launched, pendingUnlock, paintVersion, marchLevel, marchStep, world, orbitPhase, orbitPeriod:72, orbitLayout:{...orbitLayout}, fractureChance:life.fractureChance, shipFractureChance:life.shipFractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius,flightActive}) => ({id,x,y,width,height,radius,flightActive})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,depth,generation,functional,sourceId,parentId,detached}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,depth,generation,functional,sourceId,parentId,detached})) }) };
 }());

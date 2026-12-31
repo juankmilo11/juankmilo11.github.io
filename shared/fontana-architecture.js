@@ -211,6 +211,8 @@ export function buildParkArchitecture(T,h){
   for(const y of[.405,1.17])batch(binName,new T.TorusGeometry(.232,.015,6,40),stainless,[x,y,z],[1,1,1],[Math.PI/2,0,0]);
   batch(binName,new T.CylinderGeometry(.24,.24,.13,40,1,true),band,[x,1.075,z]);
   batch(binName,new T.CylinderGeometry(.232,.232,.025,40),stainless,[x,.408,z]);
+  if(maps.tag){const tagMat=new T.MeshBasicMaterial({map:maps.tag,color:'#293d45',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,side:T.DoubleSide});batch(binName,new T.CylinderGeometry(.239,.239,.25,28,1,true,-1.04,2.08),tagMat,[x,.73,z]);}
+
   for(const side of[-1,1]){beam(binName,[x+side*.18,.82,z-.14],[x+side*.18,1.12,z-.14],.012,.012,zinc);sphere(binName,[x+side*.18,1.12,z-.15],[.016,.016,.009],stainless);}
   if(i===1){const labelTex=canvasTexture(512,64,(c,w,hh)=>{c.clearRect(0,0,w,hh);c.fillStyle='#eeeede';c.textAlign='center';c.textBaseline='middle';c.font='600 41px sans-serif';c.fillText('RECICLABLES',w/2,hh/2);});const labelMat=new T.MeshBasicMaterial({map:labelTex,transparent:true,depthWrite:false,side:T.DoubleSide});batch(binName,new T.CylinderGeometry(.243,.243,.10,32,1,true,-1.02,2.04),labelMat,[x,1.075,z]);}
  }
