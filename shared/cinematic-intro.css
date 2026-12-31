@@ -1,6 +1,6 @@
 /* The actual park at night. The iris cover is genuinely black. */
 .jk-intro.intro-cinematic{position:fixed;inset:0;z-index:9000;display:block;overflow:hidden;isolation:isolate;background:transparent;color:#f8efd7;opacity:1;pointer-events:auto}.jk-intro[hidden]{display:none!important}
-.intro-iris-backdrop{position:fixed;inset:0;z-index:9001;pointer-events:none;background:transparent}.intro-iris-backdrop svg{display:block;width:100%;height:100%}.night-iris-hole{animation:night-iris-open 3.2s cubic-bezier(.45,0,.25,1) both}.jk-entered .intro-iris-backdrop{display:none}
+.intro-iris-backdrop{position:fixed;inset:0;z-index:9001;pointer-events:none;background:transparent}.intro-iris-backdrop svg{display:block;width:100%;height:100%}.night-iris-hole{animation:night-iris-open 9s 2s cubic-bezier(.4,.02,.3,1) both}.jk-entered .intro-iris-backdrop{display:none}
 @keyframes night-iris-open{from{r:0}to{r:72vmax}}
 .night-tag{position:absolute;left:50%;top:45%;translate:-50% -50%;width:min(740px,85vw);height:min(360px,43vh)}.night-tag img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.intro-tag-main{filter:drop-shadow(0 3px 13px #0009);animation:tag-signal 3.4s 2.1s infinite;opacity:1}.intro-tag-echo{opacity:0;mix-blend-mode:screen}.intro-tag-echo.cyan{filter:drop-shadow(-3px 0 #26dce1);animation:signal-cyan 3.4s 2.1s infinite}.intro-tag-echo.red{filter:drop-shadow(3px 0 #e55e76);animation:signal-red 3.4s 2.1s infinite}
 @keyframes tag-signal{0%,8%,11%,53%,58%,100%{transform:none;opacity:1}9%{transform:translateX(2px) skewX(-1deg);opacity:.85}10%{transform:translateX(-2px)}54%{transform:translateY(1px) skewX(1deg)}56%{transform:translateX(1px)}}
@@ -11,4 +11,8 @@
 body:not(.jk-entered) .pagina,body:not(.jk-entered) .footer{opacity:0;pointer-events:none}.jk-entered .pagina,.jk-entered .footer{animation:dawn-interface 1.6s ease-out both}@keyframes dawn-interface{from{opacity:0}to{opacity:1}}
 .live-park-poster{filter:brightness(.13) saturate(.65);transition:opacity 1s;}.cursor-dot{filter:none!important}.cursor-kanji-shadow{position:fixed;z-index:9999;left:0;top:0;width:14px;height:16px;pointer-events:none;background:#d51d2b;mask:url('assets/hikari-cursor.svg') center/contain no-repeat;opacity:.82;filter:blur(.22px)}.cursor-kanji-shadow[hidden]{display:none}
 @media(max-width:600px){.night-tag{width:91vw;height:32vh;top:44%}.intro-progress{bottom:22%}}
-@media(prefers-reduced-motion:reduce){.night-iris-hole{animation-duration:.15s}.intro-tag-main,.intro-tag-echo{animation:none}.intro-tag-echo{display:none}.jk-entered .pagina,.jk-entered .footer{animation:none}}
+@media(prefers-reduced-motion:reduce){.night-iris-hole{animation-duration:.15s;animation-delay:0s}.intro-tag-main,.intro-tag-echo{animation:none}.intro-tag-echo{display:none}.jk-entered .pagina,.jk-entered .footer{animation:none}}
+
+.cursor-kanji-yellow{background:#ffd741;z-index:10001;opacity:.85;filter:blur(.16px)}
+
+.cursor-dot{background:#ef7a24!important;mask:url('assets/hikari-cursor.svg?v=polished-light-2') center/contain no-repeat;}

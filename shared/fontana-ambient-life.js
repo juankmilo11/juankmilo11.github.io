@@ -1,5 +1,5 @@
 // Small, authored street details. Routes are measured in world units, not screen pixels.
-import {lawnHeight,exitPathX} from './fontana-architecture.js?v=night-dawn-1';
+import {lawnHeight,exitPathX} from './fontana-architecture.js?v=polished-light-2';
 const phase=t=>((t%40)+40)%40;
 const routes=new Map();
 function route(kind){
@@ -17,6 +17,7 @@ function route(kind){
  let length=0;points.forEach((p,i)=>{if(i)length+=Math.hypot(p.x-points[i-1].x,p.z-points[i-1].z);p.distance=length;});
  const result={points,length};routes.set(kind,result);return result;
 }
+export function visitLength(kind){return route(kind).length;}
 export function visitAt(kind,t){
  const start=kind==='enter'?5:24,duration=kind==='enter'?18:15,age=phase(t)-start,{points,length}=route(kind);
  const distance=Math.max(0,Math.min(1,age/duration))*length;

@@ -5,11 +5,24 @@ export const ACTIVITIES=Object.freeze([
  ['park-exit',20],['friends',22],['pigeon',12],['car',16]
 ].map(([kind,duration],i)=>Object.freeze({kind,duration,gap:.65+(i%3)*.15})));
 const length=ACTIVITIES.reduce((n,e)=>n+e.duration+e.gap,0);
-export function activityAt(seconds){
+export const CRUISE_SPEED=Object.freeze({family:1.05,couple:.98,friends:1.10,'park-enter':.95,'park-exit':.95,bicycle:2.8,car:3.1,motorcycle:3.8,cat:.65,pigeon:7,plane:12});
+// Distances come from the real camera and route, so a phone does not turn a
+// cyclist into slow motion and a wide monitor does not accelerate a pedestrian.
+export function planForDistances(distances){
+ return Object.freeze(ACTIVITIES.map(e=>Object.freeze({...e,duration:e.kind==='smoke'?e.duration:Math.max(4.8,Math.min(100,(distances[e.kind]||e.duration*CRUISE_SPEED[e.kind])/CRUISE_SPEED[e.kind]+(e.kind==='pigeon'?2.4:0)))})));
+}
+export function planLength(plan=ACTIVITIES){return plan.reduce((n,e)=>n+e.duration+e.gap,0);}
+export function activityAt(seconds,plan=ACTIVITIES){
  if(seconds<.55)return null;
- const elapsed=seconds-.55,cycle=Math.floor(elapsed/length);let t=elapsed-cycle*length;
- for(let i=0;i<ACTIVITIES.length;i++){const e=ACTIVITIES[i];if(t<e.duration)return{...e,index:i,cycle,age:t,u:t/e.duration,direction:(i+cycle)%3===1?-1:1};t-=e.duration;if(t<e.gap)return null;t-=e.gap;}
+ const length=planLength(plan),elapsed=seconds-.55,cycle=Math.floor(elapsed/length);let t=elapsed-cycle*length;
+ for(let i=0;i<plan.length;i++){const e=plan[i];if(t<e.duration)return{...e,index:i,cycle,age:t,u:t/e.duration,direction:(i+cycle)%3===1?-1:1};t-=e.duration;if(t<e.gap)return null;t-=e.gap;}
  return null;
+}
+export function retimeActivity(seconds,previous,next){
+ if(seconds<.55)return seconds;
+ const oldLength=planLength(previous),cycle=Math.floor((seconds-.55)/oldLength);let t=seconds-.55-cycle*oldLength,base=.55+cycle*planLength(next);
+ for(let i=0;i<previous.length;i++){const a=previous[i],b=next[i];if(t<a.duration)return base+t/a.duration*b.duration;t-=a.duration;if(t<a.gap)return base+b.duration+t/a.gap*b.gap;t-=a.gap;base+=b.duration+b.gap;}
+ return base;
 }
 export function dawnAt(seconds,reduced=false){const u=Math.max(0,Math.min(1,seconds/(reduced?1.2:16)));return Math.max(0,Math.min(1,u*u*u*(10+u*(-15+6*u))));}
 export function lampAt(time,day,index=0){
