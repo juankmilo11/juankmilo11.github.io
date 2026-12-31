@@ -163,7 +163,7 @@
     "quiet-desktop.webp": "Empty original 3D scene, desktop camera; no actors/resident",
     "quiet-mobile.webp": "Empty original 3D scene, portrait camera; no actors/resident"
   },
-  "outputStatus": "Production: clean original 3D posters plus exclusive transparent actor atlases. Forty-second videos/GIF remain archived downloads; not fetched by the homepage.",
+  "outputStatus": "Production: live original modeled 3D park, one renderer shared with satellites. Previous posters are fallbacks; GIF/videos and actor atlases remain archived with their original export hashes.",
   "research": {
     "object": "https://www.openstreetmap.org/way/544699183",
     "attribution": "© OpenStreetMap contributors, ODbL 1.0",
@@ -206,14 +206,64 @@
     }
   ],
   "delivery": {
-    "desktop": "quiet-desktop.webp",
-    "portrait": "quiet-mobile.webp",
-    "foreground": [
-      "occlusion-desktop.webp",
-      "occlusion-mobile.webp"
+    "desktop": "shared/fontana-park.js with live cinema controller",
+    "portrait": "Same 3D scene with responsive camera and projected route endpoints",
+    "fallback": [
+      "quiet-desktop.webp",
+      "quiet-mobile.webp"
     ],
-    "actors": "actors/manifest.json",
-    "runtime": "One composited activity, then 45–90 seconds of quiet. No live terrain renderer or video. Reduced motion/data saving: static original park.",
+    "runtime": "One real 3D activity at a time, 0.65–0.95 second gaps. Live shader wind, articulated actors, night lamps and dawn. Reduced motion: still daytime geometry without traffic. No active video or sprite atlas.",
     "downloadableGIF": "fontana-park.gif (archive)"
+  },
+  "liveRuntime": {
+    "sourceModules": [
+      {
+        "file": "shared/fontana-park.js",
+        "sha256": "10ce221575bd9102a0b547ac8684c8d3591a1af34c2cccbca5a7e3b594b1a947"
+      },
+      {
+        "file": "shared/fontana-cinema.js",
+        "sha256": "9ff326a61c5f6f00670f3af694beac728db458188e9b7de9ea657cfc53cd0ddf"
+      },
+      {
+        "file": "shared/park-timeline.js",
+        "sha256": "f38deb6b300f054d85a35ca7da66cbe9f63e3f2b07479542489e648fbbd019c9"
+      },
+      {
+        "file": "shared/fontana-vegetation.js",
+        "sha256": "c294ff6a98bb7a37093287e4f978ff150a54054ade11ee89e4e3a4071ff75631"
+      },
+      {
+        "file": "shared/fontana-architecture.js",
+        "sha256": "82626ef45744e60de600d86ef1b9915b060fde4f420e51007835933700956c96"
+      },
+      {
+        "file": "shared/fontana-street-life.js",
+        "sha256": "dd7f03a110be8e402f5abb9213068e1154a388bac0f6f480b1678b701358caca"
+      },
+      {
+        "file": "shared/fontana-ambient-life.js",
+        "sha256": "7c89691671e97dad04fab47c4aed967de375e88a9a240c38314fffc81ec4f149"
+      }
+    ],
+    "groups": 41,
+    "wind": "GPU shader wind on individual leaves, grass, distant canopies and palm fronds",
+    "activities": [
+      "family",
+      "bicycle",
+      "pigeon",
+      "car",
+      "park-enter",
+      "motorcycle",
+      "smoke",
+      "cat",
+      "plane",
+      "couple",
+      "park-exit",
+      "friends"
+    ],
+    "dawnSeconds": 16,
+    "maxScheduledQuietSeconds": 0.95,
+    "archiveNote": "scene.sourceSha256, scene.modules and outputs describe the earlier offline exports and are intentionally preserved."
   }
 }

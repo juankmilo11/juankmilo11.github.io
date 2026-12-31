@@ -1,4 +1,18 @@
-# Entrega activa — gatos definidos, contactos visibles y luz corta
+# Entrega activa — parque vivo, noche y amanecer
+
+Ver [escena, introducción e interacción](living-park-dawn.md). Se restaura el
+parque 3D original con viento y actores articulados, compartiendo un renderizador
+con las esferas. Una sola actividad con pausas inferiores a un segundo; nuevas
+motos y gatos, vuelo curvo, humo visible y graffiti en canecas. Intro sin marco,
+iris negro, glitch, disolución de partículas y amanecer de 16s con luces/insectos.
+Órbitas con paso posterior real, giro propio y arrastre que sólo separa una
+esfera. Cursor negro con sombra roja retardada, sin contorno blanco. Conservar
+API/datos, las otras apps y la modificación ajena en construcción.
+
+Los registros siguientes describen entregas anteriores; sus decisiones sobre
+parque estático, pausas largas, intro PARQUE 01 y luz del cursor quedan sustituidas.
+
+# Entrega anterior — gatos definidos, contactos visibles y luz corta
 
 Ver [definición y contactos](crisp-orbs-light.md). Se repara la junta dorsal del
 modelo anatómico activo, se conserva el frente durante el giro automático y se

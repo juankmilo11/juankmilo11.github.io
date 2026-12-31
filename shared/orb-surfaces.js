@@ -137,11 +137,12 @@
   }
 
   function softEdge(shader) {
-    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\ndiffuseColor.a *= smoothstep(0.0,.16,abs(normal.z));');
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 orbLocal;').replace('#include <begin_vertex>','#include <begin_vertex>\norbLocal=position;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 orbLocal;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\ndiffuseColor.a *= mix(.48,1.0,pow(1.0-abs(normal.z),1.25));').replace('#include <opaque_fragment>','#include <opaque_fragment>\nfloat rim=pow(1.0-abs(normal.z),2.4); gl_FragColor.rgb+=rim*vec3(.12,.22,.24)+.018*(.5+.5*sin(orbLocal.y*9.0+orbLocal.x*3.0))*vec3(.3,.6,.7);');
   }
 
   function glassMaterial(){
-    const result=material(new THREE.MeshStandardMaterial({color:'#bdd7f4',metalness:.22,roughness:.14,envMapIntensity:.8,transparent:true,opacity:.4,depthWrite:false}));
+    const result=material(new THREE.MeshStandardMaterial({color:'#bdd7f4',metalness:.22,roughness:.14,envMapIntensity:.8,transparent:true,opacity:.56,depthWrite:false}));
     result.onBeforeCompile=softEdge;
     result.customProgramCacheKey=()=> 'jk-soft-glass-v1';
     return result;
@@ -208,7 +209,7 @@
       const aura=new THREE.Sprite(auraMaterial);aura.position.z=-1.1;aura.scale.set(3.5,3.5,1);root.add(aura);
       if (node.classList.contains('enlace')) {
         const lines=labelText==='EN CONSTRUCCIÓN'?['EN','CONSTRUCCIÓN']:labelText==='PAULA DANIELA'?['PAULA','DANIELA']:labelText==='DIVINA ESENCIA'?['DIVINA','ESENCIA']:[labelText];
-        sculpture.add(graffitiMesh(lines,platinum));
+        const caption=graffitiMesh(lines,platinum);const reverse=new THREE.Mesh(caption.geometry,platinum);reverse.rotation.y=Math.PI;caption.add(reverse);sculpture.add(caption);
       } else if (index === 0) {
         sculpture.add(new THREE.Mesh(brushKanji(),platinum));
       } else if (node.classList.contains('red-instagram')) {
@@ -284,7 +285,7 @@
       const reform=body.reform??1;
       model.root.scale.setScalar(body.r * reform*reform*(3-2*reform));
       model.sculpture.scale.setScalar(1);
-      spinPhysics.step(model.spin,{...body,orbital:['orbiting','emerging','returning'].includes(latestMotion),held:held&&!manual},dt,reduced.matches);
+      spinPhysics.step(model.spin,{...body,orbital:!body.detached&&['orbiting','emerging','returning'].includes(latestMotion),held:held&&!manual},dt,reduced.matches);
       model.sculpture.quaternion.fromArray(model.spin.q);
       model.viewDirection??=new THREE.Vector3();model.front??=new THREE.Quaternion();model.facing??=new THREE.Vector3();
       model.viewDirection.subVectors(camera.position,model.root.position).normalize();model.front.setFromUnitVectors(scene.userData.zAxis,model.viewDirection);
@@ -307,19 +308,12 @@
       }
       model.wasManual=model.spin.manual;
 
-      // A readable curved caption faces the viewer while its glass satellite
-      // rotates independently. Right-button rotation still turns the whole orb.
       const caption=model.sculpture.children[1];
-      if(caption&&(model.node.classList.contains('enlace')||model.node.classList.contains('red-instagram'))){
-        model.captionTarget??=new THREE.Quaternion();model.captionTarget.copy(model.sculpture.quaternion).invert().multiply(model.front);
-        if(model.spin.manual)model.captionReturning=true;
-        else if(model.captionReturning){caption.quaternion.slerp(model.captionTarget,reduced.matches?1:1-Math.exp(-dt*3));if(caption.quaternion.angleTo(model.captionTarget)<.01)model.captionReturning=false;}
-        else caption.quaternion.copy(model.captionTarget);
-      }
+      if(caption)caption.quaternion.identity();
       model.frontAlignment=model.facing.copy(scene.userData.zAxis).applyQuaternion(model.sculpture.quaternion).dot(model.viewDirection);
       if(caption){model.captionWorld??=new THREE.Quaternion();model.captionWorld.copy(model.sculpture.quaternion).multiply(caption.quaternion);model.captionAlignment=model.facing.copy(scene.userData.zAxis).applyQuaternion(model.captionWorld).dot(model.viewDirection);}
       if(model.node.classList.contains('enlace')){
-        const away=body.functional!==false&&(model.captionAlignment??1)<.45;
+        const away=body.functional!==false&&Math.abs(model.captionAlignment??1)<.45;
         if(model.captionAway!==away){model.captionAway=away;model.node.classList.toggle('orb-label-away',away);}
       }
       if (model.hue !== body.hue && index !== nodes.length-1 && !model.node.classList.contains('red-instagram')) {
@@ -345,13 +339,14 @@
     scene.environmentRotation.y = Math.sin(elapsed*.09)*.17+pointerX*.07;
   }
 
-  function render(dt=0) {
+  function render(dt=0,wallDt=dt) {
     if (!renderer || !scene || !latest.length || !available()) return;
     try {
       updateModels(dt);
       if(organizer){const box=organizerRect;organizer.position.set(box.x+box.width/2-innerWidth/2,innerHeight/2-box.y-box.height/2+(reduced.matches?0:Math.sin(elapsed*Math.PI*2/4.8)*1.5),0);organizer.scale.setScalar(box.width*.39);organizer.rotation.y=reduced.matches?-.25:Math.sin(elapsed*.35)*.20;organizer.rotation.z=-.12;}
       const core=models.at(-1);if(core)window.JKYinCats.pose(core.sculpture.children[0],performance.now()/1000,reduced.matches);
-      renderer.render(scene,camera);
+      const background=window.JKDepthWallpaper?.draw(renderer,wallDt);if(!background){renderer.setClearColor(0,0);renderer.clear();}renderer.autoClear=false;
+      if(!introOpen)renderer.render(scene,camera);
       // Start the static pulse hold after the draw completes. A slow shader
       // compilation must not consume its visible lifetime before the first paint.
       if(reduced.matches)for(const model of [...models,...descendants.values()]){
@@ -369,7 +364,7 @@
   function stop() { if(frame)cancelAnimationFrame(frame);frame=0;lastFrame=0; }
   function tick(now) {
     frame=0;
-    if(!renderer||!available()||introOpen)return;
+    if(!renderer||!available())return;
     if(now-lastPaint>=1000/((navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4)?30:60)) {
       const gap=lastFrame?now-lastFrame:0;slowFrames=gap>130?slowFrames+1:Math.max(0,slowFrames-1);
       // Keep cats and lettering sharp; never collapse the whole canvas to 45% resolution.
@@ -377,12 +372,12 @@
       const dt = lastFrame ? Math.min(.25,(now-lastFrame)/1000) : 0;
       lastFrame=now;lastPaint=now;
       if(!reduced.matches){elapsed+=dt;}
-      render(dt);
+      render(dt,gap/1000);
     }
     if(renderer&&(!reduced.matches||dirty))frame=requestAnimationFrame(tick);
   }
   function schedule() {
-    if(!renderer||!available()||frame||introOpen||(reduced.matches&&!dirty))return;
+    if(!renderer||!available()||frame||(reduced.matches&&!dirty))return;
     frame=requestAnimationFrame(tick);
   }
   function setResolution(){if(!renderer)return;
@@ -393,7 +388,7 @@
     releaseRotation(true);if(!renderer)return;
     organizerRect=document.querySelector('.pausa-orbitas').getBoundingClientRect();
     setResolution();
-    camera.aspect=innerWidth/innerHeight;camera.far=Math.max(5000,innerHeight*4);camera.position.z=window.JKOrbLife.cameraDistance(innerHeight);
+    camera.aspect=innerWidth/innerHeight;camera.far=Math.max(5000,innerHeight*6);camera.position.z=window.JKOrbLife.cameraDistance(innerHeight);
     camera.updateProjectionMatrix();dirty=true;schedule();
   }
   function dispose() {
@@ -406,7 +401,7 @@
     resources.textures.forEach(item=>item.dispose());
     Object.values(resources).forEach(set=>set.clear());
     descendants.forEach((model,id)=>clearChild(id,model));
-    renderer?.dispose();canvas?.remove();
+    window.JKDepthWallpaper?.dispose();renderer?.dispose();canvas?.remove();
     renderer=scene=camera=canvas=organizer=null;framesRendered=0;models=[];
   }
   function fallback(error) {
@@ -428,6 +423,9 @@
         await window.JKYinCats.prepare(THREE);
         if(failed||!available())return;
         renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+        const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info'),gpu=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'';
+        if(/swiftshader|llvmpipe|software rasterizer/i.test(gpu))window.JKDepthWallpaper?.setBudget('software');
+        await window.JKDepthWallpaper?.prepare(THREE);
         renderer.outputColorSpace=THREE.SRGBColorSpace;
         renderer.toneMapping=THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure=1.05;
@@ -446,6 +444,7 @@
         const flag=document.createElement('canvas');flag.width=32;flag.height=64;const fc=flag.getContext('2d');for(const [y,h,color]of[[0,32,'#f4ce35'],[32,16,'#175db1'],[48,16,'#d43745']]){fc.fillStyle=color;fc.fillRect(0,y,32,h);}const flagMap=texture(new THREE.CanvasTexture(flag));flagMap.colorSpace=THREE.SRGBColorSpace;
         organizer=new THREE.Mesh(geometry(new THREE.SphereGeometry(1,32,24)),material(new THREE.MeshStandardMaterial({map:flagMap,metalness:.32,roughness:.19,envMapIntensity:1.1})));scene.add(organizer);
         resize();
+        if(window.JKDepthWallpaper?.backgroundScene)await renderer.compileAsync(window.JKDepthWallpaper.backgroundScene,window.JKDepthWallpaper.backgroundCamera);
         await renderer.compileAsync(scene,camera);
         render();schedule();
       }catch(error){fallback(error);}finally{loading=null;}
@@ -469,6 +468,7 @@
     dirty=dirty||changed;if(renderer)schedule();else void initialize();
   });
   window.addEventListener('jk:launch',()=>{introOpen=false;dirty=true;schedule();});
+  window.addEventListener('jk:park-dirty',()=>{dirty=true;schedule();});
   window.addEventListener('jk:rotation',event=>{
     const seconds=Number.parseFloat(event.detail?.seconds);if(Number.isFinite(seconds)&&seconds>0)rotationSeconds=Math.max(.25,seconds);
     dirty=true;schedule();

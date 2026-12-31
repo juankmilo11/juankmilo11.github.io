@@ -1,52 +1,20 @@
-/* Original 3D park baked once; a single rare actor atlas replaces the second
-   live WebGL scene and the crowded looping video. No per-frame JS background. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.JKParkSchedule=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
- const kinds=['bicycle','family','bird','car','visitor','plane'];
- return {kinds,next(previous,random=Math.random){const choices=kinds.filter(k=>k!==previous);return{kind:choices[Math.min(choices.length-1,Math.floor(random()*choices.length))],quiet:45000+random()*45000};}};
-});
-if(typeof document!=='undefined')(()=>{
+/* One shared WebGL compositor owns both the live park and the satellites. */
+(()=>{
  'use strict';
- const base=new URL('../img/fondos/fontana/',document.currentScript.src),host=document.querySelector('.fondo-pantalla'),motion=matchMedia('(prefers-reduced-motion: reduce)');if(!host)return;
- const layer=document.createElement('div');layer.className='park-calm';layer.setAttribute('aria-hidden','true');host.prepend(layer);document.body.classList.add('depth-managed','depth-ready');
- const picture=document.createElement('picture'),source=document.createElement('source'),image=document.createElement('img');source.media='(max-aspect-ratio:9/10)';source.srcset=new URL('quiet-mobile.webp',base).href;image.alt='';image.decoding='async';picture.append(source,image);layer.append(picture);image.src=new URL('quiet-desktop.webp',base).href;
- let entered=!document.querySelector('.jk-intro'),appOpen=false,suspended=false,timer=0,active=null,remaining=26000,due=0,lastKind=null,finished=0,assetFailures=0;
- const specs={family:[160,176,28],child:[100,128,28],person:[112,176,30],dog:[192,96,30],car:[240,104,28],bicycle:[216,176,22],bird:[128,96,16],plane:[144,80,24]};
- const paused=()=>!entered||appOpen||suspended||document.hidden||motion.matches||navigator.connection?.saveData;
- function later(ms){clearTimeout(timer);remaining=ms;if(paused())return;due=performance.now()+ms;timer=setTimeout(start,ms);}
- function stop(){clearTimeout(timer);timer=0;if(due)remaining=Math.max(0,due-performance.now());due=0;active?.animations.forEach(a=>a.pause());}
- function resume(){if(paused()){stop();return;}if(active){active.animations.forEach(a=>a.play());return;}later(remaining);}
- function retire(failed=false){if(!active)return;active.animations.forEach(a=>a.cancel());active.node.remove();active.foreground?.remove();lastKind=active.kind;active=null;if(failed)assetFailures++;else finished++;later(JKParkSchedule.next(lastKind).quiet);}
- // Convert a complete modeled gait cycle into a screen-space stride.
- function gaitMilliseconds(kind,size,pixelsPerSecond){
-  if(kind==='bird')return 232.71;if(kind==='plane')return 1333;
-  const stride=kind==='car'?size*240/104/4.5*Math.PI*.6:
-    kind==='dog'?size*.46/.65*.38/.62:
-    kind==='child'?size*.62/1.45*(.68*.62/.5):
-    kind==='bicycle'?size/2.7*3.094:size/(kind==='family'?2.4:2.1)*(.68/.62);
-  return Math.max(480,stride/pixelsPerSecond*1000);
- }
- async function start(){
-  timer=0;due=0;if(paused()||active)return;
-  const kind=JKParkSchedule.next(lastKind).kind,node=document.createElement('div');node.className='park-activity';active={kind,node,animations:[],loading:true};const owner=active;
-  const compact=innerWidth/innerHeight<.9,foregroundUrl=new URL(compact?'occlusion-mobile.webp':'occlusion-desktop.webp',base).href;
-  const actors=kind==='visitor'?['person','dog']:kind==='family'?['family','child']:[kind],loaded=await Promise.all([...actors.map(k=>new URL('actors/'+k+'.webp',base).href),foregroundUrl].map(async url=>{const i=new Image();i.src=url;try{await i.decode();return true;}catch{return false;}}));
-  if(active!==owner)return;if(loaded.some(ok=>!ok)){retire(true);return;}
-  const reverse=kind!=='visitor'&&Math.random()>.5,duration=specs[actors[0]][2]*1000,mediaW=compact?720:1600,mediaH=compact?1280:900,scale=Math.max(innerWidth/mediaW,innerHeight/mediaH),cropY=(mediaH*scale-innerHeight)*.45;
-  const size=(kind==='plane'?38:kind==='bird'?27:kind==='visitor'?145:kind==='car'?111:kind==='bicycle'?90:84)*scale;
-  const ground=(kind==='plane'?.15:kind==='bird'?.36:kind==='visitor'?.78:kind==='family'?(compact?.584:.615):(compact?.593:.633))*mediaH*scale-cropY;
-  Object.assign(node.style,{width:size*1.5+'px',height:size+'px',top:ground-size+'px'});
-  for(const k of actors){
-   const [w,h]=specs[k],sprite=document.createElement('span');sprite.className='park-actor';const factor=k==='dog'?.46:k==='child'?.62:1;
-   Object.assign(sprite.style,{width:size*factor*w/h+'px',height:size*factor+'px',bottom:-size*factor*({car:.345,bicycle:.12,family:.11,child:.10,person:.05,dog:.24}[k]||0)+'px',left:k==='dog'?-size*.7+'px':k==='child'?size*.61+'px':'0',backgroundImage:`url("${new URL('actors/'+k+'.webp',base).href}")`,transform:reverse?'scaleX(-1)':''});node.append(sprite);
-   owner.animations.push(sprite.animate(Array.from({length:33},(_,f)=>({backgroundPosition:`${f%8/7*100}% ${Math.floor(f%32/8)/3*100}%`,offset:f/32})),{duration:gaitMilliseconds(k,size,(innerWidth+Math.max(480,size*6))/(duration/1000)),iterations:Infinity,easing:'steps(1,end)'}));
-  }
-  layer.append(node);const front=document.createElement('img');front.className='park-occlusion';front.alt='';front.src=foregroundUrl;node.after(front);owner.foreground=front;const margin=Math.max(240,size*3),a=reverse?innerWidth+margin:-margin,b=reverse?-margin:innerWidth+margin;
-  const keys=kind==='visitor'?[{transform:`translate3d(${a}px,0,0) scale(.85)`},{transform:`translate3d(${innerWidth*.25}px,${-innerHeight*.08}px,0) scale(.73)`,offset:.45},{transform:`translate3d(${b}px,${-innerHeight*.19}px,0) scale(.55)`}]:[{transform:`translate3d(${a}px,0,0)`},{transform:`translate3d(${b}px,0,0)`}];
-  const travel=node.animate(keys,{duration,easing:'linear',fill:'forwards'});owner.animations.push(travel);owner.loading=false;travel.finished.then(()=>{if(active===owner)retire();},()=>{});if(paused())stop();
- }
- window.addEventListener('jk:launch',()=>{entered=true;resume();});window.addEventListener('jk:app-focus',e=>{appOpen=Boolean(e.detail?.open);resume();});document.addEventListener('visibilitychange',resume);
- motion.addEventListener('change',()=>{if(motion.matches&&active){const n=active;active=null;n.animations.forEach(a=>a.cancel());n.node.remove();n.foreground?.remove();remaining=45000;}resume();});
- window.addEventListener('pagehide',()=>{suspended=true;stop();});window.addEventListener('pageshow',()=>{suspended=false;resume();});window.addEventListener('resize',()=>{if(active)retire();},{passive:true});
- window.JKDepthWallpaper=Object.freeze({get status(){return image.complete&&image.naturalWidth?'poster':'waiting';},get paused(){return paused();},get sceneIndex(){return 0;},get sceneName(){return 'fontana-park';},get quality(){return{mode:'poster-and-single-atlas',reason:'one-composited-activity',scale:1};},get drawCalls(){return 0;},get pointCount(){return 0;},get water(){return{enabled:false,backend:'none',media:{format:'poster',readyState:image.complete?4:0}};},get park(){return{representation:'baked-original-3d',usesPhotograph:false,active:active?.kind||null,concurrentActivities:active?1:0,finished,assetFailures,quietMilliseconds:remaining};},dispose(){stop();active?.animations.forEach(a=>a.cancel());layer.remove();}});
- resume();
+ const scriptUrl=document.currentScript.src,motion=matchMedia('(prefers-reduced-motion: reduce)'),host=document.querySelector('.fondo-pantalla');
+ const layer=document.createElement('div');layer.className='park-calm live-park-poster';layer.setAttribute('aria-hidden','true');
+ const image=document.createElement('img');image.src=new URL('../img/fondos/fontana/'+(innerWidth/innerHeight<.9?'quiet-mobile.webp':'quiet-desktop.webp'),scriptUrl).href;image.alt='';Object.assign(image.style,{width:'100%',height:'100%',objectFit:'cover',objectPosition:'50% 45%'});layer.append(image);host.prepend(layer);document.body.classList.add('depth-managed','depth-ready');
+ let factory=null,park=null,rendererTarget=null,quadScene=null,quadCamera=null,quadMaterial=null,T=null,pending=null,failed=false,rendered=false,uptime=0,launchClock=null,lastPaint=-Infinity,bgFrames=0,width=0,height=0,daylight=0;
+ let software=false,low=Boolean(navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4);let density=low?.32:.65;
+ async function prepare(engine){if(park||failed)return; if(pending)return pending;T=engine;pending=(async()=>{try{const module=await import(new URL('fontana-park.js?v=night-dawn-1',scriptUrl));factory=await module.loadFontanaPark(T);park=factory.create({live:true,density,lite:low});park.resize(innerWidth,innerHeight);park.animate(0,{live:true,reduced:motion.matches,daylight:0,activityTime:-1});quadScene=new T.Scene();quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);quadMaterial=new T.MeshBasicMaterial({depthTest:false,depthWrite:false,toneMapped:false});quadScene.add(new T.Mesh(new T.PlaneGeometry(2,2),quadMaterial));}catch(error){failed=true;console.warn('JK: se conserva el parque de respaldo.',error);}finally{pending=null;}})();return pending;}
+ function resize(renderer){const w=innerWidth,h=innerHeight;if(w===width&&h===height&&rendererTarget)return; width=w;height=h;park.resize(w,h);rendererTarget?.dispose();const ratio=Math.min(devicePixelRatio||1,low?1:1.35,Math.sqrt((software?220000:low?800000:2000000)/(w*h)));rendererTarget=new T.WebGLRenderTarget(Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)),{depthBuffer:true,samples:software?0:4});rendererTarget.texture.colorSpace=T.SRGBColorSpace;quadMaterial.map=rendererTarget.texture;lastPaint=-Infinity;if(software)renderer.shadowMap.enabled=false;else park.configureRenderer(renderer);}
+ function draw(renderer,dt=0){uptime+=motion.matches?0:dt;const since=launchClock===null?-1:uptime-launchClock;const u=Math.max(0,Math.min(1,since/(motion.matches?1.2:16)));daylight=launchClock===null?0:Math.max(0,Math.min(1,u*u*u*(10+u*(-15+6*u))));layer.style.filter=`brightness(${.13+daylight*.87}) saturate(${.65+daylight*.35})`;
+  if(!park||failed)return false;
+  try{resize(renderer);if(!rendered||uptime-lastPaint>=1/(software?12:low?20:30)||motion.matches){park.animate(uptime,{live:true,reduced:motion.matches,daylight,activityTime:since});renderer.setRenderTarget(rendererTarget);renderer.setClearColor('#050811',1);renderer.clear();renderer.render(park.scene,park.camera);renderer.setRenderTarget(null);lastPaint=uptime;bgFrames++;}
+   renderer.setClearColor(0,0);renderer.clear();renderer.render(quadScene,quadCamera);renderer.clearDepth();rendered=true;layer.style.opacity='0';return true;
+  }catch(error){failed=true;renderer.setRenderTarget(null);layer.style.opacity='1';console.warn('JK: parque de respaldo conservado.',error);return false;}}
+ function dispose(){const gs=new Set(),ms=new Set();park?.scene.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m)ms.add(m);});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());factory?.textures.forEach(t=>t.dispose());rendererTarget?.dispose();quadScene?.children.forEach(o=>o.geometry.dispose());quadMaterial?.dispose();park=factory=quadScene=quadCamera=quadMaterial=rendererTarget=null;rendered=false;width=height=0;pending=null;}
+ window.addEventListener('jk:launch',()=>{launchClock=uptime;if(!rendered){layer.style.transition='filter 8s ease';layer.style.filter='brightness(1) saturate(1)';}if(motion.matches){uptime+=1.2;window.dispatchEvent(new CustomEvent('jk:park-dirty'));}});
+ motion.addEventListener('change',()=>window.dispatchEvent(new CustomEvent('jk:park-dirty')));
+ window.JKDepthWallpaper=Object.freeze({prepare,draw,dispose,setBudget(value){software=value==='software';if(software){low=true;density=.20;}},get backgroundScene(){return park?.scene;},get backgroundCamera(){return park?.camera;},get status(){return rendered?'ready':failed||window.JKOrbSurfaces?.status==='fallback'?'poster':park?'waiting':!window.JKOrbSurfaces&&image.complete?'poster':'waiting';},get sceneName(){return 'fontana-park';},get sceneIndex(){return 0;},get paused(){return document.hidden||Boolean(document.querySelector('.ventana'));},get quality(){return{mode:rendered?'shared-live-3d':'poster',density,software,backgroundFrames:bgFrames};},get drawCalls(){return 0;},get water(){return{enabled:false,media:{format:rendered?'live-3d':'poster',readyState:rendered||image.complete?4:0}};},get park(){return{...park?.snapshot(),daylight,uptime,launched:launchClock!==null,sharedRenderer:true};}});
 })();
