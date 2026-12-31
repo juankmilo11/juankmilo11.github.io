@@ -1,3 +1,4 @@
+import {makeCurtainAtlas} from './curtain-atlas.js?v=polished-light-2';
 // Original geometry, in metres. Layout follows the uncropped composition reference.
 export function exitPathX(z){const t=Math.max(0,Math.min(1,(18-z)/26.45)),u=1-t;return u*u*u*-4.7+3*u*u*t*-8.6+3*u*t*t*-7.3+t*t*t*-4;}
 export function lawnHeight(x,z){return z< -7?0:.025*Math.sin(x*.31+z*.17)+.018*Math.sin(z*.63-x*.13);}
@@ -52,19 +53,9 @@ export function buildParkArchitecture(T,h){
  brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;brickTex.repeat.set(4,4.5);
  const bricks=['#c6b19e','#bca58f','#cebaa6'].map(color=>material(color,.94,{map:brickTex,bumpMap:brickTex,bumpScale:.025}));
  const trim=material('#b7b9b1'),sill=material('#d2cfc1'),base=material('#736c61'),door=material('#526062',.65,{metalness:.25});
- const glassMats=Array.from({length:12},(_,k)=>{
-  const tex=canvasTexture(128,192,(c,w,hh)=>{
-   c.fillStyle=['#253534','#303b39','#324043'][k%3];c.fillRect(0,0,w,hh);
-   if(k%4===0||k%4===1){
-    for(const side of[-1,1]){const width=k%4===0?25:38;const g=c.createLinearGradient(side<0?0:w-width,0,side<0?width:w,0);g.addColorStop(0,['#a9a58f','#667d7c','#978b8d'][k%3]);g.addColorStop(.5,'#c3bda8');g.addColorStop(1,'#655e55');c.fillStyle=g;c.fillRect(side<0?0:w-width,0,width,hh);for(let x=0;x<width;x+=8){c.fillStyle='#34454028';c.fillRect((side<0?0:w-width)+x,0,2,hh);}}
-   }else if(k%4===2){for(let y=8;y<hh-18;y+=10){c.fillStyle=k%2?'#899f9e':'#b0b09e';c.fillRect(4,y,w-8,6);c.fillStyle='#1e393747';c.fillRect(4,y+6,w-8,3);}}
-   else {c.fillStyle='#9c9989';c.fillRect(0,0,w,hh*(.42+(k%3)*.16));c.fillStyle='#756e5c';c.fillRect(0,hh*(.42+(k%3)*.16),w,4);}
-   // A cool, translucent sky/tree reflection stays over the interior treatment.
-   const sky=c.createLinearGradient(0,0,w,hh);sky.addColorStop(0,'#b9d8e277');sky.addColorStop(.45,'#97b6bd30');sky.addColorStop(.52,'#3b70602a');sky.addColorStop(1,'#25443a18');c.fillStyle=sky;c.fillRect(0,0,w,hh);
-   c.fillStyle='#d4e7e53a';c.beginPath();c.moveTo(4,0);c.lineTo(22,0);c.lineTo(104,hh);c.lineTo(90,hh);c.fill();c.fillStyle='#efffff24';c.fillRect(0,30+k*3,w,2);
-  });
-  return material('#b7ced1',.18,{map:tex,metalness:.12,envMapIntensity:.75});
- });
+ const curtains=makeCurtainAtlas(T,canvasTexture);let windowSerial=0;
+ const tagPaint=maps.tag?canvasTexture(512,170,(c,w,h)=>{c.drawImage(maps.tag.image,0,0,w,h);c.globalCompositeOperation='source-in';c.fillStyle='#ffffff';c.fillRect(0,0,w,h);}):null;
+ const whiteTag=tagPaint?new T.MeshBasicMaterial({name:'JUANKA white tag',map:tagPaint,color:'#ffffff',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,side:T.DoubleSide}):null;
  const roofTex=canvasTexture(128,128,(c,w)=>{c.fillStyle='#777a72';c.fillRect(0,0,w,w);for(let x=0;x<w;x+=8){c.fillStyle='#acaca388';c.fillRect(x,0,2,w);c.fillStyle='#3f46484d';c.fillRect(x+3,0,1,w);}for(let y=0;y<w;y+=32){c.fillStyle='#434a444f';c.fillRect(0,y,w,1);}});roofTex.wrapS=roofTex.wrapT=T.RepeatWrapping;roofTex.repeat.set(5,4);
  const roofing=material('#aaa89c',.88,{map:roofTex,bumpMap:roofTex,bumpScale:.025});
  function house(x,z,yaw,index){
@@ -85,12 +76,12 @@ export function buildParkArchitecture(T,h){
   for(const side of[-1,1]){b('07 · receding brick housing',[side*(w/2-.16),.52,d/2+.11],[.30,.08,.16],sill);b('08 · inset glazing and architectural frames',[side*2.15,.55,d/2+.11],[1.43,.08,.22],sill);}
   b('09 · pitched corrugated roofs',[0,H+1.32,0],[.13,.1,d+.7],zinc);
   function windowAt(cx,cy,cz,angle,variant){
-   const wm=new T.Matrix4().compose(new T.Vector3(cx,cy,cz),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),angle),new T.Vector3(1,1,1));
-   const win=(p,s,m)=>{const g=new T.BoxGeometry(...s);g.translate(...p);g.applyMatrix4(wm);g.applyMatrix4(frame);batch('08 · inset glazing and architectural frames',g,m);};
+   const panelId=windowSerial++;const wm=new T.Matrix4().compose(new T.Vector3(cx,cy,cz),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),angle),new T.Vector3(1,1,1));
+   const win=(p,s,m)=>{const g=new T.BoxGeometry(...s);if(m===curtains.material)curtains.uv(g,panelId);g.translate(...p);g.applyMatrix4(wm);g.applyMatrix4(frame);batch('08 · inset glazing and architectural frames',g,m);};
    win([0,0,-.035],[1.48,1.55,.045],base);
    const residentWindow=index===7&&cx>0&&Math.abs(cy-3.95)<.01&&cz>3.8;
-   if(residentWindow){win([0,0,.012],[1.28,1.37,.035],material('#25352f'));win([-.32,0,.035],[.60,1.37,.035],glassMats[variant%12]);}
-   else win([0,0,.012],[1.28,1.37,.035],glassMats[variant%12]);
+   if(residentWindow){win([0,0,.012],[1.28,1.37,.035],material('#25352f'));win([-.32,0,.035],[.60,1.37,.035],curtains.material);}
+   else win([0,0,.012],[1.28,1.37,.035],curtains.material);
    for(const xx of[-.69,.69])win([xx,0,.045],[.07,1.55,.11],trim);
    for(const yy of[-.74,.74])win([0,yy,.045],[1.45,.07,.11],trim);
    win([0,0,.08],[.035,1.42,.07],zinc);win([0,-.82,.11],[1.63,.11,.34],sill);
@@ -109,13 +100,14 @@ export function buildParkArchitecture(T,h){
  const stucco=canvasTexture(128,256,(c,w,hh)=>{c.fillStyle='#c9c7b9';c.fillRect(0,0,w,hh);for(let i=0;i<13000;i++){c.fillStyle=rand()<.6?'#ffffff13':'#45473615';c.fillRect(rand()*w,rand()*hh,1,1);}for(let i=0;i<12;i++){c.fillStyle='#5b594009';c.fillRect(rand()*w,rand()*hh,range(1,3),range(15,60));}});
  const plaster=material('#e2decc',.98,{map:stucco,bumpMap:stucco,bumpScale:.012});
  const towerZ=-72,towerH=26.5;
+ function glassBox(p,s){batch('10 · articulated distant cream building',curtains.uv(new T.BoxGeometry(...s),windowSerial++),curtains.material,p);}
  box('10 · articulated distant cream building',[1.8,towerH/2,towerZ],[7.2,towerH,7.6],plaster);
  box('10 · articulated distant cream building',[5.8,8.9,towerZ-.7],[2.3,17.8,6.2],plaster);
  for(let f=0;f<11;f++){
   const y=1.2+f*2.35;
-  for(const x of[-.55,1.8,4.15]){box('10 · articulated distant cream building',[x,y,towerZ+3.82],[.94,1.14,.045],base);box('10 · articulated distant cream building',[x,y,towerZ+3.87],[.8,1.0,.03],glassMats[(f*2)%12]);box('10 · articulated distant cream building',[x,y-.65,towerZ+3.93],[1.1,.1,.2],sill);}
+  for(const x of[-.55,1.8,4.15]){box('10 · articulated distant cream building',[x,y,towerZ+3.82],[.94,1.14,.045],base);glassBox([x,y,towerZ+3.87],[.8,1.0,.03]);box('10 · articulated distant cream building',[x,y-.65,towerZ+3.93],[1.1,.1,.2],sill);}
   box('10 · articulated distant cream building',[1.8,y+1.02,towerZ+3.85],[7.25,.07,.16],trim);
-  if(y+.43<17.8)box('10 · articulated distant cream building',[7.0,y,towerZ],[.04,.85,.55],glassMats[0]);
+  if(y+.43<17.8)glassBox([7.0,y,towerZ],[.04,.85,.55]);
  }
  for(const x of[-1.85,5.45])box('10 · articulated distant cream building',[x,towerH/2,towerZ+3.88],[.14,towerH,.15],trim);
  for(const x of[-1.72,5.32])box('10 · articulated distant cream building',[x,towerH/2,towerZ+3.98],[.07,towerH,.07],zinc);
@@ -165,6 +157,7 @@ export function buildParkArchitecture(T,h){
  // Far pole and a much closer, independently placed foreground pole.
  const poleMat=material('#c8c8bb',.94,{map:stucco,bumpMap:stucco,bumpScale:.003});
  beam('22 · distant utility pole and fittings',[.35,0,-8.7],[.35,10,-8.7],.17,.1,poleMat);
+ if(whiteTag)batch('10 · articulated distant cream building',new T.PlaneGeometry(1.05,.35),whiteTag,[2.3,25.9,towerZ+3.95],undefined,undefined,false);
  const utility='22 · distant utility pole and fittings',porcelain=material('#716d58',.36),label=material('#c4ba94');
  beam(utility,[.35,9.2,-8.4],[.35,9.2,-9.65],.045,.045,zinc);
  for(const side of[-1,1])beam(utility,[.35,8.85,-8.7],[.35,9.2,-8.7+side*.7],.018,.018,steel);
@@ -185,9 +178,7 @@ export function buildParkArchitecture(T,h){
  batch(nearName,new T.CylinderGeometry(.11,.18,12,28),poleMat,[-4.4,6,5.2]);
  box(nearName,[-4.4,.018,5.2],[.46,.09,.46],concrete);
  // Graffiti is the same original tag used by the title, wrapped on the pole.
- if(maps.tag){const ink=new T.MeshBasicMaterial({color:'#304750',map:maps.tag,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide});
-  for(const[y,angle]of[[1.15,0],[2.55,.18]])batch(nearName,new T.CylinderGeometry(.182-y*.005,.182-y*.005,.26,28,1,true,-.9+angle,1.8),ink,[-4.4,y,5.2],[1,1,1],[0,0,-.05],false);
- }
+ if(whiteTag)batch(nearName,new T.CylinderGeometry(.176,.176,.115,28,1,true,-.9,1.8),whiteTag,[-4.4,1.15,5.2],[1,1,1],[0,0,-.05],false);
  // Proper planted beds open the pavement around the palms and tree roots.
  const soil=material('#655d45',.98),mulch=material('#807255',1);
  for(const[x,z,r]of[[-3.7,-8.1,.72],[2.5,-25,.65],[9,-27,.75]]){
@@ -211,14 +202,14 @@ export function buildParkArchitecture(T,h){
   for(const y of[.405,1.17])batch(binName,new T.TorusGeometry(.232,.015,6,40),stainless,[x,y,z],[1,1,1],[Math.PI/2,0,0]);
   batch(binName,new T.CylinderGeometry(.24,.24,.13,40,1,true),band,[x,1.075,z]);
   batch(binName,new T.CylinderGeometry(.232,.232,.025,40),stainless,[x,.408,z]);
-  if(maps.tag){const tagMat=new T.MeshBasicMaterial({map:maps.tag,color:'#293d45',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,side:T.DoubleSide});batch(binName,new T.CylinderGeometry(.239,.239,.25,28,1,true,-1.04,2.08),tagMat,[x,.73,z]);}
+  if(whiteTag&&i===1)batch(binName,new T.CylinderGeometry(.239,.239,.17,28,1,true,-1.04,2.08),whiteTag,[x,.73,z],undefined,undefined,false);
 
   for(const side of[-1,1]){beam(binName,[x+side*.18,.82,z-.14],[x+side*.18,1.12,z-.14],.012,.012,zinc);sphere(binName,[x+side*.18,1.12,z-.15],[.016,.016,.009],stainless);}
   if(i===1){const labelTex=canvasTexture(512,64,(c,w,hh)=>{c.clearRect(0,0,w,hh);c.fillStyle='#eeeede';c.textAlign='center';c.textBaseline='middle';c.font='600 41px sans-serif';c.fillText('RECICLABLES',w/2,hh/2);});const labelMat=new T.MeshBasicMaterial({map:labelTex,transparent:true,depthWrite:false,side:T.DoubleSide});batch(binName,new T.CylinderGeometry(.243,.243,.10,32,1,true,-1.02,2.04),labelMat,[x,1.075,z]);}
  }
  box(binName,[4.10,.115,-8.82],[2.17,.035,.71],concrete);
  let lastPortrait=null;
- return{swings,wireY,resize(portrait){
+ return{swings,wireY,curtains:()=>({windows:windowSerial,unique:windowSerial,capacity:curtains.capacity,materials:1}),resize(portrait){
   if(lastPortrait===portrait)return false;lastPortrait=portrait;
   const shift=portrait?5.6:0;layer(nearName).position.x=shift;layer('25 · curved exit path').position.x=shift;
   connecting.forEach((m,i)=>{m.geometry.dispose();const curve=new T.CatmullRomCurve3([new T.Vector3(-4.4+shift,11.5+i*.18,5.2),new T.Vector3(-2.2+shift*.5,10.3+i*.21,-1.8),new T.Vector3(.35,9.55,-8.7-i*.22)]);m.geometry=new T.TubeGeometry(curve,60,.014,5,false);});return true;

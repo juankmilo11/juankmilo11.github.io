@@ -219,31 +219,39 @@
     "sourceModules": [
       {
         "file": "shared/fontana-park.js",
-        "sha256": "10ce221575bd9102a0b547ac8684c8d3591a1af34c2cccbca5a7e3b594b1a947"
+        "sha256": "0c6b4bcd8cc6ef09a3ae2a6707cd78dbbca334c5b431c3e0156927cd8d91baa9"
       },
       {
         "file": "shared/fontana-cinema.js",
-        "sha256": "9ff326a61c5f6f00670f3af694beac728db458188e9b7de9ea657cfc53cd0ddf"
+        "sha256": "1d10c5ec3b03bd3d51ccb53ab93cc43f4b4448240e108e5a153ba88406da99dd"
       },
       {
         "file": "shared/park-timeline.js",
-        "sha256": "f38deb6b300f054d85a35ca7da66cbe9f63e3f2b07479542489e648fbbd019c9"
+        "sha256": "1405e4cd786b83cd05b80b7a1371b1d4f9c69a6453db36792d26e6d38045204d"
       },
       {
         "file": "shared/fontana-vegetation.js",
-        "sha256": "c294ff6a98bb7a37093287e4f978ff150a54054ade11ee89e4e3a4071ff75631"
+        "sha256": "9be19fb1c3bd4d4ef62bf90934f604ee756656d530496d1e4284f1ef1807f7a0"
       },
       {
         "file": "shared/fontana-architecture.js",
-        "sha256": "82626ef45744e60de600d86ef1b9915b060fde4f420e51007835933700956c96"
+        "sha256": "351071886f6a2c5ee6b19c9a588131b57df1f7c3e8a3774996a290b28813faf3"
       },
       {
         "file": "shared/fontana-street-life.js",
-        "sha256": "dd7f03a110be8e402f5abb9213068e1154a388bac0f6f480b1678b701358caca"
+        "sha256": "632a6862b3890d56419ae47db5f84b7373e9edf5a864f7aa498eb2b3b5abfba1"
       },
       {
         "file": "shared/fontana-ambient-life.js",
-        "sha256": "7c89691671e97dad04fab47c4aed967de375e88a9a240c38314fffc81ec4f149"
+        "sha256": "bc25899443bd81e8d4fe9b61939f80bb2c062dea5668409e3fb5c242f9348dab"
+      },
+      {
+        "file": "shared/curtain-atlas.js",
+        "sha256": "7d44155c87a50f13c13393d5d775b70757c9a7cf6f4d995c3b45db0e4f03bccc"
+      },
+      {
+        "file": "shared/park-street-props.js",
+        "sha256": "8c3f8bc1b179ff1519cbe6f6ecd88630f93bb61209de9803e1c8d037d53a72a8"
       }
     ],
     "groups": 41,
@@ -264,6 +272,27 @@
     ],
     "dawnSeconds": 16,
     "maxScheduledQuietSeconds": 0.95,
-    "archiveNote": "scene.sourceSha256, scene.modules and outputs describe the earlier offline exports and are intentionally preserved."
+    "archiveNote": "scene.sourceSha256, scene.modules and outputs describe the earlier offline exports and are intentionally preserved.",
+    "pace": "Durations follow projected world-span distances and preserve event progress on resize; bicycle2.8, motorcycle3.8 model units/s. One activity at a time.",
+    "curtains": {
+      "windows": 256,
+      "individualPanels": 256,
+      "styles": 8,
+      "materials": 1,
+      "atlas": [
+        1024,
+        1728
+      ]
+    },
+    "tags": {
+      "color": "white RGB with original graffiti alpha",
+      "placements": [
+        "near-pole",
+        "one central litter bin",
+        "tiny distant tower tag"
+      ],
+      "count": 3
+    },
+    "streetProps": "Galvanized cobra-head LED luminaires with clamped curved arms; modeled commuter motorcycle with seated helmeted rider, suspension, mirrors, brakes and rolling spoked wheels. Static parts merged by material."
   }
 }

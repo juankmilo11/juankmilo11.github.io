@@ -1,4 +1,16 @@
-# Entrega activa — parque vivo, noche y amanecer
+# Entrega activa — luz centrada, relieve y movimiento consistente
+
+Ver [luz, cortinas y tiempos](polished-light-motion.md). Halos centrados y más
+contenidos, rótulos con tinta/relieve y respaldo elevado. Faros y moto refinados
+con piezas agrupadas; velocidades del parque según distancias de cámara y
+continuidad al redimensionar. 256 cortinas individuales en un material, exactamente
+tres tags blancos. Iris con 2s de negro y 9s de apertura; Yin Yang, organizador y
+título aparecen con partículas. Órbita de 84s y cursor naranja con copias roja y
+amarilla retardadas. Compilación previa de actores/día/noche y calidad adaptada
+del fondo conservando las esferas definidas. API/datos y cambio ajeno de
+`pages/construccion/index.html` preservados.
+
+# Entrega anterior — parque vivo, noche y amanecer
 
 Ver [escena, introducción e interacción](living-park-dawn.md). Se restaura el
 parque 3D original con viento y actores articulados, compartiendo un renderizador

@@ -24,7 +24,7 @@
   const THROW_GAIN = .62;
   let world = 'road', fieldTime = 0;
   let orbitLayout, orbitPhase = 0, orbitRequested = true;
-  const ORBIT_RATE = Math.PI * 2 / 72;
+  const ORBIT_RATE = Math.PI * 2 / 84;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
   function setMotion(next) {
@@ -81,7 +81,7 @@
     orbitAge=0;setMotion('orbiting');announcePending=true;
   }
   function lockInputs(){interactive=false;pendingUnlock=0;nodes.forEach(node=>{node.inert=true;});window.dispatchEvent(new CustomEvent('jk:orbs-lock'));}
-  function unlockInputs(){if(!pendingUnlock||!['orbiting','resting'].includes(motion))return;pendingUnlock=0;interactive=true;nodes.forEach(node=>{node.inert=false;});window.dispatchEvent(new CustomEvent('jk:orbits-ready'));}
+  function unlockInputs(){if(!pendingUnlock||!['orbiting','resting'].includes(motion)||window.JKOrbSurfaces?.snapshot().appearance?.some(a=>a.progress<1))return;pendingUnlock=0;interactive=true;nodes.forEach(node=>{node.inert=false;});window.dispatchEvent(new CustomEvent('jk:orbits-ready'));}
   window.addEventListener('jk:orbs-frame',event=>{if(event.detail?.version>=pendingUnlock)unlockInputs();});
   window.addEventListener('jk:orb-surfaces-fallback',()=>{if(pendingUnlock)requestAnimationFrame(unlockInputs);});
   function beginEmergence(){
@@ -364,11 +364,11 @@
     if (motion === 'orbiting') {
       // A shared phase keeps satellites spaced; kinematic paths are released
       // after this step so native drag input remains available.
-      orbitAge+=dt;orbitPhase = (orbitPhase + (grabs.size||spinLocks.size?0:dt) * ORBIT_RATE * Math.min(1,orbitAge/1.2) * (marchLevel === 2 ? 2 : 1)) % (Math.PI * 2);
+      const orbitDt=Math.min(elapsed,1);orbitAge+=orbitDt;orbitPhase = (orbitPhase + (grabs.size||spinLocks.size?0:orbitDt) * ORBIT_RATE * Math.min(1,orbitAge/1.2) * (marchLevel === 2 ? 2 : 1)) % (Math.PI * 2);
       bodies.slice(0, nodes.length).forEach((body, index) => {
         if (body.held || body.broken || body.detached) return;
         const point = life.orbitPoint(orbitLayout, index, orbitPhase);
-        body.vx = dt ? (point.x - body.x) / dt : 0; body.vy = dt ? (point.y - body.y) / dt : 0;
+        body.vx = orbitDt ? (point.x - body.x) / orbitDt : 0; body.vy = orbitDt ? (point.y - body.y) / orbitDt : 0;
         body.depth=point.depth;
         body.x = point.x; body.y = point.y; body.held = true; returning.push(body);
       });
@@ -542,5 +542,5 @@
   }
   document.fonts?.ready.then(() => resize());
   // Read-only diagnostics also help validate mobile layouts and elastic motion.
-  window.JKZeroGravity = { snapshot: () => ({ paused, motion, interactive, launched, pendingUnlock, paintVersion, marchLevel, marchStep, world, orbitPhase, orbitPeriod:72, orbitLayout:{...orbitLayout}, fractureChance:life.fractureChance, shipFractureChance:life.shipFractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius,flightActive}) => ({id,x,y,width,height,radius,flightActive})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,depth,generation,functional,sourceId,parentId,detached}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,depth,generation,functional,sourceId,parentId,detached})) }) };
+  window.JKZeroGravity = { snapshot: () => ({ paused, motion, interactive, launched, pendingUnlock, paintVersion, marchLevel, marchStep, world, orbitPhase, orbitPeriod:84, orbitLayout:{...orbitLayout}, fractureChance:life.fractureChance, shipFractureChance:life.shipFractureChance, active: active(), bounds: { ...bounds }, obstacles: obstacles.map(({id,x,y,width,height,radius,flightActive}) => ({id,x,y,width,height,radius,flightActive})), bodies: bodies.map(({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,depth,generation,functional,sourceId,parentId,detached}) => ({id,x,y,r,mass,vx,vy,hue,wallHits,obstacleHits,held,homeX,homeY,damage,broken,reform,depth,generation,functional,sourceId,parentId,detached})) }) };
 }());

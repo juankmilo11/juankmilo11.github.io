@@ -1,4 +1,4 @@
-import {visitAt,groundAt} from './fontana-ambient-life.js?v=night-dawn-1';
+import {visitAt,groundAt} from './fontana-ambient-life.js?v=polished-light-2';
 // Original small-scale street life. Real units, shared vertex-colour material,
 // articulated limbs/wheels and off-screen entry/exit in the forty-second loop.
 export function makeStreetLife(T,layer,merge,helpers={}){
